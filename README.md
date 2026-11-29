@@ -19,11 +19,19 @@ smallest instance that fits, and shows the delta in money per month.
   to the page it came from.
 - Set a route — distance, capacity, protection — and the same page prices a private optical build
   on Ciena, Nokia and Infinera: the fastest wavelength that reaches, the regenerators the reach
-  forces, the transponders that follow, and the monthly cost.
+  forces, the transponders that follow, and the monthly cost. Scrub the distance to see the exact
+  steps where a rate or a regenerator changes the price.
 - The total at the bottom is the cloud bill plus the wire. At 500 km and 3.2 Tbps the wire is 96.7%
   of it, which is the point: cloud pricing pages stop where the interesting cost starts.
 
 Managed Postgres and serverless are the next slices, not hidden assumptions.
+
+## Scenarios and terms
+
+Three presets — a regional SaaS, a media studio and a protected global enterprise — price a whole
+workload end to end with the same model, so the tool can be read without configuring it first. The
+Scenarios tab also carries a glossary of the words in the numbers: vCPU, egress, free allowance,
+block storage tier, wavelength, regenerator, transponder, 1+1 protection and p95.
 
 ## Provenance
 

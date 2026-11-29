@@ -4,10 +4,12 @@ import raw from './data/compute.json';
 import indexRaw from './data/index.json';
 import latencyRaw from './data/latency.json';
 import opticalRaw from './data/optical.json';
+import scenariosRaw from './data/scenarios.json';
 import { compareWorkload } from './lib/estimate';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
-import { compareWire } from './lib/wire';
+import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
 import { IndexPage } from './pages/IndexPage';
+import { ScenariosPage } from './pages/ScenariosPage';
 import type {
   BillExtras,
   ComputeSnapshot,
@@ -15,11 +17,13 @@ import type {
   LatencySnapshot,
   OpticalVendor,
   Provider,
+  Scenario,
 } from './types';
 
 const snapshot = raw as ComputeSnapshot;
 const bill = billRaw as BillExtras;
 const vendors = opticalRaw as OpticalVendor[];
+const scenarios = scenariosRaw as Scenario[];
 const indexSnapshot = indexRaw as IndexSnapshot;
 const latencySnapshot = latencyRaw as LatencySnapshot;
 
@@ -41,7 +45,7 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 });
 
 export function App() {
-  const [view, setView] = useState<'compare' | 'index'>('compare');
+  const [view, setView] = useState<'compare' | 'scenarios' | 'index'>('compare');
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
@@ -76,6 +80,19 @@ export function App() {
     [distance, capacity, protectedLine, term, transponderCost, fiberCost],
   );
 
+  const curve = useMemo(
+    () =>
+      wireCurve(vendors, {
+        distanceKm: distance,
+        capacityGbps: Math.max(1, capacity),
+        protected: protectedLine,
+        years: term,
+        transponderCostCents: Math.max(0, Math.round(transponderCost * 100)),
+        fiberPerKmMonthCents: Math.max(0, Math.round(fiberCost * 100)),
+      }),
+    [distance, capacity, protectedLine, term, transponderCost, fiberCost],
+  );
+
   const cheapest = offers[0];
   const dearest = offers[offers.length - 1];
   const spread = cheapest && dearest ? dearest.monthlyNanoUsd - cheapest.monthlyNanoUsd : 0;
@@ -84,6 +101,19 @@ export function App() {
   const wireNanoUsd = bestWire ? centsToNano(bestWire.monthlyCents) : 0;
   const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
+
+  const applyScenario = (scenario: Scenario) => {
+    setVcpu(scenario.workload.vcpu);
+    setHours(scenario.workload.hoursPerMonth);
+    setStorageGb(scenario.workload.storageGb);
+    setEgressGb(scenario.workload.egressGb);
+    setDistance(scenario.wire.distanceKm);
+    setCapacity(scenario.wire.capacityGbps);
+    setProtectedLine(scenario.wire.protected);
+    setTerm(scenario.wire.years);
+    setView('compare');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="app">
@@ -103,6 +133,13 @@ export function App() {
             </button>
             <button
               type="button"
+              aria-current={view === 'scenarios' ? 'page' : undefined}
+              onClick={() => setView('scenarios')}
+            >
+              Scenarios
+            </button>
+            <button
+              type="button"
               aria-current={view === 'index' ? 'page' : undefined}
               onClick={() => setView('index')}
             >
@@ -119,6 +156,14 @@ export function App() {
       <main className="page">
         {view === 'index' ? (
           <IndexPage index={indexSnapshot} latency={latencySnapshot} />
+        ) : view === 'scenarios' ? (
+          <ScenariosPage
+            scenarios={scenarios}
+            compute={snapshot}
+            bill={bill}
+            vendors={vendors}
+            onApply={applyScenario}
+          />
         ) : (
           <>
             <header className="masthead">
@@ -481,6 +526,36 @@ export function App() {
             </details>
           </div>
 
+          <div className="scrub">
+            <div className="scrub-head">
+              <div>
+                <p className="scrub-label">Cost by distance</p>
+                <p className="scrub-value">
+                  {distance.toLocaleString('en-US')} km ·{' '}
+                  {bestWire ? `${formatCents(bestWire.monthlyCents)}/mo` : 'no route'}
+                </p>
+              </div>
+              <input
+                type="range"
+                min={100}
+                max={6000}
+                step={100}
+                value={Math.min(6000, Math.max(100, distance))}
+                aria-label="Route distance"
+                onChange={(e) => setDistance(Number(e.target.value))}
+              />
+            </div>
+            <CurveChart
+              points={curve}
+              currentKm={distance}
+              currentCents={bestWire?.monthlyCents ?? 0}
+            />
+            <p className="scrub-note">
+              Each step is the point where the model changes: a wavelength rate that no longer
+              reaches, or one more regenerator.
+            </p>
+          </div>
+
           <details className="model">
             <summary>How the wire is calculated</summary>
             <ol>
@@ -547,6 +622,51 @@ export function App() {
 
 function rateLabel(gbps: number): string {
   return gbps >= 1000 ? `${(gbps / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${gbps}G`;
+}
+
+/** The cheapest wire price by distance, with the current route marked. */
+function CurveChart({
+  points,
+  currentKm,
+  currentCents,
+}: {
+  points: CurvePoint[];
+  currentKm: number;
+  currentCents: number;
+}) {
+  const W = 600;
+  const H = 110;
+  const pad = 6;
+  const maxKm = 6000;
+  const maxCents = Math.max(...points.map((p) => p.cents), 1);
+  const x = (km: number) => pad + (Math.min(km, maxKm) / maxKm) * (W - pad * 2);
+  const y = (cents: number) => H - pad - (cents / maxCents) * (H - pad * 2 - 12);
+  const line = points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.km).toFixed(1)},${y(p.cents).toFixed(1)}`)
+    .join('');
+
+  return (
+    <svg
+      className="curve"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Cheapest wire cost by route distance"
+    >
+      <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} className="curve-base" />
+      <text x={pad} y={pad + 5} className="curve-axis">{formatCents(maxCents)}</text>
+      <path d={line} className="curve-line" />
+      <circle cx={x(currentKm)} cy={y(currentCents)} r="3.4" className="curve-dot" />
+      <text x={pad} y={H - 1} className="curve-axis">
+        0
+      </text>
+      <text x={x(3000)} y={H - 1} textAnchor="middle" className="curve-axis">
+        3,000 km
+      </text>
+      <text x={W - pad} y={H - 1} textAnchor="end" className="curve-axis">
+        6,000
+      </text>
+    </svg>
+  );
 }
 
 /** A bench: the baseline every offer is measured against. */

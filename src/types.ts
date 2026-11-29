@@ -66,6 +66,25 @@ export interface IndexSnapshot {
   entries: IndexEntry[];
 }
 
+export interface Scenario {
+  id: string;
+  name: string;
+  who: string;
+  lesson: string;
+  workload: {
+    vcpu: number;
+    hoursPerMonth: number;
+    storageGb: number;
+    egressGb: number;
+  };
+  wire: {
+    distanceKm: number;
+    capacityGbps: number;
+    protected: boolean;
+    years: number;
+  };
+}
+
 export interface LatencyEndpoint {
   provider: Provider;
   region: string;

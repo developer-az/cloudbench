@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor, WireRoute } from '../types';
 import { formatCents } from './money';
-import { compareWire } from './wire';
+import { compareWire, wireCurve } from './wire';
 
 const vendors = vendorsRaw as OpticalVendor[];
 const base: WireRoute = {
@@ -70,5 +70,20 @@ describe('compareWire', () => {
     const offers = compareWire(vendors, { ...base, capacityGbps: 3201 });
     expect(offers[0]!.wavelengths).toBe(3); // 3 x 1.2T = 3.6T
     expect(offers[1]!.wavelengths).toBe(5); // 5 x 800G = 4T
+  });
+});
+
+describe('wireCurve', () => {
+  it('samples every step and matches the exact price at a step', () => {
+    const curve = wireCurve(vendors, base, 1000, 100);
+    expect(curve.map((p) => p.km)).toEqual([100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]);
+    const exact = compareWire(vendors, { ...base, distanceKm: 500 })[0]!.monthlyCents;
+    expect(curve.find((p) => p.km === 500)!.cents).toBe(exact);
+  });
+
+  it('is not flat: distance changes the price', () => {
+    const curve = wireCurve(vendors, base, 6000, 100);
+    expect(new Set(curve.map((p) => p.cents)).size).toBeGreaterThan(3);
+    expect(curve[curve.length - 1]!.cents).toBeGreaterThan(curve[0]!.cents);
   });
 });

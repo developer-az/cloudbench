@@ -56,3 +56,31 @@ export function compareWire(vendors: OpticalVendor[], route: WireRoute): WireOff
 
   return offers.sort((a, b) => a.monthlyCents - b.monthlyCents);
 }
+
+export interface CurvePoint {
+  km: number;
+  cents: number;
+}
+
+/** The calculator's defaults, shared with the scenarios so both price the same route. */
+export const DEFAULT_TRANSPONDER_COST_CENTS = 1_800_000;
+export const DEFAULT_FIBER_PER_KM_CENTS = 250;
+
+/**
+ * The cheapest wire price at every kilometre step, for the scrubber. Steps are where the model
+ * changes: a rate that no longer reaches, or one more regenerator.
+ */
+export function wireCurve(
+  vendors: OpticalVendor[],
+  route: WireRoute,
+  maxKm = 6000,
+  stepKm = 100,
+): CurvePoint[] {
+  const points: CurvePoint[] = [];
+  for (let km = stepKm; km <= maxKm; km += stepKm) {
+    const offers = compareWire(vendors, { ...route, distanceKm: km });
+    if (offers.length === 0) continue;
+    points.push({ km, cents: offers[0]!.monthlyCents });
+  }
+  return points;
+}
