@@ -1,4 +1,12 @@
-import type { BillExtras, ComputePrice, ComputeSnapshot, EgressPrice, StoragePrice } from '../types';
+import type {
+  BillExtras,
+  ComputePrice,
+  ComputeSnapshot,
+  EgressPrice,
+  ServerlessPrice,
+  ServerlessUsage,
+  StoragePrice,
+} from '../types';
 
 export interface Shape {
   vcpu: number;
@@ -9,13 +17,15 @@ export interface WorkloadRequest extends Shape {
   hoursPerMonth: number;
   storageGb: number;
   egressGb: number;
+  serverless?: ServerlessUsage;
 }
 
 export interface Offer extends ComputePrice {
   computeNanoUsd: number;
   storageNanoUsd: number;
   egressNanoUsd: number;
-  /** Compute + storage + egress. */
+  serverlessNanoUsd: number;
+  /** Compute + storage + egress + serverless. */
   monthlyNanoUsd: number;
   /** Difference from the run's cheapest offer, always >= 0. */
   vsCheapestNanoUsd: number;
@@ -54,15 +64,19 @@ export function compareWorkload(
     .map((p) => {
       const storage = extras.storage.find((s) => s.provider === p.provider);
       const egress = extras.egress.find((e) => e.provider === p.provider);
+      const serverless = extras.serverless.find((s) => s.provider === p.provider);
       const computeNanoUsd = Math.round(p.hourlyNanoUsd * request.hoursPerMonth);
       const storageNanoUsd = storage ? storageCost(storage, request.storageGb) : 0;
       const egressNanoUsd = egress ? egressCost(egress, request.egressGb) : 0;
+      const serverlessNanoUsd =
+        serverless && request.serverless ? serverlessCost(serverless, request.serverless) : 0;
       return {
         ...p,
         computeNanoUsd,
         storageNanoUsd,
         egressNanoUsd,
-        monthlyNanoUsd: computeNanoUsd + storageNanoUsd + egressNanoUsd,
+        serverlessNanoUsd,
+        monthlyNanoUsd: computeNanoUsd + storageNanoUsd + egressNanoUsd + serverlessNanoUsd,
         vsCheapestNanoUsd: 0,
         shareOfMax: 0,
       };
@@ -90,4 +104,21 @@ export function storageCost(price: StoragePrice, gb: number): number {
 export function egressCost(price: EgressPrice, gb: number): number {
   const billed = Math.max(0, gb - price.freeGb);
   return Math.round(billed * price.perGbNanoUsd);
+}
+
+/**
+ * Serverless has no single unit: AWS and Azure bill GB-seconds, while GCP bills vCPU-seconds and
+ * GiB-seconds separately. The same request count and memory profile is applied to all three.
+ */
+export function serverlessCost(price: ServerlessPrice, usage: ServerlessUsage): number {
+  const seconds = (Math.max(0, usage.requests) * Math.max(0, usage.durationMs)) / 1000;
+  const requests = (Math.max(0, usage.requests) / 1e6) * price.perMillionRequestsNanoUsd;
+  const gib = Math.max(0, usage.memoryMb) / 1024;
+
+  const compute =
+    price.perVcpuSecondNanoUsd != null
+      ? seconds * price.perVcpuSecondNanoUsd + seconds * gib * (price.perGibSecondNanoUsd ?? 0)
+      : seconds * gib * (price.perGbSecondNanoUsd ?? 0);
+
+  return Math.round(requests + compute);
 }

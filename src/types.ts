@@ -48,6 +48,25 @@ export interface EgressPrice {
 export interface BillExtras {
   storage: StoragePrice[];
   egress: EgressPrice[];
+  serverless: ServerlessPrice[];
+}
+
+export interface ServerlessPrice {
+  provider: Provider;
+  sku: string;
+  perMillionRequestsNanoUsd: number;
+  /** AWS and Azure bill GB-seconds. */
+  perGbSecondNanoUsd?: number;
+  /** GCP bills vCPU-seconds and GiB-seconds separately. */
+  perGibSecondNanoUsd?: number;
+  perVcpuSecondNanoUsd?: number;
+  source: string;
+}
+
+export interface ServerlessUsage {
+  requests: number;
+  durationMs: number;
+  memoryMb: number;
 }
 
 export interface IndexEntry {

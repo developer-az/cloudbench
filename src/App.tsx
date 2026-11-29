@@ -50,6 +50,9 @@ export function App() {
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
   const [egressGb, setEgressGb] = useState(500);
+  const [requestsM, setRequestsM] = useState(5);
+  const [durationMs, setDurationMs] = useState(200);
+  const [memoryMb, setMemoryMb] = useState(512);
   const [distance, setDistance] = useState(500);
   const [capacity, setCapacity] = useState(3200);
   const [protectedLine, setProtectedLine] = useState(false);
@@ -64,8 +67,13 @@ export function App() {
       hoursPerMonth: Math.max(1, hours),
       storageGb: Math.max(0, storageGb),
       egressGb: Math.max(0, egressGb),
+      serverless: {
+        requests: Math.max(0, requestsM) * 1_000_000,
+        durationMs: Math.max(0, durationMs),
+        memoryMb: Math.max(0, memoryMb),
+      },
     });
-  }, [vcpu, hours, storageGb, egressGb]);
+  }, [vcpu, hours, storageGb, egressGb, requestsM, durationMs, memoryMb]);
 
   const wire = useMemo(
     () =>
@@ -241,6 +249,44 @@ export function App() {
               </label>
             </div>
 
+            <details className="more">
+              <summary>
+                Functions · {requestsM}M calls · {durationMs} ms · {memoryMb} MB
+              </summary>
+              <div className="more-grid">
+                <label>
+                  <span>Requests, M</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={requestsM}
+                    onChange={(e) => setRequestsM(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+                <label>
+                  <span>Duration, ms</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={durationMs}
+                    onChange={(e) => setDurationMs(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+                <label>
+                  <span>Memory, MB</span>
+                  <input
+                    type="number"
+                    min={128}
+                    step={128}
+                    value={memoryMb}
+                    onChange={(e) => setMemoryMb(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+              </div>
+            </details>
+
             <div className="field">
               <p className="field-label">Region</p>
               <p className="field-value">{snapshot.regionLabel}</p>
@@ -303,6 +349,9 @@ export function App() {
                       {formatMonthly(offer.computeNanoUsd)} compute ·{' '}
                       {formatMonthly(offer.storageNanoUsd)} storage ·{' '}
                       {formatMonthly(offer.egressNanoUsd)} egress
+                      {offer.serverlessNanoUsd > 0 && (
+                        <> · {formatMonthly(offer.serverlessNanoUsd)} functions</>
+                      )}
                     </p>
 
                     <div className="meter" aria-hidden="true">
@@ -335,9 +384,9 @@ export function App() {
             </ul>
 
             <p className="basis">
-              <strong>What's in this number.</strong> On-demand Linux compute, block storage and
-              internet egress for this workload — no support, commitments or inter-region transfer.
-              Managed Postgres and serverless are next.
+              <strong>What's in this number.</strong> On-demand Linux compute, block storage,
+              internet egress and serverless functions for this workload — no support, commitments
+              or inter-region transfer. Managed Postgres is next.
             </p>
           </section>
         </div>
@@ -653,7 +702,7 @@ function CurveChart({
       aria-label="Cheapest wire cost by route distance"
     >
       <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} className="curve-base" />
-      <text x={pad} y={pad + 5} className="curve-axis">{formatCents(maxCents)}</text>
+      <text x={pad} y={pad + 5} className="curve-axis">{formatCents(maxCents).replace('.00', '')}</text>
       <path d={line} className="curve-line" />
       <circle cx={x(currentKm)} cy={y(currentCents)} r="3.4" className="curve-dot" />
       <text x={pad} y={H - 1} className="curve-axis">

@@ -41,5 +41,29 @@
       "perGbNanoUsd": 120000000,
       "source": "https://cloud.google.com/vpc/network-pricing"
     }
+  ],
+  "serverless": [
+    {
+      "provider": "AWS",
+      "sku": "Lambda",
+      "perMillionRequestsNanoUsd": 200000000,
+      "perGbSecondNanoUsd": 16667,
+      "source": "https://aws.amazon.com/lambda/pricing/"
+    },
+    {
+      "provider": "Azure",
+      "sku": "Functions Consumption",
+      "perMillionRequestsNanoUsd": 200000000,
+      "perGbSecondNanoUsd": 16000,
+      "source": "https://azure.microsoft.com/en-us/pricing/details/functions/"
+    },
+    {
+      "provider": "GCP",
+      "sku": "Cloud Run functions",
+      "perMillionRequestsNanoUsd": 400000000,
+      "perVcpuSecondNanoUsd": 24000,
+      "perGibSecondNanoUsd": 2500,
+      "source": "https://cloud.google.com/functions/pricing"
+    }
   ]
 }

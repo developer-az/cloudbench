@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import billRaw from '../data/bill.json';
 import computeRaw from '../data/compute.json';
 import type { BillExtras, ComputeSnapshot } from '../types';
-import { compareWorkload, egressCost, storageCost } from './estimate';
+import { compareWorkload, egressCost, serverlessCost, storageCost } from './estimate';
 import { centsToNano, formatHourly, formatMonthly, formatPercent } from './money';
 
 const snapshot = computeRaw as ComputeSnapshot;
@@ -129,5 +129,34 @@ describe('formatting', () => {
   it('converts cents into the nano scale without losing a factor of a thousand', () => {
     expect(centsToNano(275_000)).toBe(2_750_000_000_000);
     expect(formatMonthly(centsToNano(275_000))).toBe('$2,750.00');
+  });
+});
+
+describe('serverless', () => {
+  const usage = { requests: 5_000_000, durationMs: 200, memoryMb: 512 };
+  const priceFor = (provider: 'AWS' | 'Azure' | 'GCP') =>
+    extras.serverless.find((s) => s.provider === provider)!;
+
+  it('prices the same usage on each billing model', () => {
+    expect(formatMonthly(serverlessCost(priceFor('AWS'), usage))).toBe('$9.33');
+    expect(formatMonthly(serverlessCost(priceFor('Azure'), usage))).toBe('$9.00');
+    expect(formatMonthly(serverlessCost(priceFor('GCP'), usage))).toBe('$27.25');
+  });
+
+  it('adds functions to the workload and narrows the gap', () => {
+    const offers = compareWorkload(snapshot, extras, {
+      vcpu: 2,
+      memoryGb: 8,
+      hoursPerMonth: 730,
+      storageGb: 100,
+      egressGb: 500,
+      serverless: usage,
+    });
+    expect(offers.map((o) => formatMonthly(o.monthlyNanoUsd))).toEqual([
+      '$122.17',
+      '$123.48',
+      '$126.92',
+    ]);
+    expect(formatMonthly(offers[1]!.vsCheapestNanoUsd)).toBe('$1.31');
   });
 });
