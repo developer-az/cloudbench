@@ -2053,6 +2053,153 @@ h1 {
   margin-bottom: 16px;
 }
 
+/* Optical market board: vendors compared on platform, reach and portfolio. */
+.vendor-table {
+  min-width: 980px;
+}
+
+.vendor-table td {
+  padding: 12px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.vendor-table td:first-child {
+  min-width: 158px;
+}
+
+.vendor-name {
+  display: block;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.vendor-name:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.vendor-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.vendor-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.vendor-tag {
+  padding: 1px 5px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vendor-tag.is-deep {
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--border));
+}
+
+.vendor-platform {
+  max-width: 220px;
+  color: var(--text);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.vendor-rate {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vendor-sub {
+  display: block;
+  max-width: 190px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.vendor-reach {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vendor-portfolio,
+.vendor-record {
+  max-width: 240px;
+  color: var(--muted);
+}
+
+.vendor-table tr.vendor-is-ciena td {
+  background: var(--signal-bg);
+}
+
+.table-hint {
+  display: none;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .table-hint {
+    display: block;
+  }
+}
+
+.route-table {
+  min-width: 560px;
+}
+
+.route-table td {
+  padding: 9px 12px;
+}
+
+.ciena-route {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 8px 8px 0;
+}
+
+.ciena-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.ciena-route-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
 /* Ciena: the optical layer, explained from silicon to software. */
 .ciena-nav {
   display: flex;

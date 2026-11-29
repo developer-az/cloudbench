@@ -2,17 +2,22 @@
 
 **Live:** https://developer-az.github.io/cloudbench/
 
-Compare what the same workload costs on AWS, Azure and GCP — and what it costs to connect it.
+Compare the optical vendors that carry the traffic, then the same cloud workload on AWS, Azure
+and GCP — and what the wire or circuit costs.
 
-Cloud pricing pages sell instances, not workloads. The same 2 vCPU / 8 GB box is an `m7i.large`
-at one provider, a `Standard_D2s_v5` at another, and an `e2-standard-2` at a third; the numbers are
-easy to find and hard to compare. Cloudbench prices the *shape* on every provider, quotes the
-smallest instance that fits, and shows the delta in money per month.
+Optical transport is sold as boxes and promises, not workloads. Cloudbench starts with the market:
+Ciena, Nokia, Infinera, Huawei, ZTE and Cisco compared on the fastest wavelength they publish, the
+reach at that rate, what else they sell and a sourced deployment record. Then it prices a route on
+the three with a full rate/reach ladder, and opens up the hardware inside Ciena. The cloud bill is
+the demand side: the same 2 vCPU / 8 GB workload on AWS, Azure and GCP.
 
-![Cloudbench comparing 2 vCPU / 8 GB across AWS, Azure and GCP](docs/cloudbench.png)
+![Cloudbench's optical vendor board: six vendors compared on platform, reach and portfolio](docs/cloudbench.png)
 
 ## What v1 does
 
+- Land on the optical market: six vendors compared on maximum wavelength, reach at that rate,
+  platform, portfolio and a real deployment record. Three of them — Ciena, Nokia and Infinera —
+  publish a complete rate-and-reach ladder and are priced on a route you control.
 - Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU), the hours it runs, block storage, egress, a
   serverless usage profile (calls, duration, memory) and managed Postgres.
 - Each provider is quoted on the smallest instance that fits, from its own public list price, plus
@@ -33,13 +38,13 @@ smallest instance that fits, and shows the delta in money per month.
   the volume where the fixed fee pays for itself. It also states which provider will not sell the
   circuit you asked for — GCP has no 1 Gbps dedicated interconnect, Azure no 100 Gbps standard
   circuit.
-- A Ciena chapter explains what the wire actually is. It follows one signal from client port to
-  client port — transponder, mux, amplifier, ROADM, fibre, receiver — then maps the same route model
-  onto Ciena's parts and shows the wavelengths, regenerators and line-side units a route implies.
-  It also covers the hardware layers (silicon, modules, shelves, line system, routing), the software
-  (Navigator NCS, Blue Planet), the four deployment types (metro DCI, long haul, submarine, coherent
-  routing) and the modulation trade-off. Every company and product claim links to Ciena, the SEC,
-  ITU-T or OIF.
+- A Ciena section inside the optical page explains what the wire actually is, without leaving the
+  main view. It follows one signal from client port to client port — transponder, mux, amplifier,
+  ROADM, fibre, receiver — then maps the route model onto Ciena's parts and shows the wavelengths,
+  regenerators and line-side units a route implies. It also covers the hardware layers (silicon,
+  modules, shelves, line system, routing), the software (Navigator NCS, Blue Planet), the four
+  deployment types (metro DCI, long haul, submarine, coherent routing) and the modulation trade-off.
+  Every company and product claim links to Ciena, the SEC, ITU-T or OIF.
 
 Managed Postgres and serverless are the next slices, not hidden assumptions.
 
@@ -131,10 +136,10 @@ split like this:
 Source: Ciena's [Q4 FY2025 release](https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm)
 filed with the SEC.
 
-The Ciena tab in the app is the long version: an interactive signal path, a route lab that shows
-what the wire chapter's sliders imply in wavelengths and line-side units, the hardware stack from
-WaveLogic DSPs to the 6500 and RLS, the software layer, the four deployment types, a QAM
-constellation you can switch, a glossary, and a source table.
+The optical page carries the long Ciena section inside the main view: company and segment facts, an
+interactive signal path, the hardware stack from WaveLogic DSPs to the 6500 and RLS, the software
+layer, the four deployment types, a QAM constellation you can switch, a glossary, and a source
+table. The vendor board above it links each competitor to its own product page.
 
 Money is stored as integer nano-USD, because GCP publishes eight decimal places and hourly rates
 are multiplied by hundreds of hours; floating point would drift by the monthly total.

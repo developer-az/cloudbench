@@ -1,0 +1,83 @@
+{
+  "retrievedAt": "2026-11-29",
+  "vendors": [
+    {
+      "id": "ciena",
+      "name": "Ciena",
+      "ownership": "Public · NYSE: CIEN",
+      "hq": "Hanover, Maryland, USA",
+      "platform": "WaveLogic 6 Extreme · 6500 · RLS",
+      "maxGbps": 1600,
+      "maxReachKm": 100,
+      "maxNote": "1.6T over a single span; 1.2T reaches 1,000 km and 800G 2,000 km in the cost model.",
+      "portfolio": "Optical transport, metro DCI, submarine, coherent routing, automation, services",
+      "record": "1.6T live wave with Arelion; 800G over 16,608 km with Meta",
+      "source": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "id": "nokia",
+      "name": "Nokia",
+      "ownership": "Public · NYSE: NOK",
+      "hq": "Espoo, Finland",
+      "platform": "PSE-6s · 1830 PSS",
+      "maxGbps": 1200,
+      "maxReachKm": 118,
+      "maxNote": "1.2T over 118 km; 800G over 2,019 km in a live trial.",
+      "portfolio": "Optical, IP routing, fixed and mobile access, submarine, network software",
+      "record": "800G over 2,019 km; 1.2T over 118 km",
+      "source": "https://www.nokia.com/optical-networks/pse-6s"
+    },
+    {
+      "id": "infinera",
+      "name": "Infinera",
+      "ownership": "Part of Nokia since 2025",
+      "hq": "San Jose, California, USA",
+      "platform": "ICE7 · GX G42",
+      "maxGbps": 1200,
+      "maxReachKm": 100,
+      "maxNote": "1.2T metro; 800G to 3,000 km.",
+      "portfolio": "Optical transport, DCI, submarine, automation",
+      "record": "800G to 3,000 km; 1.2T metro",
+      "source": "https://www.nokia.com/optical-networks/ice7"
+    },
+    {
+      "id": "huawei",
+      "name": "Huawei",
+      "ownership": "Private (employee-owned)",
+      "hq": "Shenzhen, China",
+      "platform": "OptiX OSN 9800 K series",
+      "maxGbps": 1200,
+      "maxReachKm": null,
+      "maxNote": "400G–1.2T programmable, 2T roadmap; reach at 1.2T is not published.",
+      "portfolio": "Optical, IP, access, cloud, management software",
+      "record": "400G on 200+ networks in 100+ countries; 96T per fibre with Super C+L",
+      "source": "https://e.huawei.com/en/products/optical-transmission/osn-9800"
+    },
+    {
+      "id": "zte",
+      "name": "ZTE",
+      "ownership": "Public · 0763.HK / 000063.SZ",
+      "hq": "Shenzhen, China",
+      "platform": "ZXONE 9700",
+      "maxGbps": 1600,
+      "maxReachKm": null,
+      "maxNote": "Platform lists 1.6T; 1.2T demonstrated live; reach at 1.2T is not published.",
+      "portfolio": "Optical, IP, access, devices, management software",
+      "record": "1.2T single-wavelength live test with Turkcell (2024); 64T cross-connect",
+      "source": "https://www.zte.com.cn/global/product_index/optical-network-en/item01-en/zxine-9700-en/zxine-9700-en.html"
+    },
+    {
+      "id": "cisco",
+      "name": "Cisco",
+      "ownership": "Public · NASDAQ: CSCO",
+      "hq": "San Jose, California, USA",
+      "platform": "NCS 1014 · Acacia CIM 8",
+      "maxGbps": 1200,
+      "maxReachKm": 120,
+      "maxNote": "1.2T over 120 km DCI; 400G subsea beyond 18,000 km.",
+      "portfolio": "Optical (Acacia), routing and switching, security, network software",
+      "record": "1T over 1,100 km with Windstream; 400G over 18,400 km subsea trial",
+      "source": "https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-1000-series/ncs-1014c-band-transponder-line-card-ds.html"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import interconnectRaw from './data/interconnect.json';
 import latencyRaw from './data/latency.json';
 import opticalRaw from './data/optical.json';
 import scenariosRaw from './data/scenarios.json';
+import vendorsRaw from './data/vendors.json';
 import { compareWorkload } from './lib/estimate';
 import {
   compareOnramps,
@@ -16,8 +17,8 @@ import {
 } from './lib/interconnect';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
-import { CienaPage } from './pages/CienaPage';
 import { IndexPage } from './pages/IndexPage';
+import { OpticalPage } from './pages/OpticalPage';
 import { MethodPage } from './pages/MethodPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import type {
@@ -30,6 +31,7 @@ import type {
   OpticalVendor,
   Provider,
   Scenario,
+  VendorSnapshot,
 } from './types';
 
 const snapshot = raw as ComputeSnapshot;
@@ -37,6 +39,7 @@ const bill = billRaw as BillExtras;
 const ciena = cienaRaw as CienaSnapshot;
 const interconnect = interconnectRaw as InterconnectSnapshot;
 const vendors = opticalRaw as OpticalVendor[];
+const vendorSnapshot = vendorsRaw as VendorSnapshot;
 const scenarios = scenariosRaw as Scenario[];
 const indexSnapshot = indexRaw as IndexSnapshot;
 const latencySnapshot = latencyRaw as LatencySnapshot;
@@ -58,9 +61,19 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
   timeZone: 'UTC',
 });
 
+const readOnOptical = new Date(`${vendorSnapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
+  'en-GB',
+  {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  },
+);
+
 export function App() {
-  const [view, setView] = useState<'compare' | 'scenarios' | 'ciena' | 'index' | 'method'>(
-    'compare',
+  const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method'>(
+    'optical',
   );
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
@@ -142,13 +155,6 @@ export function App() {
   const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
-  const jumpToWire = () => {
-    setView('compare');
-    window.setTimeout(() => {
-      document.getElementById('wire')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 0);
-  };
-
   const jumpToOnramp = () => {
     setView('compare');
     window.setTimeout(() => {
@@ -180,10 +186,17 @@ export function App() {
           <nav className="view-nav" aria-label="Views">
             <button
               type="button"
+              aria-current={view === 'optical' ? 'page' : undefined}
+              onClick={() => setView('optical')}
+            >
+              Optical
+            </button>
+            <button
+              type="button"
               aria-current={view === 'compare' ? 'page' : undefined}
               onClick={() => setView('compare')}
             >
-              Compare
+              Cloud
             </button>
             <button
               type="button"
@@ -192,18 +205,8 @@ export function App() {
             >
               Scenarios
             </button>
-            <button type="button" onClick={jumpToWire}>
-              Wire
-            </button>
             <button type="button" onClick={jumpToOnramp}>
               On-ramp
-            </button>
-            <button
-              type="button"
-              aria-current={view === 'ciena' ? 'page' : undefined}
-              onClick={() => setView('ciena')}
-            >
-              Ciena
             </button>
             <button
               type="button"
@@ -213,15 +216,27 @@ export function App() {
               Index
             </button>
           </nav>
-          <span className="scope-label">Cloud · {snapshot.regionLabel}</span>
+          <span className="scope-label">
+            {view === 'optical' ? 'Optical · 6 vendors' : `Cloud · ${snapshot.regionLabel}`}
+          </span>
           <span className="stamp">
-            Snapshot <time dateTime={snapshot.retrievedAt}>{readOn}</time>
+            Snapshot{' '}
+            <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
+              {view === 'optical' ? readOnOptical : readOn}
+            </time>
           </span>
         </div>
       </header>
 
       <main className="page">
-        {view === 'index' ? (
+        {view === 'optical' ? (
+          <OpticalPage
+            ciena={ciena}
+            vendors={vendors}
+            profiles={vendorSnapshot.vendors}
+            onOpenCloud={() => setView('compare')}
+          />
+        ) : view === 'index' ? (
           <IndexPage index={indexSnapshot} latency={latencySnapshot} />
         ) : view === 'scenarios' ? (
           <ScenariosPage
@@ -231,8 +246,6 @@ export function App() {
             vendors={vendors}
             onApply={applyScenario}
           />
-        ) : view === 'ciena' ? (
-          <CienaPage ciena={ciena} vendors={vendors} onOpenWire={jumpToWire} />
         ) : view === 'method' ? (
           <MethodPage
             compute={snapshot}
@@ -250,7 +263,7 @@ export function App() {
             One workload on three clouds: the same vCPU, memory, hours, storage, egress and
             functions. Each provider is quoted on the smallest instance that fits, so this compares
             the work, not the marketing name. The wire — Ciena, Nokia and Infinera — is priced in
-            the chapter below.
+            the chapter below, and compared vendor-by-vendor on the Optical page.
           </p>
         </header>
 

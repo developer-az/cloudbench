@@ -38,6 +38,7 @@ const ASSUMPTIONS = [
   ['Circuit utilisation', '80% of line rate at peak, 730 hours a month. A 10 Gbps circuit carries 2,628 TB before a second circuit is added.'],
   ['Gigabytes and gibibytes', 'The page works in decimal GB. GCP publishes in GiB, so volume is converted (1 GiB = 1.0737 GB) before its rate is applied; the same conversion applies to its internet egress tiers.'],
   ['On-ramp break-even', 'The volume where internet egress equals circuit plus transfer, solved numerically because adding a second circuit steps the fee up. A provider that does not sell the chosen circuit size is shown, not guessed at.'],
+  ['Optical vendor comparison', 'Six vendors are compared on published platform claims. Only Ciena, Nokia and Infinera publish a reach at each rate, so only those three enter the cost model; Huawei, ZTE and Cisco are compared on portfolio and record, not priced.'],
   ['Transponder cost', '$18,000 per 800G-class line-side unit, amortized over the chosen term. A model input, not a vendor quote.'],
   ['Fibre cost', '$2.50 per route-kilometre per month. A model input; dark fibre and right-of-way vary by route.'],
   ['Regeneration', 'Reach is the published distance at each wavelength rate. Spans = distance ÷ reach; transponders = wavelengths × spans × protection.'],
@@ -153,9 +154,10 @@ export function MethodPage({
       </p>
 
       <p className="method-note">
-        The Ciena chapter is an explainer, not another price input. Its company and product claims
-        are sourced on that page; the wire model still treats line-side cost as an input, not a
-        quote.
+        The Optical view is the main comparison: six vendors on published claims, a route priced on
+        the three with a full rate/reach ladder, and the Ciena hardware section underneath. The Ciena
+        section is an explainer, not another price input; its company and product claims are sourced
+        on that page, and the wire model still treats line-side cost as an input, not a quote.
       </p>
     </>
   );

@@ -203,6 +203,31 @@ export interface LatencySnapshot {
   endpoints: LatencyEndpoint[];
 }
 
+/** One vendor's platform and business, for the market comparison. */
+export interface OpticalVendorProfile {
+  id: string;
+  name: string;
+  ownership: string;
+  hq: string;
+  platform: string;
+  /** Highest single-wavelength rate the vendor publishes. */
+  maxGbps: number;
+  /** Published reach at that rate, or null when the vendor does not publish it. */
+  maxReachKm: number | null;
+  /** The context behind the top rate and reach. */
+  maxNote: string;
+  /** What the company sells beyond this platform. */
+  portfolio: string;
+  /** A sourced deployment or trial record. */
+  record: string;
+  source: string;
+}
+
+export interface VendorSnapshot {
+  retrievedAt: string;
+  vendors: OpticalVendorProfile[];
+}
+
 export interface CienaFact {
   value: string;
   label: string;

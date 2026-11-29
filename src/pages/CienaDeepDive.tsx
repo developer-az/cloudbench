@@ -1,26 +1,29 @@
-import { useMemo, useState } from 'react';
-import {
-  compareWire,
-  DEFAULT_FIBER_PER_KM_CENTS,
-  DEFAULT_TRANSPONDER_COST_CENTS,
-} from '../lib/wire';
-import { formatCents } from '../lib/money';
-import type { CienaSnapshot, OpticalVendor } from '../types';
-
-const CAPACITIES = [400, 800, 1600, 3200, 6400];
+import { useState } from 'react';
+import type { CienaSnapshot } from '../types';
 
 const QAM = {
-  qpsk: { label: 'QPSK', bits: 2, points: 4, note: 'Four points, far apart. The most robust mode, so the longest reach at a given baud.' },
-  '16': { label: '16QAM', bits: 4, points: 16, note: 'Sixteen points. Twice the bits per symbol of QPSK, with less margin against noise.' },
-  '64': { label: '64QAM', bits: 6, points: 64, note: 'Sixty-four points, close together. The most capacity per symbol and the shortest reach.' },
+  qpsk: {
+    label: 'QPSK',
+    bits: 2,
+    points: 4,
+    note: 'Four points, far apart. The most robust mode, so the longest reach at a given baud.',
+  },
+  '16': {
+    label: '16QAM',
+    bits: 4,
+    points: 16,
+    note: 'Sixteen points. Twice the bits per symbol of QPSK, with less margin against noise.',
+  },
+  '64': {
+    label: '64QAM',
+    bits: 6,
+    points: 64,
+    note: 'Sixty-four points, close together. The most capacity per symbol and the shortest reach.',
+  },
 } as const;
 
 type QamKey = keyof typeof QAM;
 const QAM_ORDER: QamKey[] = ['qpsk', '16', '64'];
-
-function rateLabel(gbps: number): string {
-  return gbps >= 1000 ? `${(gbps / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${gbps}G`;
-}
 
 const date = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -30,42 +33,17 @@ const date = (iso: string) =>
     timeZone: 'UTC',
   });
 
-export function CienaPage({
-  ciena,
-  vendors,
-  onOpenWire,
-}: {
-  ciena: CienaSnapshot;
-  vendors: OpticalVendor[];
-  onOpenWire: () => void;
-}) {
+/**
+ * The Ciena explainer, kept out of the comparison so the optical page can lead with the market
+ * board and drop this in underneath. Everything here is Ciena's own published material or a
+ * standard; the route cost lives in OpticalPage.
+ */
+export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
   const [stageId, setStageId] = useState(ciena.stages[1]?.id ?? ciena.stages[0]!.id);
-  const [distance, setDistance] = useState(500);
-  const [capacity, setCapacity] = useState(3200);
-  const [protectedLine, setProtectedLine] = useState(false);
   const [qam, setQam] = useState<QamKey>('16');
-
-  const cienaVendor = vendors.find((vendor) => vendor.id === 'ciena');
-
-  const offer = useMemo(() => {
-    if (!cienaVendor) return null;
-    return (
-      compareWire([cienaVendor], {
-        distanceKm: Math.max(1, distance),
-        capacityGbps: Math.max(1, capacity),
-        protected: protectedLine,
-        years: 3,
-        transponderCostCents: DEFAULT_TRANSPONDER_COST_CENTS,
-        fiberPerKmMonthCents: DEFAULT_FIBER_PER_KM_CENTS,
-      })[0] ?? null
-    );
-  }, [cienaVendor, distance, capacity, protectedLine]);
 
   const stage = ciena.stages.find((item) => item.id === stageId) ?? ciena.stages[0]!;
   const stageIndex = ciena.stages.findIndex((item) => item.id === stage.id);
-  const wavelengthCount = offer?.wavelengths ?? 0;
-  const usedChannels = Math.min(wavelengthCount, 96);
-  const bothEnds = (offer?.transponders ?? 0) * 2;
   const qamInfo = QAM[qam];
   const side = 2 ** (qamInfo.bits / 2);
   const dotRadius = side >= 8 ? 1.9 : side >= 4 ? 3.1 : 4.6;
@@ -76,44 +54,36 @@ export function CienaPage({
 
   return (
     <>
-      <header className="masthead">
-        <p className="eyebrow">The optical layer</p>
-        <h1>What Ciena actually does.</h1>
-        <p className="lede">
-          Ciena does not rent you servers. It builds the machines that turn data into light, the
-          line system that carries the light, and the software that runs it — then sells them to
-          telcos, cloud providers and enterprises. Most of its revenue is optical networking. This
-          chapter follows one signal through that hardware, in plain English.
-        </p>
-      </header>
-
-      <nav className="ciena-nav" aria-label="On this page">
-        <a href="#signal">Signal path</a>
-        <a href="#route">Your route</a>
-        <a href="#hardware">Hardware</a>
-        <a href="#deployments">Networks</a>
-        <a href="#software">Software</a>
-        <a href="#qam">Modulation</a>
-        <a href="#glossary">Glossary</a>
-        <a href="#ciena-sources">Sources</a>
-      </nav>
-
-      <div className="fact-strip">
-        {ciena.facts.map((fact) => (
-          <div key={fact.label} className="fact">
-            <span className="fact-value">{fact.value}</span>
-            <span className="fact-label">{fact.label}</span>
-            <p className="fact-note">{fact.note}</p>
-            <a className="fact-source" href={fact.source} target="_blank" rel="noreferrer">
-              Source ↗
-            </a>
+      <section className="ciena-section" id="ciena" aria-labelledby="ciena-title">
+        <div className="ciena-head">
+          <div>
+            <p className="eyebrow">Inside Ciena</p>
+            <h2 id="ciena-title">The company this model started with.</h2>
           </div>
-        ))}
-      </div>
-      <p className="fact-foot">
-        Company figures are fiscal 2025, ended 1 November 2025 — the last full year reported.
-        Product figures are Ciena's published claims, not measurements.
-      </p>
+          <p className="ciena-intro">
+            Ciena does not rent you servers. It builds the machines that turn data into light, the
+            line system that carries the light, and the software that runs it. Most of its revenue
+            is optical networking.
+          </p>
+        </div>
+
+        <div className="fact-strip">
+          {ciena.facts.map((fact) => (
+            <div key={fact.label} className="fact">
+              <span className="fact-value">{fact.value}</span>
+              <span className="fact-label">{fact.label}</span>
+              <p className="fact-note">{fact.note}</p>
+              <a className="fact-source" href={fact.source} target="_blank" rel="noreferrer">
+                Source ↗
+              </a>
+            </div>
+          ))}
+        </div>
+        <p className="fact-foot">
+          Company figures are fiscal 2025, ended 1 November 2025 — the last full year reported.
+          Product figures are Ciena's published claims, not measurements.
+        </p>
+      </section>
 
       <section className="ciena-section" id="signal" aria-labelledby="signal-title">
         <div className="ciena-head">
@@ -163,187 +133,6 @@ export function CienaPage({
             <SignalGlyph stage={stage.id} />
           </div>
         </div>
-      </section>
-
-      <section className="ciena-section" id="route" aria-labelledby="route-title">
-        <div className="ciena-head">
-          <div>
-            <p className="eyebrow">Your sliders, in hardware</p>
-            <h2 id="route-title">Build a route, see what it implies.</h2>
-          </div>
-          <p className="ciena-intro">
-            The same model as the wire chapter, but read through Ciena's parts. Move the distance
-            and capacity and watch the wavelength count, the regenerators and the line-side units
-            change.
-          </p>
-        </div>
-
-        <div className="ciena-lab">
-          <div className="lab-controls">
-            <label className="lab-field">
-              <span>Distance, km</span>
-              <input
-                type="number"
-                min={1}
-                max={12000}
-                step={50}
-                value={distance}
-                onChange={(event) => setDistance(Math.max(1, Number(event.target.value) || 1))}
-              />
-              <input
-                type="range"
-                min={100}
-                max={6000}
-                step={50}
-                value={Math.min(6000, Math.max(100, distance))}
-                aria-label="Route distance"
-                onChange={(event) => setDistance(Number(event.target.value))}
-              />
-              <small>How far the fibre runs between the two sites.</small>
-            </label>
-
-            <label className="lab-field">
-              <span>Capacity, Gbps</span>
-              <select value={capacity} onChange={(event) => setCapacity(Number(event.target.value))}>
-                {CAPACITIES.map((gbps) => (
-                  <option key={gbps} value={gbps}>
-                    {rateLabel(gbps)}
-                  </option>
-                ))}
-              </select>
-              <small>Total bandwidth you want between the sites.</small>
-            </label>
-
-            <label className="lab-check">
-              <input
-                type="checkbox"
-                checked={protectedLine}
-                onChange={(event) => setProtectedLine(event.target.checked)}
-              />
-              <span>
-                1+1 protection
-                <small>Two copies on separate paths; roughly doubles the line side.</small>
-              </span>
-            </label>
-          </div>
-
-          <div className="lab-output" aria-live="polite">
-            {offer ? (
-              <>
-                <p className="lab-headline">
-                  {rateLabel(offer.rate.gbps)} per wavelength
-                  <span>
-                    {wavelengthCount} wave{wavelengthCount === 1 ? '' : 's'} on the fibre
-                    {offer.regenerators > 0 ? `, ${offer.regenerators} regenerator${offer.regenerators === 1 ? '' : 's'}` : ', no regeneration'}
-                  </span>
-                </p>
-
-                <dl className="lab-stats">
-                  <div>
-                    <dt>Wavelengths</dt>
-                    <dd>{wavelengthCount}</dd>
-                  </div>
-                  <div>
-                    <dt>Regenerators / wave</dt>
-                    <dd>{offer.regenerators}</dd>
-                  </div>
-                  <div>
-                    <dt>Line-side units</dt>
-                    <dd>{offer.transponders}</dd>
-                  </div>
-                  <div>
-                    <dt>Both ends</dt>
-                    <dd>{bothEnds}</dd>
-                  </div>
-                  <div>
-                    <dt>Model cost</dt>
-                    <dd>{formatCents(offer.monthlyCents)}</dd>
-                  </div>
-                </dl>
-
-                <div className="wg-wrap">
-                  <div
-                    className="wg"
-                    role="img"
-                    aria-label={`${usedChannels} of 96 C-band channels used`}
-                  >
-                    {Array.from({ length: 96 }, (_, index) => (
-                      <span
-                        key={index}
-                        className={index < usedChannels ? 'wg-on' : undefined}
-                      />
-                    ))}
-                  </div>
-                  <p className="wg-note">
-                    {usedChannels} of a modelled 96 C-band channels at 50 GHz. The L-band adds
-                    about as many again on the same fibre.
-                  </p>
-                </div>
-
-                <p className="lab-plain">
-                  At {distance.toLocaleString('en-US')} km and {rateLabel(capacity)} of capacity,
-                  Ciena's {rateLabel(offer.rate.gbps)} rate is the cheapest fit: {wavelengthCount}{' '}
-                  wavelength{wavelengthCount === 1 ? '' : 's'}
-                  {offer.regenerators > 0
-                    ? `, with ${offer.regenerators} regenerator${offer.regenerators === 1 ? '' : 's'} per wavelength.`
-                    : ', with no regeneration.'}{' '}
-                  The model counts {offer.transponders} line-side unit
-                  {offer.transponders === 1 ? '' : 's'} along the route; a live two-end service
-                  needs {bothEnds}, plus mux/ROADM ports, amplifiers and software that are not in
-                  this number.
-                </p>
-              </>
-            ) : (
-              <p className="lab-plain">No Ciena rate reaches this route.</p>
-            )}
-          </div>
-        </div>
-
-        <div className="lab-stack" aria-label="Hardware implied by the route">
-          <div className="stack-node">
-            <span>Client</span>
-            <strong>Router</strong>
-            <small>8192 / 5164</small>
-          </div>
-          <span className="stack-arrow" aria-hidden="true">
-            →
-          </span>
-          <div className="stack-node is-active">
-            <span>Line side</span>
-            <strong>{wavelengthCount} × {offer ? rateLabel(offer.rate.gbps) : '—'}</strong>
-            <small>WaveLogic 6</small>
-          </div>
-          <span className="stack-arrow" aria-hidden="true">
-            →
-          </span>
-          <div className="stack-node">
-            <span>Photonic</span>
-            <strong>Mux / ROADM</strong>
-            <small>6500 or RLS</small>
-          </div>
-          <span className="stack-arrow" aria-hidden="true">
-            →
-          </span>
-          <div className="stack-node is-fibre">
-            <span>{distance.toLocaleString('en-US')} km</span>
-            <strong>Fibre</strong>
-            <small>{wavelengthCount} wavelengths</small>
-          </div>
-          <span className="stack-arrow" aria-hidden="true">
-            →
-          </span>
-          <div className="stack-node">
-            <span>Far end</span>
-            <strong>ROADM + DSP</strong>
-            <small>same parts</small>
-          </div>
-        </div>
-
-        <p className="lab-caveat">
-          This is a cost model, not a network design. It counts one line-side unit per wavelength
-          per span; it does not size amplifiers, ROADM degrees, shelf slots, client ports, or the
-          second end. A real quote starts with a fibre route survey and a planner.
-        </p>
       </section>
 
       <section className="ciena-section" id="hardware" aria-labelledby="hardware-title">
@@ -575,16 +364,6 @@ export function CienaPage({
           </table>
         </div>
       </section>
-
-      <div className="ciena-cta">
-        <p>
-          <strong>The model on this page is the wire chapter's model.</strong> Move the same
-          distance and capacity there, and it prices Ciena against Nokia and Infinera.
-        </p>
-        <button type="button" onClick={onOpenWire}>
-          Open the wire calculator →
-        </button>
-      </div>
     </>
   );
 }
