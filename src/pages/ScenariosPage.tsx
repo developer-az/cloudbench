@@ -10,7 +10,9 @@ import type { BillExtras, ComputeSnapshot, OpticalVendor, Scenario } from '../ty
 const GLOSSARY = [
   ['vCPU', 'A virtual core, billed by the hour. Two vCPU on one provider is the same amount of work as two on another, which is why the comparison matches on it.'],
   ['Egress', 'Data leaving the provider for the public internet. Ingress is usually free; egress is where the bill hides.'],
-  ['Free allowance', 'The monthly egress each provider gives away before per-GB billing: 100 GB at AWS and Azure, 200 GB at GCP.'],
+  ['Free allowance', 'The monthly egress each provider gives away before per-GB billing: 100 GB at AWS and Azure, 1 GiB at GCP, then each provider steps down through its own tier table.'],
+  ['On-ramp', 'A dedicated circuit into a cloud — Direct Connect, ExpressRoute or Interconnect — instead of sending the same bytes over the public internet.'],
+  ['Break-even', 'The monthly volume where a circuit\'s fixed fee plus its cheaper per-gigabyte rate falls below internet egress for the same bytes.'],
   ['Block storage tier', 'Azure bills disks in fixed sizes — a 100 GB volume costs the 128 GB price. AWS and GCP bill the provisioned size.'],
   ['Wavelength', 'One colour of light on a fibre pair, carrying a fixed line rate. Capacity ÷ rate gives the number of wavelengths.'],
   ['Regenerator', 'Equipment that reshapes a signal before it fades. Reach ÷ distance decides how many a route needs.'],
