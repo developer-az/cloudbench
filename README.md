@@ -7,6 +7,8 @@ at one provider, a `Standard_D2s_v5` at another, and an `e2-standard-2` at a thi
 easy to find and hard to compare. Cloudbench prices the *shape* on every provider, quotes the
 smallest instance that fits, and shows the delta in money per month.
 
+![Cloudbench comparing 2 vCPU / 8 GB across AWS, Azure and GCP](docs/cloudbench.png)
+
 ## What v1 does
 
 - Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU) and the hours it runs.
