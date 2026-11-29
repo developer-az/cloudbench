@@ -2,10 +2,17 @@ import { useMemo, useState } from 'react';
 import billRaw from './data/bill.json';
 import raw from './data/compute.json';
 import indexRaw from './data/index.json';
+import interconnectRaw from './data/interconnect.json';
 import latencyRaw from './data/latency.json';
 import opticalRaw from './data/optical.json';
 import scenariosRaw from './data/scenarios.json';
 import { compareWorkload } from './lib/estimate';
+import {
+  compareOnramps,
+  formatTb,
+  sliderFromTb,
+  tbFromSlider,
+} from './lib/interconnect';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
 import { IndexPage } from './pages/IndexPage';
@@ -15,6 +22,7 @@ import type {
   BillExtras,
   ComputeSnapshot,
   IndexSnapshot,
+  InterconnectSnapshot,
   LatencySnapshot,
   OpticalVendor,
   Provider,
@@ -23,6 +31,7 @@ import type {
 
 const snapshot = raw as ComputeSnapshot;
 const bill = billRaw as BillExtras;
+const interconnect = interconnectRaw as InterconnectSnapshot;
 const vendors = opticalRaw as OpticalVendor[];
 const scenarios = scenariosRaw as Scenario[];
 const indexSnapshot = indexRaw as IndexSnapshot;
@@ -62,6 +71,8 @@ export function App() {
   const [term, setTerm] = useState(3);
   const [transponderCost, setTransponderCost] = useState(18_000);
   const [fiberCost, setFiberCost] = useState(2.5);
+  const [volumeTb, setVolumeTb] = useState(100);
+  const [rampGbps, setRampGbps] = useState(10);
 
   const offers = useMemo(() => {
     const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
@@ -105,6 +116,16 @@ export function App() {
     [distance, capacity, protectedLine, term, transponderCost, fiberCost],
   );
 
+  const onramps = useMemo(
+    () => compareOnramps(bill.egress, interconnect, volumeTb, rampGbps),
+    [volumeTb, rampGbps],
+  );
+  const bestRamp = onramps.find((offer) => offer.plan) ?? null;
+  const rampMax = Math.max(
+    ...onramps.map((offer) => Math.max(offer.totalNanoUsd, offer.internetNanoUsd)),
+    1,
+  );
+
   const cheapest = offers[0];
   const dearest = offers[offers.length - 1];
   const spread = cheapest && dearest ? dearest.monthlyNanoUsd - cheapest.monthlyNanoUsd : 0;
@@ -119,6 +140,13 @@ export function App() {
     setView('compare');
     window.setTimeout(() => {
       document.getElementById('wire')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
+  };
+
+  const jumpToOnramp = () => {
+    setView('compare');
+    window.setTimeout(() => {
+      document.getElementById('onramp')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 0);
   };
 
@@ -161,6 +189,9 @@ export function App() {
             <button type="button" onClick={jumpToWire}>
               Wire
             </button>
+            <button type="button" onClick={jumpToOnramp}>
+              On-ramp
+            </button>
             <button
               type="button"
               aria-current={view === 'index' ? 'page' : undefined}
@@ -193,6 +224,7 @@ export function App() {
             index={indexSnapshot}
             latency={latencySnapshot}
             vendors={vendors}
+            interconnect={interconnect}
           />
         ) : (
           <>
@@ -739,6 +771,255 @@ export function App() {
               The model picks the rate that needs the fewest transponders, not the fastest one
               available: at 2,500 km an 800G wavelength with one regenerator can beat 400G without
               one.
+            </p>
+          </details>
+        </section>
+
+        <section className="onramp" id="onramp" aria-labelledby="onramp-title">
+          <div className="wire-head">
+            <div className="wire-copy">
+              <p className="eyebrow">The on-ramp</p>
+              <h2 id="onramp-title">How the bytes get into the cloud.</h2>
+              <p className="wire-lede">
+                The wire ends at a point of presence, not inside a cloud. From there traffic either
+                takes the public internet — metered per gigabyte, with rates that step down as
+                volume grows — or a dedicated circuit: a fixed port fee, a much lower per-gigabyte
+                rate, and a hard capacity ceiling. This prices both ways in at the same volume.
+              </p>
+            </div>
+
+            <div className="wire-inputs">
+              <label>
+                <span>Egress, TB/month</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={40_000}
+                  step={10}
+                  value={volumeTb}
+                  onChange={(e) => setVolumeTb(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </label>
+              <div className="ramp-cap">
+                <span className="ramp-cap-label">Circuit</span>
+                <div className="ramp-cap-buttons" role="group" aria-label="Circuit size">
+                  {[1, 10, 100].map((gbps) => (
+                    <button
+                      key={gbps}
+                      type="button"
+                      aria-pressed={gbps === rampGbps}
+                      onClick={() => setRampGbps(gbps)}
+                    >
+                      {gbps}G
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="wire-why">
+            A circuit only makes sense once the per-gigabyte saving covers its fixed fee. That
+            crossing is not the same on three clouds: it depends on the port price, on how steeply
+            that provider's internet egress steps down, and on whether it will even sell you the
+            circuit size you want.
+          </p>
+
+          <div className="scrub">
+            <div className="scrub-head">
+              <div>
+                <p className="scrub-label">Monthly volume</p>
+                <p className="scrub-value">{formatTb(volumeTb)}</p>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={0.5}
+                value={sliderFromTb(volumeTb)}
+                aria-label="Monthly egress volume"
+                onChange={(e) => setVolumeTb(tbFromSlider(Number(e.target.value)))}
+              />
+            </div>
+            <div className="ramp-scale" aria-hidden="true">
+              <span>10 TB</span>
+              <span>100 TB</span>
+              <span>1,000 TB</span>
+              <span>4,000 TB</span>
+            </div>
+            <p className="scrub-note">
+              Log scale. 10 Gbps is the smallest circuit all three sell; at 80% of line rate it
+              carries 2,628 TB a month, and past that the model adds a second circuit.
+            </p>
+          </div>
+
+          <ul className="ramp-cards">
+            {onramps.map((offer) => {
+              const isBest = offer === bestRamp;
+              const saves = offer.savedNanoUsd > 0;
+              const savedShare =
+                offer.internetNanoUsd > 0 ? offer.savedNanoUsd / offer.internetNanoUsd : 0;
+
+              return (
+                <li
+                  key={offer.price.provider}
+                  className={`ramp-card${isBest ? ' is-cheapest' : ''}${
+                    offer.plan ? '' : ' is-unavailable'
+                  }`}
+                >
+                  <div className="offer-head">
+                    <span className={`provider provider-${MARKS[offer.price.provider]}`}>
+                      {offer.price.provider}
+                    </span>
+                    {isBest && <span className="tag">Cheapest</span>}
+                  </div>
+                  <p className="instance">{offer.price.product}</p>
+
+                  {offer.plan ? (
+                    <>
+                      <p className="price">
+                        {formatMonthly(offer.totalNanoUsd)}
+                        <span>/mo</span>
+                      </p>
+                      <p className="rate mono">
+                        {formatMonthly(offer.fixedNanoUsd)} circuit +{' '}
+                        {formatMonthly(offer.transferNanoUsd)} transfer
+                      </p>
+
+                      <div className="ramp-bars">
+                        <div className="ramp-bar">
+                          <span className="ramp-label">Internet</span>
+                          <span className="ramp-track">
+                            <i
+                              style={{
+                                width: `${(offer.internetNanoUsd / rampMax) * 100}%`,
+                              }}
+                            />
+                          </span>
+                          <b>{formatMonthly(offer.internetNanoUsd)}</b>
+                        </div>
+                        <div className="ramp-bar is-circuit">
+                          <span className="ramp-label">Circuit</span>
+                          <span className="ramp-track">
+                            <i
+                              style={{
+                                width: `${(offer.totalNanoUsd / rampMax) * 100}%`,
+                              }}
+                            />
+                          </span>
+                          <b>{formatMonthly(offer.totalNanoUsd)}</b>
+                        </div>
+                      </div>
+
+                      <p className={`ramp-delta${saves ? ' is-save' : ' is-premium'}`}>
+                        {saves ? (
+                          <>
+                            Saves {formatMonthly(offer.savedNanoUsd)} (
+                            {formatPercent(savedShare)}) vs internet
+                          </>
+                        ) : (
+                          <>Costs {formatMonthly(-offer.savedNanoUsd)} more than internet</>
+                        )}
+                      </p>
+
+                      <p className="ramp-meta">
+                        {offer.circuits} × {offer.plan.gbps} Gbps ·{' '}
+                        {formatPercent(offer.utilization)} of line
+                        {offer.breakEvenTb != null && (
+                          <> · pays back at {formatTb(offer.breakEvenTb)}</>
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="ramp-unavailable">
+                      <strong>No {rampGbps} Gbps circuit.</strong> {offer.price.note}
+                    </p>
+                  )}
+
+                  <div className="offer-foot">
+                    <span className="mono">
+                      {offer.plan ? offer.plan.note : 'Not offered'}
+                    </span>
+                    <a href={offer.price.source} target="_blank" rel="noreferrer">
+                      List price ↗
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {bestRamp && (
+            <p className="ramp-verdict">
+              <strong>
+                {bestRamp.price.provider} is the cheapest way in at {formatTb(volumeTb)}.
+              </strong>{' '}
+              It costs {formatMonthly(bestRamp.totalNanoUsd)} a month on {bestRamp.circuits} ×{' '}
+              {bestRamp.plan!.gbps} Gbps
+              {bestRamp.savedNanoUsd > 0
+                ? `, ${formatMonthly(bestRamp.savedNanoUsd)} below ${bestRamp.price.provider}'s own internet egress`
+                : `, against ${formatMonthly(bestRamp.internetNanoUsd)} for internet egress`}
+              . Break-even at this circuit size:{' '}
+              {onramps
+                .filter((offer) => offer.plan)
+                .map(
+                  (offer) =>
+                    `${offer.price.provider} ${
+                      offer.breakEvenTb == null ? '—' : formatTb(offer.breakEvenTb)
+                    }`,
+                )
+                .join(' · ')}
+              .
+            </p>
+          )}
+
+          <div className="compare-map">
+            <div>
+              <h3>What the circuit includes</h3>
+              <p>
+                The port or circuit, the gateway or VLAN attachment it needs, and data transfer out
+                over the circuit at each provider's rate. Every figure is a list price for the
+                region above; the circuit sizes are the ones each provider publishes.
+              </p>
+            </div>
+            <div>
+              <h3>What it leaves out</h3>
+              <p>
+                Cross-connects, carrier and partner fees, your own router ports, and the build to
+                the point of presence — that is the wire. Internet egress uses each provider's own
+                tier table, not a flat rate.
+              </p>
+            </div>
+          </div>
+
+          <details className="model">
+            <summary>How the on-ramp is calculated</summary>
+            <ol>
+              <li>
+                <strong>Circuits</strong> — monthly volume ÷ usable capacity of one circuit, rounded
+                up. Usable capacity is line rate × 80% × 730 hours, so a 10 Gbps circuit carries
+                2,628 TB.
+              </li>
+              <li>
+                <strong>Fixed</strong> — the chosen circuit size × the number of circuits, including
+                the gateway or attachment that size requires.
+              </li>
+              <li>
+                <strong>Transfer</strong> — every gigabyte sent over the circuit, at that provider's
+                rate. GCP bills in gibibytes, so the volume is converted before its rate is applied.
+              </li>
+              <li>
+                <strong>Internet</strong> — the same volume through the public internet, after the
+                free allowance, walking each provider's tier table.
+              </li>
+              <li>
+                <strong>Break-even</strong> — the volume where the two are equal, solved numerically
+                because a second circuit steps the fixed fee up.
+              </li>
+            </ol>
+            <p>
+              The wire and the on-ramp are two ways to reach the cloud, not two line items: the
+              total below uses the wire, so the circuit is priced here and not added to it.
             </p>
           </details>
         </section>

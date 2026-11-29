@@ -2,7 +2,7 @@
 
 **Live:** https://developer-az.github.io/cloudbench/
 
-Compare what the same workload costs on AWS, Azure and GCP — and, next, what it costs to connect it.
+Compare what the same workload costs on AWS, Azure and GCP — and what it costs to connect it.
 
 Cloud pricing pages sell instances, not workloads. The same 2 vCPU / 8 GB box is an `m7i.large`
 at one provider, a `Standard_D2s_v5` at another, and an `e2-standard-2` at a third; the numbers are
@@ -25,8 +25,14 @@ smallest instance that fits, and shows the delta in money per month.
   on Ciena, Nokia and Infinera: the fastest wavelength that reaches, the regenerators the reach
   forces, the transponders that follow, and the monthly cost. Scrub the distance to see the exact
   steps where a rate or a regenerator changes the price.
-- The total at the bottom is the cloud bill plus the wire. At 500 km and 3.2 Tbps the wire is 96.7%
+- The total at the bottom is the cloud bill plus the wire. At 500 km and 3.2 Tbps the wire is 91.4%
   of it, which is the point: cloud pricing pages stop where the interesting cost starts.
+- The on-ramp chapter prices the other way into a cloud: a dedicated circuit (Direct Connect,
+  ExpressRoute, Interconnect) against the same volume of internet egress. Pick 1, 10 or 100 Gbps
+  and the model charges the port, its gateway or attachment, and every gigabyte over it, then finds
+  the volume where the fixed fee pays for itself. It also states which provider will not sell the
+  circuit you asked for — GCP has no 1 Gbps dedicated interconnect, Azure no 100 Gbps standard
+  circuit.
 
 Managed Postgres and serverless are the next slices, not hidden assumptions.
 
@@ -50,11 +56,15 @@ shown in the header. The current snapshot is 2026-11-28, US East:
 
 Storage and egress in `src/data/bill.json`, same region, same date:
 
-| Provider | Storage | Free egress | Egress after |
+| Provider | Storage | Free egress | Internet egress after |
 |---|---|---|---|
-| AWS | gp3, $0.08/GB-month | 100 GB | $0.09/GB |
-| Azure | Standard SSD, $0.075/GB-month in 128 GB tiers | 100 GB | $0.087/GB |
-| GCP | pd-balanced, $0.10/GiB-month | 200 GB | $0.12/GB |
+| AWS | gp3, $0.08/GB-month | 100 GB | $0.09 → $0.05/GB across four tiers |
+| Azure | Standard SSD, $0.075/GB-month in 128 GB tiers | 100 GB | $0.08 → $0.04/GB across four tiers |
+| GCP | pd-balanced, $0.10/GiB-month | 1 GiB | $0.12 → $0.08/GiB across three tiers |
+
+The earlier build used a flat first-tier rate and a 200 GB GCP allowance. Both were wrong at
+volume: every provider steps the rate down, and GCP's internet egress table gives 1 GiB free.
+The full tier walk is now the only egress model.
 
 Serverless, same workload (5M calls, 200 ms, 512 MB):
 
@@ -71,6 +81,20 @@ Managed Postgres (2 vCPU / 8 GB, 100 GB storage):
 | AWS | RDS db.m7g.large, $0.168/hr | gp3, $0.115/GB-month |
 | Azure | Flexible Server Ddsv5, $0.089/vCore-hr (2 vCore) | $0.115/GB-month |
 | GCP | Cloud SQL 2 vCPU / 8 GiB, $0.1386/hr | SSD, $0.17/GiB-month |
+
+Cloud interconnect in `src/data/interconnect.json`, read 2026-11-29. Fixed costs include the
+gateway or VLAN attachment each circuit size needs:
+
+| Provider | Product | 1 Gbps | 10 Gbps | 100 Gbps | Over the circuit |
+|---|---|---|---|---|---|
+| AWS | Direct Connect | $219/mo | $1,642.50/mo | $16,425/mo | $0.02/GB |
+| Azure | ExpressRoute Standard | $574.70/mo | $4,765.10/mo | not offered | $0.03/GB |
+| GCP | Dedicated Interconnect | not offered | $1,772.44/mo | $17,724.40/mo | $0.02/GiB |
+
+A 10 Gbps circuit carries 2,628 TB a month at 80% of line rate before a second one is added.
+The 1 Gbps ports pay back at about 3 TB (AWS) and 12 TB (Azure); the 10 Gbps circuits at about
+25 TB (AWS), 26 TB (GCP) and 139 TB (Azure). Above those volumes the circuit is cheaper than
+the same bytes on the public internet.
 
 Optical capacity and reach in `src/data/optical.json` come from each vendor's own material:
 
@@ -143,7 +167,7 @@ The Method page inside the app lists every source, assumption and exclusion. The
 
 ## Roadmap
 
-1. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next
-   to public internet and the private optical build.
-2. A methodology page listing every source, assumption and exclusion.
-3. A live deployment.
+1. Probe VMs in each region, so the measured section covers all three clouds instead of only AWS
+   handshakes.
+2. More regions and committed-use discounts, which move the ranking more than list prices do.
+3. ExpressRoute Direct and GCP Partner Interconnect, priced separately from the standard circuits.

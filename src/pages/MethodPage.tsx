@@ -1,4 +1,10 @@
-import type { ComputeSnapshot, IndexSnapshot, LatencySnapshot, OpticalVendor } from '../types';
+import type {
+  ComputeSnapshot,
+  IndexSnapshot,
+  InterconnectSnapshot,
+  LatencySnapshot,
+  OpticalVendor,
+} from '../types';
 
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', {
@@ -13,7 +19,8 @@ const SOURCES = [
   ['Azure compute', 'Retail Prices API and the VM pricing calculator data, East US', 'https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/'],
   ['GCP compute', 'General-purpose machine type pricing, us-central1', 'https://cloud.google.com/products/compute/pricing/general-purpose'],
   ['Storage', 'gp3, Azure Standard SSD tiers, pd-balanced', 'https://aws.amazon.com/ebs/pricing/'],
-  ['Egress', 'First paid internet egress tier in each region', 'https://cloud.google.com/vpc/network-pricing'],
+  ['Internet egress', 'Full tier table per provider, after the free allowance', 'https://cloud.google.com/vpc/network-pricing'],
+  ['Cloud interconnect', 'Direct Connect, ExpressRoute Standard, Dedicated Interconnect — 1, 10 and 100 Gbps', 'https://cloud.google.com/network-connectivity/docs/interconnect/pricing'],
   ['Functions', 'Lambda, Functions Consumption, Cloud Run functions', 'https://cloud.google.com/functions/pricing'],
   ['Managed Postgres', 'RDS, Flexible Server Ddsv5, Cloud SQL', 'https://cloud.google.com/sql/pricing'],
   ['Optical platforms', 'WaveLogic 6 Extreme, PSE-6s, ICE7 datasheets', 'https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme'],
@@ -25,8 +32,12 @@ const ASSUMPTIONS = [
   ['Smallest instance that fits', 'vCPU and memory are the matching criteria. An instance with more of either is allowed when nothing fits exactly.'],
   ['730 hours a month', 'The default for always-on. The hours control changes compute and database compute, not storage or egress.'],
   ['Azure disk tiers', 'Azure bills disks in 128 GB increments, so 100 GB costs the 128 GB price. AWS and GCP bill the provisioned size.'],
-  ['Egress allowance', '100 GB free at AWS and Azure, 200 GB at GCP, then the first paid tier.'],
+  ['Egress allowance', '100 GB free at AWS and Azure, 1 GiB at GCP, then the first paid tier. Above the allowance each provider steps down through its own tier table.'],
   ['Postgres shape', 'Two vCPU and 8 GB with 100 GB of storage. The database is priced separately from the application instances.'],
+  ['Circuit sizing', 'The port or circuit plus the gateway or attachment that size needs. Azure pairs a 1 Gbps circuit with a Standard gateway and a 10 Gbps circuit with an Ultra Performance gateway.'],
+  ['Circuit utilisation', '80% of line rate at peak, 730 hours a month. A 10 Gbps circuit carries 2,628 TB before a second circuit is added.'],
+  ['Gigabytes and gibibytes', 'The page works in decimal GB. GCP publishes in GiB, so volume is converted (1 GiB = 1.0737 GB) before its rate is applied; the same conversion applies to its internet egress tiers.'],
+  ['On-ramp break-even', 'The volume where internet egress equals circuit plus transfer, solved numerically because adding a second circuit steps the fee up. A provider that does not sell the chosen circuit size is shown, not guessed at.'],
   ['Transponder cost', '$18,000 per 800G-class line-side unit, amortized over the chosen term. A model input, not a vendor quote.'],
   ['Fibre cost', '$2.50 per route-kilometre per month. A model input; dark fibre and right-of-way vary by route.'],
   ['Regeneration', 'Reach is the published distance at each wavelength rate. Spans = distance ÷ reach; transponders = wavelengths × spans × protection.'],
@@ -34,7 +45,8 @@ const ASSUMPTIONS = [
 ] as const;
 
 const EXCLUDED = [
-  'Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) — a traffic model, not a capacity build',
+  'Cross-connects, carrier and partner fees, and your own router ports at the on-ramp',
+  'ExpressRoute Direct and GCP Partner Interconnect, which are priced differently from the circuits here',
   'Support plans, tax, and negotiated or committed discounts',
   'Spot, preemptible, reserved and savings-plan pricing',
   'Windows, GPU and SQL Server licensing',
@@ -48,11 +60,13 @@ export function MethodPage({
   index,
   latency,
   vendors,
+  interconnect,
 }: {
   compute: ComputeSnapshot;
   index: IndexSnapshot;
   latency: LatencySnapshot;
   vendors: OpticalVendor[];
+  interconnect: InterconnectSnapshot;
 }) {
   const opticalDate = date(compute.retrievedAt);
 
@@ -71,8 +85,9 @@ export function MethodPage({
       <section className="method-block" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources</h2>
         <p className="method-intro">
-          Compute snapshot {date(compute.retrievedAt)} · index {date(index.builtAt)} · measurements{' '}
-          {date(latency.measuredAt)} · optical platform data {opticalDate}.
+          Compute snapshot {date(compute.retrievedAt)} · index {date(index.builtAt)} · on-ramp prices{' '}
+          {date(interconnect.retrievedAt)} · measurements {date(latency.measuredAt)} · optical
+          platform data {opticalDate}.
         </p>
         <div className="table-wrap">
           <table className="wire-table method-table">

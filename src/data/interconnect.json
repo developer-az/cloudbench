@@ -1,0 +1,72 @@
+{
+  "retrievedAt": "2026-11-29",
+  "capacityGbps": 10,
+  "peakUtilization": 0.8,
+  "prices": [
+    {
+      "provider": "AWS",
+      "product": "Direct Connect (US → US)",
+      "plans": [
+        {
+          "gbps": 1,
+          "fixedMonthlyNanoUsd": 219000000000,
+          "note": "$0.30/hr port × 730 h"
+        },
+        {
+          "gbps": 10,
+          "fixedMonthlyNanoUsd": 1642500000000,
+          "note": "$2.25/hr port × 730 h"
+        },
+        {
+          "gbps": 100,
+          "fixedMonthlyNanoUsd": 16425000000000,
+          "note": "$22.50/hr port × 730 h"
+        }
+      ],
+      "perUnitNanoUsd": 20000000,
+      "unit": "GB",
+      "note": "Direct Connect sells 1, 10 and 100 Gbps dedicated ports.",
+      "source": "https://aws.amazon.com/directconnect/pricing/"
+    },
+    {
+      "provider": "Azure",
+      "product": "ExpressRoute Standard (Zone 1)",
+      "plans": [
+        {
+          "gbps": 1,
+          "fixedMonthlyNanoUsd": 574700000000,
+          "note": "$436 circuit + $0.19/hr Standard gateway"
+        },
+        {
+          "gbps": 10,
+          "fixedMonthlyNanoUsd": 4765100000000,
+          "note": "$3,400 circuit + $1.87/hr Ultra Performance gateway"
+        }
+      ],
+      "perUnitNanoUsd": 30000000,
+      "unit": "GB",
+      "note": "Standard ExpressRoute tops out at 10 Gbps; 100 Gbps is ExpressRoute Direct, priced separately.",
+      "source": "https://azure.microsoft.com/en-us/pricing/details/expressroute/"
+    },
+    {
+      "provider": "GCP",
+      "product": "Cloud Interconnect (North America)",
+      "plans": [
+        {
+          "gbps": 10,
+          "fixedMonthlyNanoUsd": 1772440000000,
+          "note": "$2.328/hr circuit + $0.10/hr attachment"
+        },
+        {
+          "gbps": 100,
+          "fixedMonthlyNanoUsd": 17724400000000,
+          "note": "$23.28/hr circuit + $1.00/hr attachment"
+        }
+      ],
+      "perUnitNanoUsd": 20000000,
+      "unit": "GiB",
+      "note": "GCP's smallest dedicated circuit is 10 Gbps; smaller capacities go through a partner, whose price is not public.",
+      "source": "https://cloud.google.com/network-connectivity/docs/interconnect/pricing"
+    }
+  ]
+}

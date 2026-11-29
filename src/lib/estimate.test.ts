@@ -82,11 +82,12 @@ describe('compareWorkload', () => {
     expect(formatMonthly(byName.AWS!.monthlyNanoUsd)).toBe('$117.58');
 
     expect(formatMonthly(byName.Azure!.storageNanoUsd)).toBe('$9.60');
-    expect(formatMonthly(byName.Azure!.egressNanoUsd)).toBe('$34.80');
-    expect(formatMonthly(byName.Azure!.monthlyNanoUsd)).toBe('$114.48');
+    expect(formatMonthly(byName.Azure!.egressNanoUsd)).toBe('$32.00');
+    expect(formatMonthly(byName.Azure!.monthlyNanoUsd)).toBe('$111.68');
 
-    expect(formatMonthly(byName.GCP!.monthlyNanoUsd)).toBe('$94.92');
-    expect(offers[0]!.provider).toBe('GCP');
+    expect(formatMonthly(byName.GCP!.egressNanoUsd)).toBe('$55.76');
+    expect(formatMonthly(byName.GCP!.monthlyNanoUsd)).toBe('$114.68');
+    expect(offers[0]!.provider).toBe('Azure');
   });
 
   it('returns nothing when no instance is big enough', () => {
@@ -107,10 +108,10 @@ describe('storage and egress rules', () => {
 
   it('gives each provider its monthly egress allowance', () => {
     expect(egressCost(egressFor('AWS'), 50)).toBe(0);
-    expect(egressCost(egressFor('GCP'), 200)).toBe(0);
+    expect(egressCost(egressFor('GCP'), 0.5)).toBe(0);
     expect(formatMonthly(egressCost(egressFor('AWS'), 250))).toBe('$13.50');
-    expect(formatMonthly(egressCost(egressFor('Azure'), 250))).toBe('$13.05');
-    expect(formatMonthly(egressCost(egressFor('GCP'), 250))).toBe('$6.00');
+    expect(formatMonthly(egressCost(egressFor('Azure'), 250))).toBe('$12.00');
+    expect(formatMonthly(egressCost(egressFor('GCP'), 250))).toBe('$27.82');
   });
 });
 
@@ -143,7 +144,7 @@ describe('serverless', () => {
     expect(formatMonthly(serverlessCost(priceFor('GCP'), usage))).toBe('$27.25');
   });
 
-  it('adds functions to the workload and narrows the gap', () => {
+  it('adds functions to the workload and reorders the providers', () => {
     const offers = compareWorkload(snapshot, extras, {
       vcpu: 2,
       memoryGb: 8,
@@ -153,11 +154,11 @@ describe('serverless', () => {
       serverless: usage,
     });
     expect(offers.map((o) => formatMonthly(o.monthlyNanoUsd))).toEqual([
-      '$122.17',
-      '$123.48',
+      '$120.68',
       '$126.92',
+      '$141.93',
     ]);
-    expect(formatMonthly(offers[1]!.vsCheapestNanoUsd)).toBe('$1.31');
+    expect(formatMonthly(offers[1]!.vsCheapestNanoUsd)).toBe('$6.24');
   });
 });
 describe('managed Postgres', () => {
@@ -189,9 +190,9 @@ describe('managed Postgres', () => {
     });
     expect(offers.map((o) => o.provider)).toEqual(['GCP', 'AWS', 'Azure']);
     expect(offers.map((o) => formatMonthly(o.monthlyNanoUsd))).toEqual([
-      '$240.35',
+      '$260.11',
       '$261.06',
-      '$264.92',
+      '$262.12',
     ]);
   });
 });

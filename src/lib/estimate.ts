@@ -1,5 +1,6 @@
 import type {
   BillExtras,
+  ByteUnit,
   ComputePrice,
   ComputeSnapshot,
   EgressPrice,
@@ -108,10 +109,40 @@ export function storageCost(price: StoragePrice, gb: number): number {
   return Math.round(billed * price.perGbMonthNanoUsd);
 }
 
-/** The first 100 or 200 GB are free, depending on the provider. */
+const BYTES_PER_GIB = 1024 ** 3;
+
+/**
+ * The page prices in decimal gigabytes. GCP bills and publishes in gibibytes, so its rates need
+ * converting rather than pretending the two units are the same (they differ by 7.4%).
+ */
+export function toBillingUnits(gb: number, unit: ByteUnit): number {
+  return unit === 'GiB' ? (gb * 1e9) / BYTES_PER_GIB : gb;
+}
+
+/**
+ * Internet egress after the free allowance, walked through the provider's own tier table. Tiers are
+ * cumulative: crossing a boundary only changes the rate for the volume past it, which is why a flat
+ * per-gigabyte rate overstates the bill at high volume.
+ */
 export function egressCost(price: EgressPrice, gb: number): number {
-  const billed = Math.max(0, gb - price.freeGb);
-  return Math.round(billed * price.perGbNanoUsd);
+  if (gb <= 0) return 0;
+  let remaining = Math.max(0, toBillingUnits(gb, price.unit) - price.freeUnits);
+  if (remaining === 0) return 0;
+
+  // Tier boundaries are totals, as published; the free allowance is the start of the first band.
+  let floor = price.freeUnits;
+  let nano = 0;
+  for (const tier of price.tiers) {
+    if (remaining <= 0) break;
+    const ceiling = tier.upTo ?? Infinity;
+    const used = Math.min(remaining, ceiling - floor);
+    if (used > 0) {
+      nano += used * tier.perUnitNanoUsd;
+      remaining -= used;
+    }
+    floor = ceiling;
+  }
+  return Math.round(nano);
 }
 
 /**

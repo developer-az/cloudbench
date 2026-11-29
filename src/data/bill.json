@@ -25,20 +25,37 @@
   "egress": [
     {
       "provider": "AWS",
-      "freeGb": 100,
-      "perGbNanoUsd": 90000000,
+      "freeUnits": 100,
+      "unit": "GB",
+      "tiers": [
+        { "upTo": 10240, "perUnitNanoUsd": 90000000 },
+        { "upTo": 51200, "perUnitNanoUsd": 85000000 },
+        { "upTo": 153600, "perUnitNanoUsd": 70000000 },
+        { "upTo": null, "perUnitNanoUsd": 50000000 }
+      ],
       "source": "https://aws.amazon.com/ec2/pricing/on-demand/"
     },
     {
       "provider": "Azure",
-      "freeGb": 100,
-      "perGbNanoUsd": 87000000,
-      "source": "https://prices.azure.com/api/retail/prices"
+      "freeUnits": 100,
+      "unit": "GB",
+      "tiers": [
+        { "upTo": 10100, "perUnitNanoUsd": 80000000 },
+        { "upTo": 50100, "perUnitNanoUsd": 70000000 },
+        { "upTo": 150100, "perUnitNanoUsd": 60000000 },
+        { "upTo": null, "perUnitNanoUsd": 40000000 }
+      ],
+      "source": "https://azure.microsoft.com/en-us/pricing/details/bandwidth/"
     },
     {
       "provider": "GCP",
-      "freeGb": 200,
-      "perGbNanoUsd": 120000000,
+      "freeUnits": 1,
+      "unit": "GiB",
+      "tiers": [
+        { "upTo": 1024, "perUnitNanoUsd": 120000000 },
+        { "upTo": 10240, "perUnitNanoUsd": 110000000 },
+        { "upTo": null, "perUnitNanoUsd": 80000000 }
+      ],
       "source": "https://cloud.google.com/vpc/network-pricing"
     }
   ],

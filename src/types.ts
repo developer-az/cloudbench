@@ -37,12 +37,79 @@ export interface StoragePrice {
   source: string;
 }
 
+/** Providers bill in decimal gigabytes or binary gibibytes; GCP uses GiB. */
+export type ByteUnit = 'GB' | 'GiB';
+
+export interface EgressTier {
+  /** Cumulative monthly volume where the tier ends, in the billing unit. null = no cap. */
+  upTo: number | null;
+  /** The rate for volume inside this tier. */
+  perUnitNanoUsd: number;
+}
+
+/** Public internet egress: a free allowance, then a tier table that steps down with volume. */
 export interface EgressPrice {
   provider: Provider;
-  /** The monthly allowance before per-GB billing starts. */
-  freeGb: number;
-  perGbNanoUsd: number;
+  /** The monthly allowance before per-unit billing starts, in the billing unit. */
+  freeUnits: number;
+  unit: ByteUnit;
+  tiers: EgressTier[];
   source: string;
+}
+
+export interface InterconnectPlan {
+  gbps: number;
+  /** Port or circuit, plus the gateway or attachment that circuit size needs. */
+  fixedMonthlyNanoUsd: number;
+  /** How the fixed charge is made up, for the card. */
+  note: string;
+}
+
+/**
+ * A dedicated cloud on-ramp. Providers do not all sell the same circuit sizes: GCP's smallest
+ * dedicated circuit is 10 Gbps, so capacity is a choice rather than a constant.
+ */
+export interface InterconnectPrice {
+  provider: Provider;
+  product: string;
+  /** Ascending by capacity. */
+  plans: InterconnectPlan[];
+  /** Data transfer out over the circuit, per billing unit. No free allowance. */
+  perUnitNanoUsd: number;
+  unit: ByteUnit;
+  /** Shown when the chosen capacity is not offered. */
+  note: string;
+  source: string;
+}
+
+export interface InterconnectSnapshot {
+  retrievedAt: string;
+  capacityGbps: number;
+  /** Share of line rate the model assumes is usable at peak. */
+  peakUtilization: number;
+  prices: InterconnectPrice[];
+}
+
+export interface InterconnectOffer {
+  price: InterconnectPrice;
+  /** null when this provider does not sell the chosen circuit size. */
+  plan: InterconnectPlan | null;
+  /** Circuits needed to carry the volume at the assumed peak utilisation. */
+  circuits: number;
+  /** TB a single circuit carries in a month at that utilisation. */
+  tbPerCircuit: number;
+  /** Volume as a share of the provisioned line rate. */
+  utilization: number;
+  fixedNanoUsd: number;
+  transferNanoUsd: number;
+  /** Circuit plus transfer: the cost of using the on-ramp. */
+  totalNanoUsd: number;
+  /** The same bytes sent over the public internet, using the provider's own tier table. */
+  internetNanoUsd: number;
+  /** Internet minus on-ramp. Positive means the private circuit saves money. */
+  savedNanoUsd: number;
+  /** Monthly volume where the circuit pays for itself; null when it never does. */
+  breakEvenTb: number | null;
 }
 
 export interface BillExtras {

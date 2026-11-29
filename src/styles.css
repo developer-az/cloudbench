@@ -1042,6 +1042,210 @@ h1 {
   font-size: 10px;
 }
 
+/* The on-ramp: a dedicated circuit against metered internet egress. */
+.onramp {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.onramp h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ramp-cap {
+  display: grid;
+  gap: 4px;
+}
+
+.ramp-cap-label {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ramp-cap-buttons {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--raised);
+  border-radius: var(--radius-control);
+}
+
+.ramp-cap-buttons button {
+  height: 27px;
+  padding: 0 9px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.ramp-cap-buttons button:hover:not([aria-pressed='true']) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.ramp-cap-buttons button[aria-pressed='true'] {
+  color: var(--canvas);
+  background: var(--text);
+}
+
+.ramp-scale {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ramp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ramp-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px 15px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ramp-card.is-cheapest {
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--border));
+}
+
+.ramp-card.is-unavailable {
+  background: color-mix(in srgb, var(--surface) 55%, var(--canvas));
+}
+
+.ramp-card .offer-foot {
+  margin-top: auto;
+}
+
+.ramp-bars {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.ramp-bar {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ramp-label {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.ramp-track {
+  height: 6px;
+  background: var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ramp-track i {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+  border-radius: 3px;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ramp-bar.is-circuit .ramp-track i {
+  background: var(--signal);
+}
+
+.ramp-bar b {
+  color: var(--text);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ramp-delta {
+  margin: 12px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ramp-delta.is-save {
+  color: var(--signal);
+}
+
+.ramp-delta.is-premium {
+  color: var(--warning);
+}
+
+.ramp-meta {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.ramp-unavailable {
+  flex: 1;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.ramp-unavailable strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.ramp-verdict {
+  max-width: 90ch;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  background: var(--signal-bg);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 6px 6px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.ramp-verdict strong {
+  font-weight: 700;
+}
+
 /* Scenarios */
 .scenarios {
   display: grid;
@@ -1401,6 +1605,7 @@ h1 {
   border-radius: 6px;
   font: inherit;
   font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1745,7 +1950,8 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .offers {
+  .offers,
+  .ramp-cards {
     grid-template-columns: minmax(0, 1fr);
   }
 
