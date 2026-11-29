@@ -79,7 +79,7 @@ export function ScenariosPage({
                   <dd>{formatMonthly(cloud)}</dd>
                 </div>
                 <div>
-                  <dt>Wire</dt>
+                  <dt>Wire · {wireOffers[0]?.vendor.name ?? '—'}</dt>
                   <dd>{formatCents(wireCents)}</dd>
                 </div>
                 <div className="scenario-total">

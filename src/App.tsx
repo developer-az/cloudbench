@@ -110,6 +110,13 @@ export function App() {
   const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
+  const jumpToWire = () => {
+    setView('compare');
+    window.setTimeout(() => {
+      document.getElementById('wire')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
+  };
+
   const applyScenario = (scenario: Scenario) => {
     setVcpu(scenario.workload.vcpu);
     setHours(scenario.workload.hoursPerMonth);
@@ -146,6 +153,9 @@ export function App() {
             >
               Scenarios
             </button>
+            <button type="button" onClick={jumpToWire}>
+              Wire
+            </button>
             <button
               type="button"
               aria-current={view === 'index' ? 'page' : undefined}
@@ -179,7 +189,8 @@ export function App() {
           <h1>The same box, three clouds.</h1>
           <p className="lede">
             One shape, priced from each provider's public list. Every cloud is quoted on the
-            smallest instance that fits, so this compares the work, not the marketing name.
+            smallest instance that fits, so this compares the work, not the marketing name. The
+            wire — Ciena, Nokia and Infinera — is priced in the chapter below.
           </p>
         </header>
 
@@ -383,6 +394,28 @@ export function App() {
               })}
             </ul>
 
+            {bestWire && (
+              <a
+                className="wire-jump"
+                href="#wire"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document
+                    .getElementById('wire')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                <span className="wire-jump-label">The wire</span>
+                <span className="wire-jump-main">
+                  {bestWire.vendor.name} · {formatCents(bestWire.monthlyCents)}/mo ·{' '}
+                  {distance.toLocaleString('en-US')} km
+                </span>
+                <span className="wire-jump-arrow" aria-hidden="true">
+                  ↓
+                </span>
+              </a>
+            )}
+
             <p className="basis">
               <strong>What's in this number.</strong> On-demand Linux compute, block storage,
               internet egress and serverless functions for this workload — no support, commitments
@@ -391,7 +424,7 @@ export function App() {
           </section>
         </div>
 
-        <section className="wire" aria-labelledby="wire-title">
+        <section className="wire" id="wire" aria-labelledby="wire-title">
           <div className="wire-head">
             <div className="wire-copy">
               <p className="eyebrow">The wire</p>

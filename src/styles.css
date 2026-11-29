@@ -501,6 +501,44 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.wire-jump {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+
+.wire-jump:hover {
+  background: var(--signal-bg);
+}
+
+.wire-jump-label {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wire-jump-main {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.wire-jump-arrow {
+  margin-left: auto;
+  color: var(--muted);
+}
+
 .meter {
   height: 4px;
   margin: 13px 0 10px;
@@ -1375,6 +1413,15 @@ h1 {
 @media (max-width: 620px) {
   .search {
     min-width: 100%;
+  }
+
+  .view-nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .view-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .stamp {
