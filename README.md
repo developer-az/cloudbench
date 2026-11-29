@@ -33,6 +33,13 @@ smallest instance that fits, and shows the delta in money per month.
   the volume where the fixed fee pays for itself. It also states which provider will not sell the
   circuit you asked for — GCP has no 1 Gbps dedicated interconnect, Azure no 100 Gbps standard
   circuit.
+- A Ciena chapter explains what the wire actually is. It follows one signal from client port to
+  client port — transponder, mux, amplifier, ROADM, fibre, receiver — then maps the same route model
+  onto Ciena's parts and shows the wavelengths, regenerators and line-side units a route implies.
+  It also covers the hardware layers (silicon, modules, shelves, line system, routing), the software
+  (Navigator NCS, Blue Planet), the four deployment types (metro DCI, long haul, submarine, coherent
+  routing) and the modulation trade-off. Every company and product claim links to Ciena, the SEC,
+  ITU-T or OIF.
 
 Managed Postgres and serverless are the next slices, not hidden assumptions.
 
@@ -106,6 +113,28 @@ Optical capacity and reach in `src/data/optical.json` come from each vendor's ow
 
 Line-side equipment is quoted, not listed, so the transponder cost and fibre rate are inputs on
 the page, not facts. The reach used for each rate is shown next to the price.
+
+## What Ciena is
+
+Ciena is not a cloud. It builds the optical layer and the software that runs it, and sells it to
+telcos, cloud providers and enterprises. Fiscal 2025 revenue was $4.77B, up 18.8%, and the year
+split like this:
+
+| Segment | FY2025 revenue | Share |
+|---|---|---|
+| Optical networking | $3.25B | 68% |
+| Routing and switching | $430M | 9% |
+| Platform software and services | $364M | 8% |
+| Global services | $614M | 13% |
+| Blue Planet automation | $116M | 2% |
+
+Source: Ciena's [Q4 FY2025 release](https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm)
+filed with the SEC.
+
+The Ciena tab in the app is the long version: an interactive signal path, a route lab that shows
+what the wire chapter's sliders imply in wavelengths and line-side units, the hardware stack from
+WaveLogic DSPs to the 6500 and RLS, the software layer, the four deployment types, a QAM
+constellation you can switch, a glossary, and a source table.
 
 Money is stored as integer nano-USD, because GCP publishes eight decimal places and hourly rates
 are multiplied by hundreds of hours; floating point would drift by the monthly total.

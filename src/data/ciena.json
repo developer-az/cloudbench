@@ -1,0 +1,334 @@
+{
+  "retrievedAt": "2026-11-29",
+  "facts": [
+    {
+      "value": "$4.77B",
+      "label": "FY2025 revenue",
+      "note": "Up 18.8% on FY2024. The company guided FY2026 to $5.7–6.1B.",
+      "source": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm"
+    },
+    {
+      "value": "68%",
+      "label": "Optical networking",
+      "note": "$3.25B of FY2025 revenue came from optical networking; routing and switching added another 9%.",
+      "source": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm"
+    },
+    {
+      "value": "1.6T",
+      "label": "Per wavelength",
+      "note": "WaveLogic 6 Extreme, single carrier, with 800G still working across transpacific routes.",
+      "source": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "value": "1,200+",
+      "label": "Networks on 6500",
+      "note": "Networks running the 6500 packet-optical family, according to Ciena.",
+      "source": "https://www.ciena.com/products/6500"
+    },
+    {
+      "value": "$848M",
+      "label": "R&D in FY2025",
+      "note": "17.8% of revenue, before share-based compensation.",
+      "source": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm"
+    }
+  ],
+  "stages": [
+    {
+      "id": "client",
+      "name": "Client port",
+      "what": "Ethernet in",
+      "plain": "A router or switch hands over an ordinary Ethernet signal — 100G, 400G or 800G — through a pluggable optic. At this point it is still electrical data, not a wavelength.",
+      "hardware": "5164, 5186 or 8192 routers; any 100–800GbE client port.",
+      "link": "https://www.ciena.com/products/8192"
+    },
+    {
+      "id": "dsp",
+      "name": "Transponder",
+      "what": "Bits become symbols",
+      "plain": "The transponder wraps the client data in an OTN frame, adds forward error correction, and maps the bits onto symbols (QPSK, 16QAM or 64QAM). A converter turns those symbols into a radio-like waveform that drives the optics. One WaveLogic 6 Extreme does this at 1.6 Tb/s.",
+      "hardware": "WaveLogic 6 Extreme module, or a WaveLogic 6 Nano pluggable for 400–800G.",
+      "link": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "id": "mux",
+      "name": "Multiplexer",
+      "what": "Many colours, one fibre",
+      "plain": "A multiplexer combines several wavelengths onto one fibre pair. Each channel sits on a standard ITU grid, normally 50 GHz apart, so equipment from different vendors agrees on where every channel lives. The extended C-band holds up to about 96 of them at that spacing.",
+      "hardware": "6500 or RLS photonic line cards (mux/demux).",
+      "link": "https://www.ciena.com/products/rls"
+    },
+    {
+      "id": "amp",
+      "name": "Amplifier",
+      "what": "Top up the light",
+      "plain": "Glass loses about 0.2 dB of signal per kilometre. Erbium-doped fibre amplifiers — and sometimes Raman amplifiers — boost the whole band without converting it back to electronics. An amplifier site is a powered hut; a regenerator site also contains transponders.",
+      "hardware": "RLS erbium-doped and Raman amplifiers.",
+      "link": "https://www.ciena.com/products/rls"
+    },
+    {
+      "id": "roadm",
+      "name": "ROADM",
+      "what": "Add, drop or pass",
+      "plain": "A reconfigurable optical add-drop multiplexer uses wavelength-selective switches to let a wavelength pass straight through, drop it locally, or add a new one — without turning everything back into electrical signals. That is what makes a mesh optical network possible.",
+      "hardware": "RLS wavelength-selective switches (WSS).",
+      "link": "https://www.ciena.com/products/rls"
+    },
+    {
+      "id": "fibre",
+      "name": "Fibre",
+      "what": "The long middle",
+      "plain": "The light crosses the glass at about 5 microseconds per kilometre. Loss, dispersion and nonlinearity all degrade it; the further it goes, the harder the receiver has to work. That is why a higher rate reaches a shorter distance.",
+      "hardware": "Your own dark fibre, or a carrier's span. About 0.2 dB loss per kilometre.",
+      "link": ""
+    },
+    {
+      "id": "receive",
+      "name": "Receiver",
+      "what": "Undo the trip",
+      "plain": "At the far end the ROADM drops the wavelength. The receiver mixes it with a local laser — coherent detection — so it can recover both brightness and phase. The DSP undoes dispersion and uses the error-correction bits to repair what the fibre damaged.",
+      "hardware": "WaveLogic 6 DSP at the far end.",
+      "link": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "id": "out",
+      "name": "Client out",
+      "what": "Ethernet out",
+      "plain": "The far-end transponder hands the payload back to a router or switch as ordinary Ethernet. From the application's point of view it was just a very long, very fast cable.",
+      "hardware": "Far-end 5164, 5186 or 8192 router.",
+      "link": "https://www.ciena.com/products/5164"
+    }
+  ],
+  "products": [
+    {
+      "name": "WaveLogic 6 Extreme",
+      "layer": "Module",
+      "spec": "1.6 Tb/s per wavelength · 2 × 1.6T module with 8 × QSFP-DD · 15% more spectral efficiency · 50% less space and power per bit",
+      "plain": "The card that turns 1.6 Tb/s of client traffic into one wavelength. It is why 3.2 Tbps fits into three wavelengths at 500 km.",
+      "link": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "name": "WaveLogic 6 Nano",
+      "layer": "Module",
+      "spec": "400–800G coherent pluggable · 3 nm CMOS · OIF 800ZR and 800G ZR+ to 1,000+ km · C- and L-band variants",
+      "plain": "A transponder shrunk to a plug. It goes straight into a router, so smaller sites can skip a separate optical shelf.",
+      "link": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-nano"
+    },
+    {
+      "name": "6500 family",
+      "layer": "Shelf",
+      "spec": "Packet-optical platform · 1.6T optics · 400G pluggables · OTN switching · ROADM · deployed in 1,200+ networks",
+      "plain": "The chassis that holds the line cards and switches traffic between them. It is the workhorse of Ciena's optical portfolio.",
+      "link": "https://www.ciena.com/products/6500"
+    },
+    {
+      "name": "RLS",
+      "layer": "Line system",
+      "spec": "Compact ROADM + amplifier line system · C- and L-band · up to 70% less footprint than chassis systems · zero-touch provisioning",
+      "plain": "The part between the transponders and the fibre: muxes, amplifiers and ROADMs. It decides which wavelengths can enter, leave or pass a site.",
+      "link": "https://www.ciena.com/products/rls"
+    },
+    {
+      "name": "Waveserver 5",
+      "layer": "Shelf",
+      "spec": "2 RU · up to 12.8 Tb/s client and line capacity · 100/400/800GbE · open APIs",
+      "plain": "A server-like box for data-centre interconnect: stack it, point it at the fibre, and it carries wavelengths without a full 6500.",
+      "link": "https://www.ciena.com/products/waveserver"
+    },
+    {
+      "name": "Waveserver Ai",
+      "layer": "Shelf",
+      "spec": "1 RU · up to 2.4 Tb/s · 10/100GbE clients",
+      "plain": "The small member of the family, for lower-capacity data-centre and enterprise links.",
+      "link": "https://www.ciena.com/products/waveserver"
+    },
+    {
+      "name": "8192 Coherent Router",
+      "layer": "Routing",
+      "spec": "14.4 Tb/s · first 800GbE router · 8 × 800GbE or 16 × 400GbE flexible ports · hosts WaveLogic 6 Nano pluggables",
+      "plain": "A router that terminates a wavelength itself. On some routes that removes the separate transponder shelf entirely.",
+      "link": "https://www.ciena.com/products/8192"
+    },
+    {
+      "name": "Vesta and Nitro",
+      "layer": "Silicon",
+      "spec": "Vesta optical engines for co-packaged optics · Nitro 2004 linear redriver",
+      "plain": "The silicon and optical engines underneath the boxes — the part Ciena also sells to other equipment makers.",
+      "link": "https://www.ciena.com/products#modules"
+    }
+  ],
+  "deployments": [
+    {
+      "name": "Metro DCI",
+      "scene": "Two data centres, a few kilometres apart",
+      "plain": "Short, hot links between buildings: replication, backup and AI scale-across traffic. The optics often sit straight in the router or switch, and the fibre is direct or passes through a metro ROADM.",
+      "parts": "Waveserver 5, WaveLogic 6 Nano pluggables, 8192",
+      "link": "https://www.ciena.com/solutions/dci-scale-across-networks"
+    },
+    {
+      "name": "Regional and long haul",
+      "scene": "Hundreds to thousands of kilometres",
+      "plain": "The classic optical network: 6500 shelves at each site, RLS muxes, amplifiers and ROADMs along the route, and regenerators where the reach runs out. This is the closest match to the wire model on this site.",
+      "parts": "6500, RLS, WaveLogic 6 Extreme",
+      "link": "https://www.ciena.com/solutions/terrestrial-long-haul"
+    },
+    {
+      "name": "Submarine",
+      "scene": "Across an ocean",
+      "plain": "Terminal equipment on each shore drives wavelengths through the wet plant — the repeaters and fibre owned by the cable supplier. Ciena and Meta demonstrated 800 Gb/s across 16,608 km on a transpacific cable in 2026.",
+      "parts": "WaveLogic 6 Extreme, submarine line terminals",
+      "link": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable"
+    },
+    {
+      "name": "Coherent routing and edge",
+      "scene": "A router that speaks light",
+      "plain": "Instead of a router handing traffic to a separate transponder, a coherent router carries the optics itself. That removes a box and a patch panel at smaller sites, at the cost of tying the optics to the router.",
+      "parts": "8192, 5164, 5186, WaveLogic 6 Nano",
+      "link": "https://www.ciena.com/solutions/coherent-routing"
+    }
+  ],
+  "software": [
+    {
+      "name": "Navigator NCS",
+      "role": "Domain control",
+      "plain": "One controller for the optical layer: inventory, design, provisioning, telemetry and optimisation. PlannerPlus models a route before it is built; Liquid Spectrum tunes the line once it is live.",
+      "link": "https://www.ciena.com/products/navigator-ncs"
+    },
+    {
+      "name": "Blue Planet",
+      "role": "OSS and automation",
+      "plain": "The layer above: vendor-agnostic inventory, orchestration and assurance. It is how a service provider automates a multi-vendor network, not just the Ciena part of it.",
+      "link": "https://www.blueplanet.com/cloud-native-platform"
+    },
+    {
+      "name": "Emulation Cloud",
+      "role": "Lab",
+      "plain": "A hosted replica of Ciena hardware for testing configurations and APIs without buying the gear.",
+      "link": "https://www.ciena.com/products/emulation-cloud"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Coherent detection",
+      "plain": "Mixing the incoming light with a local laser so the receiver can recover brightness and phase, not just brightness. That carries far more information per symbol."
+    },
+    {
+      "term": "Wavelength",
+      "plain": "One colour of light carrying one stream of data. DWDM puts many wavelengths on the same fibre."
+    },
+    {
+      "term": "DWDM",
+      "plain": "Dense wavelength-division multiplexing. The ITU grid fixes where each channel sits so different vendors' equipment can share a fibre."
+    },
+    {
+      "term": "C-band and L-band",
+      "plain": "Two windows of the fibre spectrum. C is roughly 1530–1565 nm; L extends the range and can roughly double capacity on the same fibre."
+    },
+    {
+      "term": "ROADM",
+      "plain": "Reconfigurable optical add-drop multiplexer. It lets a wavelength enter, leave or pass a site without converting to electronics."
+    },
+    {
+      "term": "WSS",
+      "plain": "Wavelength-selective switch. The component inside a ROADM that steers each colour independently."
+    },
+    {
+      "term": "EDFA",
+      "plain": "Erbium-doped fibre amplifier. It boosts light directly, without a detour through electronics."
+    },
+    {
+      "term": "OTN",
+      "plain": "Optical transport network. The G.709 frame adds management, monitoring and error correction around a client signal."
+    },
+    {
+      "term": "FEC",
+      "plain": "Forward error correction. Extra bits let the receiver repair errors instead of asking for a retransmission."
+    },
+    {
+      "term": "QAM",
+      "plain": "Quadrature amplitude modulation. More bits per symbol means more capacity, but the signal must be cleaner, so reach falls."
+    },
+    {
+      "term": "Baud",
+      "plain": "Symbols per second. Capacity is roughly baud multiplied by bits per symbol."
+    },
+    {
+      "term": "ZR and ZR+",
+      "plain": "OIF specifications for interoperable coherent pluggables. 800ZR targets metro distances; 800G ZR+ trades some reach for interoperability and longer spans."
+    },
+    {
+      "term": "DCI",
+      "plain": "Data-centre interconnect: the links between buildings, campuses or regions that carry replication, backup and AI traffic."
+    },
+    {
+      "term": "OLS",
+      "plain": "Open line system. The mux, amplifier and ROADM plant, built so it can host transponders from more than one vendor."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Ciena FY2025 results",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm",
+      "note": "Revenue, segment split, R&D and FY2026 guidance, filed with the SEC."
+    },
+    {
+      "label": "WaveLogic 6 Extreme",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme",
+      "note": "1.6T per wavelength, reach, spectral efficiency and power claims."
+    },
+    {
+      "label": "WaveLogic 6 Nano",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-nano",
+      "note": "400–800G pluggables, 3 nm CMOS, ZR and ZR+ modes."
+    },
+    {
+      "label": "6500 family",
+      "url": "https://www.ciena.com/products/6500",
+      "note": "Platform roles, 1,200+ networks, 1.6T and 400G support."
+    },
+    {
+      "label": "RLS line system",
+      "url": "https://www.ciena.com/products/rls",
+      "note": "ROADM and amplifier line system, C+L band, footprint and Hyper-Rail figures."
+    },
+    {
+      "label": "Waveserver",
+      "url": "https://www.ciena.com/products/waveserver",
+      "note": "Waveserver 5 at 12.8 Tb/s in 2 RU; Waveserver Ai at 2.4 Tb/s in 1 RU."
+    },
+    {
+      "label": "Navigator NCS",
+      "url": "https://www.ciena.com/products/navigator-ncs",
+      "note": "Domain control, PlannerPlus and Liquid Spectrum."
+    },
+    {
+      "label": "Blue Planet",
+      "url": "https://www.blueplanet.com/cloud-native-platform",
+      "note": "Inventory, orchestration and assurance for multi-vendor networks."
+    },
+    {
+      "label": "ITU-T G.694.1",
+      "url": "https://www.itu.int/rec/T-REC-G.694.1/en",
+      "note": "The DWDM frequency grid: 12.5, 25, 50 and 100 GHz spacing."
+    },
+    {
+      "label": "ITU-T G.709",
+      "url": "https://www.itu.int/rec/T-REC-G.709/en",
+      "note": "OTN framing, management and forward error correction."
+    },
+    {
+      "label": "OIF 800ZR / 400ZR",
+      "url": "https://www.oiforum.com/wp-content/uploads/OIF-800ZR-01.0.pdf",
+      "note": "Interoperable coherent pluggable specifications: 800ZR for 80–120 km amplified DWDM, 400ZR for shorter metro links."
+    },
+    {
+      "label": "Ciena and Meta: 800G over 16,608 km",
+      "url": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable",
+      "note": "The submarine distance claim used in the deployments section."
+    },
+    {
+      "label": "Ciena: 1.6T is here",
+      "url": "https://www.ciena.com/insights/blog/2025/1.6-tbs-is-here-what-it-means-for-networks-and-the-industry",
+      "note": "Ciena's own explanation of what 1.6T changes."
+    }
+  ]
+}

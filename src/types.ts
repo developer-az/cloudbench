@@ -203,6 +203,69 @@ export interface LatencySnapshot {
   endpoints: LatencyEndpoint[];
 }
 
+export interface CienaFact {
+  value: string;
+  label: string;
+  note: string;
+  source: string;
+}
+
+/** One stop on the client-to-client signal path, in the order the light travels. */
+export interface SignalStage {
+  id: string;
+  name: string;
+  what: string;
+  plain: string;
+  hardware: string;
+  link?: string;
+}
+
+export interface CienaProduct {
+  name: string;
+  layer: 'Silicon' | 'Module' | 'Shelf' | 'Line system' | 'Routing';
+  spec: string;
+  plain: string;
+  link: string;
+}
+
+export interface SoftwareProduct {
+  name: string;
+  role: string;
+  plain: string;
+  link: string;
+}
+
+/** A deployment type, rather than a product layer: where the same parts end up. */
+export interface CienaDeployment {
+  name: string;
+  scene: string;
+  plain: string;
+  parts: string;
+  link: string;
+}
+
+export interface GlossaryItem {
+  term: string;
+  plain: string;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+  note: string;
+}
+
+export interface CienaSnapshot {
+  retrievedAt: string;
+  facts: CienaFact[];
+  stages: SignalStage[];
+  products: CienaProduct[];
+  deployments: CienaDeployment[];
+  software: SoftwareProduct[];
+  glossary: GlossaryItem[];
+  sources: SourceLink[];
+}
+
 export interface OpticalRate {
   gbps: number;
   reachKm: number;

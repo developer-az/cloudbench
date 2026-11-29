@@ -1963,7 +1963,16 @@ h1 {
 @media (max-width: 620px) {
   .topbar-inner {
     padding: 0 16px;
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .view-nav button {
+    padding: 6px;
+    font-size: 11.5px;
   }
 
   .scope-label {
@@ -1992,6 +2001,953 @@ h1 {
     padding-top: 10px;
     border-top: 1px solid var(--rule);
     border-left: 0;
+  }
+}
+
+/* Plain-English explanations attached to controls. */
+.explain {
+  margin: 0 0 16px;
+}
+
+.explain summary {
+  color: var(--link);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.explain-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.explain-list > div {
+  min-width: 0;
+}
+
+.explain-list dt {
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.explain-list dd {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.explain-list.compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.explain-inline {
+  margin-bottom: 16px;
+}
+
+/* Ciena: the optical layer, explained from silicon to software. */
+.ciena-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: -8px 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ciena-nav a {
+  color: var(--muted);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.ciena-nav a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+}
+
+.fact {
+  min-width: 0;
+  padding: 12px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.fact-value {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-label {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fact-note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.fact-source {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 9.5px;
+  text-decoration: none;
+}
+
+.fact-foot {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ciena-section {
+  margin-top: 36px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+
+.ciena-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 14px;
+}
+
+.ciena-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ciena-intro {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.signal-path {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signal-path button {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 10px 9px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.signal-path button:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--muted) 45%, var(--border));
+}
+
+.signal-path button[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--signal-bg);
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--border));
+}
+
+.stage-num {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.stage-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.stage-what {
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+
+.stage-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 8px 8px 0;
+}
+
+.stage-kicker {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stage-copy h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stage-copy p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.stage-hardware {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.stage-hardware span {
+  margin-right: 6px;
+  color: var(--signal);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stage-copy a {
+  font-size: 11px;
+}
+
+.stage-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--signal);
+}
+
+.stage-diagram svg {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+
+.ciena-lab {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.lab-controls {
+  display: grid;
+  gap: 14px;
+  padding: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.lab-field {
+  display: grid;
+  gap: 5px;
+}
+
+.lab-field > span {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lab-field input[type='number'],
+.lab-field select {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  appearance: textfield;
+}
+
+.lab-field input[type='range'] {
+  width: 100%;
+  accent-color: var(--signal);
+}
+
+.lab-field small,
+.lab-check small {
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.lab-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.lab-check input {
+  margin-top: 2px;
+  accent-color: var(--signal);
+}
+
+.lab-check span {
+  display: grid;
+  gap: 2px;
+}
+
+.lab-output {
+  min-width: 0;
+}
+
+.lab-headline {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.lab-headline span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.lab-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 12px 0 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lab-stats > div {
+  min-width: 0;
+  padding: 9px 11px;
+  background: var(--surface);
+}
+
+.lab-stats dt {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-stats dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-wrap {
+  margin-top: 14px;
+}
+
+.wg {
+  display: grid;
+  grid-template-columns: repeat(48, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.wg span {
+  height: 10px;
+  background: var(--rule);
+  border-radius: 1px;
+}
+
+.wg span.wg-on {
+  background: var(--signal);
+}
+
+.wg-note {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.lab-plain {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.lab-caveat {
+  max-width: 92ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.lab-stack {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.stack-node {
+  min-width: 116px;
+  padding: 9px 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.stack-node span {
+  display: block;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stack-node strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stack-node small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.stack-node.is-active {
+  background: var(--signal-bg);
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--border));
+}
+
+.stack-node.is-fibre {
+  border-style: dashed;
+}
+
+.stack-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hw-map {
+  display: grid;
+  gap: 10px;
+}
+
+.hw-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.hw-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.hw-layer {
+  padding-top: 9px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hw-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 360px));
+  justify-content: start;
+  gap: 10px;
+}
+
+.hw-card {
+  padding: 12px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.hw-card h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hw-spec {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+.hw-plain {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.hw-card a {
+  display: inline-block;
+  margin-top: 7px;
+  font-size: 10px;
+}
+
+.deploy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.deploy-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.deploy-scene {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.deploy-card h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.deploy-card p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.deploy-card .deploy-parts {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+}
+
+.deploy-parts span {
+  margin-right: 6px;
+  color: var(--signal);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.deploy-card a {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 10px;
+}
+
+.qam-panel {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.qam-controls {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.qam-controls button {
+  padding: 8px 10px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qam-controls button[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--raised);
+  border-color: var(--border);
+}
+
+.qam-visual {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.qam-visual svg {
+  width: 140px;
+  height: 140px;
+  flex: none;
+}
+
+.qam-axis {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.qam-dot {
+  fill: var(--signal);
+}
+
+.qam-bits {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.qam-readout p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.qam-note {
+  max-width: 46ch;
+  line-height: 1.5;
+}
+
+.qam-explain {
+  max-width: 88ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.software-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.software-card {
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.software-role {
+  color: var(--signal);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.software-card h3 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.software-card p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.software-card a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px;
+}
+
+.lifecycle {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.lifecycle strong {
+  color: var(--text);
+}
+
+.ciena-glossary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  margin: 0;
+}
+
+.ciena-glossary dt {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ciena-glossary dd {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ciena-source-table td {
+  font-size: 11px;
+}
+
+.ciena-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 34px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 8px 8px 0;
+}
+
+.ciena-cta p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.ciena-cta strong {
+  color: var(--text);
+}
+
+.ciena-cta button {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  color: var(--canvas);
+  background: var(--text);
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .signal-path {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ciena-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ciena-intro {
+    max-width: 70ch;
+  }
+
+  .scope-label {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .ciena-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .software-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .explain-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .view-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stamp {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .stage-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-diagram {
+    display: none;
+  }
+
+  .hw-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .hw-layer {
+    padding-top: 0;
+  }
+
+  .qam-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qam-controls {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .qam-controls button {
+    text-align: center;
+  }
+
+  .qam-visual {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .qam-visual svg {
+    width: 110px;
+    height: 110px;
+  }
+
+  .ciena-glossary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deploy-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ciena-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lab-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-stats > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .signal-path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wg {
+    grid-template-columns: repeat(32, minmax(0, 1fr));
   }
 }
 

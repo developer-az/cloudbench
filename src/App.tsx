@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import billRaw from './data/bill.json';
+import cienaRaw from './data/ciena.json';
 import raw from './data/compute.json';
 import indexRaw from './data/index.json';
 import interconnectRaw from './data/interconnect.json';
@@ -15,11 +16,13 @@ import {
 } from './lib/interconnect';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
+import { CienaPage } from './pages/CienaPage';
 import { IndexPage } from './pages/IndexPage';
 import { MethodPage } from './pages/MethodPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import type {
   BillExtras,
+  CienaSnapshot,
   ComputeSnapshot,
   IndexSnapshot,
   InterconnectSnapshot,
@@ -31,6 +34,7 @@ import type {
 
 const snapshot = raw as ComputeSnapshot;
 const bill = billRaw as BillExtras;
+const ciena = cienaRaw as CienaSnapshot;
 const interconnect = interconnectRaw as InterconnectSnapshot;
 const vendors = opticalRaw as OpticalVendor[];
 const scenarios = scenariosRaw as Scenario[];
@@ -55,7 +59,9 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 });
 
 export function App() {
-  const [view, setView] = useState<'compare' | 'scenarios' | 'index' | 'method'>('compare');
+  const [view, setView] = useState<'compare' | 'scenarios' | 'ciena' | 'index' | 'method'>(
+    'compare',
+  );
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
@@ -194,6 +200,13 @@ export function App() {
             </button>
             <button
               type="button"
+              aria-current={view === 'ciena' ? 'page' : undefined}
+              onClick={() => setView('ciena')}
+            >
+              Ciena
+            </button>
+            <button
+              type="button"
               aria-current={view === 'index' ? 'page' : undefined}
               onClick={() => setView('index')}
             >
@@ -218,6 +231,8 @@ export function App() {
             vendors={vendors}
             onApply={applyScenario}
           />
+        ) : view === 'ciena' ? (
+          <CienaPage ciena={ciena} vendors={vendors} onOpenWire={jumpToWire} />
         ) : view === 'method' ? (
           <MethodPage
             compute={snapshot}
@@ -368,6 +383,54 @@ export function App() {
                   />
                 </label>
               </div>
+            </details>
+
+            <details className="more explain-inline">
+              <summary>What these inputs mean</summary>
+              <dl className="explain-list compact">
+                <div>
+                  <dt>Shape</dt>
+                  <dd>
+                    The vCPU and memory of the machine. Providers are matched on these numbers, not
+                    on their product names.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Hours</dt>
+                  <dd>
+                    Hours per month the instance is billed for. 730 is always on; fewer hours prices
+                    a working day.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Storage</dt>
+                  <dd>
+                    Provisioned block storage attached to the instance — not object storage,
+                    snapshots or backups.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Egress</dt>
+                  <dd>
+                    Data leaving the region for the public internet. Traffic between zones or
+                    regions is not included.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Functions</dt>
+                  <dd>
+                    Calls, duration and memory per call. AWS and Azure bill GB-seconds; GCP bills
+                    vCPU-seconds and GiB-seconds separately.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Postgres</dt>
+                  <dd>
+                    A separate managed database instance with its own compute and storage, not a
+                    database running on the application server.
+                  </dd>
+                </div>
+              </dl>
             </details>
 
             <div className="field">
@@ -542,6 +605,54 @@ export function App() {
               </label>
             </div>
           </div>
+
+          <details className="explain">
+            <summary>What these inputs mean</summary>
+            <dl className="explain-list">
+              <div>
+                <dt>Distance</dt>
+                <dd>
+                  How far the fibre runs between the two sites. Light fades with distance, so a
+                  longer route can force a slower wavelength or another regenerator.
+                </dd>
+              </div>
+              <div>
+                <dt>Capacity</dt>
+                <dd>
+                  The total bandwidth you want between the sites, not the speed of one wavelength.
+                  More capacity means more wavelengths side by side on the same fibre.
+                </dd>
+              </div>
+              <div>
+                <dt>1+1 protection</dt>
+                <dd>
+                  Two copies of every wavelength on separate paths, so one cut does not take the
+                  service down. It roughly doubles the line-side equipment.
+                </dd>
+              </div>
+              <div>
+                <dt>Transponder cost</dt>
+                <dd>
+                  What one line-side unit costs to buy. Vendors negotiate this, so it is an input
+                  rather than a public list price.
+                </dd>
+              </div>
+              <div>
+                <dt>Fibre, $/km-month</dt>
+                <dd>
+                  What the glass itself costs per kilometre per month. Dark fibre and right-of-way
+                  vary enormously by route, which is why this is yours to set.
+                </dd>
+              </div>
+              <div>
+                <dt>Term</dt>
+                <dd>
+                  The years over which the equipment cost is spread. A longer term lowers the
+                  monthly line but locks you in for longer.
+                </dd>
+              </div>
+            </dl>
+          </details>
 
           <p className="wire-why">
             Cloud prices stop at the region edge. The bytes still have to travel, and at this
@@ -817,6 +928,40 @@ export function App() {
               </div>
             </div>
           </div>
+
+          <details className="explain">
+            <summary>What these inputs mean</summary>
+            <dl className="explain-list">
+              <div>
+                <dt>Egress, TB/month</dt>
+                <dd>
+                  The bytes you send out of the cloud each month. Both the internet and the circuit
+                  are priced for exactly the same volume, so the comparison is like for like.
+                </dd>
+              </div>
+              <div>
+                <dt>Circuit</dt>
+                <dd>
+                  The port speed. A bigger circuit has a higher fixed fee but carries more before a
+                  second one is needed. 10 Gbps is the smallest size all three sell.
+                </dd>
+              </div>
+              <div>
+                <dt>Break-even</dt>
+                <dd>
+                  The monthly volume where the circuit's fixed fee is paid back by its cheaper
+                  per-gigabyte rate. Below it, the internet is cheaper.
+                </dd>
+              </div>
+              <div>
+                <dt>80% of line</dt>
+                <dd>
+                  Networks are planned below 100% so a failure or a burst still fits. The model
+                  treats 80% of line rate as usable capacity.
+                </dd>
+              </div>
+            </dl>
+          </details>
 
           <p className="wire-why">
             A circuit only makes sense once the per-gigabyte saving covers its fixed fee. That

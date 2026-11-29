@@ -151,6 +151,12 @@ export function MethodPage({
         their published material. Line-side list prices are negotiated, which is why the transponder
         cost is an input on the page rather than a number in this table.
       </p>
+
+      <p className="method-note">
+        The Ciena chapter is an explainer, not another price input. Its company and product claims
+        are sourced on that page; the wire model still treats line-side cost as an input, not a
+        quote.
+      </p>
     </>
   );
 }
