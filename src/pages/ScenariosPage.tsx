@@ -51,6 +51,8 @@ export function ScenariosPage({
             hoursPerMonth: scenario.workload.hoursPerMonth,
             storageGb: scenario.workload.storageGb,
             egressGb: scenario.workload.egressGb,
+            serverless: scenario.workload.serverless,
+            postgres: { storageGb: scenario.workload.postgresGb },
           });
           const cloud = offers[0]?.monthlyNanoUsd ?? 0;
           const wireOffers = compareWire(vendors, {

@@ -4,23 +4,71 @@
     "name": "Regional SaaS",
     "who": "A 20-person SaaS with one product region and a second site 500 km away.",
     "lesson": "At regional distance the wire is almost the whole bill. Server choice moves the total by tens of dollars; the link moves it by thousands.",
-    "workload": { "vcpu": 2, "hoursPerMonth": 730, "storageGb": 100, "egressGb": 500 },
-    "wire": { "distanceKm": 500, "capacityGbps": 3200, "protected": false, "years": 3 }
+    "workload": {
+      "vcpu": 2,
+      "hoursPerMonth": 730,
+      "storageGb": 100,
+      "egressGb": 500,
+      "postgresGb": 100,
+      "serverless": {
+        "requests": 5000000,
+        "durationMs": 200,
+        "memoryMb": 512
+      }
+    },
+    "wire": {
+      "distanceKm": 500,
+      "capacityGbps": 3200,
+      "protected": false,
+      "years": 3
+    }
   },
   {
     "id": "media",
     "name": "Media production",
     "who": "A studio moving 5 TB a month between a render site and a cloud region 2,000 km away.",
     "lesson": "Capacity, not distance, drives the line side here: 12.8 Tbps needs sixteen wavelengths, and egress becomes a real line item at 5 TB.",
-    "workload": { "vcpu": 8, "hoursPerMonth": 730, "storageGb": 2000, "egressGb": 5000 },
-    "wire": { "distanceKm": 2000, "capacityGbps": 12800, "protected": false, "years": 3 }
+    "workload": {
+      "vcpu": 8,
+      "hoursPerMonth": 730,
+      "storageGb": 2000,
+      "egressGb": 5000,
+      "postgresGb": 100,
+      "serverless": {
+        "requests": 5000000,
+        "durationMs": 200,
+        "memoryMb": 512
+      }
+    },
+    "wire": {
+      "distanceKm": 2000,
+      "capacityGbps": 12800,
+      "protected": false,
+      "years": 3
+    }
   },
   {
     "id": "global-enterprise",
     "name": "Global enterprise",
     "who": "A bank connecting two regions 5,000 km apart, with 1+1 protection and a five-year term.",
     "lesson": "Protection doubles every transponder, and 5,000 km forces regeneration. The same capacity costs several times the unprotected regional build.",
-    "workload": { "vcpu": 8, "hoursPerMonth": 730, "storageGb": 1000, "egressGb": 2000 },
-    "wire": { "distanceKm": 5000, "capacityGbps": 6400, "protected": true, "years": 5 }
+    "workload": {
+      "vcpu": 8,
+      "hoursPerMonth": 730,
+      "storageGb": 1000,
+      "egressGb": 2000,
+      "postgresGb": 100,
+      "serverless": {
+        "requests": 5000000,
+        "durationMs": 200,
+        "memoryMb": 512
+      }
+    },
+    "wire": {
+      "distanceKm": 5000,
+      "capacityGbps": 6400,
+      "protected": true,
+      "years": 5
+    }
   }
 ]

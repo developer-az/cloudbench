@@ -3,6 +3,7 @@ import type {
   ComputePrice,
   ComputeSnapshot,
   EgressPrice,
+  PostgresPrice,
   ServerlessPrice,
   ServerlessUsage,
   StoragePrice,
@@ -18,6 +19,7 @@ export interface WorkloadRequest extends Shape {
   storageGb: number;
   egressGb: number;
   serverless?: ServerlessUsage;
+  postgres?: { storageGb: number };
 }
 
 export interface Offer extends ComputePrice {
@@ -25,7 +27,8 @@ export interface Offer extends ComputePrice {
   storageNanoUsd: number;
   egressNanoUsd: number;
   serverlessNanoUsd: number;
-  /** Compute + storage + egress + serverless. */
+  postgresNanoUsd: number;
+  /** Compute + storage + egress + serverless + Postgres. */
   monthlyNanoUsd: number;
   /** Difference from the run's cheapest offer, always >= 0. */
   vsCheapestNanoUsd: number;
@@ -65,18 +68,23 @@ export function compareWorkload(
       const storage = extras.storage.find((s) => s.provider === p.provider);
       const egress = extras.egress.find((e) => e.provider === p.provider);
       const serverless = extras.serverless.find((s) => s.provider === p.provider);
+      const postgres = extras.postgres.find((s) => s.provider === p.provider);
       const computeNanoUsd = Math.round(p.hourlyNanoUsd * request.hoursPerMonth);
       const storageNanoUsd = storage ? storageCost(storage, request.storageGb) : 0;
       const egressNanoUsd = egress ? egressCost(egress, request.egressGb) : 0;
       const serverlessNanoUsd =
         serverless && request.serverless ? serverlessCost(serverless, request.serverless) : 0;
+      const postgresNanoUsd =
+        postgres && request.postgres ? postgresCost(postgres, request) : 0;
       return {
         ...p,
         computeNanoUsd,
         storageNanoUsd,
         egressNanoUsd,
         serverlessNanoUsd,
-        monthlyNanoUsd: computeNanoUsd + storageNanoUsd + egressNanoUsd + serverlessNanoUsd,
+        postgresNanoUsd,
+        monthlyNanoUsd:
+          computeNanoUsd + storageNanoUsd + egressNanoUsd + serverlessNanoUsd + postgresNanoUsd,
         vsCheapestNanoUsd: 0,
         shareOfMax: 0,
       };
@@ -104,6 +112,19 @@ export function storageCost(price: StoragePrice, gb: number): number {
 export function egressCost(price: EgressPrice, gb: number): number {
   const billed = Math.max(0, gb - price.freeGb);
   return Math.round(billed * price.perGbNanoUsd);
+}
+
+/**
+ * A managed Postgres instance on the smallest shape configured: hourly compute plus provisioned
+ * storage. The database is priced only when the workload asks for one.
+ */
+export function postgresCost(
+  price: PostgresPrice,
+  usage: { hoursPerMonth: number; storageGb: number },
+): number {
+  const compute = price.hourlyNanoUsd * Math.max(0, usage.hoursPerMonth);
+  const storage = price.storagePerGbMonthNanoUsd * Math.max(0, usage.storageGb);
+  return Math.round(compute + storage);
 }
 
 /**

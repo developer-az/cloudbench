@@ -11,11 +11,12 @@ smallest instance that fits, and shows the delta in money per month.
 
 ## What v1 does
 
-- Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU), the hours it runs, block storage, egress and a
-  serverless usage profile (calls, duration, memory).
+- Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU), the hours it runs, block storage, egress, a
+  serverless usage profile (calls, duration, memory) and managed Postgres.
 - Each provider is quoted on the smallest instance that fits, from its own public list price, plus
-  its own storage, egress and serverless rules — Azure's 128 GB disk tiers, each provider's free
-  egress allowance, and the fact that GCP bills vCPU-seconds where AWS and Azure bill GB-seconds.
+  its own storage, egress, serverless and database rules — Azure's 128 GB disk tiers, each
+  provider's free egress allowance, the fact that GCP bills vCPU-seconds where AWS and Azure bill
+  GB-seconds, and a Postgres instance priced on its own shape.
 - The cheapest total is marked, every other offer states its premium over it, and each price links
   to the page it came from.
 - Set a route — distance, capacity, protection — and the same page prices a private optical build
@@ -61,6 +62,14 @@ Serverless, same workload (5M calls, 200 ms, 512 MB):
 | Azure Functions | $0.20 per million | $0.000016 per GB-second |
 | GCP Cloud Run functions | $0.40 per million | $0.000024 per vCPU-second + $0.0000025 per GiB-second |
 
+Managed Postgres (2 vCPU / 8 GB, 100 GB storage):
+
+| Provider | Compute | Storage |
+|---|---|---|
+| AWS | RDS db.m7g.large, $0.168/hr | gp3, $0.115/GB-month |
+| Azure | Flexible Server Ddsv5, $0.089/vCore-hr (2 vCore) | $0.115/GB-month |
+| GCP | Cloud SQL 2 vCPU / 8 GiB, $0.1386/hr | SSD, $0.17/GiB-month |
+
 Optical capacity and reach in `src/data/optical.json` come from each vendor's own material:
 
 | Platform | Max per wavelength | Published reach |
@@ -105,7 +114,7 @@ npm run build
 
 ## Roadmap
 
-1. Managed Postgres on the same workload.
-2. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next
+1. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next
    to public internet and the private optical build.
-3. A methodology page listing every source, assumption and exclusion.
+2. A methodology page listing every source, assumption and exclusion.
+3. A live deployment.

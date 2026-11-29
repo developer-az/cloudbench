@@ -53,6 +53,8 @@ export function App() {
   const [requestsM, setRequestsM] = useState(5);
   const [durationMs, setDurationMs] = useState(200);
   const [memoryMb, setMemoryMb] = useState(512);
+  const [postgresOn, setPostgresOn] = useState(true);
+  const [postgresGb, setPostgresGb] = useState(100);
   const [distance, setDistance] = useState(500);
   const [capacity, setCapacity] = useState(3200);
   const [protectedLine, setProtectedLine] = useState(false);
@@ -72,8 +74,9 @@ export function App() {
         durationMs: Math.max(0, durationMs),
         memoryMb: Math.max(0, memoryMb),
       },
+      postgres: postgresOn ? { storageGb: Math.max(0, postgresGb) } : undefined,
     });
-  }, [vcpu, hours, storageGb, egressGb, requestsM, durationMs, memoryMb]);
+  }, [vcpu, hours, storageGb, egressGb, requestsM, durationMs, memoryMb, postgresOn, postgresGb]);
 
   const wire = useMemo(
     () =>
@@ -300,6 +303,33 @@ export function App() {
               </div>
             </details>
 
+            <details className="more" open>
+              <summary>
+                Managed Postgres · {postgresOn ? `${postgresGb} GB` : 'off'}
+              </summary>
+              <div className="more-grid two">
+                <label className="check-line">
+                  <input
+                    type="checkbox"
+                    checked={postgresOn}
+                    onChange={(e) => setPostgresOn(e.target.checked)}
+                  />
+                  <span>Include</span>
+                </label>
+                <label>
+                  <span>Storage, GB</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={postgresGb}
+                    disabled={!postgresOn}
+                    onChange={(e) => setPostgresGb(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+              </div>
+            </details>
+
             <div className="field">
               <p className="field-label">Region</p>
               <p className="field-value">{snapshot.regionLabel}</p>
@@ -365,6 +395,9 @@ export function App() {
                       {offer.serverlessNanoUsd > 0 && (
                         <> · {formatMonthly(offer.serverlessNanoUsd)} functions</>
                       )}
+                      {offer.postgresNanoUsd > 0 && (
+                        <> · {formatMonthly(offer.postgresNanoUsd)} postgres</>
+                      )}
                     </p>
 
                     <div className="meter" aria-hidden="true">
@@ -420,8 +453,8 @@ export function App() {
 
             <p className="basis">
               <strong>What's in this number.</strong> On-demand Linux compute, block storage,
-              internet egress and serverless functions for this workload — no support, commitments
-              or inter-region transfer. Managed Postgres is next.
+              internet egress, serverless functions and managed Postgres for this workload — no
+              support, commitments or inter-region transfer.
             </p>
           </section>
         </div>

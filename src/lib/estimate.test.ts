@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import billRaw from '../data/bill.json';
 import computeRaw from '../data/compute.json';
 import type { BillExtras, ComputeSnapshot } from '../types';
-import { compareWorkload, egressCost, serverlessCost, storageCost } from './estimate';
+import { compareWorkload, egressCost, postgresCost, serverlessCost, storageCost } from './estimate';
 import { centsToNano, formatHourly, formatMonthly, formatPercent } from './money';
 
 const snapshot = computeRaw as ComputeSnapshot;
@@ -158,5 +158,40 @@ describe('serverless', () => {
       '$126.92',
     ]);
     expect(formatMonthly(offers[1]!.vsCheapestNanoUsd)).toBe('$1.31');
+  });
+});
+describe('managed Postgres', () => {
+  const usage = { requests: 5_000_000, durationMs: 200, memoryMb: 512 };
+  const priceFor = (provider: 'AWS' | 'Azure' | 'GCP') =>
+    extras.postgres.find((p) => p.provider === provider)!;
+
+  it('prices compute plus provisioned storage', () => {
+    expect(formatMonthly(postgresCost(priceFor('AWS'), { hoursPerMonth: 730, storageGb: 100 }))).toBe(
+      '$134.14',
+    );
+    expect(
+      formatMonthly(postgresCost(priceFor('Azure'), { hoursPerMonth: 730, storageGb: 100 })),
+    ).toBe('$141.44');
+    expect(
+      formatMonthly(postgresCost(priceFor('GCP'), { hoursPerMonth: 730, storageGb: 100 })),
+    ).toBe('$118.18');
+  });
+
+  it('adds the database to the workload and reorders AWS and Azure', () => {
+    const offers = compareWorkload(snapshot, extras, {
+      vcpu: 2,
+      memoryGb: 8,
+      hoursPerMonth: 730,
+      storageGb: 100,
+      egressGb: 500,
+      serverless: usage,
+      postgres: { storageGb: 100 },
+    });
+    expect(offers.map((o) => o.provider)).toEqual(['GCP', 'AWS', 'Azure']);
+    expect(offers.map((o) => formatMonthly(o.monthlyNanoUsd))).toEqual([
+      '$240.35',
+      '$261.06',
+      '$264.92',
+    ]);
   });
 });

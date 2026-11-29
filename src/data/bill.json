@@ -65,5 +65,28 @@
       "perGibSecondNanoUsd": 2500,
       "source": "https://cloud.google.com/functions/pricing"
     }
+  ],
+  "postgres": [
+    {
+      "provider": "AWS",
+      "sku": "RDS db.m7g.large + gp3",
+      "hourlyNanoUsd": 168000000,
+      "storagePerGbMonthNanoUsd": 115000000,
+      "source": "https://aws.amazon.com/rds/postgresql/pricing/"
+    },
+    {
+      "provider": "Azure",
+      "sku": "Flexible Server Ddsv5, 2 vCore",
+      "hourlyNanoUsd": 178000000,
+      "storagePerGbMonthNanoUsd": 115000000,
+      "source": "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/"
+    },
+    {
+      "provider": "GCP",
+      "sku": "Cloud SQL 2 vCPU / 8 GiB + SSD",
+      "hourlyNanoUsd": 138600000,
+      "storagePerGbMonthNanoUsd": 170000000,
+      "source": "https://cloud.google.com/sql/pricing"
+    }
   ]
 }

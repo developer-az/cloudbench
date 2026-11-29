@@ -49,6 +49,15 @@ export interface BillExtras {
   storage: StoragePrice[];
   egress: EgressPrice[];
   serverless: ServerlessPrice[];
+  postgres: PostgresPrice[];
+}
+
+export interface PostgresPrice {
+  provider: Provider;
+  sku: string;
+  hourlyNanoUsd: number;
+  storagePerGbMonthNanoUsd: number;
+  source: string;
 }
 
 export interface ServerlessPrice {
@@ -95,6 +104,8 @@ export interface Scenario {
     hoursPerMonth: number;
     storageGb: number;
     egressGb: number;
+    postgresGb: number;
+    serverless: { requests: number; durationMs: number; memoryMb: number };
   };
   wire: {
     distanceKm: number;
