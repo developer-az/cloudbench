@@ -9,6 +9,7 @@ import { compareWorkload } from './lib/estimate';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
 import { IndexPage } from './pages/IndexPage';
+import { MethodPage } from './pages/MethodPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import type {
   BillExtras,
@@ -45,7 +46,7 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 });
 
 export function App() {
-  const [view, setView] = useState<'compare' | 'scenarios' | 'index'>('compare');
+  const [view, setView] = useState<'compare' | 'scenarios' | 'index' | 'method'>('compare');
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
@@ -185,6 +186,13 @@ export function App() {
             bill={bill}
             vendors={vendors}
             onApply={applyScenario}
+          />
+        ) : view === 'method' ? (
+          <MethodPage
+            compute={snapshot}
+            index={indexSnapshot}
+            latency={latencySnapshot}
+            vendors={vendors}
           />
         ) : (
           <>
@@ -767,6 +775,14 @@ export function App() {
           </>
         )}
       </main>
+
+      <footer className="foot">
+        <span>Cloudbench · a cost model, not a quote</span>
+        <button type="button" onClick={() => setView('method')}>
+          Method and sources
+        </button>
+        <a href="https://github.com/developer-az/cloudbench">Source</a>
+      </footer>
     </div>
   );
 }

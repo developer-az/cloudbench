@@ -112,6 +112,29 @@ npm test           # pricing and formatting tests
 npm run build
 ```
 
+Two scripts refresh the data rather than the page:
+
+```bash
+npm run build:index   # re-fetch the 2,689 VM prices
+npm run measure       # re-run the AWS handshakes
+```
+
+## Deploy
+
+The app is static. Import the repo on Vercel and it builds with `npm run build` and serves `dist`;
+there are no environment variables and no server.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fdeveloper-az%2Fcloudbench)
+
+## Method
+
+The Method page inside the app lists every source, assumption and exclusion. The short version:
+
+- One region per provider, on-demand Linux, list prices, one snapshot date.
+- The workload is matched on vCPU and memory, not instance names.
+- Optical capacity and reach are vendor figures; line-side cost is an input.
+- Measurements are one vantage point and a handshake, not a benchmark.
+
 ## Roadmap
 
 1. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next

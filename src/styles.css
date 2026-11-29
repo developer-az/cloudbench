@@ -1264,6 +1264,128 @@ h1 {
   font-size: 13px;
 }
 
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 28px 44px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.foot button {
+  margin-left: auto;
+  padding: 0;
+  color: var(--link);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 10.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.foot a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.method-block {
+  margin: 0 0 32px;
+}
+
+.method-block h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.method-intro {
+  max-width: 82ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.method-table td {
+  font-size: 11.5px;
+}
+
+.method-table td:last-child {
+  white-space: nowrap;
+}
+
+.method-list {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  margin: 0;
+}
+
+.method-list > div {
+  display: contents;
+}
+
+.method-list dt {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.method-list dd {
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.method-list > div:first-child dt,
+.method-list > div:first-child dd {
+  border-top: 0;
+}
+
+.method-excluded {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.method-note {
+  max-width: 82ch;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .method-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .method-list dt {
+    padding-bottom: 2px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .method-list dd {
+    padding-top: 0;
+    border-top: 0;
+    margin-bottom: 8px;
+  }
+}
+
 /* View switch and the searchable index. */
 .view-nav {
   display: flex;
