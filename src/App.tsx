@@ -341,6 +341,37 @@ export function App() {
             </div>
           </div>
 
+          <div className="platforms" aria-label="Platform data">
+            {vendors.map((vendor) => {
+              const top = vendor.rates[0]!;
+              return (
+                <article key={vendor.id} className="plat-card">
+                  <p className="plat-name">{vendor.name}</p>
+                  <a
+                    className="plat-link"
+                    href={vendor.source}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={vendor.note}
+                  >
+                    {vendor.platform} ↗
+                  </a>
+                  <p className="plat-max">
+                    {rateLabel(top.gbps)}
+                    <span> max per wavelength</span>
+                  </p>
+                  <ul className="plat-rates">
+                    {vendor.rates.map((rate) => (
+                      <li key={rate.gbps}>
+                        {rateLabel(rate.gbps)} · {rate.reachKm.toLocaleString('en-US')} km
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+
           {wire.length === 0 ? (
             <p className="empty-wire">No platform in the set reaches this distance.</p>
           ) : (
@@ -449,6 +480,33 @@ export function App() {
               </p>
             </details>
           </div>
+
+          <details className="model">
+            <summary>How the wire is calculated</summary>
+            <ol>
+              <li>
+                <strong>Wavelengths</strong> — capacity ÷ the fastest rate the platform can carry
+                over the route, rounded up.
+              </li>
+              <li>
+                <strong>Regenerators</strong> — distance ÷ the published reach at that rate, rounded
+                up, minus one per wavelength.
+              </li>
+              <li>
+                <strong>Transponders</strong> — wavelengths × spans × protection, so 1+1 doubles the
+                line side.
+              </li>
+              <li>
+                <strong>Monthly cost</strong> — transponders × unit cost ÷ term, plus fibre at the
+                rate per km-month.
+              </li>
+            </ol>
+            <p>
+              The model picks the rate that needs the fewest transponders, not the fastest one
+              available: at 2,500 km an 800G wavelength with one regenerator can beat 400G without
+              one.
+            </p>
+          </details>
         </section>
 
         <section className="total" aria-label="Monthly total">
