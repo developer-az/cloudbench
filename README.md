@@ -70,11 +70,12 @@ are multiplied by hundreds of hours; floating point would drift by the monthly t
 
 ![Cloudbench index: 876 prices with provider and vCPU filters, medians and a cheapest-per-vCPU row](docs/index.png)
 
-`npm run build:index` fetches every on-demand Linux EC2 instance in us-east-1 — 870 of them — and
-writes `src/data/index.json`. The Index view filters by provider, vCPU floor and text, and reports
-the median price per vCPU-hour and the median monthly cost of the filtered set. Azure and GCP are
-the curated shapes until their full catalogues have a spec source; the page states that coverage
-rather than pretending otherwise.
+`npm run build:index` fetches 2,689 on-demand Linux prices with specs — every EC2 instance in
+us-east-1, every Azure VM size with an East US list price, and every general-purpose GCP machine
+type in us-central1 — and writes `src/data/index.json`. The Index view filters by provider, vCPU
+floor and text, and reports the median price per vCPU-hour and the median monthly cost of the
+filtered set. Coverage is one region per provider; the page states that rather than implying a
+global catalogue.
 
 ## Measured, not quoted
 
