@@ -1,5 +1,7 @@
 # Cloudbench
 
+**Live:** https://developer-az.github.io/cloudbench/
+
 Compare what the same workload costs on AWS, Azure and GCP — and, next, what it costs to connect it.
 
 Cloud pricing pages sell instances, not workloads. The same 2 vCPU / 8 GB box is an `m7i.large`
@@ -121,8 +123,12 @@ npm run measure       # re-run the AWS handshakes
 
 ## Deploy
 
-The app is static. Import the repo on Vercel and it builds with `npm run build` and serves `dist`;
-there are no environment variables and no server.
+The app is static and runs two ways:
+
+- **GitHub Pages** — `.github/workflows/pages.yml` runs the tests, builds, and deploys on every
+  push to `main`. Live at https://developer-az.github.io/cloudbench/.
+- **Vercel** — import the repo; it builds with `npm run build` and serves `dist`. No environment
+  variables, no server.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fdeveloper-az%2Fcloudbench)
 
