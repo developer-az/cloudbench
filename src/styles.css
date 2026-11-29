@@ -776,6 +776,256 @@ h1 {
   font-size: 13px;
 }
 
+/* View switch and the searchable index. */
+.view-nav {
+  display: flex;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+.view-nav button {
+  padding: 6px 10px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.view-nav button:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.view-nav button[aria-current='page'] {
+  color: var(--text);
+  background: var(--raised);
+  font-weight: 600;
+}
+
+.index-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 260px;
+  height: 34px;
+  padding: 0 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: border-color 160ms ease;
+}
+
+.search:focus-within {
+  border-color: color-mix(in srgb, var(--text) 40%, var(--border));
+  color: var(--text);
+}
+
+.search svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.chip span {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.chip:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--canvas);
+  background: var(--text);
+}
+
+.chip[aria-pressed='true'] span {
+  opacity: 0.7;
+}
+
+.index-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.index-stats > div {
+  min-width: 0;
+  padding: 11px 16px;
+  border-right: 1px solid var(--rule);
+}
+
+.index-stats > div:last-child {
+  border-right: 0;
+}
+
+.index-stats span {
+  display: block;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.index-stats strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.index-stats .stat-sub {
+  margin-top: 2px;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.index-table {
+  min-width: 760px;
+}
+
+.index-table td {
+  padding: 8px 14px;
+}
+
+.instance-name {
+  font-size: 11.5px;
+}
+
+.table-note {
+  max-width: 82ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.measured {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.measured-head {
+  margin-bottom: 14px;
+}
+
+.measured h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 880px) {
+  .index-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .index-stats > div:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .index-stats > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 620px) {
+  .search {
+    min-width: 100%;
+  }
+
+  .stamp {
+    display: none;
+  }
+
+  .view-nav button {
+    padding: 6px 7px;
+  }
+
+  .index-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .index-stats > div {
+    border-right: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .index-stats > div:first-child {
+    border-top: 0;
+  }
+}
+
+
 /* The total: what the workload actually costs once the wire is included. */
 .total {
   margin-top: 24px;

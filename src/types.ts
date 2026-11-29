@@ -50,6 +50,43 @@ export interface BillExtras {
   egress: EgressPrice[];
 }
 
+export interface IndexEntry {
+  provider: Provider;
+  region: string;
+  instance: string;
+  vcpu: number;
+  memoryGb: number;
+  hourlyNanoUsd: number;
+  source: string;
+}
+
+export interface IndexSnapshot {
+  builtAt: string;
+  coverage: string;
+  entries: IndexEntry[];
+}
+
+export interface LatencyEndpoint {
+  provider: Provider;
+  region: string;
+  host: string;
+  samples: number;
+  medianMs: number;
+  p95Ms: number;
+  minMs: number;
+  maxMs: number;
+  /** Per-sample handshake times, for the record. */
+  values: number[];
+}
+
+export interface LatencySnapshot {
+  measuredAt: string;
+  vantage: string;
+  method: string;
+  samplesPerEndpoint: number;
+  endpoints: LatencyEndpoint[];
+}
+
 export interface OpticalRate {
   gbps: number;
   reachKm: number;

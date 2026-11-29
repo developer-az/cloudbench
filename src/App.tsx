@@ -1,15 +1,27 @@
 import { useMemo, useState } from 'react';
 import billRaw from './data/bill.json';
 import raw from './data/compute.json';
+import indexRaw from './data/index.json';
+import latencyRaw from './data/latency.json';
 import opticalRaw from './data/optical.json';
 import { compareWorkload } from './lib/estimate';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire } from './lib/wire';
-import type { BillExtras, ComputeSnapshot, OpticalVendor, Provider } from './types';
+import { IndexPage } from './pages/IndexPage';
+import type {
+  BillExtras,
+  ComputeSnapshot,
+  IndexSnapshot,
+  LatencySnapshot,
+  OpticalVendor,
+  Provider,
+} from './types';
 
 const snapshot = raw as ComputeSnapshot;
 const bill = billRaw as BillExtras;
 const vendors = opticalRaw as OpticalVendor[];
+const indexSnapshot = indexRaw as IndexSnapshot;
+const latencySnapshot = latencyRaw as LatencySnapshot;
 
 const TERMS = [1, 3, 5] as const;
 
@@ -29,6 +41,7 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 });
 
 export function App() {
+  const [view, setView] = useState<'compare' | 'index'>('compare');
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
@@ -80,6 +93,22 @@ export function App() {
             <Mark />
             <span>Cloudbench</span>
           </a>
+          <nav className="view-nav" aria-label="Views">
+            <button
+              type="button"
+              aria-current={view === 'compare' ? 'page' : undefined}
+              onClick={() => setView('compare')}
+            >
+              Compare
+            </button>
+            <button
+              type="button"
+              aria-current={view === 'index' ? 'page' : undefined}
+              onClick={() => setView('index')}
+            >
+              Index
+            </button>
+          </nav>
           <span className="scope-label">Cloud · {snapshot.regionLabel}</span>
           <span className="stamp">
             Snapshot <time dateTime={snapshot.retrievedAt}>{readOn}</time>
@@ -88,7 +117,11 @@ export function App() {
       </header>
 
       <main className="page">
-        <header className="masthead">
+        {view === 'index' ? (
+          <IndexPage index={indexSnapshot} latency={latencySnapshot} />
+        ) : (
+          <>
+            <header className="masthead">
           <p className="eyebrow">On-demand compute</p>
           <h1>The same box, three clouds.</h1>
           <p className="lede">
@@ -447,6 +480,8 @@ export function App() {
             small line item once it needs its own fibre.
           </p>
         </section>
+          </>
+        )}
       </main>
     </div>
   );

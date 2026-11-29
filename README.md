@@ -58,6 +58,24 @@ the page, not facts. The reach used for each rate is shown next to the price.
 Money is stored as integer nano-USD, because GCP publishes eight decimal places and hourly rates
 are multiplied by hundreds of hours; floating point would drift by the monthly total.
 
+## Searchable index
+
+![Cloudbench index: 876 prices with provider and vCPU filters, medians and a cheapest-per-vCPU row](docs/index.png)
+
+`npm run build:index` fetches every on-demand Linux EC2 instance in us-east-1 — 870 of them — and
+writes `src/data/index.json`. The Index view filters by provider, vCPU floor and text, and reports
+the median price per vCPU-hour and the median monthly cost of the filtered set. Azure and GCP are
+the curated shapes until their full catalogues have a spec source; the page states that coverage
+rather than pretending otherwise.
+
+## Measured, not quoted
+
+`npm run measure` opens a TLS handshake to DynamoDB's regional endpoint in five AWS regions, 15
+times each, and writes the samples to `src/data/latency.json` with the median, p95 and range. It is
+one vantage point — Columbia, Maryland — and a handshake, not round-trip time. Azure and GCP front
+their public endpoints at the nearest edge, so measuring them would measure the edge, not the
+region; a fair multi-cloud test needs a probe VM in each region.
+
 ## Run
 
 ```bash
