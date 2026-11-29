@@ -3,6 +3,7 @@
     "id": "ciena",
     "name": "Ciena",
     "platform": "WaveLogic 6 Extreme",
+    "role": "Highest rate per wavelength: at 1.2T it fits the same capacity into fewer wavelengths, and 500 km needs no regeneration.",
     "rates": [
       { "gbps": 1600, "reachKm": 100 },
       { "gbps": 1200, "reachKm": 1000 },
@@ -16,6 +17,7 @@
     "id": "nokia",
     "name": "Nokia",
     "platform": "PSE-6s",
+    "role": "Long-haul 800G: 2,019 km on one wavelength keeps regenerators off regional routes.",
     "rates": [
       { "gbps": 1200, "reachKm": 118 },
       { "gbps": 800, "reachKm": 2019 },
@@ -28,6 +30,7 @@
     "id": "infinera",
     "name": "Infinera",
     "platform": "ICE7 / GX G42",
+    "role": "800G to 3,000 km, so it wins routes that outrun the other two reaches.",
     "rates": [
       { "gbps": 1200, "reachKm": 100 },
       { "gbps": 800, "reachKm": 3000 },

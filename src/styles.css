@@ -859,6 +859,51 @@ h1 {
   list-style: none;
 }
 
+.plat-role {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.wire-why {
+  max-width: 82ch;
+  margin: -2px 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.compare-map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 14px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.compare-map h3 {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.compare-map p {
+  margin: 0;
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
 .model {
   margin-top: 14px;
   font-size: 11px;
@@ -1541,6 +1586,11 @@ h1 {
 @media (max-width: 760px) {
   .platforms {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .offers {
     grid-template-columns: minmax(0, 1fr);

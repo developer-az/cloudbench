@@ -106,6 +106,7 @@ export function App() {
   const spread = cheapest && dearest ? dearest.monthlyNanoUsd - cheapest.monthlyNanoUsd : 0;
   const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
   const bestWire = wire[0];
+  const runnerUp = wire[1];
   const wireNanoUsd = bestWire ? centsToNano(bestWire.monthlyCents) : 0;
   const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
@@ -188,9 +189,10 @@ export function App() {
           <p className="eyebrow">On-demand compute</p>
           <h1>The same box, three clouds.</h1>
           <p className="lede">
-            One shape, priced from each provider's public list. Every cloud is quoted on the
-            smallest instance that fits, so this compares the work, not the marketing name. The
-            wire — Ciena, Nokia and Infinera — is priced in the chapter below.
+            One workload on three clouds: the same vCPU, memory, hours, storage, egress and
+            functions. Each provider is quoted on the smallest instance that fits, so this compares
+            the work, not the marketing name. The wire — Ciena, Nokia and Infinera — is priced in
+            the chapter below.
           </p>
         </header>
 
@@ -468,6 +470,32 @@ export function App() {
             </div>
           </div>
 
+          <p className="wire-why">
+            Cloud prices stop at the region edge. The bytes still have to travel, and at this
+            distance that path costs more than every cloud line combined — which is why the wire is
+            in the bill, not an appendix.
+          </p>
+
+          <div className="compare-map">
+            <div>
+              <h3>What you are comparing</h3>
+              <p>
+                One route: {distance.toLocaleString('en-US')} km,{' '}
+                {capacity.toLocaleString('en-US')} Gbps,{' '}
+                {protectedLine ? '1+1 protected' : 'unprotected'}. Every platform is asked the same
+                question — the fastest wavelength it can carry, the regenerators the reach forces,
+                and the transponders that follow.
+              </p>
+            </div>
+            <div>
+              <h3>What it leaves out</h3>
+              <p>
+                Negotiated line-side prices, SLA, power and rack space. Transponders use the unit
+                cost in Assumptions; capacity and reach are the vendors' published figures.
+              </p>
+            </div>
+          </div>
+
           <div className="platforms" aria-label="Platform data">
             {vendors.map((vendor) => {
               const top = vendor.rates[0]!;
@@ -494,6 +522,7 @@ export function App() {
                       </li>
                     ))}
                   </ul>
+                  <p className="plat-role">{vendor.role}</p>
                 </article>
               );
             })}
@@ -553,12 +582,19 @@ export function App() {
             <p>
               {bestWire ? (
                 <>
-                  {bestWire.vendor.name} needs {bestWire.transponders} transponder
-                  {bestWire.transponders === 1 ? '' : 's'} over {bestWire.wavelengths} wavelength
-                  {bestWire.wavelengths === 1 ? '' : 's'} at {rateLabel(bestWire.rate.gbps)}, with{' '}
+                  <strong>{bestWire.vendor.name} wins this route.</strong> Its{' '}
+                  {rateLabel(bestWire.rate.gbps)} rate reaches{' '}
+                  {bestWire.rate.reachKm.toLocaleString('en-US')} km, so{' '}
+                  {capacity.toLocaleString('en-US')} Gbps fits in {bestWire.wavelengths} wavelength
+                  {bestWire.wavelengths === 1 ? '' : 's'} with{' '}
                   {bestWire.regenerators === 0
                     ? 'no regeneration'
                     : `${bestWire.regenerators} regenerator${bestWire.regenerators === 1 ? '' : 's'} per wavelength`}
+                  . That needs {bestWire.transponders} transponder
+                  {bestWire.transponders === 1 ? '' : 's'}, the fewest here
+                  {runnerUp
+                    ? `, against ${runnerUp.transponders} for ${runnerUp.vendor.name} at ${rateLabel(runnerUp.rate.gbps)}`
+                    : ''}
                   . One-way latency is {bestWire.latencyMs.toFixed(1)} ms (
                   {(bestWire.latencyMs * 2).toFixed(1)} ms round trip).
                 </>

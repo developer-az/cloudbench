@@ -134,6 +134,8 @@ export interface OpticalVendor {
   id: string;
   name: string;
   platform: string;
+  /** One line on what this platform is for. */
+  role: string;
   /** Highest rate first. */
   rates: OpticalRate[];
   source: string;
