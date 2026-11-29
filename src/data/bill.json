@@ -1,0 +1,45 @@
+{
+  "storage": [
+    {
+      "provider": "AWS",
+      "sku": "gp3",
+      "perGbMonthNanoUsd": 80000000,
+      "stepGb": 1,
+      "source": "https://aws.amazon.com/ebs/pricing/"
+    },
+    {
+      "provider": "Azure",
+      "sku": "Standard SSD E10 (128 GB)",
+      "perGbMonthNanoUsd": 75000000,
+      "stepGb": 128,
+      "source": "https://prices.azure.com/api/retail/prices"
+    },
+    {
+      "provider": "GCP",
+      "sku": "pd-balanced",
+      "perGbMonthNanoUsd": 100000000,
+      "stepGb": 1,
+      "source": "https://cloud.google.com/compute/disks-image-pricing"
+    }
+  ],
+  "egress": [
+    {
+      "provider": "AWS",
+      "freeGb": 100,
+      "perGbNanoUsd": 90000000,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/"
+    },
+    {
+      "provider": "Azure",
+      "freeGb": 100,
+      "perGbNanoUsd": 87000000,
+      "source": "https://prices.azure.com/api/retail/prices"
+    },
+    {
+      "provider": "GCP",
+      "freeGb": 200,
+      "perGbNanoUsd": 120000000,
+      "source": "https://cloud.google.com/vpc/network-pricing"
+    }
+  ]
+}

@@ -11,18 +11,19 @@ smallest instance that fits, and shows the delta in money per month.
 
 ## What v1 does
 
-- Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU) and the hours it runs.
-- Each provider is quoted on the smallest instance that fits, from its own public list price.
-- The cheapest is marked, every other offer states its premium over it, and each price links to
-  the page it came from.
+- Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU), the hours it runs, block storage and egress.
+- Each provider is quoted on the smallest instance that fits, from its own public list price, plus
+  its own storage and egress rules — including Azure's 128 GB disk tiers and each provider's free
+  egress allowance.
+- The cheapest total is marked, every other offer states its premium over it, and each price links
+  to the page it came from.
 - Set a route — distance, capacity, protection — and the same page prices a private optical build
   on Ciena, Nokia and Infinera: the fastest wavelength that reaches, the regenerators the reach
   forces, the transponders that follow, and the monthly cost.
-- The total at the bottom is compute plus wire. At 500 km and 3.2 Tbps the wire is 98% of it,
-  which is the point: cloud pricing pages stop where the interesting cost starts.
+- The total at the bottom is the cloud bill plus the wire. At 500 km and 3.2 Tbps the wire is 96.7%
+  of it, which is the point: cloud pricing pages stop where the interesting cost starts.
 
-Everything is on-demand Linux compute for one instance. Storage, egress, managed Postgres,
-serverless and cloud interconnect are the next slices, not hidden assumptions.
+Managed Postgres and serverless are the next slices, not hidden assumptions.
 
 ## Provenance
 
@@ -34,6 +35,14 @@ shown in the header. The current snapshot is 2026-11-28, US East:
 | AWS | us-east-1 | m7i.large | $0.1008 |
 | Azure | eastus | Standard_D2s_v5 | $0.0960 |
 | GCP | us-east1 | e2-standard-2 | $0.0670 |
+
+Storage and egress in `src/data/bill.json`, same region, same date:
+
+| Provider | Storage | Free egress | Egress after |
+|---|---|---|---|
+| AWS | gp3, $0.08/GB-month | 100 GB | $0.09/GB |
+| Azure | Standard SSD, $0.075/GB-month in 128 GB tiers | 100 GB | $0.087/GB |
+| GCP | pd-balanced, $0.10/GiB-month | 200 GB | $0.12/GB |
 
 Optical capacity and reach in `src/data/optical.json` come from each vendor's own material:
 
@@ -60,7 +69,7 @@ npm run build
 
 ## Roadmap
 
-1. Storage, egress, managed Postgres and serverless on the same workload.
+1. Managed Postgres and serverless on the same workload.
 2. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next
    to public internet and the private optical build.
 3. A methodology page listing every source, assumption and exclusion.

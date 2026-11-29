@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import raw from '../data/compute.json';
-import type { ComputeSnapshot } from '../types';
-import { compareCompute } from './estimate';
+import billRaw from '../data/bill.json';
+import computeRaw from '../data/compute.json';
+import type { BillExtras, ComputeSnapshot } from '../types';
+import { compareWorkload, egressCost, storageCost } from './estimate';
 import { centsToNano, formatHourly, formatMonthly, formatPercent } from './money';
 
-const snapshot = raw as ComputeSnapshot;
-const at = (vcpu: number, memoryGb: number, hoursPerMonth = 730) =>
-  compareCompute(snapshot, { vcpu, memoryGb, hoursPerMonth });
+const snapshot = computeRaw as ComputeSnapshot;
+const extras = billRaw as BillExtras;
+const at = (vcpu: number, memoryGb: number, hoursPerMonth = 730, storageGb = 0, egressGb = 0) =>
+  compareWorkload(snapshot, extras, { vcpu, memoryGb, hoursPerMonth, storageGb, egressGb });
 
-describe('compareCompute', () => {
+const storageFor = (provider: 'AWS' | 'Azure' | 'GCP') =>
+  extras.storage.find((s) => s.provider === provider)!;
+const egressFor = (provider: 'AWS' | 'Azure' | 'GCP') =>
+  extras.egress.find((e) => e.provider === provider)!;
+
+describe('compareWorkload', () => {
   it('prices the same 2 vCPU / 8 GB shape on all three providers', () => {
     const offers = at(2, 8);
     expect(offers.map((o) => o.provider)).toEqual(['GCP', 'Azure', 'AWS']);
@@ -61,13 +68,49 @@ describe('compareCompute', () => {
   });
 
   it('uses the hours given, not a fixed month', () => {
-    const offers = compareCompute(snapshot, { vcpu: 2, memoryGb: 8, hoursPerMonth: 1 });
+    const offers = at(2, 8, 1);
     expect(offers[0]!.monthlyNanoUsd).toBe(67011420);
     expect(offers[0]!.hourlyNanoUsd).toBe(67011420);
   });
 
+  it('adds storage and egress to the same workload', () => {
+    const offers = at(2, 8, 730, 100, 500);
+    const byName = Object.fromEntries(offers.map((o) => [o.provider, o]));
+
+    expect(formatMonthly(byName.AWS!.storageNanoUsd)).toBe('$8.00');
+    expect(formatMonthly(byName.AWS!.egressNanoUsd)).toBe('$36.00');
+    expect(formatMonthly(byName.AWS!.monthlyNanoUsd)).toBe('$117.58');
+
+    expect(formatMonthly(byName.Azure!.storageNanoUsd)).toBe('$9.60');
+    expect(formatMonthly(byName.Azure!.egressNanoUsd)).toBe('$34.80');
+    expect(formatMonthly(byName.Azure!.monthlyNanoUsd)).toBe('$114.48');
+
+    expect(formatMonthly(byName.GCP!.monthlyNanoUsd)).toBe('$94.92');
+    expect(offers[0]!.provider).toBe('GCP');
+  });
+
   it('returns nothing when no instance is big enough', () => {
     expect(at(16, 64)).toEqual([]);
+  });
+});
+
+describe('storage and egress rules', () => {
+  it('rounds Azure storage up to its 128 GB billing tier', () => {
+    expect(formatMonthly(storageCost(storageFor('Azure'), 50))).toBe('$9.60');
+    expect(formatMonthly(storageCost(storageFor('Azure'), 129))).toBe('$19.20');
+  });
+
+  it('bills AWS and GCP storage by the gigabyte', () => {
+    expect(formatMonthly(storageCost(storageFor('AWS'), 50))).toBe('$4.00');
+    expect(formatMonthly(storageCost(storageFor('GCP'), 50))).toBe('$5.00');
+  });
+
+  it('gives each provider its monthly egress allowance', () => {
+    expect(egressCost(egressFor('AWS'), 50)).toBe(0);
+    expect(egressCost(egressFor('GCP'), 200)).toBe(0);
+    expect(formatMonthly(egressCost(egressFor('AWS'), 250))).toBe('$13.50');
+    expect(formatMonthly(egressCost(egressFor('Azure'), 250))).toBe('$13.05');
+    expect(formatMonthly(egressCost(egressFor('GCP'), 250))).toBe('$6.00');
   });
 });
 

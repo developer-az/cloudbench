@@ -28,6 +28,28 @@ export interface ComputeSnapshot {
   entries: ComputePrice[];
 }
 
+export interface StoragePrice {
+  provider: Provider;
+  sku: string;
+  perGbMonthNanoUsd: number;
+  /** Azure bills disks in 128 GB tiers; AWS and GCP bill the provisioned size. */
+  stepGb: number;
+  source: string;
+}
+
+export interface EgressPrice {
+  provider: Provider;
+  /** The monthly allowance before per-GB billing starts. */
+  freeGb: number;
+  perGbNanoUsd: number;
+  source: string;
+}
+
+export interface BillExtras {
+  storage: StoragePrice[];
+  egress: EgressPrice[];
+}
+
 export interface OpticalRate {
   gbps: number;
   reachKm: number;

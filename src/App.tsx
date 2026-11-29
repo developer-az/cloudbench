@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
+import billRaw from './data/bill.json';
 import raw from './data/compute.json';
 import opticalRaw from './data/optical.json';
-import { compareCompute } from './lib/estimate';
+import { compareWorkload } from './lib/estimate';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
 import { compareWire } from './lib/wire';
-import type { ComputeSnapshot, OpticalVendor, Provider } from './types';
+import type { BillExtras, ComputeSnapshot, OpticalVendor, Provider } from './types';
 
 const snapshot = raw as ComputeSnapshot;
+const bill = billRaw as BillExtras;
 const vendors = opticalRaw as OpticalVendor[];
 
 const TERMS = [1, 3, 5] as const;
@@ -29,6 +31,8 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 export function App() {
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
+  const [storageGb, setStorageGb] = useState(100);
+  const [egressGb, setEgressGb] = useState(500);
   const [distance, setDistance] = useState(500);
   const [capacity, setCapacity] = useState(3200);
   const [protectedLine, setProtectedLine] = useState(false);
@@ -38,8 +42,13 @@ export function App() {
 
   const offers = useMemo(() => {
     const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
-    return compareCompute(snapshot, { ...shape, hoursPerMonth: Math.max(1, hours) });
-  }, [vcpu, hours]);
+    return compareWorkload(snapshot, bill, {
+      ...shape,
+      hoursPerMonth: Math.max(1, hours),
+      storageGb: Math.max(0, storageGb),
+      egressGb: Math.max(0, egressGb),
+    });
+  }, [vcpu, hours, storageGb, egressGb]);
 
   const wire = useMemo(
     () =>
@@ -71,7 +80,7 @@ export function App() {
             <Mark />
             <span>Cloudbench</span>
           </a>
-          <span className="scope-label">Compute · {snapshot.regionLabel}</span>
+          <span className="scope-label">Cloud · {snapshot.regionLabel}</span>
           <span className="stamp">
             Snapshot <time dateTime={snapshot.retrievedAt}>{readOn}</time>
           </span>
@@ -129,6 +138,31 @@ export function App() {
               <span className="field-hint">730 is always on. Fewer hours price a working day.</span>
             </label>
 
+            <div className="pair-fields">
+              <label className="field">
+                <span className="field-label">Storage, GB</span>
+                <input
+                  className="hours"
+                  type="number"
+                  min={0}
+                  step={50}
+                  value={storageGb}
+                  onChange={(e) => setStorageGb(Math.max(0, Number(e.target.value) || 0))}
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Egress, GB</span>
+                <input
+                  className="hours"
+                  type="number"
+                  min={0}
+                  step={50}
+                  value={egressGb}
+                  onChange={(e) => setEgressGb(Math.max(0, Number(e.target.value) || 0))}
+                />
+              </label>
+            </div>
+
             <div className="field">
               <p className="field-label">Region</p>
               <p className="field-value">{snapshot.regionLabel}</p>
@@ -185,7 +219,12 @@ export function App() {
                       <span>/mo</span>
                     </p>
                     <p className="rate mono">
-                      {formatHourly(offer.hourlyNanoUsd)}/hr × {hours} h
+                      {formatHourly(offer.hourlyNanoUsd)}/hr compute × {hours} h
+                    </p>
+                    <p className="breakdown">
+                      {formatMonthly(offer.computeNanoUsd)} compute ·{' '}
+                      {formatMonthly(offer.storageNanoUsd)} storage ·{' '}
+                      {formatMonthly(offer.egressNanoUsd)} egress
                     </p>
 
                     <div className="meter" aria-hidden="true">
@@ -218,9 +257,9 @@ export function App() {
             </ul>
 
             <p className="basis">
-              <strong>What's in this number.</strong> On-demand Linux compute only — no storage,
-              egress, support or commitments. The next slices add storage, egress, managed Postgres
-              and serverless.
+              <strong>What's in this number.</strong> On-demand Linux compute, block storage and
+              internet egress for this workload — no support, commitments or inter-region transfer.
+              Managed Postgres and serverless are next.
             </p>
           </section>
         </div>
@@ -382,9 +421,9 @@ export function App() {
         <section className="total" aria-label="Monthly total">
           <div className="total-parts">
             <div>
-              <span className="total-label">Cloud compute</span>
+              <span className="total-label">Cloud bill</span>
               <strong>{formatMonthly(cheapest?.monthlyNanoUsd ?? 0)}</strong>
-              <span className="total-sub">cheapest shape on the left</span>
+              <span className="total-sub">cheapest total on the left</span>
             </div>
             <div>
               <span className="total-label">The wire</span>
