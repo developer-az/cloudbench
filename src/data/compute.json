@@ -1,0 +1,87 @@
+{
+  "regionLabel": "US East",
+  "retrievedAt": "2026-11-28",
+  "entries": [
+    {
+      "provider": "AWS",
+      "region": "us-east-1",
+      "instance": "m7i.large",
+      "vcpu": 2,
+      "memoryGb": 8,
+      "hourlyNanoUsd": 100800000,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/"
+    },
+    {
+      "provider": "AWS",
+      "region": "us-east-1",
+      "instance": "m7i.xlarge",
+      "vcpu": 4,
+      "memoryGb": 16,
+      "hourlyNanoUsd": 201600000,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/"
+    },
+    {
+      "provider": "AWS",
+      "region": "us-east-1",
+      "instance": "m7i.2xlarge",
+      "vcpu": 8,
+      "memoryGb": 32,
+      "hourlyNanoUsd": 403200000,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/"
+    },
+    {
+      "provider": "Azure",
+      "region": "eastus",
+      "instance": "Standard_D2s_v5",
+      "vcpu": 2,
+      "memoryGb": 8,
+      "hourlyNanoUsd": 96000000,
+      "source": "https://prices.azure.com/api/retail/prices"
+    },
+    {
+      "provider": "Azure",
+      "region": "eastus",
+      "instance": "Standard_D4s_v5",
+      "vcpu": 4,
+      "memoryGb": 16,
+      "hourlyNanoUsd": 192000000,
+      "source": "https://prices.azure.com/api/retail/prices"
+    },
+    {
+      "provider": "Azure",
+      "region": "eastus",
+      "instance": "Standard_D8s_v5",
+      "vcpu": 8,
+      "memoryGb": 32,
+      "hourlyNanoUsd": 384000000,
+      "source": "https://prices.azure.com/api/retail/prices"
+    },
+    {
+      "provider": "GCP",
+      "region": "us-east1",
+      "instance": "e2-standard-2",
+      "vcpu": 2,
+      "memoryGb": 8,
+      "hourlyNanoUsd": 67011420,
+      "source": "https://cloud.google.com/products/compute/pricing/general-purpose"
+    },
+    {
+      "provider": "GCP",
+      "region": "us-east1",
+      "instance": "e2-standard-4",
+      "vcpu": 4,
+      "memoryGb": 16,
+      "hourlyNanoUsd": 134022840,
+      "source": "https://cloud.google.com/products/compute/pricing/general-purpose"
+    },
+    {
+      "provider": "GCP",
+      "region": "us-east1",
+      "instance": "e2-standard-8",
+      "vcpu": 8,
+      "memoryGb": 32,
+      "hourlyNanoUsd": 268045680,
+      "source": "https://cloud.google.com/products/compute/pricing/general-purpose"
+    }
+  ]
+}
