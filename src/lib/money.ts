@@ -25,3 +25,13 @@ export function formatHourly(nanoUsd: number): string {
 export function formatPercent(fraction: number): string {
   return `${(fraction * 100).toFixed(1).replace(/\.0$/, '')}%`;
 }
+
+/** Plain cents, for build costs where nano precision would be noise. */
+export function formatCents(cents: number): string {
+  return monthly.format(cents / 100);
+}
+
+/** Brings a cent amount into the nano-USD space the monthly formatter uses. */
+export function centsToNano(cents: number): number {
+  return cents * 10_000_000;
+}

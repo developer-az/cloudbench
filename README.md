@@ -15,9 +15,14 @@ smallest instance that fits, and shows the delta in money per month.
 - Each provider is quoted on the smallest instance that fits, from its own public list price.
 - The cheapest is marked, every other offer states its premium over it, and each price links to
   the page it came from.
+- Set a route — distance, capacity, protection — and the same page prices a private optical build
+  on Ciena, Nokia and Infinera: the fastest wavelength that reaches, the regenerators the reach
+  forces, the transponders that follow, and the monthly cost.
+- The total at the bottom is compute plus wire. At 500 km and 3.2 Tbps the wire is 98% of it,
+  which is the point: cloud pricing pages stop where the interesting cost starts.
 
 Everything is on-demand Linux compute for one instance. Storage, egress, managed Postgres,
-serverless and the network are the next slices, not hidden assumptions.
+serverless and cloud interconnect are the next slices, not hidden assumptions.
 
 ## Provenance
 
@@ -29,6 +34,17 @@ shown in the header. The current snapshot is 2026-11-28, US East:
 | AWS | us-east-1 | m7i.large | $0.1008 |
 | Azure | eastus | Standard_D2s_v5 | $0.0960 |
 | GCP | us-east1 | e2-standard-2 | $0.0670 |
+
+Optical capacity and reach in `src/data/optical.json` come from each vendor's own material:
+
+| Platform | Max per wavelength | Published reach |
+|---|---|---|
+| Ciena WaveLogic 6 Extreme | 1.6T | 1.2T at 1,000 km; 800G long-haul |
+| Nokia PSE-6s | 1.2T | 800G over 2,019 km (live trial) |
+| Infinera ICE7 | 1.2T | 800G up to 3,000 km |
+
+Line-side equipment is quoted, not listed, so the transponder cost and fibre rate are inputs on
+the page, not facts. The reach used for each rate is shown next to the price.
 
 Money is stored as integer nano-USD, because GCP publishes eight decimal places and hourly rates
 are multiplied by hundreds of hours; floating point would drift by the monthly total.
@@ -45,7 +61,6 @@ npm run build
 ## Roadmap
 
 1. Storage, egress, managed Postgres and serverless on the same workload.
-2. Transport: public internet vs cloud interconnect vs private optical, with the assumptions shown
-   (wavelengths, regenerators, reach, power, latency) — where network vendors such as Ciena enter
-   the comparison honestly, on specs rather than invented prices.
+2. Cloud interconnect (Direct Connect, ExpressRoute, Interconnect) as the third wire option, next
+   to public internet and the private optical build.
 3. A methodology page listing every source, assumption and exclusion.

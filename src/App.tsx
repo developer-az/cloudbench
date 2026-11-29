@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react';
 import raw from './data/compute.json';
+import opticalRaw from './data/optical.json';
 import { compareCompute } from './lib/estimate';
-import { formatHourly, formatMonthly, formatPercent } from './lib/money';
-import type { ComputeSnapshot, Provider } from './types';
+import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
+import { compareWire } from './lib/wire';
+import type { ComputeSnapshot, OpticalVendor, Provider } from './types';
 
 const snapshot = raw as ComputeSnapshot;
+const vendors = opticalRaw as OpticalVendor[];
+
+const TERMS = [1, 3, 5] as const;
 
 const SHAPES = [
   { vcpu: 2, memoryGb: 8 },
@@ -24,16 +29,39 @@ const readOn = new Date(`${snapshot.retrievedAt}T00:00:00Z`).toLocaleDateString(
 export function App() {
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
+  const [distance, setDistance] = useState(500);
+  const [capacity, setCapacity] = useState(3200);
+  const [protectedLine, setProtectedLine] = useState(false);
+  const [term, setTerm] = useState(3);
+  const [transponderCost, setTransponderCost] = useState(18_000);
+  const [fiberCost, setFiberCost] = useState(2.5);
 
   const offers = useMemo(() => {
     const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
     return compareCompute(snapshot, { ...shape, hoursPerMonth: Math.max(1, hours) });
   }, [vcpu, hours]);
 
+  const wire = useMemo(
+    () =>
+      compareWire(vendors, {
+        distanceKm: Math.max(1, distance),
+        capacityGbps: Math.max(1, capacity),
+        protected: protectedLine,
+        years: term,
+        transponderCostCents: Math.max(0, Math.round(transponderCost * 100)),
+        fiberPerKmMonthCents: Math.max(0, Math.round(fiberCost * 100)),
+      }),
+    [distance, capacity, protectedLine, term, transponderCost, fiberCost],
+  );
+
   const cheapest = offers[0];
   const dearest = offers[offers.length - 1];
   const spread = cheapest && dearest ? dearest.monthlyNanoUsd - cheapest.monthlyNanoUsd : 0;
   const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
+  const bestWire = wire[0];
+  const wireNanoUsd = bestWire ? centsToNano(bestWire.monthlyCents) : 0;
+  const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
+  const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
   return (
     <div className="app">
@@ -191,14 +219,202 @@ export function App() {
 
             <p className="basis">
               <strong>What's in this number.</strong> On-demand Linux compute only — no storage,
-              egress, support or commitments. The next slices add storage, egress, managed Postgres,
-              serverless and the network that connects them.
+              egress, support or commitments. The next slices add storage, egress, managed Postgres
+              and serverless.
             </p>
           </section>
         </div>
+
+        <section className="wire" aria-labelledby="wire-title">
+          <div className="wire-head">
+            <div className="wire-copy">
+              <p className="eyebrow">The wire</p>
+              <h2 id="wire-title">Connect it over {distance.toLocaleString('en-US')} km.</h2>
+              <p className="wire-lede">
+                A private optical build, asked the same question of every platform: the fastest
+                wavelength it can carry over the route, the regenerators the reach forces, and the
+                transponders that follow. Reach is the vendor's published distance at that rate.
+              </p>
+            </div>
+
+            <div className="wire-inputs">
+              <label>
+                <span>Distance, km</span>
+                <input
+                  type="number"
+                  min={1}
+                  step={50}
+                  value={distance}
+                  onChange={(e) => setDistance(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </label>
+              <label>
+                <span>Capacity, Gbps</span>
+                <input
+                  type="number"
+                  min={100}
+                  step={100}
+                  value={capacity}
+                  onChange={(e) => setCapacity(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={protectedLine}
+                  onChange={(e) => setProtectedLine(e.target.checked)}
+                />
+                <span>1+1 protection</span>
+              </label>
+            </div>
+          </div>
+
+          {wire.length === 0 ? (
+            <p className="empty-wire">No platform in the set reaches this distance.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="wire-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Wavelength</th>
+                    <th className="num">Waves</th>
+                    <th className="num">Regens/λ</th>
+                    <th className="num">Transponders</th>
+                    <th className="num">Per month</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {wire.map((offer) => (
+                    <tr
+                      key={offer.vendor.id}
+                      className={offer === bestWire ? 'is-best' : undefined}
+                    >
+                      <td>
+                        <span className="vendor-name">{offer.vendor.name}</span>
+                        <a
+                          className="platform"
+                          href={offer.vendor.source}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {offer.vendor.platform} ↗
+                        </a>
+                      </td>
+                      <td>
+                        <span className="rate mono">{rateLabel(offer.rate.gbps)}</span>
+                        <span className="reach">{offer.rate.reachKm.toLocaleString('en-US')} km reach</span>
+                      </td>
+                      <td className="num">{offer.wavelengths}</td>
+                      <td className="num">{offer.regenerators}</td>
+                      <td className="num">{offer.transponders}</td>
+                      <td className="num monthly">
+                        {offer === bestWire && <span className="tag">Best</span>}
+                        {formatCents(offer.monthlyCents)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="wire-foot">
+            <p>
+              {bestWire ? (
+                <>
+                  {bestWire.vendor.name} needs {bestWire.transponders} transponder
+                  {bestWire.transponders === 1 ? '' : 's'} over {bestWire.wavelengths} wavelength
+                  {bestWire.wavelengths === 1 ? '' : 's'} at {rateLabel(bestWire.rate.gbps)}, with{' '}
+                  {bestWire.regenerators === 0
+                    ? 'no regeneration'
+                    : `${bestWire.regenerators} regenerator${bestWire.regenerators === 1 ? '' : 's'} per wavelength`}
+                  . One-way latency is {bestWire.latencyMs.toFixed(1)} ms (
+                  {(bestWire.latencyMs * 2).toFixed(1)} ms round trip).
+                </>
+              ) : (
+                <>Pick a route within reach of at least one platform.</>
+              )}
+            </p>
+
+            <details className="assumptions">
+              <summary>Assumptions</summary>
+              <div className="assumption-grid">
+                <label>
+                  <span>Transponder, $</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={transponderCost}
+                    onChange={(e) => setTransponderCost(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+                <label>
+                  <span>Fibre, $/km-month</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    value={fiberCost}
+                    onChange={(e) => setFiberCost(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+                <label>
+                  <span>Term</span>
+                  <select value={term} onChange={(e) => setTerm(Number(e.target.value))}>
+                    {TERMS.map((y) => (
+                      <option key={y} value={y}>
+                        {y} years
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="assumption-note">
+                Line-side list prices are negotiated, so the transponder cost and fibre rate are
+                inputs here, not vendor quotes. Capacity and reach are published platform figures.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <section className="total" aria-label="Monthly total">
+          <div className="total-parts">
+            <div>
+              <span className="total-label">Cloud compute</span>
+              <strong>{formatMonthly(cheapest?.monthlyNanoUsd ?? 0)}</strong>
+              <span className="total-sub">cheapest shape on the left</span>
+            </div>
+            <div>
+              <span className="total-label">The wire</span>
+              <strong>{bestWire ? formatCents(bestWire.monthlyCents) : '—'}</strong>
+              <span className="total-sub">
+                {bestWire ? `${bestWire.vendor.name}, ${distance.toLocaleString('en-US')} km` : 'no route'}
+              </span>
+            </div>
+            <div className="total-sum">
+              <span className="total-label">Total</span>
+              <strong>{formatMonthly(totalNanoUsd)}</strong>
+              <span className="total-sub">per month, before tax and discounts</span>
+            </div>
+          </div>
+          <div className="split" aria-hidden="true">
+            <span className="split-cloud" style={{ width: `${(1 - wireShare) * 100}%` }} />
+            <span className="split-wire" style={{ width: `${wireShare * 100}%` }} />
+          </div>
+          <p className="total-note">
+            The wire is {formatPercent(wireShare)} of this workload's monthly cost. Compute is the
+            small line item once it needs its own fibre.
+          </p>
+        </section>
       </main>
     </div>
   );
+}
+
+function rateLabel(gbps: number): string {
+  return gbps >= 1000 ? `${(gbps / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${gbps}G`;
 }
 
 /** A bench: the baseline every offer is measured against. */

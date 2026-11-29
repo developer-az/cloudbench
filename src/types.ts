@@ -27,3 +27,42 @@ export interface ComputeSnapshot {
   retrievedAt: string;
   entries: ComputePrice[];
 }
+
+export interface OpticalRate {
+  gbps: number;
+  reachKm: number;
+}
+
+export interface OpticalVendor {
+  id: string;
+  name: string;
+  platform: string;
+  /** Highest rate first. */
+  rates: OpticalRate[];
+  source: string;
+  note: string;
+}
+
+export interface WireRoute {
+  distanceKm: number;
+  capacityGbps: number;
+  /** 1+1 protection doubles the line-side equipment. */
+  protected: boolean;
+  years: number;
+  transponderCostCents: number;
+  fiberPerKmMonthCents: number;
+}
+
+export interface WireOffer {
+  vendor: OpticalVendor;
+  /** The fastest wavelength this vendor can carry over the whole route. */
+  rate: OpticalRate;
+  wavelengths: number;
+  regenerators: number;
+  transponders: number;
+  monthlyCapexCents: number;
+  monthlyFiberCents: number;
+  monthlyCents: number;
+  /** One-way propagation at 5 µs per km of fibre. */
+  latencyMs: number;
+}

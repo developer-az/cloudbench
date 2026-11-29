@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import raw from '../data/compute.json';
 import type { ComputeSnapshot } from '../types';
 import { compareCompute } from './estimate';
-import { formatHourly, formatMonthly, formatPercent } from './money';
+import { centsToNano, formatHourly, formatMonthly, formatPercent } from './money';
 
 const snapshot = raw as ComputeSnapshot;
 const at = (vcpu: number, memoryGb: number, hoursPerMonth = 730) =>
@@ -81,5 +81,10 @@ describe('formatting', () => {
   it('formats ratios as percentages', () => {
     expect(formatPercent(1)).toBe('100%');
     expect(formatPercent(0.6663)).toBe('66.6%');
+  });
+
+  it('converts cents into the nano scale without losing a factor of a thousand', () => {
+    expect(centsToNano(275_000)).toBe(2_750_000_000_000);
+    expect(formatMonthly(centsToNano(275_000))).toBe('$2,750.00');
   });
 });

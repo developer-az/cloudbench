@@ -1,0 +1,39 @@
+[
+  {
+    "id": "ciena",
+    "name": "Ciena",
+    "platform": "WaveLogic 6 Extreme",
+    "rates": [
+      { "gbps": 1600, "reachKm": 100 },
+      { "gbps": 1200, "reachKm": 1000 },
+      { "gbps": 800, "reachKm": 2000 },
+      { "gbps": 400, "reachKm": 4000 }
+    ],
+    "source": "https://www.ciena.com/__data/assets/pdf_file/0021/157323/wavelogic_6_extreme_1-6t_motr_module_ds.pdf",
+    "note": "1.6T single-span metro; 1.2T at 1,000 km; 800G long-haul. 2,000 km is the model's conservative long-haul reach; Ciena has shown 800G over far longer submarine links."
+  },
+  {
+    "id": "nokia",
+    "name": "Nokia",
+    "platform": "PSE-6s",
+    "rates": [
+      { "gbps": 1200, "reachKm": 118 },
+      { "gbps": 800, "reachKm": 2019 },
+      { "gbps": 400, "reachKm": 4000 }
+    ],
+    "source": "https://www.nokia.com/optical-networks/pse-6s",
+    "note": "1.2T over a 118 km metro ring; 800G over 2,019 km in a live trial; 2.4T per line card."
+  },
+  {
+    "id": "infinera",
+    "name": "Infinera",
+    "platform": "ICE7 / GX G42",
+    "rates": [
+      { "gbps": 1200, "reachKm": 100 },
+      { "gbps": 800, "reachKm": 3000 },
+      { "gbps": 400, "reachKm": 4500 }
+    ],
+    "source": "https://www.nokia.com/optical-networks/ice7",
+    "note": "Infinera is now part of Nokia; ICE7 is kept as a distinct platform. 800G to 3,000 km, 1.2T metro, 0.12 W/Gb."
+  }
+]
