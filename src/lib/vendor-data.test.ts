@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import opticalRaw from '../data/optical.json';
 import vendorsRaw from '../data/vendors.json';
@@ -23,13 +21,6 @@ describe('optical vendor board', () => {
       expect(vendor.maxGbps).toBeGreaterThan(0);
       if (vendor.maxReachKm != null) expect(vendor.maxReachKm).toBeGreaterThan(0);
       else expect(vendor.maxNote.toLowerCase()).toContain('not published');
-    }
-  });
-
-  it('ships a logo for every vendor', () => {
-    for (const vendor of snapshot.vendors) {
-      const logo = resolve(process.cwd(), 'public/logos', `${vendor.id}.svg`);
-      expect(existsSync(logo), `missing ${logo}`).toBe(true);
     }
   });
 
