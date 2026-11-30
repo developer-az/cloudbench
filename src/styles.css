@@ -3,21 +3,37 @@
 :root {
   color-scheme: light;
 
-  --canvas: #f7f8fa;
-  --surface: #ffffff;
-  --raised: #eef1f5;
-  --border: #dfe5ec;
-  --rule: #eaeef3;
-  --text: #0d1b2a;
-  --muted: #5a6b7d;
-  --disabled: #93a1b1;
-  --link: #0b5cad;
-  --signal: #0f6b4f;
-  --signal-bg: #eaf4ef;
+  --canvas: #f4f1e9;
+  --surface: #fffdf8;
+  --raised: #eae5da;
+  --border: #d6cfc1;
+  --rule: #e5dfd3;
+  --text: #17191d;
+  --muted: #5a6170;
+  --disabled: #8a909b;
+  --link: #1d4e79;
+  --signal: #0e6b5b;
+  --signal-bg: #e3efe9;
   --warning: #92400e;
+  --accent: #b45309;
 
-  --radius: 10px;
-  --radius-control: 7px;
+  /* Illustration system: dark equipment faces with lit ports, warm stone buildings. */
+  --panel: #1f2523;
+  --panel-edge: #111614;
+  --panel-ink: #cfd9d3;
+  --panel-muted: #8b978f;
+  --led: #5fd6b4;
+  --led-warm: #e9a44c;
+
+  --earth: #6d675c;
+  --earth-ink: #f7f3e9;
+  --earth-line: #857e70;
+
+  --radius: 8px;
+  --radius-control: 6px;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
+    serif;
 
   font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
@@ -25,22 +41,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --canvas: #0c1117;
-    --surface: #121922;
-    --raised: #1a232e;
-    --border: #243040;
-    --rule: #1c2733;
-    --text: #e9eef5;
-    --muted: #9aa8b8;
-    --disabled: #6b7a8c;
-    --link: #8fbfff;
-    --signal: #4cc38a;
-    --signal-bg: #12241c;
-    --warning: #e5b567;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #131518;
+  --surface: #1a1d22;
+  --raised: #23272e;
+  --border: #343a44;
+  --rule: #272b33;
+  --text: #eef1f5;
+  --muted: #a7aeb9;
+  --disabled: #6f7682;
+  --link: #9cc2ff;
+  --signal: #63c9b6;
+  --signal-bg: #16332e;
+  --warning: #f0b35b;
+  --accent: #e8a44c;
+
+  --panel: #232a2e;
+  --panel-edge: #0e1113;
+  --panel-ink: #c3ccd4;
+  --panel-muted: #8b959f;
+  --led: #63c9b6;
+  --led-warm: #e8a44c;
+
+  --earth: #12161a;
+  --earth-ink: #c6cfd8;
+  --earth-line: #2b3138;
 }
 
 *,
@@ -162,10 +188,11 @@ a {
 
 h1 {
   margin: 0;
-  font-size: clamp(30px, 4vw, 42px);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.2vw, 46px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1481,7 +1508,7 @@ h1 {
 }
 
 .foot button {
-  margin-left: auto;
+  margin-left: 0;
   padding: 0;
   color: var(--link);
   background: none;
@@ -1491,6 +1518,10 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+}
+
+.foot .theme-toggle {
+  margin-left: auto;
 }
 
 .foot a {
@@ -2086,7 +2117,7 @@ a.vendor-name:hover {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 10.5px;
 }
 
 .vendor-tags {
@@ -2131,9 +2162,9 @@ a.vendor-name:hover {
   max-width: 190px;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: normal;
 }
 
@@ -2237,10 +2268,11 @@ a.vendor-name:hover {
 
 .fact-value {
   display: block;
-  font-size: 24px;
+  font-family: var(--font-display);
+  font-size: 28px;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2249,7 +2281,7 @@ a.vendor-name:hover {
   margin-top: 3px;
   color: var(--muted);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 8.5px;
+  font-size: 9.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -2257,8 +2289,8 @@ a.vendor-name:hover {
 .fact-note {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 .fact-source {
@@ -2290,12 +2322,15 @@ a.vendor-name:hover {
   margin-bottom: 14px;
 }
 
-.ciena-head h2 {
+.ciena-head h2,
+.wire h2,
+.onramp h2 {
   margin: 0;
-  font-size: clamp(22px, 2.6vw, 30px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 .ciena-intro {
@@ -2308,8 +2343,8 @@ a.vendor-name:hover {
 
 .signal-path {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2317,11 +2352,11 @@ a.vendor-name:hover {
 
 .signal-path button {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   align-content: start;
   width: 100%;
   height: 100%;
-  padding: 10px 9px;
+  padding: 12px 12px 13px;
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2349,20 +2384,20 @@ a.vendor-name:hover {
 .stage-num {
   color: var(--muted);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
 }
 
 .stage-name {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .stage-what {
   color: var(--muted);
-  font-size: 9.5px;
-  line-height: 1.3;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .stage-panel {
@@ -2395,7 +2430,7 @@ a.vendor-name:hover {
 
 .stage-copy p {
   margin: 0 0 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.6;
 }
 
@@ -2426,8 +2461,111 @@ a.vendor-name:hover {
 
 .stage-diagram svg {
   width: 100%;
-  max-width: 280px;
+  max-width: 500px;
   height: auto;
+}
+
+.rack-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rack-frame {
+  fill: color-mix(in srgb, var(--text) 16%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 42%, var(--surface));
+  stroke-width: 1.2;
+}
+
+.rack-inner {
+  fill: var(--panel);
+  stroke: var(--panel-edge);
+}
+
+.rack-slot {
+  fill: color-mix(in srgb, var(--panel) 84%, #ffffff);
+  stroke: color-mix(in srgb, var(--panel) 70%, #ffffff);
+  stroke-width: 0.7;
+}
+
+.rack-grip {
+  fill: var(--panel-muted);
+  opacity: 0.55;
+}
+
+.rack-slot-label {
+  fill: var(--panel-ink);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.rack-port {
+  fill: var(--panel-muted);
+  opacity: 0.7;
+}
+
+.rack-led {
+  fill: var(--led);
+  opacity: 0.55;
+}
+
+.rack-foot {
+  fill: var(--panel-muted);
+  opacity: 0.3;
+}
+
+.rack-slot-group.is-active .rack-slot {
+  fill: color-mix(in srgb, var(--signal) 22%, var(--panel));
+  stroke: var(--led);
+  stroke-width: 1.6;
+}
+
+.rack-slot-group.is-active .rack-slot-label {
+  fill: #ffffff;
+  font-weight: 600;
+}
+
+.rack-slot-group.is-active .rack-port {
+  fill: var(--led);
+  opacity: 1;
+}
+
+.rack-slot-group.is-active .rack-led {
+  fill: var(--led-warm);
+  opacity: 1;
+}
+
+.rack-slot-group.is-active .rack-grip {
+  fill: var(--led);
+  opacity: 0.9;
+}
+
+.rack-end {
+  fill: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.rack-fibre {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 28%, var(--surface));
+  stroke-width: 2;
+}
+
+.rack-fibre.is-active {
+  stroke: var(--signal);
+  stroke-width: 3;
+  stroke-dasharray: 5 7;
+  animation: route-flow 1.6s linear infinite;
+}
+
+.rack-fibre-label {
+  fill: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
 }
 
 .ciena-lab {
@@ -2976,7 +3114,7 @@ a.vendor-name:hover {
 
 @media (max-width: 1000px) {
   .signal-path {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .ciena-head {
@@ -3031,7 +3169,7 @@ a.vendor-name:hover {
   }
 
   .stage-diagram {
-    display: none;
+    margin-top: 14px;
   }
 
   .hw-row {
@@ -3205,111 +3343,314 @@ a.vendor-name:hover {
 
 .optical-hero-visual {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: 20px 18px 14px;
+  padding: 13px 18px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 
+.route-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 2px;
+}
+
+.route-kicker {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .route-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
   display: flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
 }
 
 .route-badge span {
   color: var(--muted);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .route-badge strong {
-  font-size: 19px;
+  font-family: var(--font-display);
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .route-badge small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 10px;
 }
 
-.route-svg {
+.route-scene {
   display: block;
   width: 100%;
   height: auto;
+  margin: 4px 0 0;
 }
 
-.route-site {
-  fill: var(--surface);
+.sky-top {
+  stop-color: var(--surface);
+}
+
+.sky-bottom {
+  stop-color: color-mix(in srgb, var(--signal) 9%, var(--surface));
+}
+
+.scene-contours path {
+  fill: none;
   stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.scene-soil {
+  fill: var(--earth);
+}
+
+.soil-grass {
+  stroke: color-mix(in srgb, var(--signal) 62%, var(--surface));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.scene-horizon {
+  stroke: color-mix(in srgb, var(--text) 30%, var(--surface));
   stroke-width: 1;
 }
 
-.route-site-name {
-  fill: var(--text);
-  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  font-size: 20px;
-  font-weight: 600;
+.dc-front {
+  fill: color-mix(in srgb, var(--text) 17%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 45%, var(--surface));
+  stroke-width: 1;
 }
 
-.route-site-label {
-  fill: var(--muted);
+.dc-side {
+  fill: color-mix(in srgb, var(--text) 28%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 45%, var(--surface));
+  stroke-width: 1;
+}
+
+.dc-roof {
+  fill: color-mix(in srgb, var(--text) 38%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 50%, var(--surface));
+  stroke-width: 1;
+}
+
+.dc-unit {
+  fill: color-mix(in srgb, var(--text) 18%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 38%, var(--surface));
+}
+
+.dc-fan {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 55%, var(--surface));
+  stroke-width: 1;
+}
+
+.dc-glass {
+  fill: var(--panel);
+  stroke: var(--panel-edge);
+}
+
+.dc-rack {
+  fill: color-mix(in srgb, var(--panel) 82%, #ffffff);
+  stroke: none;
+}
+
+.dc-rack-line {
+  fill: var(--panel-muted);
+  opacity: 0.45;
+}
+
+.dc-rack-line.is-on {
+  fill: var(--led);
+  opacity: 1;
+}
+
+.dc-rack-line.is-warm {
+  fill: var(--led-warm);
+  opacity: 1;
+}
+
+.dc-window {
+  fill: var(--panel);
+  stroke: var(--panel-edge);
+}
+
+.dc-door {
+  fill: color-mix(in srgb, var(--text) 8%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 34%, var(--surface));
+}
+
+.dc-door-light {
+  fill: var(--led-warm);
+  opacity: 0.9;
+}
+
+.dc-vent {
+  fill: color-mix(in srgb, var(--text) 24%, var(--surface));
+}
+
+.dc-shadow {
+  fill: var(--text);
+  opacity: 0.13;
+}
+
+.dc-label {
+  fill: var(--earth-ink);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 7px;
+  font-size: 10px;
+  font-weight: 500;
   letter-spacing: 0.12em;
 }
 
-.route-fibre {
+.dc-sub {
+  fill: var(--earth-ink);
+  opacity: 0.72;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.route-duct {
+  stroke: color-mix(in srgb, var(--earth-ink) 52%, var(--earth));
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.route-spare {
+  stroke: var(--earth-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.route-core {
+  stroke: var(--led);
+  stroke-width: 2.8;
+  stroke-dasharray: 5 9;
+  animation: route-flow 1.6s linear infinite;
+}
+
+.route-riser {
+  stroke: color-mix(in srgb, var(--text) 34%, var(--surface));
+  stroke-width: 2;
+}
+
+.handhole {
+  fill: color-mix(in srgb, var(--text) 30%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 45%, var(--surface));
+  stroke-width: 0.8;
+}
+
+.route-tick {
+  stroke: var(--earth-ink);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.route-regen-tick {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+
+.amp-hut {
+  fill: color-mix(in srgb, var(--text) 26%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 45%, var(--surface));
+}
+
+.amp-vent {
+  fill: var(--surface);
+  opacity: 0.45;
+}
+
+.amp-led {
+  fill: var(--signal);
+}
+
+.regen-hut {
+  fill: var(--signal-bg);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+
+.regen-bay {
+  fill: var(--surface);
+  stroke: var(--signal);
+  stroke-width: 0.8;
+}
+
+.regen-mark {
   fill: none;
   stroke: var(--signal);
-  stroke-width: 2.2;
-  stroke-dasharray: 5 8;
-  opacity: 1;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--signal) 55%, transparent));
-  animation: route-flow 1.6s linear infinite;
+  stroke-width: 1.4;
+}
+
+.regen-led {
+  fill: var(--signal);
+}
+
+.scene-label {
+  fill: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.scene-label.on-earth {
+  fill: var(--earth-ink);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.scene-trees .tree-trunk {
+  stroke: color-mix(in srgb, var(--text) 55%, var(--surface));
+  stroke-width: 1.2;
+}
+
+.scene-trees .tree-canopy {
+  fill: color-mix(in srgb, var(--signal) 42%, var(--surface));
+  stroke: color-mix(in srgb, var(--signal) 72%, var(--surface));
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.route-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.route-caption span:first-child {
+  color: var(--text);
+  font-weight: 600;
 }
 
 @keyframes route-flow {
   to {
     stroke-dashoffset: -26;
   }
-}
-
-.route-amp {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1;
-  opacity: 0.6;
-}
-
-.route-regen {
-  fill: var(--signal-bg);
-  stroke: var(--signal);
-  stroke-width: 1;
-}
-
-.route-label {
-  fill: var(--muted);
-  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 9px;
-  letter-spacing: 0.02em;
-}
-
-.route-label.is-strong {
-  fill: var(--text);
-  font-size: 10px;
 }
 
 .price-strip {
@@ -3330,9 +3671,7 @@ a.vendor-name:hover {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease;
+  transition: border-color 160ms ease;
 }
 
 .price-card:hover {
@@ -3392,7 +3731,7 @@ a.vendor-name:hover {
 
 .price-meta {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 10.5px;
 }
 
 .channel-strip {
@@ -3428,7 +3767,7 @@ a.vendor-name:hover {
 .channel-note {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .vendor-grid {
@@ -3532,7 +3871,7 @@ a.vendor-name:hover {
   margin-top: 2px;
   color: var(--muted);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -3553,18 +3892,18 @@ a.vendor-name:hover {
 }
 
 .vendor-chips span {
-  padding: 2px 6px;
+  padding: 2px 7px;
   color: var(--muted);
   background: var(--raised);
   border-radius: 999px;
-  font-size: 8.5px;
+  font-size: 9.5px;
 }
 
 .vendor-record {
   margin: 9px 0 0;
   color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 .vendor-card-source {
@@ -3590,10 +3929,11 @@ a.vendor-name:hover {
 .ciena-tabs {
   display: flex;
   gap: 2px;
-  margin-top: 16px;
-  padding: 3px;
-  background: var(--raised);
-  border-radius: 8px;
+  margin-top: 18px;
+  padding: 0;
+  background: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -3604,28 +3944,30 @@ a.vendor-name:hover {
 
 .ciena-tabs button {
   flex: 1 0 auto;
-  padding: 8px 12px;
+  padding: 10px 12px;
   color: var(--muted);
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
   transition:
     color 160ms ease,
-    background 160ms ease;
+    border-color 160ms ease;
 }
 
 .ciena-tabs button:hover:not([aria-selected='true']) {
   color: var(--text);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .ciena-tabs button[aria-selected='true'] {
-  color: var(--canvas);
-  background: var(--text);
+  color: var(--text);
+  background: none;
+  border-bottom-color: var(--accent);
+  font-weight: 600;
 }
 
 .ciena-tab-panel {
@@ -3673,10 +4015,16 @@ a.vendor-name:hover {
   height: 56px;
   padding: 0 14px;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: linear-gradient(
+    180deg,
+    var(--surface),
+    color-mix(in srgb, var(--surface) 84%, var(--border))
+  );
+  border: 1px solid color-mix(in srgb, var(--text) 26%, var(--border));
   border-radius: 6px;
-  box-shadow: 0 12px 26px rgb(0 0 0 / 18%);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--text) 18%, var(--border)),
+    0 16px 32px rgb(0 0 0 / 20%);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -3689,20 +4037,24 @@ a.vendor-name:hover {
 }
 
 .hw3d-layer:hover {
-  border-color: color-mix(in srgb, var(--signal) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--border));
 }
 
 .hw3d-layer.is-active {
   z-index: 3;
   background: var(--signal-bg);
-  border-color: var(--signal);
+  border: 2px solid var(--signal);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--signal) 55%, var(--border)),
+    0 22px 40px rgb(0 0 0 / 24%);
   transform: translate(-50%, -50%) translateY(calc(var(--i) * -46px - 6px)) rotateX(54deg)
     rotateZ(-38deg);
 }
 
 .hw3d-layer-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .hw3d-layer-items {
@@ -3902,10 +4254,28 @@ a.vendor-name:hover {
     font-size: 36px;
   }
 
-  .route-badge {
-    position: static;
-    margin-bottom: 4px;
-    width: fit-content;
+  .route-badge strong {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The scene is a miniature at this width; its caption carries the numbers. */
+  .route-scene text {
+    display: none;
+  }
+
+  .ciena-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    border-bottom: 0;
+  }
+
+  .ciena-tabs button {
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
   }
 }
 

@@ -5,13 +5,9 @@ import {
   DEFAULT_FIBER_PER_KM_CENTS,
   DEFAULT_TRANSPONDER_COST_CENTS,
 } from '../lib/wire';
-import type {
-  CienaSnapshot,
-  OpticalVendor,
-  OpticalVendorProfile,
-  WireOffer,
-} from '../types';
+import type { CienaSnapshot, OpticalVendor, OpticalVendorProfile } from '../types';
 import { CienaDeepDive } from './CienaDeepDive';
+import { RouteScene } from './RouteScene';
 
 const CAPACITIES = [400, 800, 1600, 3200, 6400];
 const PRICED = new Set(['ciena', 'nokia', 'infinera']);
@@ -107,12 +103,23 @@ export function OpticalPage({
         </div>
 
         <div className="optical-hero-visual">
-          <div className="route-badge">
-            <span>{selected.vendor.name}</span>
-            <strong>{formatCents(selected.monthlyCents)}</strong>
-            <small>/mo</small>
+          <div className="route-head">
+            <span className="route-kicker">Live route</span>
+            <span className="route-badge">
+              <span>{selected.vendor.name}</span>
+              <strong>{formatCents(selected.monthlyCents)}</strong>
+              <small>/mo</small>
+            </span>
           </div>
-          <RouteDiagram offer={selected} distance={distance} capacity={capacity} />
+          <RouteScene offer={selected} distance={distance} capacity={capacity} />
+          <div className="route-caption">
+            <span>{distance.toLocaleString('en-US')} km</span>
+            <span>{rateLabel(capacity)} total</span>
+            <span>
+              {selected.wavelengths} × {rateLabel(selected.rate.gbps)}
+            </span>
+            <span>{selected.regenerators} regen</span>
+          </div>
         </div>
       </section>
 
@@ -286,96 +293,5 @@ export function OpticalPage({
         </button>
       </div>
     </>
-  );
-}
-
-/** The live span: two sites, the fibre between them, and the wavelengths on it. */
-function RouteDiagram({
-  offer,
-  distance,
-  capacity,
-}: {
-  offer: WireOffer;
-  distance: number;
-  capacity: number;
-}) {
-  const spans = offer.regenerators + 1;
-  const segment = 480 / spans;
-  const lines = Math.min(offer.wavelengths, 6);
-  const mid = 110;
-
-  return (
-    <svg
-      viewBox="0 0 640 220"
-      className="route-svg"
-      role="img"
-      aria-label={`${offer.vendor.name}: ${distance} kilometres, ${capacity} gigabits, ${offer.wavelengths} wavelengths at ${rateLabel(offer.rate.gbps)}, ${offer.regenerators} regenerators`}
-    >
-      <rect x="16" y="76" width="60" height="68" rx="4" className="route-site" />
-      <rect x="564" y="76" width="60" height="68" rx="4" className="route-site" />
-      <text x="46" y="112" textAnchor="middle" className="route-site-name">
-        A
-      </text>
-      <text x="594" y="112" textAnchor="middle" className="route-site-name">
-        B
-      </text>
-      <text x="46" y="164" textAnchor="middle" className="route-site-label">
-        SITE
-      </text>
-      <text x="594" y="164" textAnchor="middle" className="route-site-label">
-        SITE
-      </text>
-
-      {Array.from({ length: lines }, (_, index) => {
-        const offset = (index - (lines - 1) / 2) * 7;
-        return (
-          <path
-            key={index}
-            d={`M80 ${mid + offset} H560`}
-            className="route-fibre"
-            style={{ animationDelay: `${index * 0.12}s` }}
-          />
-        );
-      })}
-
-      {Array.from({ length: spans }, (_, index) => {
-        const x = 80 + segment * (index + 0.5);
-        return (
-          <path
-            key={`amp-${index}`}
-            d={`M${x - 6} ${mid - 20} h12 l-6 -9 z`}
-            className="route-amp"
-          />
-        );
-      })}
-
-      {Array.from({ length: spans - 1 }, (_, index) => {
-        const x = 80 + segment * (index + 1);
-        return (
-          <g key={`regen-${index}`}>
-            <rect
-              x={x - 5}
-              y={mid - 5}
-              width="10"
-              height="10"
-              transform={`rotate(45 ${x} ${mid})`}
-              className="route-regen"
-            />
-            <text x={x} y={mid + 30} textAnchor="middle" className="route-label">
-              regen
-            </text>
-          </g>
-        );
-      })}
-
-      <text x="320" y="44" textAnchor="middle" className="route-label is-strong">
-        {offer.vendor.name} · {offer.regenerators}{' '}
-        {offer.regenerators === 1 ? 'regenerator' : 'regenerators'}
-      </text>
-      <text x="320" y="198" textAnchor="middle" className="route-label">
-        {distance.toLocaleString('en-US')} km · {rateLabel(capacity)} · {offer.wavelengths} ×{' '}
-        {rateLabel(offer.rate.gbps)}
-      </text>
-    </svg>
   );
 }

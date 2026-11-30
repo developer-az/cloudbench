@@ -9,6 +9,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 
+const stored = localStorage.getItem('cloudbench-theme');
+const theme = stored === 'dark' ? 'dark' : 'light';
+document.documentElement.dataset.theme = theme;
+
 const root = document.getElementById('root');
 if (!root) throw new Error('root element missing');
 

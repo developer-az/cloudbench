@@ -75,6 +75,9 @@ export function App() {
   const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method'>(
     'optical',
   );
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  );
   const [vcpu, setVcpu] = useState(2);
   const [hours, setHours] = useState(730);
   const [storageGb, setStorageGb] = useState(100);
@@ -160,6 +163,13 @@ export function App() {
     window.setTimeout(() => {
       document.getElementById('onramp')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 0);
+  };
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('cloudbench-theme', next);
+    setTheme(next);
   };
 
   const applyScenario = (scenario: Scenario) => {
@@ -1217,7 +1227,10 @@ export function App() {
 
       <footer className="foot">
         <span>Cloudbench · a cost model, not a quote</span>
-        <button type="button" onClick={() => setView('method')}>
+        <button type="button" className="theme-toggle" onClick={toggleTheme}>
+          {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </button>
+        <button type="button" className="foot-method" onClick={() => setView('method')}>
           Method and sources
         </button>
         <a href="https://github.com/developer-az/cloudbench">Source</a>

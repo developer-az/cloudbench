@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { CienaDeployment, CienaProduct, CienaSnapshot, SoftwareProduct } from '../types';
+import { RackScene } from './RackScene';
 
 const TABS = [
   { id: 'signal', label: 'Signal path' },
@@ -142,7 +143,7 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
                 )}
               </div>
               <div className="stage-diagram" aria-hidden="true">
-                <SignalGlyph stage={stage.id} />
+                <RackScene stage={stage.id} />
               </div>
             </div>
           </>
@@ -399,122 +400,6 @@ function NetworkIcon({ kind }: { kind: (typeof NETWORK_KINDS)[number] }) {
       <path d="M54 24h22" {...common} />
       <path d="M76 24c10-10 22-10 32 0" {...common} />
       <circle cx="34" cy="24" r="3" fill="currentColor" />
-    </svg>
-  );
-}
-
-/** A small schematic per signal stage. */
-function SignalGlyph({ stage }: { stage: string }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 };
-
-  if (stage === 'client' || stage === 'out') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <rect x="14" y="28" width="62" height="44" rx="4" {...common} />
-        <path d="M26 40h38M26 50h26M26 60h32" {...common} />
-        <path d="M76 50h44" {...common} />
-        <path d="M120 50l-8-6v12z" fill="currentColor" stroke="none" />
-        <rect x="126" y="34" width="60" height="32" rx="4" {...common} />
-        <text x="156" y="54" textAnchor="middle" fontSize="8" fill="currentColor">
-          400/800G
-        </text>
-      </svg>
-    );
-  }
-
-  if (stage === 'dsp') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <rect x="12" y="22" width="44" height="56" rx="3" {...common} />
-        <text x="34" y="54" textAnchor="middle" fontSize="8" fill="currentColor">
-          DSP
-        </text>
-        <path d="M56 50h18" {...common} />
-        <circle cx="92" cy="50" r="18" {...common} />
-        <path d="M92 32v36M74 50h36M79 37l26 26M105 37L79 63" {...common} opacity="0.55" />
-        <path d="M110 50h18" {...common} />
-        <path d="M128 50c12-18 30-18 42 0s30 18 42 0" {...common} />
-        <text x="160" y="84" textAnchor="middle" fontSize="7" fill="currentColor">
-          light
-        </text>
-      </svg>
-    );
-  }
-
-  if (stage === 'mux') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <path d="M12 24h40l24 26-24 26H12" {...common} />
-        <path d="M12 34h32l18 16-18 16H12" {...common} opacity="0.55" />
-        <path d="M12 44h24l12 6-12 6H12" {...common} opacity="0.35" />
-        <path d="M76 50h38" {...common} />
-        <path d="M114 50l-8-6v12z" fill="currentColor" stroke="none" />
-        <rect x="120" y="18" width="66" height="64" rx="3" {...common} />
-        <path d="M132 50h42" {...common} />
-        <text x="153" y="90" textAnchor="middle" fontSize="7" fill="currentColor">
-          one fibre
-        </text>
-      </svg>
-    );
-  }
-
-  if (stage === 'amp') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <path d="M10 50h54" {...common} />
-        <path d="M64 50l26-22v44z" {...common} />
-        <path d="M90 28v44" {...common} />
-        <path d="M96 50h50" {...common} />
-        <text x="77" y="88" textAnchor="middle" fontSize="7" fill="currentColor">
-          EDFA
-        </text>
-        <path d="M152 34v32M164 26v48M176 34v32" {...common} opacity="0.5" />
-      </svg>
-    );
-  }
-
-  if (stage === 'roadm') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <path d="M10 50h44" {...common} />
-        <circle cx="70" cy="50" r="16" {...common} />
-        <path d="M54 50h32M70 34v32" {...common} opacity="0.5" />
-        <path d="M86 50h32M102 66v18M70 66v18" {...common} />
-        <path d="M118 50h72" {...common} />
-        <text x="70" y="92" textAnchor="middle" fontSize="7" fill="currentColor">
-          drop
-        </text>
-        <text x="102" y="92" textAnchor="middle" fontSize="7" fill="currentColor">
-          add
-        </text>
-        <text x="160" y="42" textAnchor="middle" fontSize="7" fill="currentColor">
-          pass
-        </text>
-      </svg>
-    );
-  }
-
-  if (stage === 'fibre') {
-    return (
-      <svg viewBox="0 0 200 100">
-        <path d="M10 50h180" {...common} opacity="0.3" />
-        <path d="M10 50c22-16 40 16 62 0s40 16 62 0 34 12 56 0" {...common} />
-        <circle cx="10" cy="50" r="3" fill="currentColor" />
-        <text x="100" y="82" textAnchor="middle" fontSize="8" fill="currentColor">
-          5 µs per km
-        </text>
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 200 100">
-      <path d="M10 50c18-12 34 12 52 0s34 12 52 0 34 12 52 0" {...common} />
-      <rect x="120" y="28" width="56" height="44" rx="4" {...common} />
-      <path d="M132 50h32" {...common} />
-      <text x="148" y="86" textAnchor="middle" fontSize="7" fill="currentColor">
-        coherent RX + FEC
-      </text>
     </svg>
   );
 }
