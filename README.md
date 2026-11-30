@@ -11,7 +11,7 @@ reach at that rate, what else they sell and a sourced deployment record. Then it
 the three with a full rate/reach ladder, and opens up the hardware inside Ciena. The cloud bill is
 the demand side: the same 2 vCPU / 8 GB workload on AWS, Azure and GCP.
 
-![Cloudbench's optical vendor board: six vendors compared on platform, reach and portfolio](docs/cloudbench.png)
+![Cloudbench's optical landing page: a live route, the three priced platforms, and the vendor board](docs/cloudbench.png)
 
 ## What v1 does
 

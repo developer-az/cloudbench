@@ -160,28 +160,28 @@
     {
       "name": "Metro DCI",
       "scene": "Two data centres, a few kilometres apart",
-      "plain": "Short, hot links between buildings: replication, backup and AI scale-across traffic. The optics often sit straight in the router or switch, and the fibre is direct or passes through a metro ROADM.",
+      "plain": "Short links between buildings: replication, backup and AI scale-across traffic. The optics often sit straight in the router or switch.",
       "parts": "Waveserver 5, WaveLogic 6 Nano pluggables, 8192",
       "link": "https://www.ciena.com/solutions/dci-scale-across-networks"
     },
     {
       "name": "Regional and long haul",
       "scene": "Hundreds to thousands of kilometres",
-      "plain": "The classic optical network: 6500 shelves at each site, RLS muxes, amplifiers and ROADMs along the route, and regenerators where the reach runs out. This is the closest match to the wire model on this site.",
+      "plain": "6500 shelves at each site, RLS muxes, amplifiers and ROADMs along the route. Regenerators where the reach runs out — the closest match to the wire model.",
       "parts": "6500, RLS, WaveLogic 6 Extreme",
       "link": "https://www.ciena.com/solutions/terrestrial-long-haul"
     },
     {
       "name": "Submarine",
       "scene": "Across an ocean",
-      "plain": "Terminal equipment on each shore drives wavelengths through the wet plant — the repeaters and fibre owned by the cable supplier. Ciena and Meta demonstrated 800 Gb/s across 16,608 km on a transpacific cable in 2026.",
+      "plain": "Terminal equipment on each shore drives wavelengths through the cable supplier's wet plant. Ciena and Meta demonstrated 800G over 16,608 km in 2026.",
       "parts": "WaveLogic 6 Extreme, submarine line terminals",
       "link": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable"
     },
     {
       "name": "Coherent routing and edge",
       "scene": "A router that speaks light",
-      "plain": "Instead of a router handing traffic to a separate transponder, a coherent router carries the optics itself. That removes a box and a patch panel at smaller sites, at the cost of tying the optics to the router.",
+      "plain": "The router carries the optics itself, removing a transponder shelf and a patch panel at smaller sites.",
       "parts": "8192, 5164, 5186, WaveLogic 6 Nano",
       "link": "https://www.ciena.com/solutions/coherent-routing"
     }
@@ -190,19 +190,19 @@
     {
       "name": "Navigator NCS",
       "role": "Domain control",
-      "plain": "One controller for the optical layer: inventory, design, provisioning, telemetry and optimisation. PlannerPlus models a route before it is built; Liquid Spectrum tunes the line once it is live.",
+      "plain": "One controller for the optical layer: inventory, design, provisioning and telemetry. PlannerPlus models a route before it is built.",
       "link": "https://www.ciena.com/products/navigator-ncs"
     },
     {
       "name": "Blue Planet",
       "role": "OSS and automation",
-      "plain": "The layer above: vendor-agnostic inventory, orchestration and assurance. It is how a service provider automates a multi-vendor network, not just the Ciena part of it.",
+      "plain": "Vendor-agnostic inventory, orchestration and assurance across the whole network, not just the Ciena part.",
       "link": "https://www.blueplanet.com/cloud-native-platform"
     },
     {
       "name": "Emulation Cloud",
       "role": "Lab",
-      "plain": "A hosted replica of Ciena hardware for testing configurations and APIs without buying the gear.",
+      "plain": "A hosted replica of Ciena hardware for testing without buying the gear.",
       "link": "https://www.ciena.com/products/emulation-cloud"
     }
   ],
