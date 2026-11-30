@@ -16,6 +16,12 @@ function rateLabel(gbps: number): string {
   return gbps >= 1000 ? `${(gbps / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${gbps}G`;
 }
 
+function listNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 export function OpticalPage({
   ciena,
   vendors,
@@ -48,6 +54,10 @@ export function OpticalPage({
   const selected = offers.find((offer) => offer.vendor.id === selectedId) ?? offers[0]!;
   const maxCost = Math.max(...offers.map((offer) => offer.monthlyCents), 1);
   const usedChannels = Math.min(selected.wavelengths, 96);
+  const bestCents = Math.min(...offers.map((offer) => offer.monthlyCents));
+  const bestOffers = offers.filter((offer) => offer.monthlyCents === bestCents);
+  const tied = bestOffers.length > 1;
+  const bestNames = bestOffers.map((offer) => offer.vendor.name);
 
   return (
     <>
@@ -126,16 +136,20 @@ export function OpticalPage({
       <div className="price-strip" aria-label="Price by platform">
         {offers.map((offer) => {
           const active = offer.vendor.id === selected.vendor.id;
+          const best = offer.monthlyCents === bestCents;
           return (
             <button
               key={offer.vendor.id}
               type="button"
-              className={`price-card${active ? ' is-active' : ''}`}
+              className={`price-card${best ? ' is-best' : ''}${active ? ' is-active' : ''}`}
               aria-pressed={active}
               onClick={() => setSelectedId(offer.vendor.id)}
             >
               <span className="price-head">
-                <span className="price-vendor">{offer.vendor.name}</span>
+                <span className="price-vendor">
+                  {offer.vendor.name}
+                  {best && <span className="price-best">best</span>}
+                </span>
                 <span className="price-rate">{rateLabel(offer.rate.gbps)}</span>
               </span>
               <span className="price-value">{formatCents(offer.monthlyCents)}</span>
@@ -144,11 +158,18 @@ export function OpticalPage({
               </span>
               <span className="price-meta">
                 {offer.wavelengths} waves · {offer.regenerators} regen
+                {active ? ' · on route' : ''}
               </span>
             </button>
           );
         })}
       </div>
+
+      {tied && (
+        <p className="price-note">
+          {listNames(bestNames)} tie at <strong>{formatCents(bestCents)}</strong>/mo on this route.
+        </p>
+      )}
 
       <div className="channel-strip">
         <div className="channel-head">
