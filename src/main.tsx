@@ -8,6 +8,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import './tool-views.css';
 
 const stored = localStorage.getItem('cloudbench-theme');
 const theme = stored === 'dark' ? 'dark' : 'light';

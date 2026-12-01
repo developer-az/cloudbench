@@ -7,13 +7,24 @@ import {
 } from '../lib/wire';
 import type { CienaSnapshot, OpticalVendor, OpticalVendorProfile } from '../types';
 import { CienaDeepDive } from './CienaDeepDive';
+import { CienaDevelopments } from './CienaDevelopments';
+import { OpticalStory } from './OpticalStory';
 import { RouteScene } from './RouteScene';
+import './optical-story.css';
 
 const CAPACITIES = [400, 800, 1600, 3200, 6400];
 const PRICED = new Set(['ciena', 'nokia', 'infinera']);
+const VENDOR_SUMMARIES: Record<string, string> = {
+  ciena: 'Builds equipment for carrying data as light and software for running those networks.',
+  nokia: 'Sells fiber equipment as part of a wider business that also includes mobile networks and internet routers.',
+  infinera: 'Makes equipment for connecting data centers and for sending data over long distances. Now part of Nokia.',
+  huawei: 'Sells fiber equipment alongside a wide range of telecom and computing products.',
+  zte: 'Builds equipment for telecom providers, from mobile networks to long-distance fiber links.',
+  cisco: 'Sells routers and switches, plus plug-in optics and systems for connecting those devices over fiber.',
+};
 
 function rateLabel(gbps: number): string {
-  return gbps >= 1000 ? `${(gbps / 1000).toFixed(1).replace(/\.0$/, '')}T` : `${gbps}G`;
+  return gbps >= 1000 ? `${gbps / 1000} Tb/s` : `${gbps} Gb/s`;
 }
 
 function listNames(names: string[]): string {
@@ -60,15 +71,15 @@ export function OpticalPage({
   const bestNames = bestOffers.map((offer) => offer.vendor.name);
 
   return (
-    <>
-      <section className="optical-hero" id="route" aria-labelledby="hero-title">
+    <div className="optical-story">
+      <OpticalStory />
+      <section className="story-budget" id="route" aria-labelledby="budget-title">
+        <header className="story-section-head">
+          <h2 id="budget-title">What does the trip cost?</h2>
+          <p>Try a longer route or send more data at once. Compare the estimated monthly costs for the same job.</p>
+        </header>
+      <div className="optical-hero" data-ui>
         <div className="optical-hero-copy">
-          <p className="eyebrow">The optical layer</p>
-          <h1 id="hero-title">Who carries the light.</h1>
-          <p className="optical-hero-lede">
-            Six vendors. One route. Move it and watch the price change.
-          </p>
-
           <div className="hero-controls">
             <label className="hero-control">
               <span>
@@ -86,8 +97,8 @@ export function OpticalPage({
             </label>
 
             <div className="hero-control">
-              <span>Capacity</span>
-              <div className="hero-seg" role="group" aria-label="Route capacity">
+              <span>How much data per second?</span>
+              <div className="hero-seg" role="group" aria-label="Route capacity" aria-describedby="route-rate-note">
                 {CAPACITIES.map((gbps) => (
                   <button
                     key={gbps}
@@ -99,6 +110,7 @@ export function OpticalPage({
                   </button>
                 ))}
               </div>
+              <p className="story-model-note" id="route-rate-note">Gb/s and Tb/s measure how much data can move each second. 1 Tb/s = 1,000 Gb/s.</p>
             </div>
 
             <label className="hero-toggle">
@@ -107,14 +119,14 @@ export function OpticalPage({
                 checked={protectedLine}
                 onChange={(event) => setProtectedLine(event.target.checked)}
               />
-              <span>1+1 protection</span>
+              <span>Add a backup connection</span>
             </label>
           </div>
         </div>
 
         <div className="optical-hero-visual">
           <div className="route-head">
-            <span className="route-kicker">Live route</span>
+            <span className="route-kicker">Sample route</span>
             <span className="route-badge">
               <span>{selected.vendor.name}</span>
               <strong>{formatCents(selected.monthlyCents)}</strong>
@@ -124,16 +136,13 @@ export function OpticalPage({
           <RouteScene offer={selected} distance={distance} capacity={capacity} />
           <div className="route-caption">
             <span>{distance.toLocaleString('en-US')} km</span>
-            <span>{rateLabel(capacity)} total</span>
-            <span>
-              {selected.wavelengths} × {rateLabel(selected.rate.gbps)}
-            </span>
-            <span>{selected.regenerators} regen</span>
+            <span>{selected.wavelengths} light channels</span>
+            <span>{selected.regenerators} signal rebuild {selected.regenerators === 1 ? 'stop' : 'stops'}</span>
           </div>
         </div>
-      </section>
+      </div>
 
-      <div className="price-strip" aria-label="Price by platform">
+      <div className="price-strip" role="group" aria-label="Estimated monthly cost by platform" data-ui>
         {offers.map((offer) => {
           const active = offer.vendor.id === selected.vendor.id;
           const best = offer.monthlyCents === bestCents;
@@ -147,8 +156,8 @@ export function OpticalPage({
             >
               <span className="price-head">
                 <span className="price-vendor">
-                  {offer.vendor.name}
-                  {best && <span className="price-best">best</span>}
+                  {offer.vendor.name}{' '}
+                  {best && <span className="price-best">{tied ? 'Tied lowest' : 'Lowest cost'}</span>}
                 </span>
                 <span className="price-rate">{rateLabel(offer.rate.gbps)}</span>
               </span>
@@ -157,8 +166,7 @@ export function OpticalPage({
                 <i style={{ width: `${(offer.monthlyCents / maxCost) * 100}%` }} />
               </span>
               <span className="price-meta">
-                {offer.wavelengths} waves · {offer.regenerators} regen
-                {active ? ' · on route' : ''}
+                {active ? 'Showing on the route' : 'Show on the route'}
               </span>
             </button>
           );
@@ -171,6 +179,21 @@ export function OpticalPage({
         </p>
       )}
 
+      <p className="story-model-note">Planning estimates, not vendor quotes. The tool uses the same fiber and equipment costs for every platform, with equipment spread over three years.</p>
+      <details className="story-disclosure" data-ui>
+        <summary>Open the capacity and equipment details</summary>
+        <p>
+          A wavelength is one light channel. The model assumes {formatCents(DEFAULT_FIBER_PER_KM_CENTS)} per
+          kilometer per month for fiber and {formatCents(DEFAULT_TRANSPONDER_COST_CENTS)} per modeled
+          line-side unit. Backup doubles the modeled equipment count, with no extra fiber charge.
+          Installation, staffing and other site costs are outside this estimate.
+        </p>
+        <p>The route drawing is a sketch. It shows estimated signal rebuild stops; amplifier locations are illustrative.</p>
+        <p>
+          For {selected.vendor.name}, that’s {formatCents(selected.monthlyFiberCents)} per month
+          for fiber and {formatCents(selected.monthlyCapexCents)} per month for equipment.
+          {' '}<a href={selected.vendor.source}>See the platform source ↗</a>
+        </p>
       <div className="channel-strip">
         <div className="channel-head">
           <span>{selected.vendor.name} on this route</span>
@@ -189,24 +212,20 @@ export function OpticalPage({
           ))}
         </div>
         <p className="channel-note">
-          {usedChannels} of a modelled 96 C-band channels at 50 GHz. The L-band adds about as many
-          again.
+          {usedChannels} of 96 channels on an illustrative 50 GHz C-band grid. Real channel spacing
+          and usable capacity depend on the equipment and route.
         </p>
       </div>
+      </details>
+      </section>
 
       <section className="ciena-section" id="vendors" aria-labelledby="vendors-title">
-        <div className="ciena-head">
-          <div>
-            <p className="eyebrow">The market</p>
-            <h2 id="vendors-title">Six vendors, one board.</h2>
-          </div>
-          <p className="ciena-intro">
-            Fastest wavelength and the distance it holds. Three publish a full ladder and are
-            priced above; the rest are compared on what they sell and what they have demonstrated.
-          </p>
-        </div>
+        <header className="story-section-head">
+          <h2 id="vendors-title">Who builds the network?</h2>
+          <p>Compare six platforms. Only three have enough published speed and distance examples for this cost model. Infinera is part of Nokia and appears separately here as a platform.</p>
+        </header>
 
-        <div className="vendor-grid">
+        <div className="vendor-grid story-vendor-list">
           {profiles.map((profile) => (
             <article className="vendor-card" key={profile.id}>
               <div className="vendor-card-top">
@@ -215,24 +234,22 @@ export function OpticalPage({
                 </span>
                 <span className="vendor-card-tags">
                   {PRICED.has(profile.id) ? (
-                    <span className="vendor-tag">priced</span>
+                    <span className="vendor-tag">In the budget tool</span>
                   ) : (
-                    <span className="vendor-tag is-muted">not priced</span>
+                    <span className="vendor-tag is-muted">Specs only</span>
                   )}
-                  {profile.id === 'ciena' && <span className="vendor-tag is-deep">deep dive</span>}
                 </span>
               </div>
 
               <div className="vendor-card-name">
                 <h3>{profile.name}</h3>
-                <span>{profile.ownership}</span>
-                <span>{profile.hq}</span>
+                <p>{VENDOR_SUMMARIES[profile.id] ?? profile.portfolio}</p>
               </div>
 
               <div className="vendor-numbers">
                 <div>
                   <strong>{rateLabel(profile.maxGbps)}</strong>
-                  <span>max λ</span>
+                  <span>Top speed per light channel</span>
                 </div>
                 <div>
                   <strong>
@@ -240,19 +257,17 @@ export function OpticalPage({
                       ? '—'
                       : profile.maxReachKm.toLocaleString('en-US')}
                   </strong>
-                  <span>{profile.maxReachKm == null ? 'km not published' : 'km at max'}</span>
+                  <span>{profile.maxReachKm == null ? 'Distance not published' : 'km at that speed'}</span>
                 </div>
               </div>
 
               <p className="vendor-platform">{profile.platform}</p>
 
-              <div className="vendor-chips">
-                {profile.portfolio.split(', ').map((item) => (
-                  <span key={item}>{item}</span>
-                ))}
-              </div>
-
-              <p className="vendor-record">{profile.record}</p>
+              <details className="story-disclosure">
+                <summary>Portfolio and published results</summary>
+                <p>{profile.ownership} · {profile.hq}</p>
+                <p>{profile.portfolio}</p>
+                <p>{profile.record}</p>
 
               <a
                 className="vendor-card-source"
@@ -260,8 +275,9 @@ export function OpticalPage({
                 target="_blank"
                 rel="noreferrer"
               >
-                Source ↗
+                Read the source ↗
               </a>
+              </details>
             </article>
           ))}
         </div>
@@ -303,16 +319,17 @@ export function OpticalPage({
       </section>
 
       <CienaDeepDive ciena={ciena} />
+      <CienaDevelopments />
 
       <div className="ciena-cta">
         <p>
-          <strong>That is the supply side.</strong> The cloud bill is the demand side: the same
-          workload on AWS, Azure and GCP, plus the circuit that connects it.
+          <strong>What will the whole job cost?</strong> Compare the same work on AWS, Azure and
+          Google Cloud, including the connection.
         </p>
         <button type="button" onClick={onOpenCloud}>
           Compare the cloud bill →
         </button>
       </div>
-    </>
+    </div>
   );
 }

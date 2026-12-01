@@ -62,17 +62,19 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
 
   return (
     <section className="ciena-section" id="ciena" aria-labelledby="ciena-title">
-      <div className="ciena-head">
-        <div>
-          <p className="eyebrow">Inside Ciena</p>
-          <h2 id="ciena-title">The company this model started with.</h2>
-        </div>
-        <p className="ciena-intro">
-          Six tabs, one layer at a time. Ciena is the worked example because it is the platform the
-          wire model was built on.
-        </p>
-      </div>
+      <header className="story-section-head">
+        <h2 id="ciena-title">Inside Ciena</h2>
+        <p>Ciena sells the equipment that carries the light and the software that helps network operators run it.</p>
+      </header>
 
+      <dl className="story-software">
+        <div><dt>Plan and control a network</dt><dd><a href="https://www.ciena.com/products/navigator-ncs">Navigator NCS</a> helps teams see their network, plan paths, and set up and monitor connections.</dd></div>
+        <div><dt>Run services across equipment</dt><dd><a href="https://www.blueplanet.com/">Blue Planet</a> tracks equipment and services, helps turn services on, and helps teams find problems across vendors.</dd></div>
+        <div><dt>Test changes before a rollout</dt><dd><a href="https://www.ciena.com/products/emulation-cloud">Emulation Cloud</a> lets developers try out integrations in a virtual environment before working with live gear.</dd></div>
+      </dl>
+      <details className="story-disclosure story-lab" data-ui>
+      <summary>Open the engineering lab</summary>
+      <p>Explore each part of the signal path, open the 3D hardware stack, or see how the software fits together.</p>
       <div className="fact-strip">
         {ciena.facts.map((fact) => (
           <div key={fact.label} className="fact">
@@ -86,15 +88,12 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
         Fiscal 2025, ended 1 November 2025. Product figures are Ciena's published claims.
       </p>
 
-      <div className="ciena-tabs" role="tablist" aria-label="Inside Ciena">
+      <div className="ciena-tabs" role="group" aria-label="Engineering lab topics">
         {TABS.map((item) => (
           <button
             key={item.id}
             type="button"
-            role="tab"
-            id={`ciena-tab-${item.id}`}
-            aria-selected={tab === item.id}
-            aria-controls={`ciena-panel-${item.id}`}
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
           >
             {item.label}
@@ -102,12 +101,7 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
         ))}
       </div>
 
-      <div
-        className="ciena-tab-panel"
-        role="tabpanel"
-        id={`ciena-panel-${tab}`}
-        aria-labelledby={`ciena-tab-${tab}`}
-      >
+      <div className="ciena-tab-panel">
         {tab === 'signal' && (
           <>
             <ol className="signal-path" aria-label="Signal path stages">
@@ -248,6 +242,7 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
           Read {date(ciena.retrievedAt)}. Vendor logos are from Wikimedia Commons and remain the
           trademarks of their owners.
         </p>
+      </details>
       </details>
     </section>
   );

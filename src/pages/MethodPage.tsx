@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type {
   ComputeSnapshot,
   IndexSnapshot,
@@ -28,7 +29,7 @@ const SOURCES = [
 ] as const;
 
 const ASSUMPTIONS = [
-  ['One region per provider', 'us-east-1, East US, us-central1. Same region class, different cities; latency differences are not priced.'],
+  ['One region per provider', 'The calculator uses us-east-1, East US and us-east1; the index uses us-central1 for GCP. Same region class, different cities; latency differences are not priced.'],
   ['Smallest instance that fits', 'vCPU and memory are the matching criteria. An instance with more of either is allowed when nothing fits exactly.'],
   ['730 hours a month', 'The default for always-on. The hours control changes compute and database compute, not storage or egress.'],
   ['Azure disk tiers', 'Azure bills disks in 128 GB increments, so 100 GB costs the 128 GB price. AWS and GCP bill the provisioned size.'],
@@ -38,10 +39,10 @@ const ASSUMPTIONS = [
   ['Circuit utilisation', '80% of line rate at peak, 730 hours a month. A 10 Gbps circuit carries 2,628 TB before a second circuit is added.'],
   ['Gigabytes and gibibytes', 'The page works in decimal GB. GCP publishes in GiB, so volume is converted (1 GiB = 1.0737 GB) before its rate is applied; the same conversion applies to its internet egress tiers.'],
   ['On-ramp break-even', 'The volume where internet egress equals circuit plus transfer, solved numerically because adding a second circuit steps the fee up. A provider that does not sell the chosen circuit size is shown, not guessed at.'],
-  ['Optical vendor comparison', 'Six vendors are compared on published platform claims. Only Ciena, Nokia and Infinera publish a reach at each rate, so only those three enter the cost model; Huawei, ZTE and Cisco are compared on portfolio and record, not priced.'],
+  ['Optical vendor comparison', 'Six vendors are compared on published platform claims. Only Ciena, Nokia and Infinera enter the cost model, using a table of rates and reaches that mixes published figures, trial results and conservative modeling assumptions; Huawei, ZTE and Cisco are compared on portfolio and record, not priced.'],
   ['Transponder cost', '$18,000 per 800G-class line-side unit, amortized over the chosen term. A model input, not a vendor quote.'],
   ['Fibre cost', '$2.50 per route-kilometre per month. A model input; dark fibre and right-of-way vary by route.'],
-  ['Regeneration', 'Reach is the published distance at each wavelength rate. Spans = distance ÷ reach; transponders = wavelengths × spans × protection.'],
+  ['Regeneration', 'Reach is the modeled distance at each wavelength rate. Spans = distance ÷ reach; transponders = wavelengths × spans × protection.'],
   ['Latency', '5 microseconds per kilometre, one way. Fibre propagation, not measured network latency.'],
 ] as const;
 
@@ -61,34 +62,43 @@ export function MethodPage({
   index,
   latency,
   vendors,
+  vendorDate,
   interconnect,
 }: {
   compute: ComputeSnapshot;
   index: IndexSnapshot;
   latency: LatencySnapshot;
   vendors: OpticalVendor[];
+  vendorDate: string;
   interconnect: InterconnectSnapshot;
 }) {
-  const opticalDate = date(compute.retrievedAt);
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
 
   return (
     <>
-      <header className="masthead">
-        <p className="eyebrow">Method</p>
-        <h1>Where every number comes from.</h1>
+      <header className="masthead tool-masthead">
+        <h1>How we get the numbers.</h1>
         <p className="lede">
-          Cloudbench is a cost model, not a quote. Every price is a public list price with a source
-          and a date; every assumption is stated; everything excluded is named so it cannot be
-          mistaken for an omission.
+          Cloud prices come from published price lists. Fiber costs are estimates built from
+          equipment specs and assumptions you can change. Use them to compare options before
+          asking for a quote.
         </p>
       </header>
+      <nav className="tool-chapters" aria-label="Method chapters">
+        <a href="#sources-title">Published sources</a>
+        <a href="#assumptions-title">Model assumptions</a>
+        <a href="#excluded-title">What’s left out</a>
+        <a href="#measure-title">Connection measurements</a>
+      </nav>
 
       <section className="method-block" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources</h2>
         <p className="method-intro">
           Compute snapshot {date(compute.retrievedAt)} · index {date(index.builtAt)} · on-ramp prices{' '}
           {date(interconnect.retrievedAt)} · measurements {date(latency.measuredAt)} · optical
-          platform data {opticalDate}.
+          vendor profiles {date(vendorDate)}.
         </p>
         <div className="table-wrap">
           <table className="wire-table method-table">
@@ -106,7 +116,7 @@ export function MethodPage({
                   <td>{what}</td>
                   <td>
                     <a href={url} target="_blank" rel="noreferrer">
-                      Link ↗
+                      {name} source ↗
                     </a>
                   </td>
                 </tr>
@@ -155,7 +165,7 @@ export function MethodPage({
 
       <p className="method-note">
         The Optical view is the main comparison: six vendors on published claims, a route priced on
-        the three with a full rate/reach ladder, and the Ciena hardware section underneath. The Ciena
+        the three in the cost model, and the Ciena hardware section underneath. The Ciena
         section is an explainer, not another price input; its company and product claims are sourced
         on that page, and the wire model still treats line-side cost as an input, not a quote.
       </p>

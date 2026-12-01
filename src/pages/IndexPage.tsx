@@ -48,13 +48,16 @@ export function IndexPage({
 
   return (
     <>
-      <header className="masthead">
-        <p className="eyebrow">Index · {index.entries.length} prices</p>
-        <h1>Search the price list.</h1>
+      <header className="masthead tool-masthead">
+        <h1>Cloud server price index.</h1>
         <p className="lede">
-          On-demand Linux prices normalised to vCPU and memory, so a nano instance and a 96-core
-          one can be compared on the same axis. {index.coverage}
+          Search {index.entries.length.toLocaleString('en-US')} published prices for Linux servers.
+          Compare the whole server’s price or the price per virtual CPU core (vCPU).
         </p>
+        <details className="explain index-context">
+          <summary>What this index covers</summary>
+          <p>{index.coverage} Prices are for the server only, before storage and network charges.</p>
+        </details>
       </header>
 
       <div className="index-toolbar">
@@ -102,18 +105,18 @@ export function IndexPage({
         </div>
       </div>
 
-      <div className="index-stats">
+      <div className="index-stats" aria-live="polite">
         <div>
-          <span>Rows</span>
+          <span>Matching prices</span>
           <strong>{summary.count.toLocaleString('en-US')}</strong>
         </div>
         <div>
-          <span>Median $/vCPU-hr</span>
-          <strong>{formatHourly(summary.medianPerVcpuNanoUsd)}</strong>
+          <span>Median per core per hour</span>
+          <strong>{summary.count ? formatHourly(summary.medianPerVcpuNanoUsd) : '—'}</strong>
         </div>
         <div>
-          <span>Median 730 h month</span>
-          <strong>{formatMonthly(summary.medianMonthlyNanoUsd)}</strong>
+          <span>Median for 730 hours</span>
+          <strong>{summary.count ? formatMonthly(summary.medianMonthlyNanoUsd) : '—'}</strong>
         </div>
         <div>
           <span>Cheapest per vCPU</span>
@@ -167,8 +170,7 @@ export function IndexPage({
       <section className="measured" aria-labelledby="measured-title">
         <div className="measured-head">
           <div>
-            <p className="eyebrow">Measured, not quoted</p>
-            <h2 id="measured-title">Handshake from this workstation.</h2>
+            <h2 id="measured-title">How long a connection took to start</h2>
             <p className="wire-lede">
               TLS handshake to a regional endpoint in each AWS region — DNS, TCP and TLS over 443,{' '}
               {latency.samplesPerEndpoint} samples each. Measured {measuredAt} from {latency.vantage}.

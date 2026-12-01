@@ -1,10 +1,8 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import billRaw from './data/bill.json';
 import cienaRaw from './data/ciena.json';
 import raw from './data/compute.json';
-import indexRaw from './data/index.json';
 import interconnectRaw from './data/interconnect.json';
-import latencyRaw from './data/latency.json';
 import opticalRaw from './data/optical.json';
 import scenariosRaw from './data/scenarios.json';
 import vendorsRaw from './data/vendors.json';
@@ -16,18 +14,16 @@ import {
   tbFromSlider,
 } from './lib/interconnect';
 import { centsToNano, formatCents, formatHourly, formatMonthly, formatPercent } from './lib/money';
-import { compareWire, wireCurve, type CurvePoint } from './lib/wire';
-import { IndexPage } from './pages/IndexPage';
+import {
+  compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS, wireCurve, type CurvePoint,
+} from './lib/wire';
 import { OpticalPage } from './pages/OpticalPage';
-import { MethodPage } from './pages/MethodPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import type {
   BillExtras,
   CienaSnapshot,
   ComputeSnapshot,
-  IndexSnapshot,
   InterconnectSnapshot,
-  LatencySnapshot,
   OpticalVendor,
   Provider,
   Scenario,
@@ -41,8 +37,11 @@ const interconnect = interconnectRaw as InterconnectSnapshot;
 const vendors = opticalRaw as OpticalVendor[];
 const vendorSnapshot = vendorsRaw as VendorSnapshot;
 const scenarios = scenariosRaw as Scenario[];
-const indexSnapshot = indexRaw as IndexSnapshot;
-const latencySnapshot = latencyRaw as LatencySnapshot;
+const IndexView = lazy(() => import('./pages/ReferenceViews').then(({ IndexView }) => ({ default: IndexView })));
+const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodView }) => ({ default: MethodView })));
+
+const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
+const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;
 
@@ -73,8 +72,16 @@ const readOnOptical = new Date(`${vendorSnapshot.retrievedAt}T00:00:00Z`).toLoca
 
 export function App() {
   const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method'>(
-    'optical',
+    () => {
+      const { hash } = window.location;
+      if (CLOUD_CHAPTERS.has(hash)) return 'compare';
+      if (METHOD_CHAPTERS.has(hash)) return 'method';
+      return 'optical';
+    },
   );
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   );
@@ -91,8 +98,8 @@ export function App() {
   const [capacity, setCapacity] = useState(3200);
   const [protectedLine, setProtectedLine] = useState(false);
   const [term, setTerm] = useState(3);
-  const [transponderCost, setTransponderCost] = useState(18_000);
-  const [fiberCost, setFiberCost] = useState(2.5);
+  const [transponderCost, setTransponderCost] = useState(DEFAULT_TRANSPONDER_COST_CENTS / 100);
+  const [fiberCost, setFiberCost] = useState(DEFAULT_FIBER_PER_KM_CENTS / 100);
   const [volumeTb, setVolumeTb] = useState(100);
   const [rampGbps, setRampGbps] = useState(10);
 
@@ -153,15 +160,26 @@ export function App() {
   const spread = cheapest && dearest ? dearest.monthlyNanoUsd - cheapest.monthlyNanoUsd : 0;
   const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
   const bestWire = wire[0];
-  const runnerUp = wire[1];
+  const bestWireNames = wire.filter((offer) => offer.monthlyCents === bestWire?.monthlyCents)
+    .map((offer) => offer.vendor.name);
   const wireNanoUsd = bestWire ? centsToNano(bestWire.monthlyCents) : 0;
   const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
-  const jumpToOnramp = () => {
-    setView('compare');
+  const openView = (next: typeof view, section?: string) => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+    setView(next);
     window.setTimeout(() => {
-      document.getElementById('onramp')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (section) {
+        const target = document.getElementById(section);
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView();
+      } else {
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     }, 0);
   };
 
@@ -177,16 +195,22 @@ export function App() {
     setHours(scenario.workload.hoursPerMonth);
     setStorageGb(scenario.workload.storageGb);
     setEgressGb(scenario.workload.egressGb);
+    setRequestsM(scenario.workload.serverless.requests / 1_000_000);
+    setDurationMs(scenario.workload.serverless.durationMs);
+    setMemoryMb(scenario.workload.serverless.memoryMb);
+    setPostgresOn(true);
+    setPostgresGb(scenario.workload.postgresGb);
     setDistance(scenario.wire.distanceKm);
     setCapacity(scenario.wire.capacityGbps);
     setProtectedLine(scenario.wire.protected);
     setTerm(scenario.wire.years);
-    setView('compare');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTransponderCost(DEFAULT_TRANSPONDER_COST_CENTS / 100);
+    setFiberCost(DEFAULT_FIBER_PER_KM_CENTS / 100);
+    openView('compare');
   };
 
   return (
-    <div className="app">
+    <div className={`app app-${view}`}>
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="./">
@@ -197,31 +221,31 @@ export function App() {
             <button
               type="button"
               aria-current={view === 'optical' ? 'page' : undefined}
-              onClick={() => setView('optical')}
+              onClick={() => openView('optical')}
             >
               Optical
             </button>
             <button
               type="button"
               aria-current={view === 'compare' ? 'page' : undefined}
-              onClick={() => setView('compare')}
+              onClick={() => openView('compare')}
             >
               Cloud
             </button>
             <button
               type="button"
               aria-current={view === 'scenarios' ? 'page' : undefined}
-              onClick={() => setView('scenarios')}
+              onClick={() => openView('scenarios')}
             >
               Scenarios
             </button>
-            <button type="button" onClick={jumpToOnramp}>
+            <button type="button" onClick={() => openView('compare', 'onramp')}>
               On-ramp
             </button>
             <button
               type="button"
               aria-current={view === 'index' ? 'page' : undefined}
-              onClick={() => setView('index')}
+              onClick={() => openView('index')}
             >
               Index
             </button>
@@ -238,16 +262,16 @@ export function App() {
         </div>
       </header>
 
-      <main className="page">
+      <main className="page" id="main-content" tabIndex={-1}>
         {view === 'optical' ? (
           <OpticalPage
             ciena={ciena}
             vendors={vendors}
             profiles={vendorSnapshot.vendors}
-            onOpenCloud={() => setView('compare')}
+            onOpenCloud={() => openView('compare')}
           />
         ) : view === 'index' ? (
-          <IndexPage index={indexSnapshot} latency={latencySnapshot} />
+          <Suspense fallback={<p role="status">Loading the price index…</p>}><IndexView /></Suspense>
         ) : view === 'scenarios' ? (
           <ScenariosPage
             scenarios={scenarios}
@@ -257,31 +281,39 @@ export function App() {
             onApply={applyScenario}
           />
         ) : view === 'method' ? (
-          <MethodPage
-            compute={snapshot}
-            index={indexSnapshot}
-            latency={latencySnapshot}
-            vendors={vendors}
-            interconnect={interconnect}
-          />
+          <Suspense fallback={<p role="status">Loading methods and sources…</p>}>
+            <MethodView compute={snapshot} vendors={vendors} vendorDate={vendorSnapshot.retrievedAt} interconnect={interconnect} />
+          </Suspense>
         ) : (
           <>
-            <header className="masthead">
-          <p className="eyebrow">On-demand compute</p>
-          <h1>The same box, three clouds.</h1>
-          <p className="lede">
-            One workload on three clouds: the same vCPU, memory, hours, storage, egress and
-            functions. Each provider is quoted on the smallest instance that fits, so this compares
-            the work, not the marketing name. The wire — Ciena, Nokia and Infinera — is priced in
-            the chapter below, and compared vendor-by-vendor on the Optical page.
-          </p>
+        <header className="masthead tool-masthead cloud-masthead">
+          <div>
+            <h1>Follow the cloud bill.</h1>
+            <p className="lede">
+              Say you run a small app. You pay for a server, space for its files, and the data it sends out.
+              Compare that same job on AWS, Azure and Google Cloud, then see what a private connection adds.
+            </p>
+          </div>
+          <dl className="cloud-receipt" aria-label="Current workload">
+            <div><dt>Server</dt><dd>{shape.vcpu} vCPU · {shape.memoryGb} GB memory</dd></div>
+            <div><dt>Files stored</dt><dd>{storageGb.toLocaleString('en-US')} GB</dd></div>
+            <div><dt>Data sent per month</dt><dd>{egressGb.toLocaleString('en-US')} GB</dd></div>
+          </dl>
         </header>
+        <nav className="tool-chapters" aria-label="Cloud chapters">
+          <a href="#workload">Compare cloud bills</a>
+          <a href="#wire">Price the fiber route</a>
+          <a href="#onramp">Compare ways to connect</a>
+          <a href="#monthly-total">See the combined bill</a>
+        </nav>
 
+        <section id="workload" className="tool-section" aria-labelledby="workload-title">
+          <h2 id="workload-title">What does the app cost?</h2>
         <div className="layout">
           <aside className="controls" aria-label="Workload">
             <div className="field">
               <p className="field-label" id="shape-label">
-                Shape
+                Server size
               </p>
               <div className="segmented" role="group" aria-labelledby="shape-label">
                 {SHAPES.map((s) => (
@@ -331,7 +363,7 @@ export function App() {
                 />
               </label>
               <label className="field">
-                <span className="field-label">Egress, GB</span>
+                <span className="field-label">Data sent out, GB</span>
                 <input
                   className="hours"
                   type="number"
@@ -559,16 +591,10 @@ export function App() {
               <a
                 className="wire-jump"
                 href="#wire"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .getElementById('wire')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
               >
                 <span className="wire-jump-label">The wire</span>
                 <span className="wire-jump-main">
-                  {bestWire.vendor.name} · {formatCents(bestWire.monthlyCents)}/mo ·{' '}
+                  {formatCents(bestWire.monthlyCents)}/mo ·{' '}
                   {distance.toLocaleString('en-US')} km
                 </span>
                 <span className="wire-jump-arrow" aria-hidden="true">
@@ -584,16 +610,16 @@ export function App() {
             </p>
           </section>
         </div>
+        </section>
 
         <section className="wire" id="wire" aria-labelledby="wire-title">
           <div className="wire-head">
             <div className="wire-copy">
-              <p className="eyebrow">The wire</p>
-              <h2 id="wire-title">Connect it over {distance.toLocaleString('en-US')} km.</h2>
+              <h2 id="wire-title">Price a private fiber route.</h2>
               <p className="wire-lede">
-                A private optical build, asked the same question of every platform: the fastest
-                wavelength it can carry over the route, the regenerators the reach forces, and the
-                transponders that follow. Reach is the vendor's published distance at that rate.
+                If the app needs a private link between sites, add the cost of renting fiber and
+                the boxes that send data as light. Change the distance or capacity to see where the
+                three equipment platforms land.
               </p>
             </div>
 
@@ -624,7 +650,7 @@ export function App() {
                   checked={protectedLine}
                   onChange={(e) => setProtectedLine(e.target.checked)}
                 />
-                <span>1+1 protection</span>
+                <span>Backup equipment</span>
               </label>
             </div>
           </div>
@@ -698,7 +724,7 @@ export function App() {
               <h3>What it leaves out</h3>
               <p>
                 Negotiated line-side prices, SLA, power and rack space. Transponders use the unit
-                cost in Assumptions; capacity and reach are the vendors' published figures.
+                cost in Assumptions; reach mixes published figures, trial results and modeling assumptions.
               </p>
             </div>
           </div>
@@ -754,7 +780,7 @@ export function App() {
                   {wire.map((offer) => (
                     <tr
                       key={offer.vendor.id}
-                      className={offer === bestWire ? 'is-best' : undefined}
+                      className={offer.monthlyCents === bestWire?.monthlyCents ? 'is-best' : undefined}
                     >
                       <td>
                         <span className="vendor-name">{offer.vendor.name}</span>
@@ -775,7 +801,7 @@ export function App() {
                       <td className="num">{offer.regenerators}</td>
                       <td className="num">{offer.transponders}</td>
                       <td className="num monthly">
-                        {offer === bestWire && <span className="tag">Best</span>}
+                        {offer.monthlyCents === bestWire?.monthlyCents && <span className="tag">Lowest estimate</span>}
                         {formatCents(offer.monthlyCents)}
                       </td>
                     </tr>
@@ -789,7 +815,8 @@ export function App() {
             <p>
               {bestWire ? (
                 <>
-                  <strong>{bestWire.vendor.name} wins this route.</strong> Its{' '}
+                  <strong>{bestWireNames.length > 1 ? `${bestWireNames.join(', ')} tie for the lowest estimate.` : `${bestWire.vendor.name} has the lowest estimate.`}</strong>{' '}
+                  {bestWire.vendor.name}’s{' '}
                   {rateLabel(bestWire.rate.gbps)} rate reaches{' '}
                   {bestWire.rate.reachKm.toLocaleString('en-US')} km, so{' '}
                   {capacity.toLocaleString('en-US')} Gbps fits in {bestWire.wavelengths} wavelength
@@ -798,11 +825,8 @@ export function App() {
                     ? 'no regeneration'
                     : `${bestWire.regenerators} regenerator${bestWire.regenerators === 1 ? '' : 's'} per wavelength`}
                   . That needs {bestWire.transponders} transponder
-                  {bestWire.transponders === 1 ? '' : 's'}, the fewest here
-                  {runnerUp
-                    ? `, against ${runnerUp.transponders} for ${runnerUp.vendor.name} at ${rateLabel(runnerUp.rate.gbps)}`
-                    : ''}
-                  . One-way latency is {bestWire.latencyMs.toFixed(1)} ms (
+                   {bestWire.transponders === 1 ? '' : 's'}. Estimated one-way travel time is{' '}
+                   {bestWire.latencyMs.toFixed(1)} ms (
                   {(bestWire.latencyMs * 2).toFixed(1)} ms round trip).
                 </>
               ) : (
@@ -889,7 +913,7 @@ export function App() {
                 over the route, rounded up.
               </li>
               <li>
-                <strong>Regenerators</strong> — distance ÷ the published reach at that rate, rounded
+                <strong>Regenerators</strong> — distance ÷ the modeled reach at that rate, rounded
                 up, minus one per wavelength.
               </li>
               <li>
@@ -909,22 +933,20 @@ export function App() {
           </details>
         </section>
 
-        <section className="onramp" id="onramp" aria-labelledby="onramp-title">
+        <section className="onramp" id="onramp" aria-labelledby="onramp-title" tabIndex={-1}>
           <div className="wire-head">
             <div className="wire-copy">
-              <p className="eyebrow">The on-ramp</p>
-              <h2 id="onramp-title">How the bytes get into the cloud.</h2>
+              <h2 id="onramp-title">Internet or private connection?</h2>
               <p className="wire-lede">
-                The wire ends at a point of presence, not inside a cloud. From there traffic either
-                takes the public internet — metered per gigabyte, with rates that step down as
-                volume grows — or a dedicated circuit: a fixed port fee, a much lower per-gigabyte
-                rate, and a hard capacity ceiling. This prices both ways in at the same volume.
+                Data leaving the cloud can travel over the public internet or a private connection
+                called an on-ramp. The private option adds a fixed fee but often costs less per
+                gigabyte. Compare both options at the same monthly volume.
               </p>
             </div>
 
             <div className="wire-inputs">
               <label>
-                <span>Egress, TB/month</span>
+                <span>Data sent out, TB/month</span>
                 <input
                   type="number"
                   min={1}
@@ -1192,33 +1214,37 @@ export function App() {
           </details>
         </section>
 
-        <section className="total" aria-label="Monthly total">
+        <section className="total" id="monthly-total" aria-labelledby="total-title">
+          <h2 id="total-title">Put the bill together.</h2>
           <div className="total-parts">
             <div>
               <span className="total-label">Cloud bill</span>
               <strong>{formatMonthly(cheapest?.monthlyNanoUsd ?? 0)}</strong>
-              <span className="total-sub">cheapest total on the left</span>
+              <span className="total-sub">{cheapest?.provider ?? 'No estimate'}</span>
             </div>
             <div>
               <span className="total-label">The wire</span>
               <strong>{bestWire ? formatCents(bestWire.monthlyCents) : '—'}</strong>
               <span className="total-sub">
-                {bestWire ? `${bestWire.vendor.name}, ${distance.toLocaleString('en-US')} km` : 'no route'}
+                {bestWire ? `${bestWireNames.length > 1 ? 'Tied lowest price' : bestWire.vendor.name} · ${distance.toLocaleString('en-US')} km` : 'No route estimate'}
               </span>
             </div>
             <div className="total-sum">
               <span className="total-label">Total</span>
-              <strong>{formatMonthly(totalNanoUsd)}</strong>
+              <strong>{bestWire && cheapest ? formatMonthly(totalNanoUsd) : '—'}</strong>
               <span className="total-sub">per month, before tax and discounts</span>
             </div>
           </div>
-          <div className="split" aria-hidden="true">
-            <span className="split-cloud" style={{ width: `${(1 - wireShare) * 100}%` }} />
-            <span className="split-wire" style={{ width: `${wireShare * 100}%` }} />
-          </div>
+          {bestWire && cheapest && (
+            <div className="split" aria-hidden="true">
+              <span className="split-cloud" style={{ width: `${(1 - wireShare) * 100}%` }} />
+              <span className="split-wire" style={{ width: `${wireShare * 100}%` }} />
+            </div>
+          )}
           <p className="total-note">
-            The wire is {formatPercent(wireShare)} of this workload's monthly cost. Compute is the
-            small line item once it needs its own fibre.
+            {bestWire && cheapest
+              ? `The fiber route makes up ${formatPercent(wireShare)} of this monthly estimate. The on-ramp comparison is separate.`
+              : 'A combined estimate needs both a cloud price and a fiber route price.'}
           </p>
         </section>
           </>
@@ -1230,7 +1256,7 @@ export function App() {
         <button type="button" className="theme-toggle" onClick={toggleTheme}>
           {theme === 'dark' ? 'Light theme' : 'Dark theme'}
         </button>
-        <button type="button" className="foot-method" onClick={() => setView('method')}>
+        <button type="button" className="foot-method" onClick={() => openView('method')}>
           Method and sources
         </button>
         <a href="https://github.com/developer-az/cloudbench">Source</a>

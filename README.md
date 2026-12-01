@@ -2,60 +2,156 @@
 
 **Live:** https://developer-az.github.io/cloudbench/
 
-Compare the optical vendors that carry the traffic, then the same cloud workload on AWS, Azure
-and GCP — and what the wire or circuit costs.
+Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
+the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
+deep as transponders, modulation and network software for readers who want that.
 
-Optical transport is sold as boxes and promises, not workloads. Cloudbench starts with the market:
-Ciena, Nokia, Infinera, Huawei, ZTE and Cisco compared on the fastest wavelength they publish, the
-reach at that rate, what else they sell and a sourced deployment record. Then it prices a route on
-the three with a full rate/reach ladder, and opens up the hardware inside Ciena. The cloud bill is
-the demand side: the same 2 vCPU / 8 GB workload on AWS, Azure and GCP.
+![The opening page: How a photo becomes light](docs/cloudbench.png)
 
-![Cloudbench's optical landing page: a live route, the three priced platforms, and the vendor board](docs/cloudbench.png)
+Contents: [Why](#why) · [What it does](#what-it-does) · [How to use it](#how-to-use-it) ·
+[How the model works](#how-the-model-works) · [Data and sources](#data-and-sources) ·
+[Limits](#limits) · [Run it](#run-it) · [Roadmap](#roadmap)
 
-## What v1 does
+## Why
 
-- Land on the optical market: six vendors compared on maximum wavelength, reach at that rate,
-  platform, portfolio and a real deployment record. Three of them — Ciena, Nokia and Infinera —
-  publish a complete rate-and-reach ladder and are priced on a route you control.
-- Pick a shape (2, 4 or 8 vCPU at 4 GB per vCPU), the hours it runs, block storage, egress, a
-  serverless usage profile (calls, duration, memory) and managed Postgres.
-- Each provider is quoted on the smallest instance that fits, from its own public list price, plus
-  its own storage, egress, serverless and database rules — Azure's 128 GB disk tiers, each
-  provider's free egress allowance, the fact that GCP bills vCPU-seconds where AWS and Azure bill
-  GB-seconds, and a Postgres instance priced on its own shape.
-- The cheapest total is marked, every other offer states its premium over it, and each price links
-  to the page it came from.
-- Set a route — distance, capacity, protection — and the same page prices a private optical build
-  on Ciena, Nokia and Infinera: the fastest wavelength that reaches, the regenerators the reach
-  forces, the transponders that follow, and the monthly cost. Scrub the distance to see the exact
-  steps where a rate or a regenerator changes the price.
-- The total at the bottom is the cloud bill plus the wire. At 500 km and 3.2 Tbps the wire is 91.4%
-  of it, which is the point: cloud pricing pages stop where the interesting cost starts.
-- The on-ramp chapter prices the other way into a cloud: a dedicated circuit (Direct Connect,
-  ExpressRoute, Interconnect) against the same volume of internet egress. Pick 1, 10 or 100 Gbps
-  and the model charges the port, its gateway or attachment, and every gigabyte over it, then finds
-  the volume where the fixed fee pays for itself. It also states which provider will not sell the
-  circuit you asked for — GCP has no 1 Gbps dedicated interconnect, Azure no 100 Gbps standard
-  circuit.
-- A Ciena section inside the optical page explains what the wire actually is, without leaving the
-  main view. It follows one signal from client port to client port — transponder, mux, amplifier,
-  ROADM, fibre, receiver — then maps the route model onto Ciena's parts and shows the wavelengths,
-  regenerators and line-side units a route implies. It also covers the hardware layers (silicon,
-  modules, shelves, line system, routing), the software (Navigator NCS, Blue Planet), the four
-  deployment types (metro DCI, long haul, submarine, coherent routing) and the modulation trade-off.
-  Every company and product claim links to Ciena, the SEC, ITU-T or OIF.
+Cloud price comparisons usually stop at the data center door. Data still has to travel between
+sites, and for a private high-capacity link, that trip can cost far more than the servers. In the
+default example, a small app costs about $260 a month in the cloud, while its modeled 500 km,
+3.2 Tb/s fiber route costs $2,750: **91.4% of the combined estimate**.
 
-Managed Postgres and serverless are the next slices, not hidden assumptions.
+Optical networking is also hard to learn and hard to compare:
 
-## Scenarios and terms
+- **Explanations assume too much.** Most material starts with wavelengths and modulation.
+  Cloudbench starts with a photo, and introduces a term only when the story needs it.
+- **Vendors describe speed and reach differently.** A top speed means little without the distance
+  it covers. Cloudbench shows both, and asks the three modeled platforms the same question about
+  the same route.
+- **Equipment prices are negotiated.** There is rarely a list price to look up. Cloudbench uses
+  visible assumptions you can change, instead of presenting a guess as a quote.
+- **Claims get mixed together.** A live trial, a datasheet figure and a financial result are
+  different kinds of evidence. Company updates here are dated, labeled and linked to their source.
 
-Three presets — a regional SaaS, a media studio and a protected global enterprise — price a whole
-workload end to end with the same model, so the tool can be read without configuring it first. The
-Scenarios tab also carries a glossary of the words in the numbers: vCPU, egress, free allowance,
-block storage tier, wavelength, regenerator, transponder, 1+1 protection and p95.
+Ciena gets the deepest coverage because its main business is optical networking, which makes it a
+good way to see how the hardware and software fit together. It is also a Maryland company, so the
+site includes a section on Ciena in Maryland and the D.C. area.
 
-## Provenance
+### Who it is for
+
+| If you are | Start with | You can answer |
+|---|---|---|
+| New to networking | The photo journey | How does a picture cross a country inside glass? |
+| In business or procurement | Route budget and vendors | What drives the cost, and who sells what? |
+| A cloud or infrastructure engineer | Cloud and On-ramp | When does a private circuit beat internet egress? |
+| A network engineer or student | The engineering lab | What does each box on the signal path do? |
+| Following Ciena | Developments, Maryland & D.C. | What has been announced, when, and by whom? |
+
+## What it does
+
+### Follows a photo through the network
+
+Four stops show the trip in an interactive 3D scene: send, turn into light, cross the distance, and
+arrive. The scene uses CSS 3D and respects reduced-motion settings.
+
+![The photo journey, with light crossing glass fiber between two phones](docs/journey.png)
+
+### Estimates a route budget
+
+Choose a distance, a capacity and whether to add backup equipment. Cloudbench prices the route on
+Ciena, Nokia and Infinera platforms and draws it. **Every platform tied for the lowest price is
+highlighted**; at 500 km and 1.6 Tb/s, all three come to $2,250 a month.
+
+![The route budget for 500 km and 3.2 Tb/s, with a fiber cutaway and three estimates](docs/route-budget.png)
+
+### Compares six platforms
+
+Ciena, Nokia, Infinera, Huawei, ZTE and Cisco are compared on what they sell, their top speed per
+light channel, the distance at that speed and their published results. Infinera is now part of
+Nokia and is listed separately as a platform. The last three are not priced.
+
+![Six optical platforms with their top speed and distance](docs/vendors.png)
+
+### Opens Ciena's engineering
+
+The optional lab covers the signal path, a 3D hardware stack, network types, modulation, a glossary
+and the software: Navigator NCS for running the optical network, Blue Planet for automation across
+networks, and Emulation Cloud for testing without the hardware.
+
+![The engineering lab's signal path and equipment racks](docs/engineering-lab.png)
+
+### Tracks Ciena, including Maryland and D.C.
+
+Updates come from Ciena's engineering blog, newsroom and investor releases. A local section covers:
+
+- the [Maple Lawn office lease](https://sjpi.com/press-releases/ciena-relocating-corporate-offices-to-maple-lawn)
+  in Fulton, near Columbia (July 2026);
+- the [Maryland Broadband Cooperative upgrade](https://www.ciena.com/about/newsroom/press-releases/maryland-broadband-cooperative-picks-ciena-for-statewide-middle-mile-network)
+  (February 2023);
+- [NOAA's D.C.-area network](https://www.ciena.com/about/newsroom/press-releases/National-Oceanic-and-Atmospheric-Administration-NOAA-Improves-Environmental-Science-Research-with-Advanced-Network-Powered-by-Ciena_prx.html)
+  (June 2015, labeled historical).
+
+This list is curated by hand and was last checked December 1, 2026. It is not an automatic feed,
+and announcements never change the calculator's inputs.
+
+![Ciena in Maryland and the D.C. area](docs/maryland-dc.png)
+
+### Compares cloud bills and ways to connect
+
+The same workload is priced on AWS, Azure and Google Cloud: server, storage, data sent out,
+functions and managed Postgres. The on-ramp section then compares internet egress with a dedicated
+circuit and finds the monthly volume where the circuit pays for itself.
+
+![One workload priced on three clouds](docs/cloud.png)
+
+![Internet egress against private circuits at 100 TB a month](docs/onramp.png)
+
+### Gives worked examples and a price index
+
+Three scenarios (a software team, a film studio and a bank) open in the calculator with their
+inputs filled in. The index searches 2,689 server prices by provider, size and text.
+
+![Three scenarios with their cloud and fiber costs](docs/scenarios.png)
+
+![The searchable index of 2,689 server prices](docs/index.png)
+
+## How to use it
+
+**Learn how fiber works.** Open the site, choose *Follow the photo*, and step through the four stops.
+*Read the whole journey* shows all of it as text.
+
+**Estimate a route.** Go to *Route budget*, set the distance and data rate, then open the capacity and
+equipment details to see the light channels, signal rebuild stops and cost split. Select another
+platform to draw it on the route.
+
+**Compare a cloud bill.** Open *Cloud* and set the server size, hours, storage and data sent out. The
+combined total adds the cheapest cloud bill to the cheapest fiber route. Change the equipment and
+fiber costs under *Assumptions* if you have real figures.
+
+**Decide on a private circuit.** Open *On-ramp*, set your monthly volume and circuit size, and read
+the break-even. The on-ramp is an alternative to compare, and is not added to the combined total.
+
+**Check a number.** Follow the source link beside it, or open *Method and sources* in the footer.
+
+## How the model works
+
+For each platform and each speed it can run:
+
+```text
+light channels = round up(capacity / speed per channel)
+spans          = round up(distance / modeled reach at that speed)
+equipment      = light channels x spans x (2 with backup, otherwise 1)
+monthly cost   = equipment x unit cost / months in term
+               + distance x fiber cost per km
+```
+
+Cloudbench keeps the speed that needs the least equipment. Defaults are **$18,000 per line-side unit**,
+**$2.50 per km per month** for fiber, and a **three-year term**. All platforms share the same unit cost,
+so price differences come from speed and reach, not negotiated discounts. Backup doubles equipment
+but does not add a second fiber charge.
+
+Cloud offers use the smallest instance that fits the requested vCPU and memory. Money is stored as
+integer nano-USD, because hourly rates with up to eight decimals are multiplied by hundreds of hours.
+
+## Data and sources
 
 Every number in `src/data/compute.json` carries the page it was read from and the snapshot date
 shown in the header. The current snapshot is 2026-11-28, US East:
@@ -70,13 +166,11 @@ Storage and egress in `src/data/bill.json`, same region, same date:
 
 | Provider | Storage | Free egress | Internet egress after |
 |---|---|---|---|
-| AWS | gp3, $0.08/GB-month | 100 GB | $0.09 → $0.05/GB across four tiers |
-| Azure | Standard SSD, $0.075/GB-month in 128 GB tiers | 100 GB | $0.08 → $0.04/GB across four tiers |
-| GCP | pd-balanced, $0.10/GiB-month | 1 GiB | $0.12 → $0.08/GiB across three tiers |
+| AWS | gp3, $0.08/GB-month | 100 GB | $0.09 to $0.05/GB across four tiers |
+| Azure | Standard SSD, $0.075/GB-month in 128 GB tiers | 100 GB | $0.08 to $0.04/GB across four tiers |
+| GCP | pd-balanced, $0.10/GiB-month | 1 GiB | $0.12 to $0.08/GiB across three tiers |
 
-The earlier build used a flat first-tier rate and a 200 GB GCP allowance. Both were wrong at
-volume: every provider steps the rate down, and GCP's internet egress table gives 1 GiB free.
-The full tier walk is now the only egress model.
+Egress is charged through each provider's full tier table after its free allowance.
 
 Serverless, same workload (5M calls, 200 ms, 512 MB):
 
@@ -108,100 +202,73 @@ The 1 Gbps ports pay back at about 3 TB (AWS) and 12 TB (Azure); the 10 Gbps cir
 25 TB (AWS), 26 TB (GCP) and 139 TB (Azure). Above those volumes the circuit is cheaper than
 the same bytes on the public internet.
 
-Optical capacity and reach in `src/data/optical.json` come from each vendor's own material:
+Optical inputs are in `src/data/optical.json`. They mix published figures, trial results and
+conservative modeling assumptions:
 
-| Platform | Max per wavelength | Published reach |
-|---|---|---|
-| Ciena WaveLogic 6 Extreme | 1.6T | 1.2T at 1,000 km; 800G long-haul |
-| Nokia PSE-6s | 1.2T | 800G over 2,019 km (live trial) |
-| Infinera ICE7 | 1.2T | 800G up to 3,000 km |
+| Platform | Modeled speed and reach |
+|---|---|
+| Ciena WaveLogic 6 Extreme | 1.6T to 100 km; 1.2T to 1,000 km; 800G to 2,000 km; 400G to 4,000 km |
+| Nokia PSE-6s | 1.2T to 118 km; 800G to 2,019 km; 400G to 4,000 km |
+| Infinera ICE7 | 1.2T to 100 km; 800G to 3,000 km; 400G to 4,500 km |
 
-Line-side equipment is quoted, not listed, so the transponder cost and fibre rate are inputs on
-the page, not facts. The reach used for each rate is shown next to the price.
+The index covers EC2 in us-east-1, Azure VMs in East US and general-purpose GCP machines in
+us-central1. The latency table measures TLS handshakes to five AWS regions from Columbia, Maryland,
+15 samples each.
 
-## What Ciena is
+## Limits
 
-Ciena is not a cloud. It builds the optical layer and the software that runs it, and sells it to
-telcos, cloud providers and enterprises. Fiscal 2025 revenue was $4.77B, up 18.8%, and the year
-split like this:
+- Fiber prices are planning estimates, not vendor quotes. Installation, power, staffing, rack space
+  and real route conditions are excluded.
+- Reach depends on the fiber, amplifiers and channel plan. A trial result on one network does not
+  guarantee the same result on another.
+- Cloud prices are dated snapshots of one region per provider, without commitments, support or tax.
+- Amplifier positions in the route drawing are illustrative.
+- The measurements come from one location and only AWS. Azure and GCP route their public endpoints
+  through a nearby edge, so the same test would not measure the region.
 
-| Segment | FY2025 revenue | Share |
-|---|---|---|
-| Optical networking | $3.25B | 68% |
-| Routing and switching | $430M | 9% |
-| Platform software and services | $364M | 8% |
-| Global services | $614M | 13% |
-| Blue Planet automation | $116M | 2% |
+## Run it
 
-Source: Ciena's [Q4 FY2025 release](https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm)
-filed with the SEC.
-
-The optical page carries the long Ciena section inside the main view: company and segment facts, an
-interactive signal path, the hardware stack from WaveLogic DSPs to the 6500 and RLS, the software
-layer, the four deployment types, a QAM constellation you can switch, a glossary, and a source
-table. The vendor board above it links each competitor to its own product page.
-
-Money is stored as integer nano-USD, because GCP publishes eight decimal places and hourly rates
-are multiplied by hundreds of hours; floating point would drift by the monthly total.
-
-## Searchable index
-
-![Cloudbench index: 876 prices with provider and vCPU filters, medians and a cheapest-per-vCPU row](docs/index.png)
-
-`npm run build:index` fetches 2,689 on-demand Linux prices with specs — every EC2 instance in
-us-east-1, every Azure VM size with an East US list price, and every general-purpose GCP machine
-type in us-central1 — and writes `src/data/index.json`. The Index view filters by provider, vCPU
-floor and text, and reports the median price per vCPU-hour and the median monthly cost of the
-filtered set. Coverage is one region per provider; the page states that rather than implying a
-global catalogue.
-
-## Measured, not quoted
-
-`npm run measure` opens a TLS handshake to DynamoDB's regional endpoint in five AWS regions, 15
-times each, and writes the samples to `src/data/latency.json` with the median, p95 and range. It is
-one vantage point — Columbia, Maryland — and a handshake, not round-trip time. Azure and GCP front
-their public endpoints at the nearest edge, so measuring them would measure the edge, not the
-region; a fair multi-cloud test needs a probe VM in each region.
-
-## Run
+Requires Node 22 or later.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # pricing and formatting tests
-npm run build
+npm run dev           # http://localhost:5173
+npm test              # pricing and data tests
+npm run build         # type-check and build to dist/
+
+npm run build:index   # refresh the server price index
+npm run measure       # rerun the AWS handshakes
 ```
 
-Two scripts refresh the data rather than the page:
+The site is React 19, TypeScript and Vite, with no backend, database or API keys. The price index and
+method pages load only when opened.
 
-```bash
-npm run build:index   # re-fetch the 2,689 VM prices
-npm run measure       # re-run the AWS handshakes
-```
+| Path | What is there |
+|---|---|
+| `src/pages/OpticalStory.tsx` | The photo journey |
+| `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
+| `src/pages/CienaDeepDive.tsx` | Engineering lab |
+| `src/pages/CienaDevelopments.tsx` | Dated Ciena, Maryland and D.C. updates |
+| `src/App.tsx` | Navigation, cloud calculator and on-ramp |
+| `src/lib/` | Pricing models and tests |
+| `src/data/` | Price snapshots, vendor profiles and scenarios |
 
-## Deploy
-
-The app is static and runs two ways:
-
-- **GitHub Pages** — `.github/workflows/pages.yml` runs the tests, builds, and deploys on every
-  push to `main`. Live at https://developer-az.github.io/cloudbench/.
-- **Vercel** — import the repo; it builds with `npm run build` and serves `dist`. No environment
-  variables, no server.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fdeveloper-az%2Fcloudbench)
-
-## Method
-
-The Method page inside the app lists every source, assumption and exclusion. The short version:
-
-- One region per provider, on-demand Linux, list prices, one snapshot date.
-- The workload is matched on vCPU and memory, not instance names.
-- Optical capacity and reach are vendor figures; line-side cost is an input.
-- Measurements are one vantage point and a handshake, not a benchmark.
+Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
+`.github/workflows/pages.yml`.
 
 ## Roadmap
 
-1. Probe VMs in each region, so the measured section covers all three clouds instead of only AWS
-   handshakes.
-2. More regions and committed-use discounts, which move the ranking more than list prices do.
-3. ExpressRoute Direct and GCP Partner Interconnect, priced separately from the standard circuits.
+1. Probe servers in each region, so measurements cover all three clouds.
+2. More regions and committed-use discounts.
+3. ExpressRoute Direct and GCP Partner Interconnect.
+
+## Credits
+
+- Mountain photo: [Luca Zanon / Unsplash](https://unsplash.com/photos/X0OoHrPvgXE).
+- Fiber cable: [Infestor](https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized.
+- Cable installation: [Stealth Communications](https://commons.wikimedia.org/wiki/File:Stealth_Fiber_Crew_installing_fiber_cable_underneath_the_streets_of_Manhattan.jpg),
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); resized.
+
+Cloudbench is an independent project and is not affiliated with the vendors it compares. Vendor
+names and logos belong to their owners.

@@ -36,12 +36,11 @@ export function ScenariosPage({
 }) {
   return (
     <>
-      <header className="masthead">
-        <p className="eyebrow">Scenarios</p>
-        <h1>What this looks like in practice.</h1>
+      <header className="masthead tool-masthead">
+        <h1>Three jobs, three bills.</h1>
         <p className="lede">
-          Three workloads priced end to end — cloud bill plus wire — with the same model the
-          calculator uses. Each one is a decision an infrastructure team actually makes.
+          A software team, a film studio, and a bank all need to move data. See what they would pay
+          for the cloud and the fiber link, then open an example to try your own numbers.
         </p>
       </header>
 
@@ -69,36 +68,43 @@ export function ScenariosPage({
 
           return (
             <article className="scenario" key={scenario.id}>
-              <p className="scenario-name">{scenario.name}</p>
-              <p className="scenario-meta mono">
-                {scenario.wire.distanceKm.toLocaleString('en-US')} km ·{' '}
-                {scenario.wire.capacityGbps / 1000}T · {scenario.workload.vcpu} vCPU
-                {scenario.wire.protected ? ' · 1+1' : ''}
-              </p>
-              <p className="scenario-who">{scenario.who}</p>
+              <div className="scenario-story">
+                <h2 className="scenario-name">{scenario.name}</h2>
+                <p className="scenario-meta">
+                  {scenario.wire.distanceKm.toLocaleString('en-US')} km ·{' '}
+                  {scenario.wire.capacityGbps / 1000} Tb/s · {scenario.workload.vcpu} vCPU
+                  {scenario.wire.protected ? ' · Backup equipment' : ''}
+                </p>
+                <p className="scenario-who">{scenario.who}</p>
+                <p className="scenario-lesson">{scenario.lesson}</p>
+              </div>
 
+              <div className="scenario-bill">
               <dl className="scenario-costs">
                 <div>
                   <dt>Cloud</dt>
                   <dd>{formatMonthly(cloud)}</dd>
                 </div>
                 <div>
-                  <dt>Wire · {wireOffers[0]?.vendor.name ?? '—'}</dt>
+                  <dt>Fiber route</dt>
                   <dd>{formatCents(wireCents)}</dd>
                 </div>
                 <div className="scenario-total">
-                  <dt>Total</dt>
+                  <dt>Monthly total</dt>
                   <dd>{formatMonthly(total)}</dd>
                 </div>
               </dl>
 
               <p className="scenario-share">
-                The wire is {formatPercent(share)} of this bill.
+                The fiber route is {formatPercent(share)} of this bill.
               </p>
-              <p className="scenario-lesson">{scenario.lesson}</p>
+              <div className="scenario-share-track" aria-hidden="true">
+                <span style={{ width: `${share * 100}%` }} />
+              </div>
+              </div>
 
               <button type="button" className="scenario-button" onClick={() => onApply(scenario)}>
-                Open this scenario
+                Try this in the calculator
               </button>
             </article>
           );
@@ -106,8 +112,7 @@ export function ScenariosPage({
       </div>
 
       <section className="glossary" aria-labelledby="glossary-title">
-        <p className="eyebrow">Terms</p>
-        <h2 id="glossary-title">The words in the numbers.</h2>
+        <h2 id="glossary-title">What the terms mean</h2>
         <dl>
           {GLOSSARY.map(([term, definition]) => (
             <div key={term}>
