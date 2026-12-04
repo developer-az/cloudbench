@@ -1,5 +1,6 @@
 import type { DayCase } from './lib/handoff';
 import type { Account, Risk, RunbookStep, System } from './lib/incident';
+import type { Layer, TripStep, Wrapper } from './lib/trip';
 import type { Order, Shipment } from './lib/joins';
 import type { SourceFile } from './lib/pipeline';
 
@@ -38,6 +39,11 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   steps: Step[];
   deeper: { summary: string; text: string; sourceIds: string[] }[];
   sources: LearnSource[];
+}
+
+export interface LearnTripModule extends LearnModule<LearnStep & TripStep> {
+  layers: { id: Layer; label: string }[];
+  nesting: Wrapper[];
 }
 
 export interface LearnIncidentModule extends LearnModule {

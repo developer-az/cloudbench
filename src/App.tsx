@@ -297,7 +297,7 @@ export function App() {
             onOpenCloud={() => openView('compare')}
           />
         ) : view === 'learn' ? (
-          <Suspense fallback={<p role="status">Loading the lessons…</p>}><LearnPage /></Suspense>
+          <Suspense fallback={<p role="status">Loading the lessons…</p>}><LearnPage onOpenOptical={() => openView('optical', 'journey')} /></Suspense>
         ) : view === 'index' ? (
           <Suspense fallback={<p role="status">Loading the price index…</p>}><IndexView /></Suspense>
         ) : view === 'scenarios' ? (
