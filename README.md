@@ -44,6 +44,7 @@ site includes a section on Ciena in Maryland and the D.C. area.
 | A cloud or infrastructure engineer | Cloud and On-ramp | When does a private circuit beat internet egress? |
 | A network engineer or student | The engineering lab | What does each box on the signal path do? |
 | Following Ciena | Developments, Maryland & D.C. | What has been announced, when, and by whom? |
+| Learning by doing | Learn | How do joins, data checks, incidents and network operations work? |
 
 ## What it does
 
@@ -112,6 +113,25 @@ inputs filled in. The index searches 2,689 server prices by provider, size and t
 ![Three scenarios with their cloud and fiber costs](docs/scenarios.png)
 
 ![The searchable index of 2,689 server prices](docs/index.png)
+
+### Teaches with six short lessons
+
+The Learn view has six click-through lessons in the same plain-language style as the photo journey.
+Each starts at a fifth-grade reading level, keeps technical detail in expandable sections, uses made-up
+data, and works from the keyboard:
+
+- **The photo's whole trip:** from typing an address to light in glass, with each step on its network layer.
+- **Blue Planet, explained:** a small made-up network where you set up a service, break a link, and
+  approve or reject a suggested fix. It is a teaching model, not a copy of Blue Planet.
+- **Why a number on a report is wrong:** SQL joins, the join fan-out bug, and WHERE against HAVING.
+- **Pipeline health check:** the checks that catch bad rows, tracing a number back, and re-runs that don't duplicate.
+- **Incident runbook:** a made-up phishing incident, least privilege, and ranking risks.
+- **Tests as the time-zone handoff:** a failing test, the fix, and a passing run.
+
+Every claim about a real product or standard carries a date and a link. The logic behind each lesson
+lives in `src/lib/` with unit tests, and the specification is in [docs/learn-spec.md](docs/learn-spec.md).
+
+![A Learn lesson: a made-up network with a suggested fix to approve or reject](docs/learn.png)
 
 ## How to use it
 
@@ -249,9 +269,10 @@ method pages load only when opened.
 | `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
 | `src/pages/CienaDeepDive.tsx` | Engineering lab |
 | `src/pages/CienaDevelopments.tsx` | Dated Ciena, Maryland and D.C. updates |
+| `src/pages/LearnPage.tsx`, `src/pages/learn/` | The six Learn lessons |
 | `src/App.tsx` | Navigation, cloud calculator and on-ramp |
-| `src/lib/` | Pricing models and tests |
-| `src/data/` | Price snapshots, vendor profiles and scenarios |
+| `src/lib/` | Pricing models, lesson logic and tests |
+| `src/data/` | Price snapshots, vendor profiles, scenarios and lesson content (`learn-*.json`) |
 
 Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 `.github/workflows/pages.yml`.
