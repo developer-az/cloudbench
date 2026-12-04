@@ -1,4 +1,47 @@
+import type { Order, Shipment } from './lib/joins';
+
 export type Provider = 'AWS' | 'Azure' | 'GCP';
+
+/** One step of a Learn module's stepper. */
+export interface LearnStep {
+  label: string;
+  title: string;
+  /** First-layer wording, in plain language. */
+  plain: string;
+  sourceIds?: string[];
+}
+
+export interface LearnSource {
+  id: string;
+  label: string;
+  /** https only. */
+  url: string;
+  /** The date the source gives for itself. */
+  published?: string;
+  /** ISO date a person last opened it. */
+  readOn: string;
+  /** The claim it backs. */
+  supports: string;
+}
+
+/** The words, steps and sources every Learn module file carries. */
+export interface LearnModule<Step extends LearnStep = LearnStep> {
+  slug: string;
+  title: string;
+  /** One sentence under the title. */
+  promise: string;
+  /** Starts with "Made-up data". */
+  madeUp: string;
+  steps: Step[];
+  deeper: { summary: string; text: string; sourceIds: string[] }[];
+  sources: LearnSource[];
+}
+
+export interface LearnJoinsModule extends LearnModule {
+  dialectNote: string;
+  orders: Order[];
+  shipments: Shipment[];
+}
 
 /**
  * One publicly listed on-demand compute price, normalized to a common shape so providers can be

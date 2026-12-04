@@ -40,7 +40,10 @@ const scenarios = scenariosRaw as Scenario[];
 const IndexView = lazy(() => import('./pages/ReferenceViews').then(({ IndexView }) => ({ default: IndexView })));
 const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodView }) => ({ default: MethodView })));
 
+const LearnPage = lazy(() => import('./pages/LearnPage').then(({ LearnPage }) => ({ default: LearnPage })));
+
 const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
+const LEARN_CHAPTERS = new Set(['#learn', '#learn-joins']);
 const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;
@@ -71,10 +74,11 @@ const readOnOptical = new Date(`${vendorSnapshot.retrievedAt}T00:00:00Z`).toLoca
 );
 
 export function App() {
-  const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method'>(
+  const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method' | 'learn'>(
     () => {
       const { hash } = window.location;
       if (CLOUD_CHAPTERS.has(hash)) return 'compare';
+      if (LEARN_CHAPTERS.has(hash)) return 'learn';
       if (METHOD_CHAPTERS.has(hash)) return 'method';
       return 'optical';
     },
@@ -210,7 +214,8 @@ export function App() {
   };
 
   return (
-    <div className={`app app-${view}`}>
+    // Learn reuses the photo-journey look, so it opts out of the tool views' `:not(.app-optical)` rules.
+    <div className={`app app-${view}${view === 'learn' ? ' app-optical' : ''}`}>
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="./">
@@ -249,16 +254,29 @@ export function App() {
             >
               Index
             </button>
+            <button
+              type="button"
+              aria-current={view === 'learn' ? 'page' : undefined}
+              onClick={() => openView('learn')}
+            >
+              Learn
+            </button>
           </nav>
           <span className="scope-label">
-            {view === 'optical' ? 'Optical · 6 vendors' : `Cloud · ${snapshot.regionLabel}`}
+            {view === 'learn'
+              ? 'Learn · practice lessons'
+              : view === 'optical'
+                ? 'Optical · 6 vendors'
+                : `Cloud · ${snapshot.regionLabel}`}
           </span>
-          <span className="stamp">
-            Snapshot{' '}
-            <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
-              {view === 'optical' ? readOnOptical : readOn}
-            </time>
-          </span>
+          {view !== 'learn' && (
+            <span className="stamp">
+              Snapshot{' '}
+              <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
+                {view === 'optical' ? readOnOptical : readOn}
+              </time>
+            </span>
+          )}
         </div>
       </header>
 
@@ -270,6 +288,8 @@ export function App() {
             profiles={vendorSnapshot.vendors}
             onOpenCloud={() => openView('compare')}
           />
+        ) : view === 'learn' ? (
+          <Suspense fallback={<p role="status">Loading the lessons…</p>}><LearnPage /></Suspense>
         ) : view === 'index' ? (
           <Suspense fallback={<p role="status">Loading the price index…</p>}><IndexView /></Suspense>
         ) : view === 'scenarios' ? (

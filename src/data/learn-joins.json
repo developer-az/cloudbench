@@ -1,0 +1,96 @@
+{
+  "slug": "joins",
+  "title": "Why a number on a report is wrong",
+  "promise": "Join two lists, watch a total go wrong, then fix it.",
+  "madeUp": "Made-up data: orders and boxes from the Maple Hollow bake sale. No real people or sales.",
+  "dialectNote": "The SQL on this page follows PostgreSQL. Other databases agree on everything shown here.",
+  "orders": [
+    { "id": 1, "customer": "Ada", "total": 20 },
+    { "id": 2, "customer": "Ben", "total": 15 },
+    { "id": 3, "customer": "Cy", "total": 30 },
+    { "id": 4, "customer": "Dee", "total": 10 }
+  ],
+  "shipments": [
+    { "id": 101, "orderId": 1, "size": "small" },
+    { "id": 102, "orderId": 1, "size": "large" },
+    { "id": 103, "orderId": 2, "size": "small" },
+    { "id": 104, "orderId": 3, "size": "small" },
+    { "id": 105, "orderId": 3, "size": "small" },
+    { "id": 106, "orderId": 3, "size": "large" }
+  ],
+  "steps": [
+    {
+      "label": "Two lists",
+      "title": "Two lists, one total.",
+      "plain": "One list of orders, one list of boxes. Add up the orders: $75.",
+      "sourceIds": ["pg-join"]
+    },
+    {
+      "label": "Join them",
+      "title": "Side by side, with copies.",
+      "plain": "Put the lists side by side. An order with two boxes now appears twice, and its money is counted twice. The total says $145.",
+      "sourceIds": ["pg-join"]
+    },
+    {
+      "label": "Change the join",
+      "title": "Which orders stay?",
+      "plain": "INNER keeps only orders that have a box. LEFT keeps every order. Watch Dee leave and come back.",
+      "sourceIds": ["pg-join"]
+    },
+    {
+      "label": "Filter the groups",
+      "title": "Pick rows or pick groups.",
+      "plain": "WHERE picks rows before they are grouped. HAVING picks groups after they are counted.",
+      "sourceIds": ["pg-agg"]
+    },
+    {
+      "label": "Fix it",
+      "title": "Count first, then join.",
+      "plain": "Count the boxes for each order first. Now each order has one row, and the total is $75 again.",
+      "sourceIds": ["pg-tables"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "Why the copies happen",
+      "text": "One order can have many boxes. When the two tables are joined, every box gets its own row, and the order's columns are copied onto each one. Adding up the order's money then counts it once per box. This is a one-to-many join, and the extra rows are sometimes called fan-out.",
+      "sourceIds": ["pg-join", "pg-tables"]
+    },
+    {
+      "summary": "Other ways to fix it",
+      "text": "COUNT(DISTINCT o.id) counts each order once, which repairs a count. SUM(DISTINCT o.total) does not repair a sum: two different orders with the same total would be merged into one. Counting the boxes first, as in the last step, keeps one row per order and avoids the problem.",
+      "sourceIds": ["pg-tables"]
+    },
+    {
+      "summary": "WHERE, GROUP BY, HAVING: the order SQL runs them in",
+      "text": "SQL checks WHERE first, on single rows. Then GROUP BY forms the groups and COUNT(*) counts them. HAVING checks the groups last. That is why WHERE cannot use COUNT(*): the count does not exist yet when WHERE runs.",
+      "sourceIds": ["pg-agg"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "pg-join",
+      "label": "PostgreSQL docs, 2.6 Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/19/tutorial-join.html",
+      "published": "Living page, version 19",
+      "readOn": "2026-12-03",
+      "supports": "How INNER and LEFT joins behave."
+    },
+    {
+      "id": "pg-agg",
+      "label": "PostgreSQL docs, 2.7 Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/19/tutorial-agg.html",
+      "published": "Living page, version 19",
+      "readOn": "2026-12-03",
+      "supports": "WHERE filters rows before grouping and HAVING filters groups after; WHERE cannot contain aggregates."
+    },
+    {
+      "id": "pg-tables",
+      "label": "PostgreSQL docs, 7.2 Table Expressions",
+      "url": "https://www.postgresql.org/docs/19/queries-table-expressions.html",
+      "published": "Living page, version 19",
+      "readOn": "2026-12-03",
+      "supports": "Join types, GROUP BY and HAVING in full."
+    }
+  ]
+}

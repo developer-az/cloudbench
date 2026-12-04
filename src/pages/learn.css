@@ -1,0 +1,140 @@
+/* Learn view. Reuses the photo-journey classes from optical-story.css; only what they lack lives here. */
+
+.learn .learn-head {
+  padding-block: clamp(2rem, 6vw, 5rem) 2rem;
+}
+
+.learn .learn-head h1 {
+  margin: 0 0 .4em;
+  font-size: clamp(2rem, 5vw, 4rem);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.learn .learn-head p {
+  max-width: 48ch;
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+/* The stage holds tables and controls, not the 3D phone scene. */
+.learn .story-stage-art {
+  display: block;
+  min-height: 0;
+  padding: clamp(16px, 3vw, 32px);
+  perspective: none;
+  overflow-x: auto;
+}
+
+.learn .story-steps {
+  grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
+}
+
+.learn .story-model-note { margin: 12px 0 0; }
+
+.learn .learn-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.learn .learn-table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn .learn-table caption {
+  padding-bottom: 6px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.learn .learn-table :is(th, td) {
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .22);
+  text-align: left;
+}
+
+.learn .learn-table th { font-weight: 700; }
+
+.learn .learn-table tr.is-picked td { background: rgba(146, 216, 255, .22); }
+
+.learn .learn-orders button,
+.learn .learn-seg button,
+.learn .learn-try {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #92d8ff;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.learn :is(.learn-orders button, .learn-seg button, .learn-try)[aria-pressed='true'] {
+  background: #d5eaff;
+  color: #0b3558;
+  font-weight: 700;
+}
+
+.learn :is(.learn-orders button, .learn-seg button, .learn-try, .learn-check input):focus-visible {
+  outline: 2px solid #92d8ff;
+  outline-offset: 2px;
+}
+
+.learn .learn-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.learn .learn-seg { display: inline-flex; gap: 6px; }
+.learn .learn-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.learn .learn-check { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; cursor: pointer; }
+.learn .learn-checks .learn-check { margin-bottom: 0; }
+.learn .learn-check input { width: 18px; height: 18px; accent-color: #92d8ff; }
+.learn .learn-check input:disabled { opacity: .5; cursor: not-allowed; }
+
+.learn .learn-sql {
+  margin: 0 0 12px;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: #0b2945;
+  color: #d5eaff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.learn .learn-total,
+.learn .learn-pick,
+.learn .learn-error {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.learn .learn-pick { font-weight: 400; }
+.learn .learn-error { padding: 10px 12px; border: 1px solid #ffb4a8; border-radius: 4px; font-weight: 400; }
+
+/* The static tables inside the disclosure sit on the page, not the dark stage. */
+.learn .learn-static :is(th, td) { border-bottom-color: var(--border); }
+.learn .learn-static { margin-top: 16px; }
+
+.learn .story-disclosure p { max-width: 70ch; }
+
+@media (max-width: 760px) {
+  .learn .story-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .learn .story-steps button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .learn .learn-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn * { transition: none !important; animation: none !important; }
+}
