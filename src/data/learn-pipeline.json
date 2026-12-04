@@ -1,0 +1,104 @@
+{
+  "slug": "pipeline",
+  "title": "Pipeline health check",
+  "promise": "Follow a number back to its rows, and see which check stops each bad row.",
+  "madeUp": "Made-up data: sales files from the Maple Hollow bake sale. This is a teaching model, not a real product.",
+  "expected": ["id", "item", "qty", "price_cents"],
+  "files": [
+    {
+      "name": "sales-2026-01-05.csv",
+      "header": ["id", "item", "qty", "price_cents"],
+      "lines": [
+        ["1", "cookie", "3", "200"],
+        ["2", "cookie", "2", "200"],
+        ["3", "muffin", "1", "300"],
+        ["4", "cookie", "", "200"],
+        ["5", "muffin", "-2", "300"],
+        ["2", "cookie", "2", "200"],
+        ["6", "muffin", "4", "300"]
+      ]
+    },
+    {
+      "name": "sales-2026-01-06.csv",
+      "header": ["id", "item", "quantity", "price_cents"],
+      "lines": [
+        ["7", "cookie", "2", "200"],
+        ["8", "muffin", "1", "300"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "Ingest",
+      "title": "Read the file.",
+      "plain": "Read the file. Stamp each row with the file and line it came from."
+    },
+    {
+      "label": "Validate",
+      "title": "Test every row.",
+      "plain": "Test each row. Rows that fail are set aside with the reason, not thrown away.",
+      "sourceIds": ["pg-constraints"]
+    },
+    {
+      "label": "Transform",
+      "title": "Add it up.",
+      "plain": "Multiply and add up. Press a number to see the rows that made it."
+    },
+    {
+      "label": "Load",
+      "title": "Save the good rows.",
+      "plain": "Save the good rows where the report can read them."
+    },
+    {
+      "label": "Tomorrow's file",
+      "title": "A column changed name.",
+      "plain": "Someone renamed a column. The pipeline stops and says which one."
+    },
+    {
+      "label": "Run it twice",
+      "title": "Same file, same answer.",
+      "plain": "The same file arrives again. A careful pipeline gives the same answer.",
+      "sourceIds": ["pg-insert"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "Checks as database constraints",
+      "text": "A database can enforce the same rules itself. NOT NULL refuses a blank, CHECK refuses a value outside a range, and UNIQUE refuses a repeated id. Checking in the pipeline as well tells you which file and line failed, which a database error often does not.",
+      "sourceIds": ["pg-constraints"]
+    },
+    {
+      "summary": "Why set rows aside instead of deleting them",
+      "text": "A deleted row cannot be explained. A set-aside row keeps its file, line and reason, so someone can fix the source and run it again. It also lets you compare the rows read with the rows passed, so a total never silently loses rows.",
+      "sourceIds": []
+    },
+    {
+      "summary": "Idempotent loads",
+      "text": "A load is idempotent when running it twice leaves the same result as running it once. Loading by id does this: a row with an id already in the warehouse replaces that row. In PostgreSQL the same idea is written INSERT ... ON CONFLICT.",
+      "sourceIds": ["pg-insert"]
+    },
+    {
+      "summary": "Lineage",
+      "text": "Lineage is the word for tracing a number back to the rows that made it. It works here because every row keeps its file and line from the first step to the last.",
+      "sourceIds": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "pg-constraints",
+      "label": "PostgreSQL docs, 5.5 Constraints",
+      "url": "https://www.postgresql.org/docs/19/ddl-constraints.html",
+      "published": "Living page, version 19",
+      "readOn": "2026-12-03",
+      "supports": "NOT NULL, CHECK and UNIQUE as rules a database enforces."
+    },
+    {
+      "id": "pg-insert",
+      "label": "PostgreSQL docs, INSERT",
+      "url": "https://www.postgresql.org/docs/19/sql-insert.html",
+      "published": "Living page, version 19",
+      "readOn": "2026-12-03",
+      "supports": "Loading by key without duplicates with ON CONFLICT."
+    }
+  ]
+}

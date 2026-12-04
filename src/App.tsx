@@ -43,7 +43,15 @@ const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodVie
 const LearnPage = lazy(() => import('./pages/LearnPage').then(({ LearnPage }) => ({ default: LearnPage })));
 
 const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
-const LEARN_CHAPTERS = new Set(['#learn', '#learn-joins']);
+const LEARN_CHAPTERS = new Set([
+  '#learn',
+  '#learn-trip',
+  '#learn-opsim',
+  '#learn-joins',
+  '#learn-pipeline',
+  '#learn-incident',
+  '#learn-handoff',
+]);
 const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;

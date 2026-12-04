@@ -1,14 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import joinsRaw from '../data/learn-joins.json';
-import type { LearnJoinsModule } from '../types';
+import pipelineRaw from '../data/learn-pipeline.json';
+import type { LearnJoinsModule, LearnPipelineModule } from '../types';
 import { JoinsModule } from './learn/JoinsModule';
+import { PipelineModule } from './learn/PipelineModule';
 import './optical-story.css';
 import './learn.css';
 
 const joins = joinsRaw as LearnJoinsModule;
+const pipeline = pipelineRaw as LearnPipelineModule;
 
-/** Modules that are built, in page order. Unbuilt ones are left out on purpose. */
-const MODULES = [{ id: 'learn-joins', title: joins.title }];
+/** Built modules, in page order. Unbuilt ones are left out on purpose. */
+const MODULES: { id: string; title: string; node: ReactNode }[] = [
+  { id: 'learn-joins', title: joins.title, node: <JoinsModule data={joins} /> },
+  { id: 'learn-pipeline', title: pipeline.title, node: <PipelineModule data={pipeline} /> },
+];
 
 export function LearnPage() {
   useEffect(() => {
@@ -29,7 +35,7 @@ export function LearnPage() {
         ))}
       </nav>
 
-      <JoinsModule data={joins} />
+      {MODULES.map((module) => <div key={module.id} style={{ display: 'contents' }}>{module.node}</div>)}
     </div>
   );
 }

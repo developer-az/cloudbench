@@ -1,4 +1,5 @@
 import type { Order, Shipment } from './lib/joins';
+import type { SourceFile } from './lib/pipeline';
 
 export type Provider = 'AWS' | 'Azure' | 'GCP';
 
@@ -35,6 +36,11 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   steps: Step[];
   deeper: { summary: string; text: string; sourceIds: string[] }[];
   sources: LearnSource[];
+}
+
+export interface LearnPipelineModule extends LearnModule {
+  expected: string[];
+  files: SourceFile[];
 }
 
 export interface LearnJoinsModule extends LearnModule {
