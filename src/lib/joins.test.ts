@@ -1,24 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import cienaRaw from '../data/ciena.json';
 import joinsRaw from '../data/learn-joins.json';
-import type { LearnJoinsModule } from '../types';
+import type { CienaSnapshot, LearnJoinsModule } from '../types';
 import {
   appearsText,
-  copiesPerService,
-  droppedServices,
+  copiesPerEquipment,
+  droppedEquipment,
   formatRate,
   having,
-  hopsPerService,
   innerJoin,
   joinCounts,
   leftJoin,
   queryText,
   report,
-  sumRate,
+  sumCapacity,
+  wavelengthsPerEquipment,
   type QueryState,
 } from './joins';
 
 const data = joinsRaw as LearnJoinsModule;
-const { services, hops } = data;
+const ciena = cienaRaw as CienaSnapshot;
+const { equipment, wavelengths } = data;
 
 const base: QueryState = {
   kind: 'total',
@@ -29,132 +31,146 @@ const base: QueryState = {
   whereCount: false,
 };
 
-const ids = (groups: { serviceId: number }[]) => groups.map((group) => group.serviceId);
+const ids = (groups: { equipmentId: number }[]) => groups.map((group) => group.equipmentId);
 
-describe('the report totals the lesson quotes', () => {
-  it('adds up the services alone to 2,900 Gb/s', () => {
-    expect(services.length).toBe(4);
-    expect(sumRate(services)).toBe(2900);
+describe('the equipment is real Ciena kit with published capacities', () => {
+  const published: Record<string, RegExp> = {
+    'Waveserver 5': /12\.8 Tb\/s/,
+    'Waveserver Ai': /2\.4 Tb\/s/,
+    '8192 Coherent Router': /14\.4 Tb\/s/,
+  };
+
+  it('names only models that are in the Ciena product list', () => {
+    for (const box of equipment) {
+      const model = Object.keys(published).find((name) => box.name.includes(name));
+      expect(model, box.name).toBeTruthy();
+      expect(ciena.products.some((p) => p.name === model || p.name.startsWith(model!)), model).toBe(true);
+    }
   });
 
-  it('INNER join: 6 rows and 4,400 Gb/s', () => {
-    const rows = innerJoin(services, hops);
-    expect(rows.length).toBe(6);
-    expect(sumRate(rows)).toBe(4400);
+  it('uses the capacity Ciena publishes for each model', () => {
+    for (const box of equipment) {
+      const model = Object.keys(published).find((name) => box.name.includes(name))!;
+      const spec = ciena.products.find((p) => p.name === model || p.name.startsWith(model))!.spec;
+      const tbps = box.capacityG / 1000;
+      expect(spec, `${box.name}: ${tbps} Tb/s`).toMatch(new RegExp(`${String(tbps).replace('.', '\\.')} Tb/s`));
+    }
   });
 
-  it('LEFT join: 7 rows and 4,500 Gb/s', () => {
-    const rows = leftJoin(services, hops);
-    expect(rows.length).toBe(7);
-    expect(sumRate(rows)).toBe(4500);
-  });
-
-  it('count first, then LEFT join: 4 rows and 2,900 Gb/s', () => {
-    const result = report(services, hops, 'left', true);
-    expect(result.rows.length).toBe(4);
-    expect(result.total).toBe(2900);
-  });
-
-  it('count first, then INNER join: 3 rows and 2,800 Gb/s', () => {
-    const result = report(services, hops, 'inner', true);
-    expect(result.rows.length).toBe(3);
-    expect(result.total).toBe(2800);
-  });
-
-  it('report() with no fix matches the raw joins', () => {
-    expect(report(services, hops, 'inner', false).total).toBe(4400);
-    expect(report(services, hops, 'left', false).total).toBe(4500);
-  });
-
-  it('explains the INNER overcount exactly: 4,400 - 2,900 = 1,600 - 100', () => {
-    // S2 is counted twice (+800) and S3 three times (+800), so +1,600; S4 is dropped (-100).
-    expect(sumRate(innerJoin(services, hops)) - sumRate(services)).toBe(1600 - 100);
-    expect(sumRate(leftJoin(services, hops)) - sumRate(services)).toBe(1600);
+  it('puts every box at a site on the map', () => {
+    for (const box of equipment) expect(['ASH', 'COL', 'BAL', 'RIC']).toContain(box.site);
   });
 });
 
-describe('copies and dropped services', () => {
-  it('counts 1, 2, 3, 0 copies', () => {
-    expect(copiesPerService(services, hops).map((row) => row.copies)).toEqual([1, 2, 3, 0]);
+describe('the report totals the lesson quotes', () => {
+  it('adds up the boxes alone to 42.4 Tb/s', () => {
+    expect(equipment.length).toBe(4);
+    expect(sumCapacity(equipment)).toBe(42400);
   });
 
-  it('leftJoin never returns fewer rows than services has', () => {
-    expect(leftJoin(services, hops).length).toBeGreaterThanOrEqual(services.length);
-    expect(leftJoin(services, []).length).toBe(services.length);
+  it('INNER join: 6 rows and 66.4 Tb/s', () => {
+    const rows = innerJoin(equipment, wavelengths);
+    expect(rows.length).toBe(6);
+    expect(sumCapacity(rows)).toBe(66400);
   });
 
-  it('leaves empty hop fields on the unmatched row', () => {
-    const pending = leftJoin(services, hops).find((row) => row.serviceId === 4)!;
-    expect(pending.hopId).toBeNull();
-    expect(pending.link).toBeNull();
-    expect(pending.kind).toBeNull();
+  it('LEFT join: 7 rows and 80.8 Tb/s', () => {
+    const rows = leftJoin(equipment, wavelengths);
+    expect(rows.length).toBe(7);
+    expect(sumCapacity(rows)).toBe(80800);
   });
 
-  it('names the service an INNER join drops, and none for LEFT', () => {
-    expect(droppedServices(services, innerJoin(services, hops)).map((s) => s.id)).toEqual([4]);
-    expect(droppedServices(services, leftJoin(services, hops))).toEqual([]);
+  it('count first, then LEFT join: 4 rows and 42.4 Tb/s', () => {
+    const result = report(equipment, wavelengths, 'left', true);
+    expect(result.rows.length).toBe(4);
+    expect(result.total).toBe(42400);
   });
 
-  it('says how often a service appears', () => {
-    expect(appearsText('Service S3', 3)).toBe('Service S3 appears 3 times.');
-    expect(appearsText('Service S1', 1)).toBe('Service S1 appears once.');
-    expect(appearsText('Service S4', 0)).toBe('Service S4 is missing from this report.');
+  it('count first, then INNER join: 3 rows and 28 Tb/s', () => {
+    const result = report(equipment, wavelengths, 'inner', true);
+    expect(result.rows.length).toBe(3);
+    expect(result.total).toBe(28000);
+  });
+
+  it('report() with no fix matches the raw joins', () => {
+    expect(report(equipment, wavelengths, 'inner', false).total).toBe(66400);
+    expect(report(equipment, wavelengths, 'left', false).total).toBe(80800);
+  });
+
+  it('explains the INNER overcount exactly: 66,400 - 42,400 = 38,400 - 14,400', () => {
+    // Ashburn is counted three times (+25,600) and Columbia twice (+12,800); Richmond is dropped (-14,400).
+    expect(sumCapacity(innerJoin(equipment, wavelengths)) - sumCapacity(equipment)).toBe(38400 - 14400);
+    expect(sumCapacity(leftJoin(equipment, wavelengths)) - sumCapacity(equipment)).toBe(38400);
+  });
+});
+
+describe('copies and dropped boxes', () => {
+  it('counts 3, 2, 1, 0 copies', () => {
+    expect(copiesPerEquipment(equipment, wavelengths).map((row) => row.copies)).toEqual([3, 2, 1, 0]);
+  });
+
+  it('leftJoin never returns fewer rows than equipment has', () => {
+    expect(leftJoin(equipment, wavelengths).length).toBeGreaterThanOrEqual(equipment.length);
+    expect(leftJoin(equipment, []).length).toBe(equipment.length);
+  });
+
+  it('leaves empty wavelength fields on the unmatched row', () => {
+    const pending = leftJoin(equipment, wavelengths).find((row) => row.equipmentId === 4)!;
+    expect(pending.wavelengthId).toBeNull();
+    expect(pending.band).toBeNull();
+  });
+
+  it('names the box an INNER join drops, and none for LEFT', () => {
+    expect(droppedEquipment(equipment, innerJoin(equipment, wavelengths)).map((b) => b.id)).toEqual([4]);
+    expect(droppedEquipment(equipment, leftJoin(equipment, wavelengths))).toEqual([]);
+  });
+
+  it('says how often a box appears', () => {
+    expect(appearsText('Ashburn', 3)).toBe('Ashburn appears 3 times.');
+    expect(appearsText('Baltimore', 1)).toBe('Baltimore appears once.');
+    expect(appearsText('Richmond', 0)).toBe('Richmond is missing from this report.');
   });
 
   it('says rates the way people do', () => {
-    expect(formatRate(1600)).toBe('1.6 Tb/s');
-    expect(formatRate(4400)).toBe('4.4 Tb/s');
+    expect(formatRate(12800)).toBe('12.8 Tb/s');
+    expect(formatRate(66400)).toBe('66.4 Tb/s');
     expect(formatRate(800)).toBe('800 Gb/s');
   });
 });
 
-describe('counting hops first', () => {
-  it('gives one row per service at most', () => {
+describe('counting wavelengths first', () => {
+  it('gives one row per box at most', () => {
     for (const kind of ['inner', 'left'] as const) {
-      const rows = joinCounts(services, hopsPerService(hops), kind);
-      expect(new Set(rows.map((row) => row.serviceId)).size).toBe(rows.length);
+      const rows = joinCounts(equipment, wavelengthsPerEquipment(wavelengths), kind);
+      expect(new Set(rows.map((row) => row.equipmentId)).size).toBe(rows.length);
     }
   });
 
-  it('groups to 1, 2 and 3 hops', () => {
-    expect(hopsPerService(hops)).toEqual([
-      { serviceId: 1, hops: 1 },
-      { serviceId: 2, hops: 2 },
-      { serviceId: 3, hops: 3 },
+  it('groups to 3, 2 and 1 wavelengths', () => {
+    expect(wavelengthsPerEquipment(wavelengths)).toEqual([
+      { equipmentId: 1, wavelengths: 3 },
+      { equipmentId: 2, wavelengths: 2 },
+      { equipmentId: 3, wavelengths: 1 },
     ]);
   });
 });
 
 describe('WHERE and HAVING', () => {
-  it('HAVING alone returns services 2 and 3', () => {
-    expect(ids(having(hopsPerService(hops), 1))).toEqual([2, 3]);
+  it('HAVING alone returns boxes 1 and 2', () => {
+    expect(ids(having(wavelengthsPerEquipment(wavelengths), 1))).toEqual([1, 2]);
   });
 
-  it('WHERE long-haul spans, then HAVING, returns service 3 only', () => {
-    const longhaul = hopsPerService(hops, (hop) => hop.kind === 'longhaul');
-    expect(ids(having(longhaul, 1))).toEqual([3]);
+  it('WHERE C-band, then HAVING, returns box 1 only', () => {
+    const cBand = wavelengthsPerEquipment(wavelengths, (w) => w.band === 'C');
+    expect(ids(having(cBand, 1))).toEqual([1]);
   });
 
   it('the filtered groups change when WHERE changes, not only HAVING', () => {
-    const longhaul = hopsPerService(hops, (hop) => hop.kind === 'longhaul');
-    expect(longhaul).toEqual([
-      { serviceId: 2, hops: 1 },
-      { serviceId: 3, hops: 2 },
+    expect(wavelengthsPerEquipment(wavelengths, (w) => w.band === 'C')).toEqual([
+      { equipmentId: 1, wavelengths: 2 },
+      { equipmentId: 2, wavelengths: 1 },
+      { equipmentId: 3, wavelengths: 1 },
     ]);
-  });
-});
-
-describe('the data matches the topology', () => {
-  it('every hop belongs to a service that exists', () => {
-    for (const hop of hops) expect(services.some((s) => s.id === hop.serviceId)).toBe(true);
-  });
-
-  it('a link has one kind wherever it appears', () => {
-    const kinds = new Map<string, string>();
-    for (const hop of hops) {
-      expect(kinds.get(hop.link) ?? hop.kind, hop.link).toBe(hop.kind);
-      kinds.set(hop.link, hop.kind);
-    }
   });
 });
 
@@ -174,9 +190,9 @@ describe('queryText', () => {
     expect(queryText({ ...base, having: true })).not.toContain('HAVING');
   });
 
-  it('adds the long-haul WHERE only when ticked', () => {
+  it('adds the C-band WHERE only when ticked', () => {
     const groups: QueryState = { ...base, kind: 'groups' };
-    expect(queryText({ ...groups, where: true })).toContain("WHERE h.kind = 'longhaul'");
+    expect(queryText({ ...groups, where: true })).toContain("WHERE w.band = 'C'");
     expect(queryText({ ...groups, where: false })).not.toContain('WHERE');
   });
 
@@ -184,7 +200,7 @@ describe('queryText', () => {
     const text = queryText({ kind: 'groups', join: 'inner', countFirst: false, where: true, having: true, whereCount: true });
     expect(text).toContain('WHERE COUNT(*) > 1');
     expect(text).not.toContain('HAVING');
-    expect(text).not.toContain('longhaul');
+    expect(text).not.toContain('band');
   });
 
   it('always ends with one semicolon', () => {
@@ -196,14 +212,14 @@ describe('queryText', () => {
 });
 
 describe('inputs are not changed', () => {
-  it('leaves services and hops as they were', () => {
-    const before = JSON.stringify({ services, hops });
-    innerJoin(services, hops);
-    leftJoin(services, hops);
-    copiesPerService(services, hops);
-    having(hopsPerService(hops, (h) => h.kind === 'longhaul'), 1);
-    report(services, hops, 'left', true);
-    droppedServices(services, []);
-    expect(JSON.stringify({ services, hops })).toBe(before);
+  it('leaves equipment and wavelengths as they were', () => {
+    const before = JSON.stringify({ equipment, wavelengths });
+    innerJoin(equipment, wavelengths);
+    leftJoin(equipment, wavelengths);
+    copiesPerEquipment(equipment, wavelengths);
+    having(wavelengthsPerEquipment(wavelengths, (w) => w.band === 'C'), 1);
+    report(equipment, wavelengths, 'left', true);
+    droppedEquipment(equipment, []);
+    expect(JSON.stringify({ equipment, wavelengths })).toBe(before);
   });
 });

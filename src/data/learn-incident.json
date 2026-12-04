@@ -2,6 +2,7 @@
   "slug": "incident",
   "title": "The fiber cut",
   "promise": "One cut, a flood of alarms, and a restoration you approve.",
+  "plainWords": "One cut fiber sets off dozens of alarms. Good software finds the single cause.",
   "story": "It is 2 a.m. A backhoe digs through the span between Ashburn and Columbia. In a few seconds the screens show a dozen alarms. A good assurance system turns that noise into one sentence: a span is cut. Then it suggests a way around the cut. You decide.",
   "madeUp": "Made-up data: Chesapeake Wave, its two customers' wavelengths, the cut and the alarms are all invented. The software that suggests the restoration here is ordinary code, not an AI model.",
   "background": [

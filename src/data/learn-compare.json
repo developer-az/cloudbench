@@ -1,0 +1,132 @@
+{
+  "slug": "compare",
+  "title": "Ciena against the field",
+  "promise": "Compare Ciena's boxes and software with Nokia, Infinera, Huawei, ZTE and Cisco.",
+  "plainWords": "Each company sells delivery trucks and a dispatch system. We compare the trucks first, then the dispatch systems.",
+  "story": "Ciena is not alone. Nokia, which now owns Infinera, plus Huawei, ZTE and Cisco sell similar boxes. To judge Ciena fairly, ask every company the same four questions. How fast is one beam of light? How far does it go? What box does it come in? What software runs it? Every figure here is what the companies say about themselves.",
+  "madeUp": "Made-up data: only the route length and capacity you pick. Speeds and distances are each company's published figures, trials or the site's conservative model, as labeled. The route and the savings are yours to move.",
+  "steps": [
+    {
+      "label": "Speed",
+      "title": "How fast is one beam?",
+      "plain": "Light is sent as beams of different colors. The faster one beam goes, the fewer beams you need. Ciena and ZTE list 1.6 Tb/s. The others list 1.2 Tb/s.",
+      "sourceIds": ["ciena-wl6", "zte-zxone", "nokia-pse6s"]
+    },
+    {
+      "label": "Distance",
+      "title": "Faster goes less far.",
+      "plain": "A faster beam can only go a shorter distance. Move the route length and see who can carry what, and what it costs.",
+      "sourceIds": ["ciena-wl6", "nokia-pse6s", "nokia-ice7"]
+    },
+    {
+      "label": "The box",
+      "title": "What each company sells.",
+      "plain": "These boxes sit in racks like the one in the photo. Here is each company's main optical platform and what else it sells.",
+      "sourceIds": ["c6500", "nokia-pse6s", "huawei-osn", "zte-zxone", "cisco-ncs1014"]
+    },
+    {
+      "label": "The software",
+      "title": "What runs the boxes.",
+      "plain": "Boxes need software. Here is what each company sells to see the network, plan routes and set up services.",
+      "sourceIds": ["navigator", "bp-platform"]
+    },
+    {
+      "label": "Laser in the router",
+      "title": "The same idea, three ways.",
+      "plain": "A newer idea puts the laser inside the router itself. Ciena, Cisco and Nokia each sell a version of it.",
+      "sourceIds": ["router-8192", "cisco-ron", "nokia-nsp"]
+    },
+    {
+      "label": "Who wins?",
+      "title": "It depends on the route.",
+      "plain": "No company wins every question. The answer depends on how far you go and what you already own.",
+      "sourceIds": []
+    }
+  ],
+  "software": {
+    "ciena": [
+      { "name": "Navigator NCS", "role": "Controls the optical network: see it, plan paths, set up and watch connections.", "sourceId": "navigator" },
+      { "name": "Blue Planet", "role": "Operations software: keeps the list of equipment, sets up services and finds problems, across vendors.", "sourceId": "bp-platform" },
+      { "name": "Emulation Cloud", "role": "A hosted copy of Ciena hardware for testing before rollout.", "sourceId": "ciena-emulation" }
+    ],
+    "nokia": [
+      { "name": "WaveSuite", "role": "Open, programmable applications to design, automate, monitor and control optical networks.", "sourceId": "nokia-wavesuite" },
+      { "name": "Network Services Platform", "role": "Coordinates IP and optical networks. WaveSuite plugs into it.", "sourceId": "nokia-nsp" }
+    ],
+    "infinera": [
+      { "name": "Transcend Automation Suite", "role": "A multi-vendor optical controller that finds equipment and services and shows one view.", "sourceId": "nokia-transcend" }
+    ],
+    "huawei": [
+      { "name": "iMaster NCE-T", "role": "Transport network controller: live view of resources, service set-up and automatic operations.", "sourceId": "huawei-optical" }
+    ],
+    "zte": [
+      { "name": "ZENIC ONE (OTN)", "role": "ZTE's management and control product for its intelligent optical transport solution.", "sourceId": "zte-zenic" }
+    ],
+    "cisco": [
+      { "name": "Cisco Optical Network Controller", "role": "Configures Cisco optical equipment, works out optical paths and collects topology.", "sourceId": "cisco-ron" },
+      { "name": "Crosswork Hierarchical Controller", "role": "Controls IP and optical networks from several makers. Its page lists Ciena among them.", "sourceId": "cisco-hco" }
+    ]
+  },
+  "laserInRouter": [
+    { "vendorId": "ciena", "name": "8192 Coherent Router", "text": "Hosts WaveLogic 6 Nano plug-in lasers. On some routes the router replaces a separate box.", "sourceId": "router-8192" },
+    { "vendorId": "cisco", "name": "Routed Optical Networking", "text": "Cisco's name for putting coherent optics in routers, managed with its Crosswork controllers.", "sourceId": "cisco-ron" },
+    { "vendorId": "nokia", "name": "Coherent routing", "text": "Nokia describes ZR+ plug-in optics in IP routers, coordinated with its optical software.", "sourceId": "nokia-nsp" }
+  ],
+  "evidence": [
+    {
+      "title": "Speed of the flicker",
+      "text": "Ciena lists WaveLogic 6 Extreme with programmable baud rates up to 200 GBaud. Baud is how fast the light flickers, so more flickers means more data per beam. Nokia lists Infinera's ICE7 at up to 140 GBaud and up to 1.2 Tb/s per wavelength.",
+      "sourceIds": ["ciena-wl6-ds", "nokia-ice7"]
+    },
+    {
+      "title": "Software that works with other makers",
+      "text": "Cisco's Crosswork Hierarchical Controller page lists pre-built support for optical systems from Ciena, Huawei, Nokia and more. Nokia describes WaveSuite as working across multivendor environments. Blue Planet makes the same claim for Ciena.",
+      "sourceIds": ["cisco-hco", "nokia-wavesuite", "bp-platform"]
+    },
+    {
+      "title": "Everyone sells both halves",
+      "text": "All six companies sell optical hardware and software to run it. What differs is how far a beam goes, how fast it flickers and how open the software is to other makers' boxes. That is why this chapter compares both halves.",
+      "sourceIds": ["navigator", "nokia-wavesuite", "huawei-optical", "zte-zenic", "cisco-ron"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "What “published” means here",
+      "text": "Every speed and distance is the company's own claim, a company trial, or the site's conservative model. Test conditions differ: a record on one cable does not promise the same on yours. Treat the numbers as a way to ask better questions, not as a purchase decision.",
+      "sourceIds": ["ciena-wl6", "nokia-pse6s"]
+    },
+    {
+      "summary": "Why Ciena shows 2,000 km at 800G here",
+      "text": "The model uses 2,000 km as a conservative long-haul reach for Ciena's 800G. Ciena has reported 800G over 16,608 km on a transpacific submarine cable, with Meta. Infinera shows 3,000 km in the model, so at 2,500 km the model favors Infinera. Real answers depend on the fiber and the amplifiers.",
+      "sourceIds": ["ciena-meta", "nokia-ice7"]
+    },
+    {
+      "summary": "What this page does not compare",
+      "text": "Real prices are negotiated, so the cost bars use the site's model: the same equipment cost for every vendor, and fiber at a fixed price per kilometer. Power use, support, delivery times and how well each system works with other makers' gear in practice are not compared.",
+      "sourceIds": []
+    }
+  ],
+  "sources": [
+    { "id": "ciena-wl6", "label": "Ciena WaveLogic 6 Extreme", "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme", "published": "Living page", "readOn": "2026-12-03", "supports": "1.6 Tb/s per wavelength with a single carrier." },
+    { "id": "ciena-wl6-ds", "label": "Ciena WaveLogic 6 Extreme data sheet", "url": "https://www.ciena.com/insights/data-sheets/wavelogic-6-extreme-2-x-16t-8-x-qsfp-dd-qsfp-dd800-module", "published": "Living page", "readOn": "2026-12-03", "supports": "Programmable baud rates up to 200 GBaud." },
+    { "id": "c6500", "label": "Ciena 6500 family", "url": "https://www.ciena.com/products/6500", "published": "Living page", "readOn": "2026-11-29", "supports": "The 6500 platform and the claim of more than 1,200 networks." },
+    { "id": "navigator", "label": "Ciena Navigator Network Control Suite", "url": "https://www.ciena.com/products/navigator-ncs", "published": "Living page", "readOn": "2026-12-03", "supports": "Domain control: seeing the network, planning paths, setting up connections." },
+    { "id": "bp-platform", "label": "Blue Planet Cloud Native Platform", "url": "https://www.blueplanet.com/cloud-native-platform", "published": "Living page", "readOn": "2026-12-03", "supports": "Multi-vendor inventory, orchestration and assurance." },
+    { "id": "ciena-emulation", "label": "Ciena Emulation Cloud", "url": "https://www.ciena.com/products/emulation-cloud", "published": "Living page", "readOn": "2026-11-29", "supports": "A hosted replica of Ciena hardware for testing." },
+    { "id": "router-8192", "label": "Ciena 8192 Coherent Router", "url": "https://www.ciena.com/products/8192", "published": "Living page", "readOn": "2026-11-29", "supports": "A router that hosts WaveLogic 6 Nano pluggables." },
+    { "id": "ciena-meta", "label": "Ciena and Meta, 800G over 16,608 km", "url": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable", "published": "2026", "readOn": "2026-11-29", "supports": "A reported 800G record over a transpacific submarine cable." },
+    { "id": "nokia-pse6s", "label": "Nokia PSE-6s", "url": "https://www.nokia.com/optical-networks/pse-6s", "published": "Living page", "readOn": "2026-11-29", "supports": "1.2 Tb/s over 118 km; 800G over 2,019 km in a live trial." },
+    { "id": "nokia-ice7", "label": "Nokia ICE7 (Infinera)", "url": "https://www.nokia.com/optical-networks/ice7", "published": "Living page", "readOn": "2026-12-03", "supports": "Up to 1.2 Tb/s per wavelength and up to 140 GBaud; Infinera is part of Nokia." },
+    { "id": "nokia-wavesuite", "label": "Nokia WaveSuite on the Nokia developer portal", "url": "https://network.developer.nokia.com", "published": "Living page", "readOn": "2026-12-03", "supports": "WaveSuite as an open, programmable suite for optical networks, across multivendor environments." },
+    { "id": "nokia-nsp", "label": "Nokia Network Services Platform", "url": "https://www.nokia.com/asset/i/187011", "published": "Undated PDF", "readOn": "2026-12-03", "supports": "NSP coordinating IP and optical with WaveSuite; ZR+ coherent pluggables in IP routers." },
+    { "id": "nokia-transcend", "label": "Nokia Transcend Network Automation Suite", "url": "https://www.nokia.com/optical-networks/transcend-network-automation-suite", "published": "Living page", "readOn": "2026-12-03", "supports": "A multi-vendor, multi-domain optical controller (Infinera's suite, now at Nokia)." },
+    { "id": "huawei-osn", "label": "Huawei OptiX OSN 9800", "url": "https://e.huawei.com/en/products/optical-transmission/osn-9800", "published": "Living page", "readOn": "2026-11-29", "supports": "The OSN 9800 platform; 400G to 1.2T programmable." },
+    { "id": "huawei-optical", "label": "Huawei optical transmission", "url": "https://e.huawei.com/en/products/optical-transmission", "published": "Living page", "readOn": "2026-12-03", "supports": "iMaster NCE-T: real-time resource view, service provisioning and automatic operations." },
+    { "id": "zte-zxone", "label": "ZTE ZXONE 9700", "url": "https://www.zte.com.cn/global/product_index/optical-network-en/item01-en/zxine-9700-en/zxine-9700-en.html", "published": "Living page", "readOn": "2026-11-29", "supports": "The ZXONE 9700 platform and its 1.6T listing." },
+    { "id": "zte-zenic", "label": "ZTE news: rated Leader by GlobalData", "url": "https://sdnfv.zte.com.cn/en/news/2017/6/ZTE-leader-Global-Data-packet-optical", "published": "June 2017", "readOn": "2026-12-03", "supports": "GlobalData's description of ZTE's ZENIC controller for multi-layer, multi-vendor control of the transport network." },
+    { "id": "cisco-ncs1014", "label": "Cisco NCS 1014 data sheet", "url": "https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-1000-series/ncs-1014c-band-transponder-line-card-ds.html", "published": "Living page", "readOn": "2026-11-29", "supports": "The NCS 1014 transponder and its 1.2T rate." },
+    { "id": "cisco-ron", "label": "Cisco Routed Optical Networking: automation components", "url": "https://www.cisco.com/c/en/us/td/docs/optical/ron/4-0/solution/guide/ron-solution-guide-40/ron-solution-components/r-automation-components.html", "published": "Release 4.0 guide", "readOn": "2026-12-03", "supports": "Cisco Optical Network Controller and Crosswork Hierarchical Controller in Routed Optical Networking." },
+    { "id": "cisco-hco", "label": "Cisco Crosswork Hierarchical Controller", "url": "https://www.cisco.com/c/en/us/products/cloud-systems-management/crosswork-hierarchical-controller/index.html", "published": "Living page", "readOn": "2026-12-03", "supports": "Pre-built multivendor support for optical systems from Ciena, Huawei, Nokia and more." },
+    { "id": "photo-waveserver", "label": "Wikimedia Commons, File:Ciena 6500 alt (C0pMer, CC BY-SA 4.0)", "url": "https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg", "published": "7 May 2021", "readOn": "2026-12-03", "supports": "The photo of Waveserver units in a rack; licensed CC BY-SA 4.0, resized." }
+  ]
+}

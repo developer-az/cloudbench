@@ -292,5 +292,5 @@ export function IncidentModule({ data, network, rates }: { data: LearnIncidentMo
     />
   );
 
-  return <Frame data={data} kicker="Chapter 4 · Assurance" step={step} onStep={setStep} art={art} figure={figure} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 5 · Assurance" step={step} onStep={setStep} art={art} figure={figure} readAll={readAll} />;
 }

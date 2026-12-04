@@ -1,41 +1,42 @@
 {
   "slug": "joins",
   "title": "What is in the network?",
-  "promise": "Count what you have sold, and find why the dashboard says too much.",
-  "story": "Before you can light anything new, you need an honest list of what you already run. Chesapeake Wave keeps its inventory in a database: one table of services, one table of the spans each service crosses. A manager asks one question: how much bandwidth have we sold? The dashboard answers 4.4 Tb/s. It should say 2.9.",
-  "madeUp": "Made-up data: the services, spans and rates belong to the invented operator Chesapeake Wave. Nothing here is a real customer.",
+  "promise": "Count the Ciena boxes you own, and find out why the dashboard says too much.",
+  "plainWords": "If you count a box once for every laser lit on it, some boxes get counted many times.",
+  "story": "Chesapeake Wave runs four Ciena boxes and keeps a list of them in a database. A manager asks one question: how much can the network carry? The dashboard answers 66.4 Tb/s. The real answer is 42.4. The list is right. The question was asked the wrong way.",
+  "madeUp": "Made-up data: the operator, the sites and which boxes sit where are invented. The product names and each model's top capacity are Ciena's own published figures.",
   "dialectNote": "The SQL on this page follows PostgreSQL. Other databases agree on everything shown here.",
-  "services": [
-    { "id": 1, "name": "S1 Ashburn–Columbia 1.6T", "rateG": 1600 },
-    { "id": 2, "name": "S2 Richmond–Columbia 800G", "rateG": 800 },
-    { "id": 3, "name": "S3 Ashburn–Columbia backup 400G", "rateG": 400 },
-    { "id": 4, "name": "S4 Baltimore–Ashburn 100G (pending)", "rateG": 100 }
+  "equipment": [
+    { "id": 1, "site": "ASH", "name": "Ashburn · Waveserver 5", "capacityG": 12800 },
+    { "id": 2, "site": "COL", "name": "Columbia · Waveserver 5", "capacityG": 12800 },
+    { "id": 3, "site": "BAL", "name": "Baltimore · Waveserver Ai", "capacityG": 2400 },
+    { "id": 4, "site": "RIC", "name": "Richmond · 8192 Coherent Router (not lit yet)", "capacityG": 14400 }
   ],
-  "hops": [
-    { "id": 101, "serviceId": 1, "link": "L1", "kind": "metro" },
-    { "id": 102, "serviceId": 2, "link": "L4", "kind": "longhaul" },
-    { "id": 103, "serviceId": 2, "link": "L2", "kind": "metro" },
-    { "id": 104, "serviceId": 3, "link": "L3", "kind": "longhaul" },
-    { "id": 105, "serviceId": 3, "link": "L4", "kind": "longhaul" },
-    { "id": 106, "serviceId": 3, "link": "L2", "kind": "metro" }
+  "wavelengths": [
+    { "id": 101, "equipmentId": 1, "band": "C" },
+    { "id": 102, "equipmentId": 1, "band": "C" },
+    { "id": 103, "equipmentId": 1, "band": "L" },
+    { "id": 104, "equipmentId": 2, "band": "C" },
+    { "id": 105, "equipmentId": 2, "band": "L" },
+    { "id": 106, "equipmentId": 3, "band": "C" }
   ],
   "steps": [
     {
       "label": "Two lists",
       "title": "Two lists, one total.",
-      "plain": "One list of services, one list of the spans each service crosses. Add up what you sold: 2.9 Tb/s.",
-      "sourceIds": ["pg-join"]
+      "plain": "One list of boxes, one list of the lasers lit on them. Add up what the boxes can carry: 42.4 Tb/s.",
+      "sourceIds": ["pg-join", "waveserver"]
     },
     {
       "label": "Join them",
       "title": "Side by side, with copies.",
-      "plain": "Put the lists side by side. A service that crosses three spans now appears three times, and its bandwidth is counted three times. The report says 4.4 Tb/s.",
+      "plain": "Put the lists side by side. A box with three lasers now appears three times, and its capacity is counted three times. The report says 66.4 Tb/s.",
       "sourceIds": ["pg-join"]
     },
     {
       "label": "Change the join",
-      "title": "Which services stay?",
-      "plain": "INNER keeps only services that have a path. LEFT keeps every service. Watch the pending service leave and come back.",
+      "title": "Which boxes stay?",
+      "plain": "INNER keeps only boxes that have a laser lit. LEFT keeps every box. Watch the new router leave and come back.",
       "sourceIds": ["pg-join"]
     },
     {
@@ -47,40 +48,69 @@
     {
       "label": "Fix it",
       "title": "Count first, then join.",
-      "plain": "Count the spans for each service first. Now each service has one row, and the total is 2.9 Tb/s again.",
+      "plain": "Count the lasers on each box first. Now each box has one row, and the total is 42.4 Tb/s again.",
       "sourceIds": ["pg-tables"]
     }
   ],
   "evidence": [
     {
-      "title": "One list of everything",
-      "text": "Blue Planet describes its Cloud Native Platform as unifying fragmented, multi-domain, multi-vendor data into a single, federated view. That single list is what a report like this one reads from.",
-      "sourceIds": ["bp-platform"]
+      "title": "The boxes are real",
+      "text": "Ciena lists Waveserver 5 at up to 12.8 Tb/s in a 2 RU box, and Waveserver Ai at up to 2.4 Tb/s in a 1 RU box. Ciena lists the 8192 Coherent Router at 14.4 Tb/s. Those are the capacities in the table.",
+      "sourceIds": ["waveserver", "router-8192"]
     },
     {
-      "title": "Resources and services together",
-      "text": "Blue Planet describes its Inventory product as unified network resource and service data. In this lesson those are two tables: the services you sold and the spans they ride.",
+      "title": "One list of everything",
+      "text": "Blue Planet describes its Cloud Native Platform as unifying fragmented, multi-domain, multi-vendor data into a single, federated view. Its Inventory product is described as unified network resource and service data. A report like this one reads from that list.",
       "sourceIds": ["bp-platform"]
     }
   ],
   "deeper": [
     {
       "summary": "Why the copies happen",
-      "text": "One service can cross many spans. When the two tables are joined, every span gets its own row, and the service's columns are copied onto each one. Adding up the service's bandwidth then counts it once per span. This is a one-to-many join, and the extra rows are sometimes called fan-out.",
+      "text": "One box can have many lasers lit on it. When the two tables are joined, every laser gets its own row, and the box's columns are copied onto each one. Adding up the box's capacity then counts it once per laser. This is a one-to-many join, and the extra rows are sometimes called fan-out.",
       "sourceIds": ["pg-join", "pg-tables"]
     },
     {
       "summary": "Other ways to fix it",
-      "text": "COUNT(DISTINCT s.id) counts each service once, which repairs a count. SUM(DISTINCT s.rate_g) does not repair a sum: two different services with the same rate would be merged into one. Counting the spans first, as in the last step, keeps one row per service and avoids the problem.",
+      "text": "COUNT(DISTINCT e.id) counts each box once, which repairs a count. SUM(DISTINCT e.capacity_g) does not repair a sum: two different boxes with the same capacity would be merged into one, and the two Waveserver 5 units here would be counted as one. Counting the lasers first, as in the last step, keeps one row per box and avoids the problem.",
       "sourceIds": ["pg-tables"]
     },
     {
       "summary": "WHERE, GROUP BY, HAVING: the order SQL runs them in",
       "text": "SQL checks WHERE first, on single rows. Then GROUP BY forms the groups and COUNT(*) counts them. HAVING checks the groups last. That is why WHERE cannot use COUNT(*): the count does not exist yet when WHERE runs.",
       "sourceIds": ["pg-agg"]
+    },
+    {
+      "summary": "C-band and L-band",
+      "text": "Light in fiber is sent in bands, like lanes on a road. C-band is the usual lane. L-band is a second lane on the same fiber. Ciena says its RLS line system works with both. The band column in the wavelengths table says which lane each laser uses.",
+      "sourceIds": ["ciena-glossary"]
     }
   ],
   "sources": [
+    {
+      "id": "waveserver",
+      "label": "Ciena Waveserver",
+      "url": "https://www.ciena.com/products/waveserver",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "Waveserver 5 at 12.8 Tb/s in 2 RU; Waveserver Ai at 2.4 Tb/s in 1 RU."
+    },
+    {
+      "id": "router-8192",
+      "label": "Ciena 8192 Coherent Router",
+      "url": "https://www.ciena.com/products/8192",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "The 8192 at 14.4 Tb/s, with eight 800GbE or sixteen 400GbE ports."
+    },
+    {
+      "id": "ciena-glossary",
+      "label": "Ciena RLS line system",
+      "url": "https://www.ciena.com/products/rls",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "The RLS line system works in the C band and the L band."
+    },
     {
       "id": "bp-platform",
       "label": "Blue Planet Cloud Native Platform",

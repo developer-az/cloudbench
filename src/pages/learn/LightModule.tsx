@@ -12,15 +12,19 @@ import {
   type Action,
   type SimState,
 } from '../../lib/rwa';
-import type { LearnLightModule } from '../../types';
-import { Frame } from './shared';
+import { ratesFor } from '../../lib/compare';
+import type { LearnLightModule, OpticalVendor } from '../../types';
+import { Frame, Switch } from './shared';
 import { Spectrum, SpectrumKey } from './Spectrum';
 import { PathLegend, Topology } from './Topology';
 
 const rateWords = (gbps: number) => (gbps >= 1000 ? `${Number((gbps / 1000).toFixed(2))} Tb/s` : `${gbps} Gb/s`);
 
-export function LightModule({ data }: { data: LearnLightModule }) {
-  const { network: start, rates } = data;
+export function LightModule({ data, vendors }: { data: LearnLightModule; vendors: OpticalVendor[] }) {
+  const { network: start } = data;
+  const [vendorId, setVendorId] = useState('ciena');
+  const vendor = vendors.find((item) => item.id === vendorId) ?? vendors[0]!;
+  const rates = ratesFor(vendor, data.slotsByGbps);
   const [step, setStep] = useState(0);
   const [state, setState] = useState<SimState>(() => initialState(start));
   const [from, setFrom] = useState('ASH');
@@ -30,7 +34,14 @@ export function LightModule({ data }: { data: LearnLightModule }) {
 
   const { network, lightpaths } = state;
   const send = (action: Action) => setState((current) => act(current, action, rates));
-  const rate = rates.find((item) => item.gbps === gbps)!;
+  const rate = rates.find((item) => item.gbps === gbps) ?? rates[0]!;
+  const changeVendor = (id: string) => {
+    const next = vendors.find((item) => item.id === id)!;
+    setVendorId(id);
+    setState(initialState(start));
+    setPicked(null);
+    setGbps(Math.max(...next.rates.map((r) => r.gbps)));
+  };
   const options = candidates(network, from, to, rates, gbps).sort((a, b) => a.km - b.km);
   const best = chooseRoute(network, from, to, rate);
   const chosenKey = picked && options.some((o) => o.path.join(',') === picked) ? picked : (best?.path.join(',') ?? options[0]?.path.join(',') ?? '');
@@ -80,6 +91,15 @@ export function LightModule({ data }: { data: LearnLightModule }) {
     <>
       <Topology network={network} lightpaths={lightpaths} focus={step > 0 && shown ? shown.path : []} />
       <PathLegend lightpaths={lightpaths} network={network} />
+
+      <Switch
+        id="light-vendor-label"
+        label="Whose equipment?"
+        value={vendorId}
+        options={vendors.map((item) => ({ value: item.id, label: `${item.name} ${item.platform}` }))}
+        onChange={changeVendor}
+      />
+      <p className="learn-key">Rates and reach are that company's published figures, modeled. Try the same route with another maker.</p>
 
       {step === 0 && (
         <>
@@ -157,12 +177,12 @@ export function LightModule({ data }: { data: LearnLightModule }) {
   const readAll = (
     <table className="learn-table learn-static">
       <caption>The rates in this model</caption>
-      <thead><tr><th scope="col">Rate</th><th scope="col">Reach</th><th scope="col">Slots of 50 GHz</th></tr></thead>
+      <thead><tr><th scope="col">{vendor.name} rate</th><th scope="col">Reach</th><th scope="col">Slots of 50 GHz</th></tr></thead>
       <tbody>
         {rates.map((item) => <tr key={item.gbps}><td>{rateWords(item.gbps)}</td><td>{item.reachKm.toLocaleString('en-US')} km</td><td>{item.slots}</td></tr>)}
       </tbody>
     </table>
   );
 
-  return <Frame data={data} kicker="Chapter 3 · Orchestration" step={step} onStep={setStep} art={art} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 4 · Orchestration" step={step} onStep={setStep} art={art} readAll={readAll} />;
 }

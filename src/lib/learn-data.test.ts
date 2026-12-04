@@ -33,6 +33,15 @@ describe('Learn module data', () => {
     for (const { module } of modules) expect(module.story.length, module.slug).toBeGreaterThan(120);
   });
 
+  it('gives every chapter an everyday comparison in two short sentences or fewer', () => {
+    for (const { module } of modules) {
+      const parts = sentences(module.plainWords);
+      expect(parts.length, module.slug).toBeGreaterThanOrEqual(1);
+      expect(parts.length, module.slug).toBeLessThanOrEqual(2);
+      for (const sentence of parts) expect(words(sentence), `${module.slug}: ${sentence}`).toBeLessThanOrEqual(20);
+    }
+  });
+
   it('backs every "what Ciena says" card with a source that exists', () => {
     for (const { module } of modules) {
       expect(module.evidence.length, module.slug).toBeGreaterThanOrEqual(2);
@@ -46,7 +55,7 @@ describe('Learn module data', () => {
 
   it('keeps every first-layer sentence short', () => {
     for (const { module } of modules) {
-      const first = [module.promise, module.story, ...module.steps.map((step) => step.plain)];
+      const first = [module.promise, module.story, module.plainWords, ...module.steps.map((step) => step.plain)];
       for (const sentence of first.flatMap(sentences)) {
         expect(words(sentence), `${module.slug}: "${sentence}"`).toBeLessThanOrEqual(MAX_WORDS);
       }

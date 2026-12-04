@@ -4,7 +4,7 @@ import type { Risk, RunbookStep } from './lib/incident';
 import type { Network, RateOption } from './lib/rwa';
 import type { PortfolioLayer } from './lib/portfolio';
 import type { Layer, TripStep, Wrapper } from './lib/trip';
-import type { Hop, Service } from './lib/joins';
+import type { Equipment, Wavelength } from './lib/joins';
 import type { SourceFile } from './lib/pipeline';
 
 export type Provider = 'AWS' | 'Azure' | 'GCP';
@@ -39,6 +39,8 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   promise: string;
   /** The opening of the chapter, told as a story in plain words. */
   story: string;
+  /** One or two short sentences with an everyday comparison, shown large under the story. */
+  plainWords: string;
   /** What Ciena itself says, each claim linked to its dated source. */
   evidence: { title: string; text: string; sourceIds: string[] }[];
   /** Starts with "Made-up data". */
@@ -48,11 +50,19 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   sources: LearnSource[];
 }
 
+export interface LearnCompareModule extends LearnModule {
+  /** Control software by vendor id, each with the source that describes it. */
+  software: Record<string, { name: string; role: string; sourceId: string }[]>;
+  laserInRouter: { vendorId: string; name: string; text: string; sourceId: string }[];
+}
+
 export interface LearnCienaModule extends LearnModule {
   layers: PortfolioLayer[];
 }
 
 export interface LearnLightModule extends LearnModule {
+  /** Slots of 50 GHz each rate occupies: a modeled assumption shared by every vendor. */
+  slotsByGbps: Record<string, number>;
   rates: RateOption[];
   network: Network;
 }
@@ -93,8 +103,8 @@ export interface LearnPipelineModule extends LearnModule {
 
 export interface LearnJoinsModule extends LearnModule {
   dialectNote: string;
-  services: Service[];
-  hops: Hop[];
+  equipment: Equipment[];
+  wavelengths: Wavelength[];
 }
 
 /**

@@ -2,6 +2,7 @@
   "slug": "trip",
   "title": "Inside the rack",
   "promise": "Follow one photo from your phone to the light inside a Ciena rack.",
+  "plainWords": "Your photo is put into envelope after envelope. At the last step, the envelope is made of light.",
   "madeUp": "Made-up data: photos.example.com and 192.0.2.10 are reserved example names that point to nothing real. No timings are shown, because this site has no measurement for these steps.",
   "layers": [
     {

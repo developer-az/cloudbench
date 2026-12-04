@@ -143,5 +143,5 @@ export function HandoffModule({ data }: { data: LearnHandoffModule }) {
     </table>
   );
 
-  return <Frame data={data} kicker="Chapter 6 · Distributed teams" step={step} onStep={setStep} art={art} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 7 · Distributed teams" step={step} onStep={setStep} art={art} readAll={readAll} />;
 }

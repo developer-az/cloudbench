@@ -2,14 +2,15 @@
   "slug": "ciena",
   "title": "Ciena, layer by layer",
   "promise": "Where each Ciena product sits, from chip to software, and which chapter explores it.",
+  "plainWords": "Ciena makes the trucks that carry data as light, and the dispatch software that tells them where to go.",
   "story": "Ciena does two jobs. It builds the equipment that turns data into light and sends it down fiber. And it sells the software that tells a network operator what that equipment is doing. This chapter puts both on one picture. The six chapters after it each zoom into one layer.",
   "madeUp": "Made-up data: none in this chapter. The products, figures and dates come from Ciena's own pages and filings, each linked below.",
   "layers": [
-    { "id": "silicon-modules", "label": "Chips and modules", "kind": "hardware", "hardware": ["Silicon", "Module"], "chapters": ["learn-trip"] },
+    { "id": "silicon-modules", "label": "Chips and modules", "kind": "hardware", "hardware": ["Silicon", "Module"], "chapters": ["learn-compare", "learn-trip"] },
     { "id": "shelves-routers", "label": "Shelves and routers", "kind": "hardware", "hardware": ["Shelf", "Routing"], "chapters": ["learn-trip"] },
     { "id": "line-system", "label": "Line system", "kind": "hardware", "hardware": ["Line system"], "chapters": ["learn-light"] },
     { "id": "domain-control", "label": "Domain control", "kind": "software", "software": ["Navigator NCS"], "chapters": ["learn-light", "learn-pipeline"] },
-    { "id": "operations", "label": "Operations software", "kind": "software", "software": ["Blue Planet"], "chapters": ["learn-joins", "learn-incident"] },
+    { "id": "operations", "label": "Operations software", "kind": "software", "software": ["Blue Planet"], "chapters": ["learn-compare", "learn-joins", "learn-incident"] },
     { "id": "lab", "label": "Test before rollout", "kind": "software", "software": ["Emulation Cloud"], "chapters": ["learn-handoff"] }
   ],
   "steps": [

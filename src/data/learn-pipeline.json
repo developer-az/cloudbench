@@ -2,6 +2,7 @@
   "slug": "pipeline",
   "title": "Watching the light",
   "promise": "Trust a margin number only after you can trace it to the readings behind it.",
+  "plainWords": "Before you trust a number, check the rows it came from.",
   "story": "Every line port on a Ciena shelf reports how much light it receives and how clean the signal is. A pipeline collects those readings, checks them, and turns them into one number per channel: how much margin is left. A bad row can make a healthy channel look dead, or a dying one look fine.",
   "madeUp": "Made-up data: the readings, the shelves ASH-1 and COL-1 and the files are invented. The 18 dB OSNR a channel needs is a modeled assumption, and values are rounded to whole units. This is a teaching model, not a Ciena product.",
   "expected": ["id", "ne", "port", "rx_dbm", "osnr_db"],

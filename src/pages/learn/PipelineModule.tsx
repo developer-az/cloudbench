@@ -272,5 +272,5 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
     />
   );
 
-  return <Frame data={data} kicker="Chapter 5 · Telemetry" step={step} onStep={setStep} art={art} figure={figure} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 6 · Telemetry" step={step} onStep={setStep} art={art} figure={figure} readAll={readAll} />;
 }

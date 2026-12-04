@@ -1,47 +1,49 @@
 /**
- * Small pure helpers behind the network inventory lesson: services joined to the spans they cross.
+ * Small pure helpers behind the inventory lesson: Ciena equipment joined to the wavelengths lit on it.
  * This is not a SQL engine: it only does the joins and groupings the lesson shows.
- * Bandwidth is whole Gb/s. Nothing here changes its inputs.
+ * Capacity is whole Gb/s. Nothing here changes its inputs.
  */
 
-export type SpanKind = 'metro' | 'longhaul';
+export type Band = 'C' | 'L';
 export type JoinKind = 'inner' | 'left';
 
-export interface Service {
+/** One box in the inventory. The model names and capacities are Ciena's published figures. */
+export interface Equipment {
   id: number;
+  /** The made-up site the box sits in, as a map id such as ASH. */
+  site: string;
   name: string;
-  rateG: number;
+  /** The published maximum capacity of the model, in Gb/s. */
+  capacityG: number;
 }
 
-/** One row per span a service crosses. */
-export interface Hop {
+/** One row per wavelength lit on a box. */
+export interface Wavelength {
   id: number;
-  serviceId: number;
-  link: string;
-  kind: SpanKind;
+  equipmentId: number;
+  band: Band;
 }
 
-/** One row of services joined to hops. A LEFT join gives empty hop fields to a service with no path yet. */
+/** One row of equipment joined to wavelengths. A LEFT join gives empty wavelength fields to a box with none lit. */
 export interface JoinedRow {
-  serviceId: number;
+  equipmentId: number;
   name: string;
-  rateG: number;
-  hopId: number | null;
-  link: string | null;
-  kind: SpanKind | null;
+  capacityG: number;
+  wavelengthId: number | null;
+  band: Band | null;
 }
 
-export interface HopCount {
-  serviceId: number;
-  hops: number;
+export interface WavelengthCount {
+  equipmentId: number;
+  wavelengths: number;
 }
 
-/** One row of services joined to a per-service hop count. */
+/** One row of equipment joined to a per-box wavelength count. */
 export interface CountedRow {
-  serviceId: number;
+  equipmentId: number;
   name: string;
-  rateG: number;
-  hops: number | null;
+  capacityG: number;
+  wavelengths: number | null;
 }
 
 export type Report =
@@ -50,125 +52,123 @@ export type Report =
 
 export const WHERE_COUNT_ERROR = 'ERROR: aggregate functions are not allowed in WHERE';
 
-export function innerJoin(services: readonly Service[], hops: readonly Hop[]): JoinedRow[] {
+export function innerJoin(equipment: readonly Equipment[], wavelengths: readonly Wavelength[]): JoinedRow[] {
   const rows: JoinedRow[] = [];
-  for (const service of services) {
-    for (const hop of hops) {
-      if (hop.serviceId !== service.id) continue;
+  for (const box of equipment) {
+    for (const wave of wavelengths) {
+      if (wave.equipmentId !== box.id) continue;
       rows.push({
-        serviceId: service.id,
-        name: service.name,
-        rateG: service.rateG,
-        hopId: hop.id,
-        link: hop.link,
-        kind: hop.kind,
+        equipmentId: box.id,
+        name: box.name,
+        capacityG: box.capacityG,
+        wavelengthId: wave.id,
+        band: wave.band,
       });
     }
   }
   return rows;
 }
 
-export function leftJoin(services: readonly Service[], hops: readonly Hop[]): JoinedRow[] {
+export function leftJoin(equipment: readonly Equipment[], wavelengths: readonly Wavelength[]): JoinedRow[] {
   const rows: JoinedRow[] = [];
-  for (const service of services) {
-    const matches = innerJoin([service], hops);
+  for (const box of equipment) {
+    const matches = innerJoin([box], wavelengths);
     if (matches.length > 0) rows.push(...matches);
     else {
       rows.push({
-        serviceId: service.id,
-        name: service.name,
-        rateG: service.rateG,
-        hopId: null,
-        link: null,
-        kind: null,
+        equipmentId: box.id,
+        name: box.name,
+        capacityG: box.capacityG,
+        wavelengthId: null,
+        band: null,
       });
     }
   }
   return rows;
 }
 
-/** How many times each service is repeated by an INNER join: the spans it crosses, 0 included. */
-export function copiesPerService(
-  services: readonly Service[],
-  hops: readonly Hop[],
-): { serviceId: number; copies: number }[] {
-  return services.map((service) => ({
-    serviceId: service.id,
-    copies: hops.filter((hop) => hop.serviceId === service.id).length,
+/** How many times each box is repeated by an INNER join: the wavelengths lit on it, 0 included. */
+export function copiesPerEquipment(
+  equipment: readonly Equipment[],
+  wavelengths: readonly Wavelength[],
+): { equipmentId: number; copies: number }[] {
+  return equipment.map((box) => ({
+    equipmentId: box.id,
+    copies: wavelengths.filter((wave) => wave.equipmentId === box.id).length,
   }));
 }
 
-export function sumRate(rows: readonly { rateG: number }[]): number {
-  return rows.reduce((sum, row) => sum + row.rateG, 0);
+export function sumCapacity(rows: readonly { capacityG: number }[]): number {
+  return rows.reduce((sum, row) => sum + row.capacityG, 0);
 }
 
-/** GROUP BY service_id with COUNT(*), after an optional WHERE on the hop rows. Empty groups do not exist. */
-export function hopsPerService(
-  hops: readonly Hop[],
-  where?: (hop: Hop) => boolean,
-): HopCount[] {
+/** GROUP BY equipment_id with COUNT(*), after an optional WHERE on the wavelength rows. Empty groups do not exist. */
+export function wavelengthsPerEquipment(
+  wavelengths: readonly Wavelength[],
+  where?: (wave: Wavelength) => boolean,
+): WavelengthCount[] {
   const counts = new Map<number, number>();
-  for (const hop of hops) {
-    if (where && !where(hop)) continue;
-    counts.set(hop.serviceId, (counts.get(hop.serviceId) ?? 0) + 1);
+  for (const wave of wavelengths) {
+    if (where && !where(wave)) continue;
+    counts.set(wave.equipmentId, (counts.get(wave.equipmentId) ?? 0) + 1);
   }
   return [...counts.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([serviceId, count]) => ({ serviceId, hops: count }));
+    .map(([equipmentId, count]) => ({ equipmentId, wavelengths: count }));
 }
 
-/** HAVING COUNT(*) > minHops. */
-export function having(groups: readonly HopCount[], minHops: number): HopCount[] {
-  return groups.filter((group) => group.hops > minHops);
+/** HAVING COUNT(*) > min. */
+export function having(groups: readonly WavelengthCount[], min: number): WavelengthCount[] {
+  return groups.filter((group) => group.wavelengths > min);
 }
 
-/** Joins each service to its hop count, the "count first" fix. */
+/** Joins each box to its wavelength count, the "count first" fix. */
 export function joinCounts(
-  services: readonly Service[],
-  counts: readonly HopCount[],
+  equipment: readonly Equipment[],
+  counts: readonly WavelengthCount[],
   kind: JoinKind,
 ): CountedRow[] {
   const rows: CountedRow[] = [];
-  for (const service of services) {
-    const match = counts.find((count) => count.serviceId === service.id);
+  for (const box of equipment) {
+    const match = counts.find((count) => count.equipmentId === box.id);
     if (!match && kind === 'inner') continue;
     rows.push({
-      serviceId: service.id,
-      name: service.name,
-      rateG: service.rateG,
-      hops: match ? match.hops : null,
+      equipmentId: box.id,
+      name: box.name,
+      capacityG: box.capacityG,
+      wavelengths: match ? match.wavelengths : null,
     });
   }
   return rows;
 }
 
 export function report(
-  services: readonly Service[],
-  hops: readonly Hop[],
+  equipment: readonly Equipment[],
+  wavelengths: readonly Wavelength[],
   join: JoinKind,
   countFirst: boolean,
 ): Report {
   if (countFirst) {
-    const rows = joinCounts(services, hopsPerService(hops), join);
-    return { mode: 'counted', rows, total: sumRate(rows) };
+    const rows = joinCounts(equipment, wavelengthsPerEquipment(wavelengths), join);
+    return { mode: 'counted', rows, total: sumCapacity(rows) };
   }
-  const rows = join === 'left' ? leftJoin(services, hops) : innerJoin(services, hops);
-  return { mode: 'raw', rows, total: sumRate(rows) };
+  const rows = join === 'left' ? leftJoin(equipment, wavelengths) : innerJoin(equipment, wavelengths);
+  return { mode: 'raw', rows, total: sumCapacity(rows) };
 }
 
-/** Services that do not appear in a result, for the "dropped" line. */
-export function droppedServices(services: readonly Service[], rows: readonly { serviceId: number }[]): Service[] {
-  return services.filter((service) => !rows.some((row) => row.serviceId === service.id));
+/** Boxes that do not appear in a result, for the "dropped" line. */
+export function droppedEquipment(equipment: readonly Equipment[], rows: readonly { equipmentId: number }[]): Equipment[] {
+  return equipment.filter((box) => !rows.some((row) => row.equipmentId === box.id));
 }
 
-/** "Service S3 appears 3 times." for the current result. */
+/** "Ashburn · Waveserver 5 appears 3 times." for the current result. */
 export function appearsText(name: string, count: number): string {
   if (count === 0) return `${name} is missing from this report.`;
   if (count === 1) return `${name} appears once.`;
   return `${name} appears ${count} times.`;
 }
 
-/** Gb/s as a person would say it: 1,600 Gb/s becomes 1.6 Tb/s. */
+/** Gb/s as a person would say it: 12,800 Gb/s becomes 12.8 Tb/s. */
 export function formatRate(rateG: number): string {
   if (rateG >= 1000) return `${Number((rateG / 1000).toFixed(2))} Tb/s`;
   return `${rateG} Gb/s`;
@@ -190,21 +190,21 @@ export function queryText(state: QueryState): string {
     const join = state.join === 'left' ? 'LEFT JOIN' : 'INNER JOIN';
     if (state.countFirst) {
       return [
-        'SELECT SUM(s.rate_g)',
-        'FROM services s',
+        'SELECT SUM(e.capacity_g)',
+        'FROM equipment e',
         `${join} (`,
-        '  SELECT service_id, COUNT(*) AS hops',
-        '  FROM hops',
-        '  GROUP BY service_id',
-        ') h ON h.service_id = s.id;',
+        '  SELECT equipment_id, COUNT(*) AS lit',
+        '  FROM wavelengths',
+        '  GROUP BY equipment_id',
+        ') w ON w.equipment_id = e.id;',
       ].join('\n');
     }
-    return ['SELECT SUM(s.rate_g)', 'FROM services s', `${join} hops h ON h.service_id = s.id;`].join('\n');
+    return ['SELECT SUM(e.capacity_g)', 'FROM equipment e', `${join} wavelengths w ON w.equipment_id = e.id;`].join('\n');
   }
-  const lines = ['SELECT s.id, COUNT(*) AS hops', 'FROM services s INNER JOIN hops h ON h.service_id = s.id'];
+  const lines = ['SELECT e.id, COUNT(*) AS lit', 'FROM equipment e INNER JOIN wavelengths w ON w.equipment_id = e.id'];
   if (state.whereCount) lines.push('WHERE COUNT(*) > 1');
-  else if (state.where) lines.push("WHERE h.kind = 'longhaul'");
-  lines.push('GROUP BY s.id');
+  else if (state.where) lines.push("WHERE w.band = 'C'");
+  lines.push('GROUP BY e.id');
   if (!state.whereCount && state.having) lines.push('HAVING COUNT(*) > 1');
   lines[lines.length - 1] += ';';
   return lines.join('\n');

@@ -1,6 +1,7 @@
 /** The Learn chapters in page order. The slug is the data file name; the id is the section anchor. */
 export const CHAPTERS = [
   { slug: 'ciena', id: 'learn-ciena' },
+  { slug: 'compare', id: 'learn-compare' },
   { slug: 'trip', id: 'learn-trip' },
   { slug: 'joins', id: 'learn-joins' },
   { slug: 'light', id: 'learn-light' },

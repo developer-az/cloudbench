@@ -135,5 +135,5 @@ export function TripModule({ data, onOpenOptical }: { data: LearnTripModule; onO
     </table>
   );
 
-  return <Frame data={data} kicker="Chapter 1 · The rack" step={step} onStep={setStep} art={art} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 2 · The rack" step={step} onStep={setStep} art={art} readAll={readAll} />;
 }

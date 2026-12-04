@@ -2,8 +2,10 @@
   "slug": "light",
   "title": "Lighting a wavelength",
   "promise": "Pick a route and a slice of spectrum, then set up every stop.",
+  "plainWords": "A beam of light needs one clear lane the whole way. A faster beam can only go a shorter distance.",
   "story": "Chesapeake Wave is a made-up operator. Its customer wants 1.6 Tb/s between the Ashburn and Columbia data centers by Friday. You are the network engineer. Before any laser turns on, the controller has to answer two questions: which route, and which slice of the light spectrum.",
   "madeUp": "Made-up data: Chesapeake Wave and its spans are invented. City names only place the sites, and span lengths are illustrative. The slot widths per rate are modeled assumptions.",
+  "slotsByGbps": { "1600": 4, "1200": 3, "800": 2, "400": 1 },
   "rates": [
     { "gbps": 1600, "reachKm": 100, "slots": 4 },
     { "gbps": 1200, "reachKm": 1000, "slots": 3 },

@@ -129,6 +129,8 @@ export function Frame({
         <p className="learn-story">{data.story}</p>
       </header>
 
+      <p className="learn-plain"><strong>In plain words:</strong> {data.plainWords}</p>
+
       {figure}
 
       <div className="story-stage">

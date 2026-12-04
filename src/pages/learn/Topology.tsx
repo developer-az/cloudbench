@@ -11,17 +11,20 @@ export function Topology({
   network,
   lightpaths = [],
   focus = [],
+  focusNodes = [],
   label = 'Optical mesh',
 }: {
   network: Network;
   lightpaths?: Lightpath[];
   /** Span ids to draw in white, for example the route being considered. */
   focus?: string[];
+  /** Site ids to ring in gold, for example where a box sits. */
+  focusNodes?: string[];
   label?: string;
 }) {
   const node = (id: string) => network.nodes.find((item) => item.id === id)!;
   return (
-    <svg className="learn-map" viewBox="0 0 540 330" role="img" aria-label={`${label}: ${network.nodes.length} sites and ${network.spans.length} spans`}>
+    <svg className="learn-map" viewBox="0 0 560 345" role="img" aria-label={`${label}: ${network.nodes.length} sites and ${network.spans.length} spans`}>
       {network.spans.map((span, index) => {
         const a = node(span.a);
         const z = node(span.z);
@@ -44,7 +47,7 @@ export function Topology({
                 <path d={`M${mx - 5} ${my - 5}l10 10M${mx + 5} ${my - 5}l-10 10`} stroke="#ffb9ae" strokeWidth="2" />
               </g>
             )}
-            <text x={mx} y={my + (span.up ? -8 : 26)} textAnchor="middle" fontSize="11" fill="#ffffff">
+            <text x={mx} y={my + (span.up ? -8 : 26)} textAnchor="middle" fontSize="14" fill="#ffffff">
               {span.id} · {span.km} km{span.up ? '' : ' · cut'}
             </text>
           </g>
@@ -72,9 +75,9 @@ export function Topology({
 
       {network.nodes.map((site) => (
         <g key={site.id}>
-          <circle cx={site.x} cy={site.y} r="15" fill="#0b2945" stroke="#92d8ff" strokeWidth="2.5" />
-          <text x={site.x} y={site.y + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff">{site.id}</text>
-          <text x={site.x} y={site.y + 33} textAnchor="middle" fontSize="12" fill="#d5eaff">{site.name}</text>
+          <circle cx={site.x} cy={site.y} r="21" fill="#0b2945" stroke={focusNodes.includes(site.id) ? '#ffd37a' : '#92d8ff'} strokeWidth={focusNodes.includes(site.id) ? 5 : 2.5} />
+          <text x={site.x} y={site.y + 5} textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">{site.id}</text>
+          <text x={site.x} y={site.y + 40} textAnchor="middle" fontSize="16" fill="#ffffff">{site.name}</text>
         </g>
       ))}
     </svg>

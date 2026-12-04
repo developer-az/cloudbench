@@ -46,7 +46,7 @@ describe('the chapters it points to', () => {
   });
 
   it('keep the chapters in page order with the hub first', () => {
-    expect(CHAPTERS.map((c) => c.slug)).toEqual(['ciena', 'trip', 'joins', 'light', 'incident', 'pipeline', 'handoff']);
+    expect(CHAPTERS.map((c) => c.slug)).toEqual(['ciena', 'compare', 'trip', 'joins', 'light', 'incident', 'pipeline', 'handoff']);
     expect(LEARN_HASHES[0]).toBe('#learn');
     expect(LEARN_HASHES).toContain('#learn-light');
   });

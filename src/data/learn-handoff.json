@@ -2,6 +2,7 @@
   "slug": "handoff",
   "title": "Handing work across time zones",
   "promise": "Hand a fix to a teammate who is asleep, and let a test do the talking.",
+  "plainWords": "Write a test, and the teammate who wakes up next knows exactly what to fix.",
   "story": "Ciena's engineers work across time zones. Meera is in Gurugram, India. Noor is in Ottawa, Canada. Their working days barely touch. Meera sees that the maintenance calendar shows an amplifier swap on the wrong day. She cannot ask Noor, who is asleep. So she writes a test.",
   "madeUp": "Made-up data: Meera and Noor are invented, and so are the maintenance calendar and its bug. Only the office cities come from Ciena's own list. The checks run is a simulation.",
   "people": {

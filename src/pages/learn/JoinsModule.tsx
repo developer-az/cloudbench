@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import {
   appearsText,
-  copiesPerService,
-  droppedServices,
+  copiesPerEquipment,
+  droppedEquipment,
   formatRate,
   having,
-  hopsPerService,
   queryText,
   report,
-  sumRate,
+  sumCapacity,
+  wavelengthsPerEquipment,
   WHERE_COUNT_ERROR,
   type JoinKind,
 } from '../../lib/joins';
@@ -19,27 +19,26 @@ import { Frame, Switch } from './shared';
 import { Topology } from './Topology';
 
 export function JoinsModule({ data, network }: { data: LearnJoinsModule; network: Network }) {
-  const { services, hops } = data;
+  const { equipment, wavelengths } = data;
   const [step, setStep] = useState(0);
   const [join, setJoin] = useState<JoinKind>('inner');
   const [picked, setPicked] = useState<number | null>(null);
-  const [whereLong, setWhereLong] = useState(false);
+  const [whereC, setWhereC] = useState(false);
   const [havingMore, setHavingMore] = useState(false);
   const [whereCount, setWhereCount] = useState(false);
   const [countFirst, setCountFirst] = useState(false);
 
-  const realTotal = sumRate(services);
-  const nameOf = (id: number) => services.find((service) => service.id === id)?.name ?? '';
+  const realTotal = sumCapacity(equipment);
+  const nameOf = (id: number) => equipment.find((box) => box.id === id)?.name ?? '';
 
   // Step 2 (index 1) always shows the INNER join; the switch arrives with step 3.
   const joinInUse: JoinKind = step === 1 ? 'inner' : join;
-  const result = report(services, hops, joinInUse, step === 4 && countFirst);
-  const copies = copiesPerService(services, hops);
-  const pickedService = services.find((service) => service.id === picked);
-  const pickedSpans = hops.filter((hop) => hop.serviceId === picked).map((hop) => hop.link);
+  const result = report(equipment, wavelengths, joinInUse, step === 4 && countFirst);
+  const copies = copiesPerEquipment(equipment, wavelengths);
+  const pickedBox = equipment.find((box) => box.id === picked);
 
   const groups = (() => {
-    const grouped = hopsPerService(hops, whereLong ? (hop) => hop.kind === 'longhaul' : undefined);
+    const grouped = wavelengthsPerEquipment(wavelengths, whereC ? (wave) => wave.band === 'C' : undefined);
     return havingMore ? having(grouped, 1) : grouped;
   })();
 
@@ -48,54 +47,58 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
       ? `This report says ${formatRate(result.total)}. The real total is ${formatRate(realTotal)}. They match.`
       : `This report says ${formatRate(result.total)}. The real total is ${formatRate(realTotal)}.`;
 
-  const dropped = droppedServices(services, result.rows);
+  const dropped = droppedEquipment(equipment, result.rows);
 
   // One shape for both kinds of result, with a text mark so no change relies on color.
   const tableRows = result.rows.map((row, index) => {
-    const empty = 'hopId' in row ? row.hopId === null : row.hops === null;
-    const repeated = result.rows.findIndex((other) => other.serviceId === row.serviceId) !== index;
+    const empty = 'wavelengthId' in row ? row.wavelengthId === null : row.wavelengths === null;
+    const repeated = result.rows.findIndex((other) => other.equipmentId === row.equipmentId) !== index;
     return {
-      key: `${row.serviceId}-${index}`,
-      serviceId: row.serviceId,
+      key: `${row.equipmentId}-${index}`,
+      equipmentId: row.equipmentId,
       name: row.name,
-      rateG: row.rateG,
-      cell: 'link' in row ? (row.link ? `${row.link} (${row.kind})` : '–') : (row.hops ?? '–'),
+      capacityG: row.capacityG,
+      cell: 'band' in row ? (row.band ? `${row.band}-band` : '–') : (row.wavelengths ?? '–'),
       marks: [
-        row.serviceId === picked ? 'picked' : '',
+        row.equipmentId === picked ? 'picked' : '',
         repeated ? 'copy' : '',
-        empty ? 'no path yet' : '',
+        empty ? 'none lit yet' : '',
       ].filter(Boolean),
     };
   });
 
   const summaryRows = [
-    { label: 'Services only', rows: services.length, total: realTotal, note: 'Nothing went wrong.' },
+    { label: 'Equipment only', rows: equipment.length, total: realTotal, note: 'Nothing went wrong.' },
     ...(['inner', 'left'] as const).map((kind) => {
-      const made = report(services, hops, kind, false);
+      const made = report(equipment, wavelengths, kind, false);
       return {
-        label: `${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN hops`,
+        label: `${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN wavelengths`,
         rows: made.rows.length,
         total: made.total,
-        note: kind === 'inner' ? 'Repeated services add bandwidth; S4 is dropped.' : 'S4 is back; the repeated services still add bandwidth.',
+        note:
+          kind === 'inner'
+            ? 'Repeated boxes add capacity; the new router is dropped.'
+            : 'The router is back; the repeated boxes still add capacity.',
       };
     }),
     ...(['left', 'inner'] as const).map((kind) => {
-      const made = report(services, hops, kind, true);
+      const made = report(equipment, wavelengths, kind, true);
       return {
-        label: `Count hops first, then ${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN`,
+        label: `Count lasers first, then ${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN`,
         rows: made.rows.length,
         total: made.total,
-        note: kind === 'left' ? 'Nothing went wrong.' : 'No copies, but S4 is dropped.',
+        note: kind === 'left' ? 'Nothing went wrong.' : 'No copies, but the new router is dropped.',
       };
     }),
   ];
 
-  const idsOf = (groupRows: { serviceId: number }[]) => groupRows.map((row) => `S${row.serviceId}`).join(' and ') || 'none';
+  const siteOf = (id: number) => equipment.find((box) => box.id === id)?.site ?? '';
+  const idsOf = (groupRows: { equipmentId: number }[]) => groupRows.map((row) => siteOf(row.equipmentId)).join(' and ') || 'none';
   const filterRows = [
-    { label: 'HAVING COUNT(*) > 1', result: idsOf(having(hopsPerService(hops), 1)) },
+    { label: 'HAVING COUNT(*) > 1', result: idsOf(having(wavelengthsPerEquipment(wavelengths), 1)) },
     {
-      label: "WHERE h.kind = 'longhaul', then HAVING COUNT(*) > 1",
-      result: idsOf(having(hopsPerService(hops, (hop) => hop.kind === 'longhaul'), 1)),
+      label: "WHERE w.band = 'C', then HAVING COUNT(*) > 1",
+      result: idsOf(having(wavelengthsPerEquipment(wavelengths, (wave) => wave.band === 'C'), 1)),
     },
   ];
 
@@ -104,26 +107,26 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
 
   const art = (
     <>
-      {step > 0 && step !== 3 && <FanOut services={services} result={result} picked={picked} />}
-      <Topology network={network} focus={pickedSpans} label="Spans the picked service crosses" />
+      {step > 0 && step !== 3 && <FanOut equipment={equipment} result={result} picked={picked} />}
+      <Topology network={network} focusNodes={pickedBox ? [pickedBox.site] : []} label="Where the picked box sits" />
 
       {step === 0 && (
         <div className="learn-pair">
           <table className="learn-table">
-            <caption>services</caption>
-            <thead><tr><th scope="col">id</th><th scope="col">Service</th><th scope="col">Rate</th></tr></thead>
+            <caption>equipment</caption>
+            <thead><tr><th scope="col">id</th><th scope="col">Box</th><th scope="col">Can carry</th></tr></thead>
             <tbody>
-              {services.map((service) => (
-                <tr key={service.id}><td>{service.id}</td><td>{service.name}</td><td>{formatRate(service.rateG)}</td></tr>
+              {equipment.map((box) => (
+                <tr key={box.id}><td>{box.id}</td><td>{box.name}</td><td>{formatRate(box.capacityG)}</td></tr>
               ))}
             </tbody>
           </table>
           <table className="learn-table">
-            <caption>hops (one row per span crossed)</caption>
-            <thead><tr><th scope="col">id</th><th scope="col">service_id</th><th scope="col">Span</th><th scope="col">Kind</th></tr></thead>
+            <caption>wavelengths (one row per laser lit)</caption>
+            <thead><tr><th scope="col">id</th><th scope="col">equipment_id</th><th scope="col">Band</th></tr></thead>
             <tbody>
-              {hops.map((hop) => (
-                <tr key={hop.id}><td>{hop.id}</td><td>{hop.serviceId}</td><td>{hop.link}</td><td>{hop.kind}</td></tr>
+              {wavelengths.map((wave) => (
+                <tr key={wave.id}><td>{wave.id}</td><td>{wave.equipmentId}</td><td>{wave.band}</td></tr>
               ))}
             </tbody>
           </table>
@@ -132,17 +135,17 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
 
       {showPick && (
         <table className="learn-table learn-orders">
-          <caption>Services. Press one to follow it on the map.</caption>
-          <thead><tr><th scope="col">Service</th><th scope="col">Rate</th><th scope="col">Spans crossed</th></tr></thead>
+          <caption>Boxes. Press one to find it on the map.</caption>
+          <thead><tr><th scope="col">Box</th><th scope="col">Can carry</th><th scope="col">Lasers lit</th></tr></thead>
           <tbody>
-            {services.map((service, index) => (
-              <tr key={service.id}>
+            {equipment.map((box, index) => (
+              <tr key={box.id}>
                 <td>
-                  <button type="button" aria-pressed={picked === service.id} onClick={() => setPicked(picked === service.id ? null : service.id)}>
-                    {service.name}
+                  <button type="button" aria-pressed={picked === box.id} onClick={() => setPicked(picked === box.id ? null : box.id)}>
+                    {box.name}
                   </button>
                 </td>
-                <td>{formatRate(service.rateG)}</td>
+                <td>{formatRate(box.capacityG)}</td>
                 <td>{copies[index]!.copies}</td>
               </tr>
             ))}
@@ -163,7 +166,7 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
       {step === 4 && (
         <label className="learn-check">
           <input type="checkbox" checked={countFirst} onChange={(event) => setCountFirst(event.target.checked)} />
-          Count hops first
+          Count lasers first
         </label>
       )}
 
@@ -172,12 +175,12 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
           <span id="joins-filter-label">Filters (these groups use the INNER join)</span>
           <div className="learn-checks" role="group" aria-labelledby="joins-filter-label">
             <label className="learn-check">
-              <input type="checkbox" checked={whereLong} disabled={whereCount} onChange={(event) => setWhereLong(event.target.checked)} />
-              WHERE long-haul spans only
+              <input type="checkbox" checked={whereC} disabled={whereCount} onChange={(event) => setWhereC(event.target.checked)} />
+              WHERE C-band lasers only
             </label>
             <label className="learn-check">
               <input type="checkbox" checked={havingMore} disabled={whereCount} onChange={(event) => setHavingMore(event.target.checked)} />
-              HAVING more than one span
+              HAVING more than one laser
             </label>
             <button type="button" className="learn-try" aria-pressed={whereCount} onClick={() => setWhereCount(!whereCount)}>
               Try WHERE COUNT(*) &gt; 1
@@ -193,32 +196,32 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
           </p>
         ) : (
           <table className="learn-table">
-            <caption>Spans per service{whereLong ? ', long-haul only' : ''}{havingMore ? ', more than one' : ''}</caption>
-            <thead><tr><th scope="col">Service</th><th scope="col">Spans</th></tr></thead>
+            <caption>Lasers per box{whereC ? ', C-band only' : ''}{havingMore ? ', more than one' : ''}</caption>
+            <thead><tr><th scope="col">Box</th><th scope="col">Lasers</th></tr></thead>
             <tbody>
               {groups.map((group) => (
-                <tr key={group.serviceId}><td>{nameOf(group.serviceId)}</td><td>{group.hops}</td></tr>
+                <tr key={group.equipmentId}><td>{nameOf(group.equipmentId)}</td><td>{group.wavelengths}</td></tr>
               ))}
-              {groups.length === 0 && <tr><td colSpan={2}>No services match.</td></tr>}
+              {groups.length === 0 && <tr><td colSpan={2}>No boxes match.</td></tr>}
             </tbody>
           </table>
         )
       ) : step > 0 ? (
         <table className="learn-table">
-          <caption>{result.mode === 'counted' ? 'Services joined to their span counts' : 'Services joined to hops'}</caption>
+          <caption>{result.mode === 'counted' ? 'Boxes joined to their laser counts' : 'Boxes joined to wavelengths'}</caption>
           <thead>
             <tr>
-              <th scope="col">Service</th>
-              <th scope="col">Rate</th>
-              <th scope="col">{result.mode === 'counted' ? 'Spans' : 'Span'}</th>
+              <th scope="col">Box</th>
+              <th scope="col">Can carry</th>
+              <th scope="col">{result.mode === 'counted' ? 'Lasers' : 'Laser'}</th>
               <th scope="col">Note</th>
             </tr>
           </thead>
           <tbody>
             {tableRows.map((row) => (
-              <tr key={row.key} className={row.serviceId === picked ? 'is-picked' : undefined}>
+              <tr key={row.key} className={row.equipmentId === picked ? 'is-picked' : undefined}>
                 <td>{row.name}</td>
-                <td>{formatRate(row.rateG)}</td>
+                <td>{formatRate(row.capacityG)}</td>
                 <td>{row.cell}</td>
                 <td>{row.marks.join(', ')}</td>
               </tr>
@@ -227,14 +230,14 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
         </table>
       ) : null}
 
-      {showPick && pickedService && (
+      {showPick && pickedBox && (
         <p className="learn-pick">
-          {appearsText(pickedService.name, result.rows.filter((row) => row.serviceId === pickedService.id).length)}
+          {appearsText(pickedBox.name, result.rows.filter((row) => row.equipmentId === pickedBox.id).length)}
         </p>
       )}
 
       {step > 0 && step !== 3 && dropped.length > 0 && (
-        <p className="learn-pick">Dropped: {dropped.map((service) => service.name).join(', ')}.</p>
+        <p className="learn-pick">Dropped: {dropped.map((box) => box.name).join(', ')}.</p>
       )}
 
       {step > 0 && (
@@ -243,7 +246,7 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
             kind: step === 3 ? 'groups' : 'total',
             join: joinInUse,
             countFirst: step === 4 && countFirst,
-            where: whereLong,
+            where: whereC,
             having: havingMore,
             whereCount,
           })}
@@ -252,11 +255,11 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
 
       <p className="learn-total" role="status">
         {step === 0
-          ? `What you sold adds up to ${formatRate(realTotal)}.`
+          ? `The boxes can carry ${formatRate(realTotal)} in all.`
           : step === 3
             ? whereCount
               ? 'That query fails.'
-              : `${groups.length} ${groups.length === 1 ? 'service' : 'services'} returned.`
+              : `${groups.length} ${groups.length === 1 ? 'box' : 'boxes'} returned.`
             : totalLine}
       </p>
     </>
@@ -274,8 +277,8 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
         </tbody>
       </table>
       <table className="learn-table learn-static">
-        <caption>Which services each filter returns</caption>
-        <thead><tr><th scope="col">Filter</th><th scope="col">Services returned</th></tr></thead>
+        <caption>Which boxes each filter returns</caption>
+        <thead><tr><th scope="col">Filter</th><th scope="col">Boxes returned</th></tr></thead>
         <tbody>
           {filterRows.map((row) => (
             <tr key={row.label}><td>{row.label}</td><td>{row.result}</td></tr>
@@ -289,7 +292,7 @@ export function JoinsModule({ data, network }: { data: LearnJoinsModule; network
   return (
     <Frame
       data={data}
-      kicker="Chapter 2 · Inventory"
+      kicker="Chapter 3 · Inventory"
       step={step}
       onStep={setStep}
       art={art}

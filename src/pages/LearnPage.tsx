@@ -1,6 +1,9 @@
 import { Fragment, useEffect, type ReactNode } from 'react';
 import cienaDataRaw from '../data/ciena.json';
 import cienaRaw from '../data/learn-ciena.json';
+import compareRaw from '../data/learn-compare.json';
+import opticalRaw from '../data/optical.json';
+import vendorsRaw from '../data/vendors.json';
 import handoffRaw from '../data/learn-handoff.json';
 import incidentRaw from '../data/learn-incident.json';
 import joinsRaw from '../data/learn-joins.json';
@@ -11,6 +14,9 @@ import { CHAPTERS } from '../lib/chapters';
 import type {
   CienaSnapshot,
   LearnCienaModule,
+  LearnCompareModule,
+  OpticalVendor,
+  VendorSnapshot,
   LearnHandoffModule,
   LearnIncidentModule,
   LearnJoinsModule,
@@ -19,6 +25,7 @@ import type {
   LearnTripModule,
 } from '../types';
 import { CienaModule } from './learn/CienaModule';
+import { CompareModule } from './learn/CompareModule';
 import { HandoffModule } from './learn/HandoffModule';
 import { IncidentModule } from './learn/IncidentModule';
 import { JoinsModule } from './learn/JoinsModule';
@@ -30,6 +37,9 @@ import './learn.css';
 
 const ciena = cienaDataRaw as CienaSnapshot;
 const hub = cienaRaw as LearnCienaModule;
+const compare = compareRaw as LearnCompareModule;
+const opticalVendors = opticalRaw as OpticalVendor[];
+const profiles = (vendorsRaw as VendorSnapshot).vendors;
 const trip = tripRaw as LearnTripModule;
 const joins = joinsRaw as LearnJoinsModule;
 const light = lightRaw as LearnLightModule;
@@ -38,7 +48,7 @@ const pipeline = pipelineRaw as LearnPipelineModule;
 const handoff = handoffRaw as LearnHandoffModule;
 
 const TITLES: Record<string, string> = Object.fromEntries(
-  [hub, trip, joins, light, incident, pipeline, handoff].map((module) => [`learn-${module.slug}`, module.title]),
+  [hub, compare, trip, joins, light, incident, pipeline, handoff].map((module) => [`learn-${module.slug}`, module.title]),
 );
 
 export function LearnPage({ onOpenOptical }: { onOpenOptical?: () => void }) {
@@ -49,9 +59,10 @@ export function LearnPage({ onOpenOptical }: { onOpenOptical?: () => void }) {
 
   const nodes: Record<(typeof CHAPTERS)[number]['slug'], ReactNode> = {
     ciena: <CienaModule data={hub} ciena={ciena} titles={TITLES} />,
+    compare: <CompareModule data={compare} vendors={opticalVendors} profiles={profiles} ciena={ciena} />,
     trip: <TripModule data={trip} onOpenOptical={onOpenOptical} />,
     joins: <JoinsModule data={joins} network={light.network} />,
-    light: <LightModule data={light} />,
+    light: <LightModule data={light} vendors={opticalVendors} />,
     incident: <IncidentModule data={incident} network={light.network} rates={light.rates} />,
     pipeline: <PipelineModule data={pipeline} />,
     handoff: <HandoffModule data={handoff} />,
