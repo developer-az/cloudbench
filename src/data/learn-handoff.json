@@ -1,39 +1,40 @@
 {
   "slug": "handoff",
-  "title": "Tests as the time-zone handoff",
-  "promise": "Hand work to a teammate who is asleep, and let a test do the talking.",
-  "madeUp": "Made-up data: Priya in Pune and Mateo in Denver are invented, and so are their bake-sale report and its bug. The checks run is a simulation.",
+  "title": "Handing work across time zones",
+  "promise": "Hand a fix to a teammate who is asleep, and let a test do the talking.",
+  "story": "Ciena's engineers work across time zones. Meera is in Gurugram, India. Noor is in Ottawa, Canada. Their working days barely touch. Meera sees that the maintenance calendar shows an amplifier swap on the wrong day. She cannot ask Noor, who is asleep. So she writes a test.",
+  "madeUp": "Made-up data: Meera and Noor are invented, and so are the maintenance calendar and its bug. Only the office cities come from Ciena's own list. The checks run is a simulation.",
   "people": {
-    "priya": { "name": "Priya", "city": "Pune", "zone": "Asia/Kolkata" },
-    "mateo": { "name": "Mateo", "city": "Denver", "zone": "America/Denver" }
+    "meera": { "name": "Meera", "city": "Gurugram", "zone": "Asia/Kolkata" },
+    "noor": { "name": "Noor", "city": "Ottawa", "zone": "America/Toronto" }
   },
   "code": {
-    "buggy": "function dayOf(instant) {\n  return new Date(instant).toISOString().slice(0, 10);\n}",
-    "fixed": "function dayOf(instant, zone) {\n  // the calendar day where the sale happened\n  return new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date(instant));\n}"
+    "buggy": "function windowDay(opensAt) {\n  return new Date(opensAt).toISOString().slice(0, 10);\n}",
+    "fixed": "function windowDay(opensAt, zone) {\n  // the calendar day where the work happens\n  return new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date(opensAt));\n}"
   },
   "cases": [
-    { "name": "Late night in Denver", "instant": "2026-03-02T06:30:00Z", "zone": "America/Denver", "expected": "2026-03-01" },
-    { "name": "Just after midnight in Pune", "instant": "2026-03-01T19:00:00Z", "zone": "Asia/Kolkata", "expected": "2026-03-02" },
-    { "name": "Midday in Denver", "instant": "2026-03-01T19:00:00Z", "zone": "America/Denver", "expected": "2026-03-01" }
+    { "name": "Window opens at night in Ottawa", "instant": "2026-03-07T03:30:00Z", "zone": "America/Toronto", "expected": "2026-03-06" },
+    { "name": "Window opens after midnight in Gurugram", "instant": "2026-03-06T20:30:00Z", "zone": "Asia/Kolkata", "expected": "2026-03-07" },
+    { "name": "Window opens at midday in Maryland", "instant": "2026-03-06T17:00:00Z", "zone": "America/New_York", "expected": "2026-03-06" }
   ],
   "checks": ["npm ci", "npm test", "npm run build"],
   "steps": [
     {
       "label": "The note",
       "title": "A note is hard to act on.",
-      "plain": "“The dates look off?” is hard to act on. A test says exactly what should happen.",
+      "plain": "“The calendar looks off?” is hard to act on. A test says exactly what should happen.",
       "instant": "2026-03-02T09:30:00Z"
     },
     {
       "label": "Red",
       "title": "The test fails.",
-      "plain": "Priya's test fails. It shows what she expected and what the code gave.",
+      "plain": "Meera's test fails. It shows what she expected and what the code gave.",
       "instant": "2026-03-02T10:30:00Z"
     },
     {
       "label": "Green",
       "title": "One change, and it passes.",
-      "plain": "Mateo changes one thing. The same test passes.",
+      "plain": "Noor changes one thing. The same test passes.",
       "instant": "2026-03-02T15:30:00Z"
     },
     {
@@ -46,14 +47,26 @@
     {
       "label": "Morning",
       "title": "Green means done.",
-      "plain": "Priya opens her laptop. Green means done. No meeting was needed.",
+      "plain": "Meera opens her laptop. Green means done. No meeting was needed.",
       "instant": "2026-03-03T03:30:00Z"
+    }
+  ],
+  "evidence": [
+    {
+      "title": "Offices in different time zones",
+      "text": "Ciena's worldwide page lists its corporate headquarters at Maple Lawn Boulevard in Fulton, Maryland, offices in Ottawa, Ontario and Mansfield, Massachusetts, and two offices in Gurugram, India. Gurugram is 10.5 hours ahead of Ottawa in winter.",
+      "sourceIds": ["ciena-worldwide"]
+    },
+    {
+      "title": "Test before you touch live gear",
+      "text": "Ciena describes Emulation Cloud as a hosted replica of its hardware that lets developers try integrations without buying the gear. It is the same idea as this lesson: prove a change works somewhere safe, in a way a teammate can repeat.",
+      "sourceIds": ["emulation-cloud"]
     }
   ],
   "deeper": [
     {
       "summary": "Red, green, refactor",
-      "text": "Test-driven development repeats three moves: write a test that fails, write the code that makes it pass, then tidy the code while the test keeps watch. Priya did the first move, Mateo the second.",
+      "text": "Test-driven development repeats three moves: write a test that fails, write the code that makes it pass, then tidy the code while the test keeps watch. Meera did the first move, Noor the second.",
       "sourceIds": ["fowler-tdd"]
     },
     {
@@ -68,6 +81,22 @@
     }
   ],
   "sources": [
+    {
+      "id": "ciena-worldwide",
+      "label": "Ciena worldwide offices",
+      "url": "https://www.ciena.com/contact-us/worldwide",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Ciena's corporate headquarters and offices in Ottawa, Mansfield and Gurugram."
+    },
+    {
+      "id": "emulation-cloud",
+      "label": "Ciena Emulation Cloud",
+      "url": "https://www.ciena.com/products/emulation-cloud",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "A hosted replica of Ciena hardware for testing integrations without the gear."
+    },
     {
       "id": "fowler-tdd",
       "label": "Martin Fowler, Test Driven Development",

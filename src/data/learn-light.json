@@ -1,0 +1,132 @@
+{
+  "slug": "light",
+  "title": "Lighting a wavelength",
+  "promise": "Pick a route and a slice of spectrum, then set up every stop.",
+  "story": "Chesapeake Wave is a made-up operator. Its customer wants 1.6 Tb/s between the Ashburn and Columbia data centers by Friday. You are the network engineer. Before any laser turns on, the controller has to answer two questions: which route, and which slice of the light spectrum.",
+  "madeUp": "Made-up data: Chesapeake Wave and its spans are invented. City names only place the sites, and span lengths are illustrative. The slot widths per rate are modeled assumptions.",
+  "rates": [
+    { "gbps": 1600, "reachKm": 100, "slots": 4 },
+    { "gbps": 1200, "reachKm": 1000, "slots": 3 },
+    { "gbps": 800, "reachKm": 2000, "slots": 2 },
+    { "gbps": 400, "reachKm": 4000, "slots": 1 }
+  ],
+  "network": {
+    "slotCount": 32,
+    "nodes": [
+      { "id": "ASH", "name": "Ashburn", "x": 70, "y": 175 },
+      { "id": "COL", "name": "Columbia", "x": 300, "y": 55 },
+      { "id": "BAL", "name": "Baltimore", "x": 470, "y": 135 },
+      { "id": "RIC", "name": "Richmond", "x": 235, "y": 270 }
+    ],
+    "spans": [
+      { "id": "L1", "a": "ASH", "z": "COL", "km": 80, "kind": "metro", "up": true, "occupied": [0, 1, 6, 7] },
+      { "id": "L2", "a": "BAL", "z": "COL", "km": 30, "kind": "metro", "up": true, "occupied": [0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23, 28, 29, 30, 31] },
+      { "id": "L3", "a": "ASH", "z": "RIC", "km": 170, "kind": "longhaul", "up": true, "occupied": [0, 1, 2, 3, 4, 5] },
+      { "id": "L4", "a": "RIC", "z": "BAL", "km": 240, "kind": "longhaul", "up": true, "occupied": [8, 9] },
+      { "id": "L5", "a": "BAL", "z": "ASH", "km": 100, "kind": "metro", "up": true, "occupied": [4, 5, 6, 7, 14, 15, 16, 17, 24, 25] },
+      { "id": "L6", "a": "RIC", "z": "COL", "km": 220, "kind": "longhaul", "up": true, "occupied": [12, 13, 14, 15] }
+    ]
+  },
+  "steps": [
+    {
+      "label": "The mesh",
+      "title": "Four sites, six spans.",
+      "plain": "Four sites, six spans of fiber. Each span carries many colors of light at once, and some colors are already taken.",
+      "sourceIds": ["itu-g694"]
+    },
+    {
+      "label": "Pick a route",
+      "title": "Faster light goes less far.",
+      "plain": "A faster signal reaches a shorter distance. So the route you pick decides how fast the light can go.",
+      "sourceIds": ["wavelogic-family"]
+    },
+    {
+      "label": "Pick a color",
+      "title": "One gap, free everywhere.",
+      "plain": "The light must use the same slice of spectrum on every span it crosses. Find a gap that is free on all of them.",
+      "sourceIds": ["itu-g694"]
+    },
+    {
+      "label": "Set up every stop",
+      "title": "A task for each site.",
+      "plain": "The controller sends a short task to each site: add the light here, pass it through there, drop it at the end.",
+      "sourceIds": ["navigator", "liquid-spectrum"]
+    }
+  ],
+  "evidence": [
+    {
+      "title": "One card, many rates",
+      "text": "Ciena describes WaveLogic 6 Extreme as offering programmable 200 Gb/s to 1.6 Tb/s line rates: 1.6 Tb/s single-carrier wavelengths for metro ROADM deployments, and 1.2 Tb/s across 1,000 km. This is why the lesson lets the rate drop to reach farther.",
+      "sourceIds": ["wavelogic-family"]
+    },
+    {
+      "title": "A programmable photonic layer",
+      "text": "Ciena's Liquid Spectrum pairs real-time analytics with automation across a programmable photonic layer. Choosing a route and spectrum automatically is the kind of job it is described as doing.",
+      "sourceIds": ["liquid-spectrum"]
+    },
+    {
+      "title": "Planning and setting up paths",
+      "text": "Navigator Network Control Suite is Ciena's domain controller. Ciena says it helps teams see their network, plan paths, and set up and monitor connections.",
+      "sourceIds": ["navigator"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "Wavelength continuity, in one paragraph",
+      "text": "Without a converter, a wavelength keeps the same frequency from start to finish. So a gap that is free on one span is no use unless the same gap is free on every other span of the route. Free space can exist on every span and still be unusable end to end. That is called spectrum fragmentation.",
+      "sourceIds": ["itu-g694"]
+    },
+    {
+      "summary": "The 50 GHz grid and the slot widths used here",
+      "text": "The ITU grid places channels on fixed frequencies, commonly 50 GHz apart. This lesson draws spectrum as 32 slots of 50 GHz. How many slots a rate occupies here (4, 3, 2 and 1 for 1.6 Tb/s, 1.2 Tb/s, 800G and 400G) is a modeled assumption, not a Ciena figure. The reach for each rate is the Ciena model from the optical page.",
+      "sourceIds": ["itu-g694", "wavelogic-6-extreme"]
+    },
+    {
+      "summary": "Why the rate can drop to restore service",
+      "text": "A longer detour can only carry a slower rate. When a span fails, a controller may restore a wavelength at a lower rate rather than not at all. Whether a person approves that trade is a policy choice, not a rule of physics.",
+      "sourceIds": ["wavelogic-family"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "wavelogic-family",
+      "label": "Ciena WaveLogic family",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-family",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "WaveLogic 6 Extreme: 200 Gb/s to 1.6 Tb/s line rates, 1.6 Tb/s for metro, 1.2 Tb/s across 1,000 km."
+    },
+    {
+      "id": "wavelogic-6-extreme",
+      "label": "Ciena WaveLogic 6 Extreme",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "1.6 Tb/s per wavelength and the reach used in the optical model."
+    },
+    {
+      "id": "liquid-spectrum",
+      "label": "Ciena Liquid Spectrum",
+      "url": "https://www.ciena.com/products/liquid-spectrum",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Real-time analytics and automation across a programmable photonic layer."
+    },
+    {
+      "id": "navigator",
+      "label": "Ciena Navigator Network Control Suite",
+      "url": "https://www.ciena.com/products/navigator-ncs",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Domain control: seeing the network, planning paths, setting up and monitoring connections."
+    },
+    {
+      "id": "itu-g694",
+      "label": "ITU-T G.694.1",
+      "url": "https://www.itu.int/rec/T-REC-G.694.1/en",
+      "published": "Edition in force on the ITU page",
+      "readOn": "2026-12-03",
+      "supports": "The DWDM frequency grid: 12.5, 25, 50 and 100 GHz spacing."
+    }
+  ]
+}

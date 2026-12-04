@@ -1,64 +1,84 @@
 {
   "slug": "pipeline",
-  "title": "Pipeline health check",
-  "promise": "Follow a number back to its rows, and see which check stops each bad row.",
-  "madeUp": "Made-up data: sales files from the Maple Hollow bake sale. This is a teaching model, not a real product.",
-  "expected": ["id", "item", "qty", "price_cents"],
+  "title": "Watching the light",
+  "promise": "Trust a margin number only after you can trace it to the readings behind it.",
+  "story": "Every line port on a Ciena shelf reports how much light it receives and how clean the signal is. A pipeline collects those readings, checks them, and turns them into one number per channel: how much margin is left. A bad row can make a healthy channel look dead, or a dying one look fine.",
+  "madeUp": "Made-up data: the readings, the shelves ASH-1 and COL-1 and the files are invented. The 18 dB OSNR a channel needs is a modeled assumption, and values are rounded to whole units. This is a teaching model, not a Ciena product.",
+  "expected": ["id", "ne", "port", "rx_dbm", "osnr_db"],
+  "requiredOsnrDb": 18,
   "files": [
     {
-      "name": "sales-2026-01-05.csv",
-      "header": ["id", "item", "qty", "price_cents"],
+      "name": "pm-2026-01-05.csv",
+      "header": ["id", "ne", "port", "rx_dbm", "osnr_db"],
       "lines": [
-        ["1", "cookie", "3", "200"],
-        ["2", "cookie", "2", "200"],
-        ["3", "muffin", "1", "300"],
-        ["4", "cookie", "", "200"],
-        ["5", "muffin", "-2", "300"],
-        ["2", "cookie", "2", "200"],
-        ["6", "muffin", "4", "300"]
+        ["1", "ASH-1", "1-1-1", "-12", "24"],
+        ["2", "ASH-1", "1-1-1", "-13", "23"],
+        ["3", "COL-1", "1-1-1", "-14", "21"],
+        ["4", "ASH-1", "1-1-1", "-12", ""],
+        ["5", "COL-1", "1-1-1", "45", "22"],
+        ["2", "ASH-1", "1-1-1", "-13", "23"],
+        ["6", "COL-1", "1-1-1", "-15", "20"]
       ]
     },
     {
-      "name": "sales-2026-01-06.csv",
-      "header": ["id", "item", "quantity", "price_cents"],
+      "name": "pm-2026-01-06.csv",
+      "header": ["id", "ne", "port", "rx_dbm", "osnr"],
       "lines": [
-        ["7", "cookie", "2", "200"],
-        ["8", "muffin", "1", "300"]
+        ["7", "ASH-1", "1-1-1", "-12", "24"],
+        ["8", "COL-1", "1-1-1", "-15", "21"]
       ]
     }
   ],
   "steps": [
     {
-      "label": "Ingest",
+      "label": "Collect",
       "title": "Read the file.",
       "plain": "Read the file. Stamp each row with the file and line it came from."
     },
     {
-      "label": "Validate",
+      "label": "Check",
       "title": "Test every row.",
       "plain": "Test each row. Rows that fail are set aside with the reason, not thrown away.",
       "sourceIds": ["pg-constraints"]
     },
     {
-      "label": "Transform",
-      "title": "Add it up.",
-      "plain": "Multiply and add up. Press a number to see the rows that made it."
+      "label": "Margin",
+      "title": "Turn rows into a margin.",
+      "plain": "Find the weakest reading for each channel and compare it with what the channel needs. Press a channel to see the rows behind it.",
+      "sourceIds": ["liquid-spectrum"]
     },
     {
-      "label": "Load",
+      "label": "Store",
       "title": "Save the good rows.",
-      "plain": "Save the good rows where the report can read them."
+      "plain": "Save the good rows where dashboards and alarms can read them."
     },
     {
-      "label": "Tomorrow's file",
+      "label": "New firmware",
       "title": "A column changed name.",
-      "plain": "Someone renamed a column. The pipeline stops and says which one."
+      "plain": "A software update renamed a column. The pipeline stops and says which one."
     },
     {
       "label": "Run it twice",
       "title": "Same file, same answer.",
       "plain": "The same file arrives again. A careful pipeline gives the same answer.",
       "sourceIds": ["pg-insert"]
+    }
+  ],
+  "evidence": [
+    {
+      "title": "An instrumented photonic layer",
+      "text": "Ciena says Liquid Spectrum builds on the in-service monitoring of its reconfigurable photonic layer and WaveLogic programmable coherent optics. Its Channel Margin Gauge is described on the same page. The readings in this lesson are the raw material for that kind of margin view.",
+      "sourceIds": ["liquid-spectrum"]
+    },
+    {
+      "title": "Telemetry in the controller",
+      "text": "Ciena describes Navigator Network Control Suite as helping teams see their network and monitor connections. Data quality is what makes that view trustworthy.",
+      "sourceIds": ["navigator"]
+    },
+    {
+      "title": "You can't AI what you can't see",
+      "text": "Blue Planet's platform page says it unifies fragmented, multi-vendor data to empower AI and support better decisions, and it uses the phrase “you can't AI what you can't see”. Clean readings come before any automation.",
+      "sourceIds": ["bp-platform"]
     }
   ],
   "deeper": [
@@ -69,12 +89,12 @@
     },
     {
       "summary": "Why set rows aside instead of deleting them",
-      "text": "A deleted row cannot be explained. A set-aside row keeps its file, line and reason, so someone can fix the source and run it again. It also lets you compare the rows read with the rows passed, so a total never silently loses rows.",
+      "text": "A deleted row cannot be explained. A set-aside row keeps its file, line and reason, so someone can fix the source and run it again. It also lets you compare the rows read with the rows passed, so a margin never silently loses readings.",
       "sourceIds": []
     },
     {
       "summary": "Idempotent loads",
-      "text": "A load is idempotent when running it twice leaves the same result as running it once. Loading by id does this: a row with an id already in the warehouse replaces that row. In PostgreSQL the same idea is written INSERT ... ON CONFLICT.",
+      "text": "A load is idempotent when running it twice leaves the same result as running it once. Loading by id does this: a row with an id already in the store replaces that row. In PostgreSQL the same idea is written INSERT ... ON CONFLICT.",
       "sourceIds": ["pg-insert"]
     },
     {
@@ -84,6 +104,30 @@
     }
   ],
   "sources": [
+    {
+      "id": "liquid-spectrum",
+      "label": "Ciena Liquid Spectrum",
+      "url": "https://www.ciena.com/products/liquid-spectrum",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "In-service monitoring of the photonic layer and the Channel Margin Gauge."
+    },
+    {
+      "id": "navigator",
+      "label": "Ciena Navigator Network Control Suite",
+      "url": "https://www.ciena.com/products/navigator-ncs",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Seeing the network and monitoring connections."
+    },
+    {
+      "id": "bp-platform",
+      "label": "Blue Planet Cloud Native Platform",
+      "url": "https://www.blueplanet.com/cloud-native-platform",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Unified data as the base for automation and AI."
+    },
     {
       "id": "pg-constraints",
       "label": "PostgreSQL docs, 5.5 Constraints",
@@ -99,6 +143,14 @@
       "published": "Living page, version 19",
       "readOn": "2026-12-03",
       "supports": "Loading by key without duplicates with ON CONFLICT."
+    },
+    {
+      "id": "photo-6500",
+      "label": "Wikimedia Commons, File:Ciena 6500 (C0pMer, CC BY-SA 4.0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Ciena_6500.jpg",
+      "published": "8 May 2021",
+      "readOn": "2026-12-03",
+      "supports": "The photo of a Ciena 6500 shelf; licensed CC BY-SA 4.0, resized."
     }
   ]
 }

@@ -1,52 +1,51 @@
 import { useState } from 'react';
-import { formatCents } from '../../lib/money';
 import {
   ALL_CHECKS,
   describeSources,
   ingest,
-  revenueCents,
   runPipeline,
   type ColumnMap,
   type Enabled,
   type LoadMode,
+  type Reading,
   type RowCheck,
-  type Sale,
 } from '../../lib/pipeline';
 import type { LearnPipelineModule } from '../../types';
-import { Frame, Switch } from './shared';
+import { MarginChart } from './Charts';
+import { Frame, Photo, Switch } from './shared';
 
 const CHECK_LABELS: Record<RowCheck, string> = {
   'not-null': 'not-null: no blank cells',
-  range: 'range: no negative numbers',
+  range: 'range: plausible numbers only',
   unique: 'unique: no repeated id',
 };
 
-function SalesTable({ caption, sales, traced }: { caption: string; sales: Sale[]; traced?: Set<string> }) {
+function ReadingsTable({ caption, readings, traced }: { caption: string; readings: Reading[]; traced?: Set<string> }) {
   return (
     <table className="learn-table">
       <caption>{caption}</caption>
       <thead>
-        <tr><th scope="col">File line</th><th scope="col">id</th><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col">Note</th></tr>
+        <tr><th scope="col">File line</th><th scope="col">id</th><th scope="col">Channel</th><th scope="col">Rx dBm</th><th scope="col">OSNR dB</th><th scope="col">Note</th></tr>
       </thead>
       <tbody>
-        {sales.map((sale) => {
-          const key = `${sale.file}:${sale.line}`;
+        {readings.map((reading) => {
+          const key = `${reading.file}:${reading.line}`;
           const on = traced?.has(key);
           return (
             <tr key={key} className={on ? 'is-picked' : undefined}>
-              <td>{sale.line}</td><td>{sale.id}</td><td>{sale.item}</td><td>{sale.qty}</td><td>{formatCents(sale.priceCents)}</td>
-              <td>{on ? 'traced' : ''}</td>
+              <td>{reading.line}</td><td>{reading.id}</td><td>{reading.ne} {reading.port}</td>
+              <td>{reading.rxDbm}</td><td>{reading.osnrDb}</td><td>{on ? 'traced' : ''}</td>
             </tr>
           );
         })}
-        {sales.length === 0 && <tr><td colSpan={6}>Nothing here yet.</td></tr>}
+        {readings.length === 0 && <tr><td colSpan={6}>Nothing here yet.</td></tr>}
       </tbody>
     </table>
   );
 }
 
 export function PipelineModule({ data }: { data: LearnPipelineModule }) {
-  const { files, expected } = data;
+  const { files, expected, requiredOsnrDb } = data;
   const [day1, day2] = files as [(typeof files)[0], (typeof files)[0]];
   const [step, setStep] = useState(0);
   const [enabled, setEnabled] = useState<Enabled>(ALL_CHECKS);
@@ -54,20 +53,21 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
   const [schemaCheck, setSchemaCheck] = useState(true);
   const [mapped, setMapped] = useState(false);
   const [mode, setMode] = useState<LoadMode>('by-id');
-  const [warehouse, setWarehouse] = useState<Sale[]>([]);
+  const [warehouse, setWarehouse] = useState<Reading[]>([]);
   const [runs, setRuns] = useState(0);
 
-  const mapping: ColumnMap = mapped ? { quantity: 'qty' } : {};
+  const mapping: ColumnMap = mapped ? { osnr: 'osnr_db' } : {};
+  const opts = { expected, requiredOsnrDb };
   // Steps 1 to 3 follow the reader's checks. Steps 4 to 6 always run with every row check on.
   const rowChecks = step <= 2 ? enabled : ALL_CHECKS;
-  const first = runPipeline([day1], { expected, enabled: rowChecks, mode: 'by-id' });
-  const second = runPipeline([day2], { expected, schemaCheck, mapping, mode: 'by-id' });
+  const first = runPipeline([day1], { ...opts, enabled: rowChecks, mode: 'by-id' });
+  const second = runPipeline([day2], { ...opts, schemaCheck, mapping, mode: 'by-id' });
   const rawRows = ingest(day1);
-  const tracedLine = first.report.find((line) => line.item === traced);
+  const tracedLine = first.report.find((line) => line.channel === traced);
   const tracedKeys = new Set(tracedLine?.from.map((from) => `${from.file}:${from.line}`));
 
   const rerun = () => {
-    setWarehouse(runPipeline([day1], { expected, mode, warehouse }).warehouse);
+    setWarehouse(runPipeline([day1], { ...opts, mode, warehouse }).warehouse);
     setRuns(runs + 1);
   };
   const changeMode = (next: LoadMode) => {
@@ -76,22 +76,25 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
     setRuns(0);
   };
 
+  const worst = [...first.report].sort((a, b) => a.marginDb - b.marginDb)[0];
   const status =
     step === 0
       ? `${rawRows.length} rows read from ${day1.name}.`
       : step === 1
-        ? `${first.passed.length} passed, ${first.rejected.length} set aside. The total would be ${formatCents(revenueCents(first.passed))}.`
+        ? `${first.passed.length} passed, ${first.rejected.length} set aside.`
         : step === 2
           ? tracedLine
-            ? `${tracedLine.item}: ${tracedLine.qty} sold for ${formatCents(tracedLine.revenueCents)}, from ${describeSources(tracedLine.from)}.`
-            : `The total is ${formatCents(revenueCents(first.passed))}. Press an item to see where it came from.`
+            ? `${tracedLine.channel}: weakest OSNR ${tracedLine.minOsnrDb} dB from ${describeSources(tracedLine.from)}. Margin ${tracedLine.marginDb} dB.`
+            : worst
+              ? `Weakest channel: ${worst.channel}, margin ${worst.marginDb} dB. Press a channel to see where it came from.`
+              : 'No channels yet.'
           : step === 3
-            ? `The warehouse holds ${first.warehouse.length} rows worth ${formatCents(revenueCents(first.warehouse))}.`
+            ? `The store holds ${first.warehouse.length} readings.`
             : step === 4
               ? second.stopped[0]
                 ? `Stopped: ${second.stopped[0].reason}.`
-                : `${second.passed.length} passed, ${second.rejected.length} set aside. ${schemaCheck ? 'Mapped quantity to qty.' : 'The header was not checked.'}`
-              : `After ${runs} ${runs === 1 ? 'run' : 'runs'}: ${warehouse.length} rows worth ${formatCents(revenueCents(warehouse))}.`;
+                : `${second.passed.length} passed, ${second.rejected.length} set aside. ${schemaCheck ? 'Mapped osnr to osnr_db.' : 'The header was not checked.'}`
+              : `After ${runs} ${runs === 1 ? 'run' : 'runs'}: ${warehouse.length} readings stored.`;
 
   const art = (
     <>
@@ -112,6 +115,13 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
         </table>
       )}
 
+      {step >= 1 && step <= 2 && (
+        <>
+          <MarginChart report={first.report} readings={first.passed} requiredOsnrDb={requiredOsnrDb} traced={traced} />
+          <p className="learn-key">Bar: the weakest reading. Dots: every reading. Dashed line: the OSNR the channel needs.</p>
+        </>
+      )}
+
       {step === 1 && (
         <>
           <div className="learn-control">
@@ -125,7 +135,7 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
               ))}
             </div>
           </div>
-          <SalesTable caption="Passed" sales={first.passed} />
+          <ReadingsTable caption="Passed" readings={first.passed} />
           <table className="learn-table">
             <caption>Set aside</caption>
             <thead><tr><th scope="col">Line</th><th scope="col">Caught by</th><th scope="col">Reason</th></tr></thead>
@@ -140,27 +150,28 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
       {step === 2 && (
         <>
           <table className="learn-table">
-            <caption>Report. Press an item to trace it.</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col">Sold</th><th scope="col">Revenue</th></tr></thead>
+            <caption>Channels. Press one to trace it.</caption>
+            <thead><tr><th scope="col">Channel</th><th scope="col">Readings</th><th scope="col">Weakest OSNR</th><th scope="col">Margin</th></tr></thead>
             <tbody>
               {first.report.map((line) => (
-                <tr key={line.item}>
+                <tr key={line.channel}>
                   <td>
-                    <button type="button" aria-pressed={traced === line.item} onClick={() => setTraced(traced === line.item ? null : line.item)}>
-                      {line.item}
+                    <button type="button" aria-pressed={traced === line.channel} onClick={() => setTraced(traced === line.channel ? null : line.channel)}>
+                      {line.channel}
                     </button>
                   </td>
-                  <td>{line.qty}</td>
-                  <td>{formatCents(line.revenueCents)}</td>
+                  <td>{line.samples}</td>
+                  <td>{line.minOsnrDb} dB</td>
+                  <td>{line.marginDb >= 0 ? '+' : ''}{line.marginDb} dB{line.marginDb < 0 ? ' (failing)' : ''}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <SalesTable caption="Rows behind the report" sales={first.passed} traced={tracedKeys} />
+          <ReadingsTable caption="Readings behind the chart" readings={first.passed} traced={tracedKeys} />
         </>
       )}
 
-      {step === 3 && <SalesTable caption="Warehouse, after loading by id" sales={first.warehouse} />}
+      {step === 3 && <ReadingsTable caption="Store, after loading by id" readings={first.warehouse} />}
 
       {step === 4 && (
         <>
@@ -171,14 +182,14 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
               Check the header first
             </label>
             <button type="button" className="learn-try" aria-pressed={mapped} onClick={() => setMapped(!mapped)}>
-              Map quantity to qty
+              Map osnr to osnr_db
             </button>
           </div>
           {second.stopped[0] ? (
             <p className="learn-error"><strong>Stopped.</strong> {second.stopped[0].reason}. No rows were read.</p>
           ) : (
             <>
-              <SalesTable caption="Passed" sales={second.passed} />
+              <ReadingsTable caption="Passed" readings={second.passed} />
               <table className="learn-table">
                 <caption>Set aside</caption>
                 <thead><tr><th scope="col">Line</th><th scope="col">Caught by</th><th scope="col">Reason</th></tr></thead>
@@ -205,7 +216,7 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
             <button type="button" className="learn-try" onClick={rerun}>Run the file</button>
             <span>Runs: {runs}</span>
           </div>
-          <SalesTable caption="Warehouse" sales={warehouse} />
+          <ReadingsTable caption="Store" readings={warehouse} />
         </>
       )}
 
@@ -213,45 +224,53 @@ export function PipelineModule({ data }: { data: LearnPipelineModule }) {
     </>
   );
 
-  const everyAppend = runPipeline([day1], { expected, mode: 'append' });
-  const twice = runPipeline([day1], { expected, mode: 'append', warehouse: everyAppend.warehouse }).warehouse;
-  const byIdTwice = runPipeline([day1], { expected, mode: 'by-id', warehouse: first.warehouse }).warehouse;
-  const all = runPipeline([day1], { expected, enabled: ALL_CHECKS });
+  const all = runPipeline([day1], { ...opts, enabled: ALL_CHECKS });
   const without = (check: RowCheck) => {
-    const run = runPipeline([day1], { expected, enabled: { ...ALL_CHECKS, [check]: false } });
-    return { rows: run.passed.length, cents: revenueCents(run.passed) };
+    const run = runPipeline([day1], { ...opts, enabled: { ...ALL_CHECKS, [check]: false } });
+    const ash = run.report.find((l) => l.channel === 'ASH-1 1-1-1');
+    const col = run.report.find((l) => l.channel === 'COL-1 1-1-1');
+    return { rows: run.passed.length, ash: ash?.minOsnrDb, col: col?.maxRxDbm };
   };
+  const append = runPipeline([day1], { ...opts, mode: 'append' });
+  const twice = runPipeline([day1], { ...opts, mode: 'append', warehouse: append.warehouse }).warehouse;
+  const byId = runPipeline([day1], { ...opts, mode: 'by-id' });
+  const byIdTwice = runPipeline([day1], { ...opts, mode: 'by-id', warehouse: byId.warehouse }).warehouse;
 
   const readAll = (
     <>
       <table className="learn-table learn-static">
         <caption>What each missing check lets through</caption>
-        <thead><tr><th scope="col">Checks on</th><th scope="col">Rows passed</th><th scope="col">Total</th></tr></thead>
+        <thead><tr><th scope="col">Checks on</th><th scope="col">Readings passed</th><th scope="col">ASH-1 weakest OSNR</th><th scope="col">COL-1 strongest Rx</th></tr></thead>
         <tbody>
-          <tr><td>All</td><td>{all.passed.length}</td><td>{formatCents(revenueCents(all.passed))}</td></tr>
-          {(Object.keys(CHECK_LABELS) as RowCheck[]).map((check) => (
-            <tr key={check}><td>All but {check}</td><td>{without(check).rows}</td><td>{formatCents(without(check).cents)}</td></tr>
-          ))}
+          <tr><td>All</td><td>{all.passed.length}</td><td>{all.report[0]?.minOsnrDb} dB</td><td>{all.report[1]?.maxRxDbm} dBm</td></tr>
+          {(Object.keys(CHECK_LABELS) as RowCheck[]).map((check) => {
+            const w = without(check);
+            return <tr key={check}><td>All but {check}</td><td>{w.rows}</td><td>{w.ash} dB</td><td>{w.col} dBm</td></tr>;
+          })}
         </tbody>
       </table>
       <table className="learn-table learn-static">
         <caption>The same file loaded twice</caption>
         <thead><tr><th scope="col">Loading</th><th scope="col">After one run</th><th scope="col">After two runs</th></tr></thead>
         <tbody>
-          <tr>
-            <td>Append every row</td>
-            <td>{everyAppend.warehouse.length} rows, {formatCents(revenueCents(everyAppend.warehouse))}</td>
-            <td>{twice.length} rows, {formatCents(revenueCents(twice))}</td>
-          </tr>
-          <tr>
-            <td>Load by id</td>
-            <td>{first.warehouse.length} rows, {formatCents(revenueCents(first.warehouse))}</td>
-            <td>{byIdTwice.length} rows, {formatCents(revenueCents(byIdTwice))}</td>
-          </tr>
+          <tr><td>Append every row</td><td>{append.warehouse.length} rows</td><td>{twice.length} rows</td></tr>
+          <tr><td>Load by id</td><td>{byId.warehouse.length} rows</td><td>{byIdTwice.length} rows</td></tr>
         </tbody>
       </table>
     </>
   );
 
-  return <Frame data={data} step={step} onStep={setStep} art={art} readAll={readAll} />;
+  const figure = (
+    <Photo
+      src="ciena-6500-rack.jpg"
+      width={900}
+      height={1200}
+      alt="A Ciena 6500 shelf with the Ciena logo and blue status lights, mounted in a rack below two fiber patch panels with yellow fiber cords"
+      caption="A Ciena 6500 shelf in a rack, with fiber patch panels above it: the kind of equipment whose monitoring data this pipeline models. Photo: C0pMer, CC BY-SA 4.0,"
+      data={data}
+      sourceId="photo-6500"
+    />
+  );
+
+  return <Frame data={data} kicker="Chapter 5 · Telemetry" step={step} onStep={setStep} art={art} figure={figure} readAll={readAll} />;
 }

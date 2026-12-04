@@ -1,79 +1,78 @@
 {
   "slug": "incident",
-  "title": "Incident runbook",
-  "promise": "Work through a made-up phishing incident, then rank what to fix first.",
-  "madeUp": "Made-up data: the Maple Hollow Library, Sam, the systems and the risks are all invented.",
-  "scenario": "At the Maple Hollow Library, Sam at the front desk gets an email saying a password is about to expire. Sam types the password into a fake page.",
-  "systems": [
-    { "id": "loans", "name": "Loans desk", "sensitive": false },
-    { "id": "members", "name": "Member records", "sensitive": true },
-    { "id": "payroll", "name": "Payroll", "sensitive": true },
-    { "id": "doors", "name": "Building door codes", "sensitive": true }
+  "title": "The fiber cut",
+  "promise": "One cut, a flood of alarms, and a restoration you approve.",
+  "story": "It is 2 a.m. A backhoe digs through the span between Ashburn and Columbia. In a few seconds the screens show a dozen alarms. A good assurance system turns that noise into one sentence: a span is cut. Then it suggests a way around the cut. You decide.",
+  "madeUp": "Made-up data: Chesapeake Wave, its two customers' wavelengths, the cut and the alarms are all invented. The software that suggests the restoration here is ordinary code, not an AI model.",
+  "background": [
+    { "node": "RIC", "text": "Amplifier input power low on span L6", "severity": "minor", "kind": "amp-low", "spanId": "L6" }
   ],
-  "accounts": {
-    "narrow": { "name": "Only what the job needs", "canReach": ["loans"] },
-    "wide": { "name": "Everything", "canReach": ["loans", "members", "payroll", "doors"] }
-  },
   "runbook": [
     {
       "id": "triage",
       "prompt": "What do you do first?",
       "choices": [
-        { "id": "find-out", "label": "Find out whether the password was typed, and what Sam's account can open", "quality": "best", "outcome": "Sam did type it in. Now you know the account is at risk and what it can reach. That tells you how big this could be." },
-        { "id": "email-all", "label": "Email all staff before knowing anything", "quality": "costly", "outcome": "Everyone is warned fast, but you cannot yet say what happened or who is affected. People may panic or ignore it." },
-        { "id": "wait", "label": "Wait and see", "quality": "worse", "outcome": "Nothing is done. The attacker may already be signing in, and every hour makes it harder to tell what they touched." }
+        { "id": "find-cause", "label": "Look for a common cause in the alarms, and list the services that ride the span that lost light", "quality": "best", "outcome": "One span explains almost everything. You now know which customers are down and how big this is." },
+        { "id": "ticket-each", "label": "Open a separate ticket for every alarm", "quality": "costly", "outcome": "Every alarm gets attention, but several people chase the same cause. It is slow, and nobody sees the whole picture." },
+        { "id": "wait", "label": "Wait for the customer to call", "quality": "worse", "outcome": "The customer finds out before you do. Every minute of waiting is a minute of lost service." }
       ]
     },
     {
       "id": "contain",
-      "prompt": "How do you stop it spreading?",
+      "prompt": "How do you get service back?",
       "choices": [
-        { "id": "reset", "label": "Change the password, sign the account out everywhere, add a second sign-in check", "quality": "best", "outcome": "The attacker's way in is closed, and a stolen password alone no longer works. Sam keeps working with a new password." },
-        { "id": "network-off", "label": "Switch off the whole library network", "quality": "costly", "outcome": "The attacker is cut off, but so is every patron and every desk. It is a heavy way to stop one account." },
-        { "id": "delete-email", "label": "Delete the email from Sam's inbox only", "quality": "worse", "outcome": "The fake email is gone, but the stolen password still works. The attacker is still in." }
+        { "id": "restore", "label": "Approve the restoration over another route, even at a lower rate, and tell the customer the rate", "quality": "best", "outcome": "Service is back in minutes, slower but working. The customer knows exactly what they have until the fiber is mended." },
+        { "id": "crew-first", "label": "Keep the customer down until a crew has fixed the fiber", "quality": "costly", "outcome": "Nothing risky happens, but the customer stays down for hours when a slower path was available." },
+        { "id": "retune", "label": "Retune the wavelengths that still work to make room, without checking what rides on them", "quality": "worse", "outcome": "You may fix one customer and break another. Changing live traffic without checking is how a small outage becomes a large one." }
       ]
     },
     {
       "id": "communicate",
       "prompt": "Who do you tell, and what do you say?",
       "choices": [
-        { "id": "tell-facts", "label": "Tell staff what the fake email looks like and where to report it; tell the manager what is known and not known", "quality": "best", "outcome": "Staff know what to watch for. The manager can decide with honest facts, including what is still unknown." },
-        { "id": "silence", "label": "Say nothing until everything is certain", "quality": "costly", "outcome": "No wrong words get out, but staff may click the same email while you wait. Silence has a cost." },
-        { "id": "name-sam", "label": "Name Sam in an all-staff email", "quality": "worse", "outcome": "Sam is embarrassed, and others will be slower to report their own mistakes next time." }
+        { "id": "tell-facts", "label": "Tell the customer which services are affected, the rate they run at now, and when you will update them; tell the on-call manager what is known and not known", "quality": "best", "outcome": "The customer can plan around a lower rate. The manager can decide with honest facts, including what is still unknown." },
+        { "id": "silence", "label": "Say nothing until the fiber is repaired", "quality": "costly", "outcome": "No wrong words get out, but the customer is left guessing and will start to call." },
+        { "id": "certain", "label": "Tell the customer the cause is certain before a crew has confirmed it", "quality": "worse", "outcome": "If the cause turns out to be different, the customer stops trusting your updates." }
       ]
     },
     {
       "id": "root-cause",
       "prompt": "How do you finish?",
       "choices": [
-        { "id": "ask-why", "label": "Ask why the email got through and why one account could open so much; write fixes with owners", "quality": "best", "outcome": "You find two weak spots: the email filter and an account with too much access. Each fix has a person's name on it." },
-        { "id": "close", "label": "Close it because nothing was taken", "quality": "costly", "outcome": "This time nothing was lost, but the same hole is still open for the next email." },
-        { "id": "blame", "label": "Blame Sam and close it", "quality": "worse", "outcome": "The weak spots stay. People hide mistakes, so the next problem will be found later." }
+        { "id": "ask-why", "label": "Ask why both services rode one span and why the spare route was too fragmented to carry full rate; write fixes with owners", "quality": "best", "outcome": "You find two weak spots: no diverse route, and spectrum split into small gaps. Each fix has a person's name on it." },
+        { "id": "close", "label": "Close the ticket once the fiber is spliced", "quality": "costly", "outcome": "This time the fiber was mended, but the same weak spots remain for the next cut." },
+        { "id": "blame", "label": "Blame the on-call engineer and close it", "quality": "worse", "outcome": "The weak spots stay. People hide mistakes, so the next problem will be found later." }
       ]
     }
   ],
   "risks": [
-    { "id": "reuse", "name": "Staff reuse one password", "likelihood": 3, "impact": 3 },
-    { "id": "shared", "name": "Shared front-desk login", "likelihood": 3, "impact": 2 },
-    { "id": "laptop", "name": "Old laptop without updates", "likelihood": 2, "impact": 2 },
-    { "id": "backup", "name": "No backup of the member list", "likelihood": 1, "impact": 3 },
-    { "id": "printer", "name": "Printer runs out of paper", "likelihood": 3, "impact": 1 }
+    { "id": "shared", "name": "Both customers' wavelengths ride one span", "likelihood": 3, "impact": 3 },
+    { "id": "aerial", "name": "Span L1 is aerial fiber on poles", "likelihood": 3, "impact": 2 },
+    { "id": "feed", "name": "The Richmond amplifier site has one power feed", "likelihood": 2, "impact": 2 },
+    { "id": "spare", "name": "No spare line card at Columbia", "likelihood": 1, "impact": 3 },
+    { "id": "labels", "name": "Fiber labels fade at Baltimore", "likelihood": 3, "impact": 1 }
   ],
   "steps": [
     {
-      "label": "Triage",
-      "title": "Find out how big it is.",
-      "plain": "First find out what happened and how big it could be.",
-      "sourceIds": ["cisa-phishing"]
+      "label": "Normal day",
+      "title": "Two wavelengths, one span?",
+      "plain": "Two customers' wavelengths run between Ashburn and Columbia. Choose whether they share a span or take different routes.",
+      "sourceIds": []
     },
     {
-      "label": "Contain",
-      "title": "Stop it spreading.",
-      "plain": "Stop it from spreading before you clean up.",
-      "sourceIds": ["sre-incidents"]
+      "label": "The cut",
+      "title": "Many alarms, one cause.",
+      "plain": "The span is cut. Every site that notices raises an alarm. Software groups them by cause so a person sees the real problem.",
+      "sourceIds": ["bp-platform"]
     },
     {
-      "label": "Communicate",
+      "label": "Restore",
+      "title": "Software suggests, you decide.",
+      "plain": "The software looks for another route that has both the distance and a free slice of spectrum. It shows what it would change.",
+      "sourceIds": ["bp-dtw25", "bp-ccm"]
+    },
+    {
+      "label": "Tell people",
       "title": "Say what you know.",
       "plain": "Tell the right people what you know, and what you do not know yet.",
       "sourceIds": ["sre-incidents"]
@@ -91,25 +90,42 @@
       "sourceIds": ["nist-800-30"]
     }
   ],
+  "evidence": [
+    {
+      "title": "Assurance: notice and explain",
+      "text": "Blue Planet describes Unified Assurance and Analytics as giving real-time insights and automating operations to improve service quality. The alarm grouping in this lesson shows the simplest form of that job.",
+      "sourceIds": ["bp-platform"]
+    },
+    {
+      "title": "Agents that suggest",
+      "text": "On 12 June 2025 Blue Planet introduced an agentic AI framework for operations software, including AI-powered service assurance. This lesson's suggestion is plain code, but the approve-or-reject step is where a person would stay in charge.",
+      "sourceIds": ["bp-dtw25"]
+    },
+    {
+      "title": "Governed, traceable changes",
+      "text": "On 17 June 2026 Blue Planet announced Configuration and Change Management, which it says turns configuration changes into governed, traceable workflows with pre-built agents for drift, compliance and change risk. The change log in this lesson records who did what for the same reason.",
+      "sourceIds": ["bp-ccm"]
+    }
+  ],
   "deeper": [
     {
       "summary": "Why contain before you investigate fully",
-      "text": "Every minute an attacker keeps access, more can be touched. Closing the way in first limits the damage, and the investigation can continue safely afterwards. Roles and clear communication during an incident are covered in the Google SRE book.",
+      "text": "Every minute a customer is down costs more. Getting service back first limits the damage, and the investigation can continue while traffic flows. Roles and clear communication during an incident are covered in the Google SRE book.",
       "sourceIds": ["sre-incidents"]
     },
     {
       "summary": "Blameless reviews",
-      "text": "A blameless review asks what let the mistake happen, not who made it. People who expect blame hide mistakes, and hidden mistakes are found later and cost more.",
+      "text": "A blameless review asks what let the failure happen, not who was on call. People who expect blame hide mistakes, and hidden mistakes are found later and cost more.",
       "sourceIds": ["sre-postmortem"]
     },
     {
-      "summary": "Least privilege",
-      "text": "Least privilege means an account can open only what its job needs. Sam's mistake is the same in both versions. With a narrow account, one system is exposed. With a wide one, four are, three of them sensitive. NIST SP 800-53 lists it as control AC-6.",
-      "sourceIds": ["nist-800-53"]
+      "summary": "Diverse routes",
+      "text": "Two wavelengths that share a span fail together. Routing the second one over a different span means one cut takes down one customer, not two. A planner checks this by finding spans that more than one wavelength rides, called shared risk.",
+      "sourceIds": []
     },
     {
-      "summary": "Where these four steps come from",
-      "text": "The four steps here are a teaching outline, not NIST's wording. NIST SP 800-61 Rev. 3 organizes incident response around the Cybersecurity Framework 2.0 functions. It replaced Rev. 2, which used a four-phase life cycle.",
+      "summary": "Where these steps come from",
+      "text": "The steps here are a teaching outline, not NIST's wording. NIST SP 800-61 Rev. 3 organizes incident response around the Cybersecurity Framework 2.0 functions. It replaced Rev. 2, which used a four-phase life cycle.",
       "sourceIds": ["nist-800-61"]
     },
     {
@@ -119,6 +135,30 @@
     }
   ],
   "sources": [
+    {
+      "id": "bp-platform",
+      "label": "Blue Planet Cloud Native Platform",
+      "url": "https://www.blueplanet.com/cloud-native-platform",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "The Unified Assurance and Analytics product description."
+    },
+    {
+      "id": "bp-dtw25",
+      "label": "Blue Planet press release, DTW25",
+      "url": "https://www.blueplanet.com/about/press-releases/2025/blue-planet-showcases-agentic-ai-framework-at-dtw25",
+      "published": "12 June 2025",
+      "readOn": "2026-12-03",
+      "supports": "Blue Planet's agentic AI framework and AI-powered service assurance."
+    },
+    {
+      "id": "bp-ccm",
+      "label": "Ciena investor news, Configuration and Change Management",
+      "url": "https://investor.ciena.com/news/news-details/2026/Blue-Planet-Brings-Trust-to-Autonomous-Networks-with-New-Configuration-and-Change-Management-Solution/default.aspx",
+      "published": "17 June 2026",
+      "readOn": "2026-12-03",
+      "supports": "Configuration and Change Management and its pre-built agents."
+    },
     {
       "id": "nist-800-61",
       "label": "NIST SP 800-61 Rev. 3",
@@ -136,22 +176,6 @@
       "supports": "Likelihood and impact as the two parts of a risk rating."
     },
     {
-      "id": "nist-800-53",
-      "label": "NIST SP 800-53 Rev. 5",
-      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-      "published": "September 2020, updated December 2020",
-      "readOn": "2026-12-03",
-      "supports": "Least privilege as control AC-6."
-    },
-    {
-      "id": "cisa-phishing",
-      "label": "CISA, Recognize and Report Phishing",
-      "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing",
-      "published": "Living page",
-      "readOn": "2026-12-03",
-      "supports": "What phishing looks like and how to report it."
-    },
-    {
       "id": "sre-incidents",
       "label": "Google SRE book, Managing Incidents",
       "url": "https://sre.google/sre-book/managing-incidents/",
@@ -166,6 +190,14 @@
       "published": "2016",
       "readOn": "2026-12-03",
       "supports": "Blameless root-cause reviews."
+    },
+    {
+      "id": "photo-aerial",
+      "label": "Wikimedia Commons, File:Aerial ADSS FTTH Poland",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_ADSS_FTTH_Poland.jpg",
+      "published": "Undated on the file page",
+      "readOn": "2026-12-03",
+      "supports": "The photo of aerial fiber on a pole; released as CC0, resized."
     }
   ]
 }

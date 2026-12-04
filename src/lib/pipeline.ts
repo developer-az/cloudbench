@@ -1,6 +1,6 @@
 /**
- * A teaching model of ingest -> validate -> transform -> load. Money is integer cents.
- * Nothing here changes its inputs.
+ * A teaching model of ingest -> validate -> transform -> load for optical performance readings
+ * (received power and OSNR, per line port). Nothing here changes its inputs.
  */
 
 export interface SourceFile {
@@ -16,11 +16,12 @@ export interface RawRow {
   cells: Record<string, string>;
 }
 
-export interface Sale {
+export interface Reading {
   id: number;
-  item: string;
-  qty: number;
-  priceCents: number;
+  ne: string;
+  port: string;
+  rxDbm: number;
+  osnrDb: number;
   file: string;
   line: number;
 }
@@ -35,10 +36,13 @@ export interface Rejection {
   reason: string;
 }
 
-export interface ReportLine {
-  item: string;
-  qty: number;
-  revenueCents: number;
+export interface ChannelLine {
+  channel: string;
+  samples: number;
+  minOsnrDb: number;
+  maxRxDbm: number;
+  /** Lowest OSNR minus the OSNR the channel needs. Below zero means the channel is failing. */
+  marginDb: number;
   from: { file: string; line: number }[];
 }
 
@@ -46,6 +50,9 @@ export type Enabled = Record<RowCheck, boolean>;
 export type LoadMode = 'append' | 'by-id';
 
 export const ALL_CHECKS: Enabled = { 'not-null': true, range: true, unique: true };
+
+/** Received power that a line port could plausibly report, in dBm. */
+export const RX_RANGE = { min: -40, max: 10 } as const;
 
 /** Maps a column name found in a file to the name the pipeline expects. */
 export type ColumnMap = Record<string, string>;
@@ -77,25 +84,26 @@ export function checkSchema(file: SourceFile, expected: readonly string[], mappi
 }
 
 /** The row, read as numbers. A blank or missing cell reads as 0, which is how a bad row sneaks by. */
-function toSale(row: RawRow): Sale {
+function toReading(row: RawRow): Reading {
   const number = (text: string | undefined) => (text && text.trim() !== '' ? Number(text) : 0);
   return {
     id: number(row.cells.id),
-    item: row.cells.item ?? '',
-    qty: number(row.cells.qty),
-    priceCents: number(row.cells.price_cents),
+    ne: row.cells.ne ?? '',
+    port: row.cells.port ?? '',
+    rxDbm: number(row.cells.rx_dbm),
+    osnrDb: number(row.cells.osnr_db),
     file: row.file,
     line: row.line,
   };
 }
 
-const REQUIRED = ['id', 'item', 'qty', 'price_cents'] as const;
+const REQUIRED = ['id', 'ne', 'port', 'rx_dbm', 'osnr_db'] as const;
 
 export function validate(
   rows: readonly RawRow[],
   enabled: Enabled = ALL_CHECKS,
-): { passed: Sale[]; rejected: Rejection[] } {
-  const passed: Sale[] = [];
+): { passed: Reading[]; rejected: Rejection[] } {
+  const passed: Reading[] = [];
   const rejected: Rejection[] = [];
   const firstLine = new Map<number, number>();
   for (const row of rows) {
@@ -105,77 +113,88 @@ export function validate(
       reject('not-null', `${blank} is blank`);
       continue;
     }
-    const sale = toSale(row);
+    const reading = toReading(row);
     // Zero passes on purpose: a blank read as 0 is the not-null lesson, so only not-null may stop it.
-    if (enabled.range && (sale.qty < 0 || sale.priceCents < 0)) {
-      reject('range', sale.qty < 0 ? `qty is ${sale.qty}; it cannot be negative` : `price_cents is ${sale.priceCents}; it cannot be negative`);
+    if (enabled.range && (reading.rxDbm < RX_RANGE.min || reading.rxDbm > RX_RANGE.max)) {
+      reject('range', `rx_dbm is ${reading.rxDbm}; a line port reports between ${RX_RANGE.min} and ${RX_RANGE.max} dBm`);
       continue;
     }
-    const earlier = firstLine.get(sale.id);
+    if (enabled.range && reading.osnrDb < 0) {
+      reject('range', `osnr_db is ${reading.osnrDb}; it cannot be negative`);
+      continue;
+    }
+    const earlier = firstLine.get(reading.id);
     if (enabled.unique && earlier !== undefined) {
-      reject('unique', `id ${sale.id} already appeared on line ${earlier}`);
+      reject('unique', `id ${reading.id} already appeared on line ${earlier}`);
       continue;
     }
-    if (earlier === undefined) firstLine.set(sale.id, row.line);
-    passed.push(sale);
+    if (earlier === undefined) firstLine.set(reading.id, row.line);
+    passed.push(reading);
   }
   return { passed, rejected };
 }
 
-/** One line per item, with the source rows that add up to it. */
-export function transform(sales: readonly Sale[]): ReportLine[] {
-  const lines = new Map<string, ReportLine>();
-  for (const sale of sales) {
-    const line = lines.get(sale.item) ?? { item: sale.item, qty: 0, revenueCents: 0, from: [] };
-    line.qty += sale.qty;
-    line.revenueCents += sale.qty * sale.priceCents;
-    line.from.push({ file: sale.file, line: sale.line });
-    lines.set(sale.item, line);
+/** One line per channel, with the source rows that make it up. */
+export function transform(readings: readonly Reading[], requiredOsnrDb: number): ChannelLine[] {
+  const lines = new Map<string, ChannelLine>();
+  for (const reading of readings) {
+    const channel = `${reading.ne} ${reading.port}`;
+    const line = lines.get(channel) ?? {
+      channel,
+      samples: 0,
+      minOsnrDb: Number.POSITIVE_INFINITY,
+      maxRxDbm: Number.NEGATIVE_INFINITY,
+      marginDb: 0,
+      from: [],
+    };
+    line.samples += 1;
+    line.minOsnrDb = Math.min(line.minOsnrDb, reading.osnrDb);
+    line.maxRxDbm = Math.max(line.maxRxDbm, reading.rxDbm);
+    line.marginDb = line.minOsnrDb - requiredOsnrDb;
+    line.from.push({ file: reading.file, line: reading.line });
+    lines.set(channel, line);
   }
-  return [...lines.values()].sort((a, b) => a.item.localeCompare(b.item));
-}
-
-export function revenueCents(sales: readonly Sale[]): number {
-  return sales.reduce((sum, sale) => sum + sale.qty * sale.priceCents, 0);
+  return [...lines.values()].sort((a, b) => a.channel.localeCompare(b.channel));
 }
 
 /** Appending repeats rows on a re-run. Loading by id replaces the row that has the same id. */
-export function load(warehouse: readonly Sale[], sales: readonly Sale[], mode: LoadMode): Sale[] {
-  if (mode === 'append') return [...warehouse, ...sales];
+export function load(warehouse: readonly Reading[], readings: readonly Reading[], mode: LoadMode): Reading[] {
+  if (mode === 'append') return [...warehouse, ...readings];
   const next = [...warehouse];
-  for (const sale of sales) {
-    const at = next.findIndex((row) => row.id === sale.id);
-    if (at === -1) next.push(sale);
-    else next[at] = sale;
+  for (const reading of readings) {
+    const at = next.findIndex((row) => row.id === reading.id);
+    if (at === -1) next.push(reading);
+    else next[at] = reading;
   }
   return next;
 }
 
 export interface RunOptions {
   expected: readonly string[];
+  requiredOsnrDb: number;
   enabled?: Enabled;
   /** When false the header is not compared and missing columns just read as blank. */
   schemaCheck?: boolean;
   mapping?: ColumnMap;
   mode?: LoadMode;
-  warehouse?: readonly Sale[];
+  warehouse?: readonly Reading[];
 }
 
 export interface RunResult {
   /** Files that stopped at the header check. */
   stopped: Rejection[];
   rows: RawRow[];
-  passed: Sale[];
+  passed: Reading[];
   rejected: Rejection[];
-  report: ReportLine[];
-  warehouse: Sale[];
+  report: ChannelLine[];
+  warehouse: Reading[];
 }
 
 export function runPipeline(files: readonly SourceFile[], options: RunOptions): RunResult {
   const enabled = options.enabled ?? ALL_CHECKS;
   const stopped: Rejection[] = [];
   const rows: RawRow[] = [];
-  const passed: Sale[] = [];
+  const passed: Reading[] = [];
   const rejected: Rejection[] = [];
   for (const file of files) {
     const failure = options.schemaCheck === false ? null : checkSchema(file, options.expected, options.mapping);
@@ -194,12 +213,12 @@ export function runPipeline(files: readonly SourceFile[], options: RunOptions): 
     rows,
     passed,
     rejected,
-    report: transform(passed),
+    report: transform(passed, options.requiredOsnrDb),
     warehouse: load(options.warehouse ?? [], passed, options.mode ?? 'by-id'),
   };
 }
 
-/** "lines 2 and 3 of sales-2026-01-05.csv" for a trace. */
+/** "lines 2 and 3 of pm-2026-01-05.csv" for a trace. */
 export function describeSources(from: readonly { file: string; line: number }[]): string {
   const files = [...new Set(from.map((entry) => entry.file))];
   return files

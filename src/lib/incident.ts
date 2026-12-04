@@ -1,4 +1,4 @@
-/** Scoring and lookups for the incident runbook lesson. Nothing here changes its inputs. */
+/** Scoring and lookups for the fiber-cut runbook lesson. Nothing here changes its inputs. */
 
 export type Level = 1 | 2 | 3;
 export type Band = 'low' | 'medium' | 'high';
@@ -24,18 +24,6 @@ export interface RunbookStep {
   choices: Choice[];
 }
 
-export interface System {
-  id: string;
-  name: string;
-  sensitive: boolean;
-}
-
-export interface Account {
-  name: string;
-  /** System ids this account can open. */
-  canReach: string[];
-}
-
 export function riskScore(risk: Pick<Risk, 'likelihood' | 'impact'>): number {
   return risk.likelihood * risk.impact;
 }
@@ -56,15 +44,6 @@ export function rankRisks(risks: readonly Risk[]): Risk[] {
 
 export function gridCell(risks: readonly Risk[], likelihood: Level, impact: Level): Risk[] {
   return risks.filter((risk) => risk.likelihood === likelihood && risk.impact === impact);
-}
-
-/** The systems an account can open, and which of them hold sensitive data. */
-export function blastRadius(
-  account: Account,
-  systems: readonly System[],
-): { exposed: System[]; sensitive: System[] } {
-  const exposed = systems.filter((system) => account.canReach.includes(system.id));
-  return { exposed, sensitive: exposed.filter((system) => system.sensitive) };
 }
 
 export function outcomeFor(steps: readonly RunbookStep[], stepId: StepId, choiceId: string): Choice {

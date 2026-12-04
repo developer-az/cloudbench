@@ -47,22 +47,71 @@ export function Switch<T extends string>({
   );
 }
 
+/** A photo with a credit line, in the style of the front page's figures. */
+export function Photo({
+  src,
+  width,
+  height,
+  alt,
+  caption,
+  data,
+  sourceId,
+  compact,
+  children,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: ReactNode;
+  data: LearnModule;
+  sourceId: string;
+  /** Smaller, with the caption underneath, for use inside a stage. */
+  compact?: boolean;
+  children?: ReactNode;
+}) {
+  const source = data.sources.find((item) => item.id === sourceId);
+  return (
+    <figure className={`learn-photo${compact ? ' is-compact' : ''}`}>
+      <div className="learn-photo-frame">
+        <img src={`${import.meta.env.BASE_URL}learn/${src}`} width={width} height={height} alt={alt} loading="lazy" />
+        {children}
+      </div>
+      <figcaption>
+        {caption}
+        {source && (
+          <>
+            {' '}
+            <a href={source.url}>{source.label}</a>.
+          </>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
 /**
- * The shared stepper layout: title, dark stage with words and a picture, step buttons, notes,
- * "Read all the steps", the "go deeper" sections and the dated sources.
+ * The shared chapter layout: a kicker and title, the story, an optional figure, the dark stage with
+ * words and a picture, step buttons, "what Ciena says" cards, notes, "Read all the steps", the
+ * "go deeper" sections and the dated sources.
  */
 export function Frame({
   data,
+  kicker,
   step,
   onStep,
   art,
+  figure,
   readAll,
   notes,
 }: {
   data: LearnModule;
+  kicker: string;
   step: number;
   onStep: (index: number) => void;
   art: ReactNode;
+  /** A photo or diagram shown between the story and the stage. */
+  figure?: ReactNode;
   /** Extra static content for the "Read all the steps" disclosure. */
   readAll?: ReactNode;
   /** Extra lines under the stage, after the made-up-data label. */
@@ -72,15 +121,22 @@ export function Frame({
   const current = steps[step]!;
   return (
     <section className="story-learn" id={`learn-${slug}`} aria-labelledby={`learn-${slug}-title`}>
-      <header className="story-section-head">
-        <h2 id={`learn-${slug}-title`}>{data.title}</h2>
-        <p>{data.promise}</p>
+      <header className="story-section-head learn-chapter-head">
+        <div>
+          <p className="learn-kicker">{kicker}</p>
+          <h2 id={`learn-${slug}-title`}>{data.title}</h2>
+        </div>
+        <p className="learn-story">{data.story}</p>
       </header>
+
+      {figure}
 
       <div className="story-stage">
         <div className="story-stage-copy" aria-live="polite" aria-atomic="true">
+          <p className="learn-step-count">Step {step + 1} of {steps.length}</p>
           <h3>{current.title}</h3>
           <p>{current.plain}</p>
+          <SourceLinks ids={current.sourceIds ?? []} sources={sources} />
         </div>
         <div className="story-stage-art">{art}</div>
         <div className="story-steps" role="group" aria-label={`${data.title}: steps`} style={{ '--steps': steps.length } as CSSProperties}>
@@ -88,6 +144,19 @@ export function Frame({
             <button type="button" key={label} aria-pressed={index === step} onClick={() => onStep(index)}>
               {label}
             </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="learn-says">
+        <h3>What Ciena says</h3>
+        <div className="learn-cards">
+          {data.evidence.map((card) => (
+            <article className="learn-card" key={card.title}>
+              <h4>{card.title}</h4>
+              <p>{card.text}</p>
+              <SourceLinks ids={card.sourceIds} sources={sources} />
+            </article>
           ))}
         </div>
       </div>

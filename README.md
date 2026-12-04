@@ -114,24 +114,32 @@ inputs filled in. The index searches 2,689 server prices by provider, size and t
 
 ![The searchable index of 2,689 server prices](docs/index.png)
 
-### Teaches with six short lessons
+### Runs a Ciena network as a story
 
-The Learn view has six click-through lessons in the same plain-language style as the photo journey.
-Each starts at a fifth-grade reading level, keeps technical detail in expandable sections, uses made-up
-data, and works from the keyboard:
+The Learn view follows a made-up operator, Chesapeake Wave, through one working Ciena network. It opens
+with Ciena layer by layer, from chip to software, then goes through six chapters. Each one pairs a
+real Ciena product idea with real photos, a technical diagram drawn from the model's own data, a
+"What Ciena says" panel of dated claims, and the engineering behind it:
 
-- **The photo's whole trip:** from typing an address to light in glass, with each step on its network layer.
-- **Blue Planet, explained:** a small made-up network where you set up a service, break a link, and
-  approve or reject a suggested fix. It is a teaching model, not a copy of Blue Planet.
-- **Why a number on a report is wrong:** SQL joins, the join fan-out bug, and WHERE against HAVING.
-- **Pipeline health check:** the checks that catch bad rows, tracing a number back, and re-runs that don't duplicate.
-- **Incident runbook:** a made-up phishing incident, least privilege, and ranking risks.
-- **Tests as the time-zone handoff:** a failing test, the fix, and a passing run.
+- **Inside the rack:** a photo of Ciena Waveserver units, with the equipment doing each step outlined,
+  from the router port to the light in the fiber.
+- **What is in the network?** Blue Planet Inventory as two tables. A join makes a report say 4.4 Tb/s
+  when 2.9 Tb/s was sold, and a chart shows the copies.
+- **Lighting a wavelength:** route and spectrum assignment on a four-site mesh. A faster rate reaches a
+  shorter distance, and the same slice of spectrum must be free on every span.
+- **The fiber cut:** 11 alarms grouped into one cause, then a restoration at a lower rate that you
+  approve or reject. The software that suggests it is plain code, not an AI model.
+- **Watching the light:** readings, checks and a margin chart you can trace back to the rows behind it.
+- **Handing work across time zones:** two workdays on a UTC clock, and a failing test that becomes a passing one.
 
-Every claim about a real product or standard carries a date and a link. The logic behind each lesson
-lives in `src/lib/` with unit tests, and the specification is in [docs/learn-spec.md](docs/learn-spec.md).
+Every claim about a real product or standard carries a date and a link. The first layer is plain language,
+technical detail is in expandable sections, all sample data is made up, and everything works from the
+keyboard. The logic lives in `src/lib/` with unit tests; the specification is in
+[docs/learn-spec.md](docs/learn-spec.md).
 
-![A Learn lesson: a made-up network with a suggested fix to approve or reject](docs/learn.png)
+![A photo of Ciena Waveserver units with the equipment for the current step outlined](docs/learn-rack.png)
+
+![A fiber cut, with a restoration at a lower rate to approve or reject](docs/learn-restore.png)
 
 ## How to use it
 
@@ -269,7 +277,7 @@ method pages load only when opened.
 | `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
 | `src/pages/CienaDeepDive.tsx` | Engineering lab |
 | `src/pages/CienaDevelopments.tsx` | Dated Ciena, Maryland and D.C. updates |
-| `src/pages/LearnPage.tsx`, `src/pages/learn/` | The six Learn lessons |
+| `src/pages/LearnPage.tsx`, `src/pages/learn/` | The Learn story: seven chapters and their diagrams |
 | `src/App.tsx` | Navigation, cloud calculator and on-ramp |
 | `src/lib/` | Pricing models, lesson logic and tests |
 | `src/data/` | Price snapshots, vendor profiles, scenarios and lesson content (`learn-*.json`) |
@@ -288,6 +296,12 @@ Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 - Mountain photo: [Luca Zanon / Unsplash](https://unsplash.com/photos/X0OoHrPvgXE).
 - Fiber cable: [Infestor](https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg),
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized.
+- Ciena 6500 and Waveserver rack photos in Learn: C0pMer on Wikimedia Commons,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized
+  ([6500](https://commons.wikimedia.org/wiki/File:Ciena_6500.jpg),
+  [Waveserver](https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg)).
+- Aerial fiber on a pole in Learn: [RAIL P](https://commons.wikimedia.org/wiki/File:Aerial_ADSS_FTTH_Poland.jpg),
+  CC0; resized.
 - Cable installation: [Stealth Communications](https://commons.wikimedia.org/wiki/File:Stealth_Fiber_Crew_installing_fiber_cable_underneath_the_streets_of_Manhattan.jpg),
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); resized.
 

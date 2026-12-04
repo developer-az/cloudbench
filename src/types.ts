@@ -1,8 +1,10 @@
 import type { DayCase } from './lib/handoff';
-import type { Account, Risk, RunbookStep, System } from './lib/incident';
-import type { Network } from './lib/opsim';
+import type { BackgroundAlarm } from './lib/alarms';
+import type { Risk, RunbookStep } from './lib/incident';
+import type { Network, RateOption } from './lib/rwa';
+import type { PortfolioLayer } from './lib/portfolio';
 import type { Layer, TripStep, Wrapper } from './lib/trip';
-import type { Order, Shipment } from './lib/joins';
+import type { Hop, Service } from './lib/joins';
 import type { SourceFile } from './lib/pipeline';
 
 export type Provider = 'AWS' | 'Azure' | 'GCP';
@@ -35,6 +37,10 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   title: string;
   /** One sentence under the title. */
   promise: string;
+  /** The opening of the chapter, told as a story in plain words. */
+  story: string;
+  /** What Ciena itself says, each claim linked to its dated source. */
+  evidence: { title: string; text: string; sourceIds: string[] }[];
   /** Starts with "Made-up data". */
   madeUp: string;
   steps: Step[];
@@ -42,26 +48,38 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   sources: LearnSource[];
 }
 
-export interface LearnOpsimModule extends LearnModule {
-  notes: { simulation: string; agent: string; approval: string };
+export interface LearnCienaModule extends LearnModule {
+  layers: PortfolioLayer[];
+}
+
+export interface LearnLightModule extends LearnModule {
+  rates: RateOption[];
   network: Network;
 }
 
 export interface LearnTripModule extends LearnModule<LearnStep & TripStep> {
   layers: { id: Layer; label: string }[];
   nesting: Wrapper[];
+  photo: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+    sourceId: string;
+    /** Rectangles as a percent of the photo. */
+    spots: Record<'router' | 'waveserver', { x: number; y: number; w: number; h: number; label: string; text: string }>;
+  };
 }
 
 export interface LearnIncidentModule extends LearnModule {
-  scenario: string;
-  systems: System[];
-  accounts: { narrow: Account; wide: Account };
+  background: BackgroundAlarm[];
   runbook: RunbookStep[];
   risks: Risk[];
 }
 
 export interface LearnHandoffModule extends LearnModule<LearnStep & { instant: string }> {
-  people: Record<'priya' | 'mateo', { name: string; city: string; zone: string }>;
+  people: Record<'meera' | 'noor', { name: string; city: string; zone: string }>;
   code: { buggy: string; fixed: string };
   cases: DayCase[];
   checks: string[];
@@ -69,13 +87,14 @@ export interface LearnHandoffModule extends LearnModule<LearnStep & { instant: s
 
 export interface LearnPipelineModule extends LearnModule {
   expected: string[];
+  requiredOsnrDb: number;
   files: SourceFile[];
 }
 
 export interface LearnJoinsModule extends LearnModule {
   dialectNote: string;
-  orders: Order[];
-  shipments: Shipment[];
+  services: Service[];
+  hops: Hop[];
 }
 
 /**

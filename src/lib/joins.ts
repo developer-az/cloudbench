@@ -1,44 +1,47 @@
 /**
- * Small pure helpers behind the "Why a number on a report is wrong" lesson.
+ * Small pure helpers behind the network inventory lesson: services joined to the spans they cross.
  * This is not a SQL engine: it only does the joins and groupings the lesson shows.
- * Money is whole dollars. Nothing here changes its inputs.
+ * Bandwidth is whole Gb/s. Nothing here changes its inputs.
  */
 
-export type BoxSize = 'small' | 'large';
+export type SpanKind = 'metro' | 'longhaul';
 export type JoinKind = 'inner' | 'left';
 
-export interface Order {
+export interface Service {
   id: number;
-  customer: string;
-  total: number;
+  name: string;
+  rateG: number;
 }
 
-export interface Shipment {
+/** One row per span a service crosses. */
+export interface Hop {
   id: number;
-  orderId: number;
-  size: BoxSize;
+  serviceId: number;
+  link: string;
+  kind: SpanKind;
 }
 
-/** One row of orders joined to shipments. A LEFT join gives empty shipment fields to unmatched orders. */
+/** One row of services joined to hops. A LEFT join gives empty hop fields to a service with no path yet. */
 export interface JoinedRow {
-  orderId: number;
-  customer: string;
-  total: number;
-  shipmentId: number | null;
-  size: BoxSize | null;
+  serviceId: number;
+  name: string;
+  rateG: number;
+  hopId: number | null;
+  link: string | null;
+  kind: SpanKind | null;
 }
 
-export interface BoxCount {
-  orderId: number;
-  boxes: number;
+export interface HopCount {
+  serviceId: number;
+  hops: number;
 }
 
-/** One row of orders joined to a per-order box count. */
+/** One row of services joined to a per-service hop count. */
 export interface CountedRow {
-  orderId: number;
-  customer: string;
-  total: number;
-  boxes: number | null;
+  serviceId: number;
+  name: string;
+  rateG: number;
+  hops: number | null;
 }
 
 export type Report =
@@ -47,120 +50,128 @@ export type Report =
 
 export const WHERE_COUNT_ERROR = 'ERROR: aggregate functions are not allowed in WHERE';
 
-export function innerJoin(orders: readonly Order[], shipments: readonly Shipment[]): JoinedRow[] {
+export function innerJoin(services: readonly Service[], hops: readonly Hop[]): JoinedRow[] {
   const rows: JoinedRow[] = [];
-  for (const order of orders) {
-    for (const shipment of shipments) {
-      if (shipment.orderId !== order.id) continue;
+  for (const service of services) {
+    for (const hop of hops) {
+      if (hop.serviceId !== service.id) continue;
       rows.push({
-        orderId: order.id,
-        customer: order.customer,
-        total: order.total,
-        shipmentId: shipment.id,
-        size: shipment.size,
+        serviceId: service.id,
+        name: service.name,
+        rateG: service.rateG,
+        hopId: hop.id,
+        link: hop.link,
+        kind: hop.kind,
       });
     }
   }
   return rows;
 }
 
-export function leftJoin(orders: readonly Order[], shipments: readonly Shipment[]): JoinedRow[] {
+export function leftJoin(services: readonly Service[], hops: readonly Hop[]): JoinedRow[] {
   const rows: JoinedRow[] = [];
-  for (const order of orders) {
-    const matches = innerJoin([order], shipments);
+  for (const service of services) {
+    const matches = innerJoin([service], hops);
     if (matches.length > 0) rows.push(...matches);
     else {
       rows.push({
-        orderId: order.id,
-        customer: order.customer,
-        total: order.total,
-        shipmentId: null,
-        size: null,
+        serviceId: service.id,
+        name: service.name,
+        rateG: service.rateG,
+        hopId: null,
+        link: null,
+        kind: null,
       });
     }
   }
   return rows;
 }
 
-/** How many times each order is repeated by an INNER join: its number of shipments, 0 included. */
-export function copiesPerOrder(
-  orders: readonly Order[],
-  shipments: readonly Shipment[],
-): { orderId: number; copies: number }[] {
-  return orders.map((order) => ({
-    orderId: order.id,
-    copies: shipments.filter((shipment) => shipment.orderId === order.id).length,
+/** How many times each service is repeated by an INNER join: the spans it crosses, 0 included. */
+export function copiesPerService(
+  services: readonly Service[],
+  hops: readonly Hop[],
+): { serviceId: number; copies: number }[] {
+  return services.map((service) => ({
+    serviceId: service.id,
+    copies: hops.filter((hop) => hop.serviceId === service.id).length,
   }));
 }
 
-export function sumTotal(rows: readonly { total: number }[]): number {
-  return rows.reduce((sum, row) => sum + row.total, 0);
+export function sumRate(rows: readonly { rateG: number }[]): number {
+  return rows.reduce((sum, row) => sum + row.rateG, 0);
 }
 
-/** GROUP BY order_id with COUNT(*), after an optional WHERE on the shipment rows. Empty groups do not exist. */
-export function boxesPerOrder(
-  shipments: readonly Shipment[],
-  where?: (shipment: Shipment) => boolean,
-): BoxCount[] {
+/** GROUP BY service_id with COUNT(*), after an optional WHERE on the hop rows. Empty groups do not exist. */
+export function hopsPerService(
+  hops: readonly Hop[],
+  where?: (hop: Hop) => boolean,
+): HopCount[] {
   const counts = new Map<number, number>();
-  for (const shipment of shipments) {
-    if (where && !where(shipment)) continue;
-    counts.set(shipment.orderId, (counts.get(shipment.orderId) ?? 0) + 1);
+  for (const hop of hops) {
+    if (where && !where(hop)) continue;
+    counts.set(hop.serviceId, (counts.get(hop.serviceId) ?? 0) + 1);
   }
   return [...counts.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([orderId, boxes]) => ({ orderId, boxes }));
+    .map(([serviceId, count]) => ({ serviceId, hops: count }));
 }
 
-/** HAVING COUNT(*) > minBoxes. */
-export function having(groups: readonly BoxCount[], minBoxes: number): BoxCount[] {
-  return groups.filter((group) => group.boxes > minBoxes);
+/** HAVING COUNT(*) > minHops. */
+export function having(groups: readonly HopCount[], minHops: number): HopCount[] {
+  return groups.filter((group) => group.hops > minHops);
 }
 
-/** Joins each order to its box count, the "count first" fix. */
+/** Joins each service to its hop count, the "count first" fix. */
 export function joinCounts(
-  orders: readonly Order[],
-  counts: readonly BoxCount[],
+  services: readonly Service[],
+  counts: readonly HopCount[],
   kind: JoinKind,
 ): CountedRow[] {
   const rows: CountedRow[] = [];
-  for (const order of orders) {
-    const match = counts.find((count) => count.orderId === order.id);
+  for (const service of services) {
+    const match = counts.find((count) => count.serviceId === service.id);
     if (!match && kind === 'inner') continue;
     rows.push({
-      orderId: order.id,
-      customer: order.customer,
-      total: order.total,
-      boxes: match ? match.boxes : null,
+      serviceId: service.id,
+      name: service.name,
+      rateG: service.rateG,
+      hops: match ? match.hops : null,
     });
   }
   return rows;
 }
 
 export function report(
-  orders: readonly Order[],
-  shipments: readonly Shipment[],
+  services: readonly Service[],
+  hops: readonly Hop[],
   join: JoinKind,
   countFirst: boolean,
 ): Report {
   if (countFirst) {
-    const rows = joinCounts(orders, boxesPerOrder(shipments), join);
-    return { mode: 'counted', rows, total: sumTotal(rows) };
+    const rows = joinCounts(services, hopsPerService(hops), join);
+    return { mode: 'counted', rows, total: sumRate(rows) };
   }
-  const rows = join === 'left' ? leftJoin(orders, shipments) : innerJoin(orders, shipments);
-  return { mode: 'raw', rows, total: sumTotal(rows) };
+  const rows = join === 'left' ? leftJoin(services, hops) : innerJoin(services, hops);
+  return { mode: 'raw', rows, total: sumRate(rows) };
 }
 
-/** Orders that do not appear in a result, for the "dropped" line. */
-export function droppedOrders(orders: readonly Order[], rows: readonly { orderId: number }[]): Order[] {
-  return orders.filter((order) => !rows.some((row) => row.orderId === order.id));
+/** Services that do not appear in a result, for the "dropped" line. */
+export function droppedServices(services: readonly Service[], rows: readonly { serviceId: number }[]): Service[] {
+  return services.filter((service) => !rows.some((row) => row.serviceId === service.id));
 }
 
-/** "Cy appears 3 times." for the current result. */
-export function appearsText(customer: string, count: number): string {
-  if (count === 0) return `${customer} is missing from this report.`;
-  if (count === 1) return `${customer} appears once.`;
-  return `${customer} appears ${count} times.`;
+/** "Service S3 appears 3 times." for the current result. */
+export function appearsText(name: string, count: number): string {
+  if (count === 0) return `${name} is missing from this report.`;
+  if (count === 1) return `${name} appears once.`;
+  return `${name} appears ${count} times.`;
+}
+
+/** Gb/s as a person would say it: 1,600 Gb/s becomes 1.6 Tb/s. */
+export function formatRate(rateG: number): string {
+  if (rateG >= 1000) return `${Number((rateG / 1000).toFixed(2))} Tb/s`;
+  return `${rateG} Gb/s`;
 }
 
 export interface QueryState {
@@ -179,21 +190,21 @@ export function queryText(state: QueryState): string {
     const join = state.join === 'left' ? 'LEFT JOIN' : 'INNER JOIN';
     if (state.countFirst) {
       return [
-        'SELECT SUM(o.total)',
-        'FROM orders o',
+        'SELECT SUM(s.rate_g)',
+        'FROM services s',
         `${join} (`,
-        '  SELECT order_id, COUNT(*) AS boxes',
-        '  FROM shipments',
-        '  GROUP BY order_id',
-        ') s ON s.order_id = o.id;',
+        '  SELECT service_id, COUNT(*) AS hops',
+        '  FROM hops',
+        '  GROUP BY service_id',
+        ') h ON h.service_id = s.id;',
       ].join('\n');
     }
-    return ['SELECT SUM(o.total)', 'FROM orders o', `${join} shipments s ON s.order_id = o.id;`].join('\n');
+    return ['SELECT SUM(s.rate_g)', 'FROM services s', `${join} hops h ON h.service_id = s.id;`].join('\n');
   }
-  const lines = ['SELECT o.id, COUNT(*) AS boxes', 'FROM orders o INNER JOIN shipments s ON s.order_id = o.id'];
+  const lines = ['SELECT s.id, COUNT(*) AS hops', 'FROM services s INNER JOIN hops h ON h.service_id = s.id'];
   if (state.whereCount) lines.push('WHERE COUNT(*) > 1');
-  else if (state.where) lines.push("WHERE s.size = 'small'");
-  lines.push('GROUP BY o.id');
+  else if (state.where) lines.push("WHERE h.kind = 'longhaul'");
+  lines.push('GROUP BY s.id');
   if (!state.whereCount && state.having) lines.push('HAVING COUNT(*) > 1');
   lines[lines.length - 1] += ';';
   return lines.join('\n');

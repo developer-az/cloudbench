@@ -59,6 +59,25 @@ export function localTime(instant: string, zone: string): string {
   return `${hour}:${minute}`;
 }
 
+/** Minutes the zone is ahead of UTC at that instant, so India reads +330 and Ottawa in winter -300. */
+export function utcOffsetMinutes(instant: string, zone: string): number {
+  const p = parts(instant, zone, {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const local = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
+  const utc = new Date(instant).setUTCSeconds(0, 0);
+  return Math.round((local - utc) / 60000);
+}
+
+/**
+ * The hours of the UTC day (0 to 24) when a 09:00 to 17:00 local workday falls, for the zone's
+ * offset at that instant. A workday can wrap past midnight UTC, so `start` may be negative.
+ */
+export function workdayUtc(instant: string, zone: string): { start: number; end: number } {
+  const offsetHours = utcOffsetMinutes(instant, zone) / 60;
+  return { start: 9 - offsetHours, end: 17 - offsetHours };
+}
+
 /** The weekday name in that zone, for the two-clock display. */
 export function weekdayIn(instant: string, zone: string): string {
   return parts(instant, zone, { weekday: 'long' }).weekday!;

@@ -1,387 +1,300 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import {
   appearsText,
-  boxesPerOrder,
-  copiesPerOrder,
-  droppedOrders,
+  copiesPerService,
+  droppedServices,
+  formatRate,
   having,
-  report,
-  sumTotal,
+  hopsPerService,
   queryText,
+  report,
+  sumRate,
   WHERE_COUNT_ERROR,
   type JoinKind,
 } from '../../lib/joins';
-import type { LearnJoinsModule, LearnSource } from '../../types';
+import type { Network } from '../../lib/rwa';
+import type { LearnJoinsModule } from '../../types';
+import { FanOut } from './FanOut';
+import { Frame, Switch } from './shared';
+import { Topology } from './Topology';
 
-const dollars = (amount: number) => `$${amount}`;
-
-function SourceLinks({ ids, sources }: { ids: string[]; sources: LearnSource[] }) {
-  const found = sources.filter((source) => ids.includes(source.id));
-  if (found.length === 0) return null;
-  return (
-    <p className="story-credit">
-      Source:{' '}
-      {found.map((source, index) => (
-        <span key={source.id}>
-          {index > 0 && '; '}
-          <a href={source.url}>{source.label}</a>
-        </span>
-      ))}
-      .
-    </p>
-  );
-}
-
-function JoinSwitch({ join, onChange }: { join: JoinKind; onChange: (next: JoinKind) => void }) {
-  return (
-    <div className="learn-control">
-      <span id="joins-switch-label">Join type</span>
-      <div className="learn-seg" role="group" aria-labelledby="joins-switch-label">
-        {(['inner', 'left'] as const).map((kind) => (
-          <button key={kind} type="button" aria-pressed={join === kind} onClick={() => onChange(kind)}>
-            {kind === 'inner' ? 'INNER' : 'LEFT'}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function JoinsModule({ data }: { data: LearnJoinsModule }) {
-  const { orders, shipments, steps, sources } = data;
+export function JoinsModule({ data, network }: { data: LearnJoinsModule; network: Network }) {
+  const { services, hops } = data;
   const [step, setStep] = useState(0);
   const [join, setJoin] = useState<JoinKind>('inner');
   const [picked, setPicked] = useState<number | null>(null);
-  const [whereSmall, setWhereSmall] = useState(false);
+  const [whereLong, setWhereLong] = useState(false);
   const [havingMore, setHavingMore] = useState(false);
   const [whereCount, setWhereCount] = useState(false);
   const [countFirst, setCountFirst] = useState(false);
 
-  const current = steps[step]!;
-  const realTotal = sumTotal(orders);
-  const nameOf = (id: number) => orders.find((order) => order.id === id)?.customer ?? '';
+  const realTotal = sumRate(services);
+  const nameOf = (id: number) => services.find((service) => service.id === id)?.name ?? '';
 
   // Step 2 (index 1) always shows the INNER join; the switch arrives with step 3.
   const joinInUse: JoinKind = step === 1 ? 'inner' : join;
-  const result = report(orders, shipments, joinInUse, step === 4 && countFirst);
-  const copies = copiesPerOrder(orders, shipments);
-  const pickedOrder = orders.find((order) => order.id === picked);
+  const result = report(services, hops, joinInUse, step === 4 && countFirst);
+  const copies = copiesPerService(services, hops);
+  const pickedService = services.find((service) => service.id === picked);
+  const pickedSpans = hops.filter((hop) => hop.serviceId === picked).map((hop) => hop.link);
 
   const groups = (() => {
-    const grouped = boxesPerOrder(shipments, whereSmall ? (shipment) => shipment.size === 'small' : undefined);
+    const grouped = hopsPerService(hops, whereLong ? (hop) => hop.kind === 'longhaul' : undefined);
     return havingMore ? having(grouped, 1) : grouped;
   })();
 
   const totalLine =
     result.total === realTotal
-      ? `This report says ${dollars(result.total)}. The real total is ${dollars(realTotal)}. They match.`
-      : `This report says ${dollars(result.total)}. The real total is ${dollars(realTotal)}.`;
+      ? `This report says ${formatRate(result.total)}. The real total is ${formatRate(realTotal)}. They match.`
+      : `This report says ${formatRate(result.total)}. The real total is ${formatRate(realTotal)}.`;
 
-  const dropped = droppedOrders(orders, result.rows);
+  const dropped = droppedServices(services, result.rows);
 
   // One shape for both kinds of result, with a text mark so no change relies on color.
   const tableRows = result.rows.map((row, index) => {
-    const empty = 'shipmentId' in row ? row.shipmentId === null : row.boxes === null;
-    const repeated = result.rows.findIndex((other) => other.orderId === row.orderId) !== index;
+    const empty = 'hopId' in row ? row.hopId === null : row.hops === null;
+    const repeated = result.rows.findIndex((other) => other.serviceId === row.serviceId) !== index;
     return {
-      orderId: row.orderId,
-      customer: row.customer,
-      total: row.total,
-      cell: ('size' in row ? row.size : row.boxes) ?? '–',
+      key: `${row.serviceId}-${index}`,
+      serviceId: row.serviceId,
+      name: row.name,
+      rateG: row.rateG,
+      cell: 'link' in row ? (row.link ? `${row.link} (${row.kind})` : '–') : (row.hops ?? '–'),
       marks: [
-        row.orderId === picked ? 'picked' : '',
+        row.serviceId === picked ? 'picked' : '',
         repeated ? 'copy' : '',
-        empty ? 'no box yet' : '',
+        empty ? 'no path yet' : '',
       ].filter(Boolean),
     };
   });
 
   const summaryRows = [
-    { label: 'Orders only', rows: orders.length, total: sumTotal(orders), note: 'Nothing went wrong.' },
+    { label: 'Services only', rows: services.length, total: realTotal, note: 'Nothing went wrong.' },
     ...(['inner', 'left'] as const).map((kind) => {
-      const made = report(orders, shipments, kind, false);
+      const made = report(services, hops, kind, false);
       return {
-        label: `${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN shipments`,
+        label: `${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN hops`,
         rows: made.rows.length,
         total: made.total,
-        note:
-          kind === 'inner'
-            ? 'Repeated orders add money; Dee is dropped.'
-            : 'Dee is back; the repeated orders still add money.',
+        note: kind === 'inner' ? 'Repeated services add bandwidth; S4 is dropped.' : 'S4 is back; the repeated services still add bandwidth.',
       };
     }),
     ...(['left', 'inner'] as const).map((kind) => {
-      const made = report(orders, shipments, kind, true);
+      const made = report(services, hops, kind, true);
       return {
-        label: `Count boxes first, then ${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN`,
+        label: `Count hops first, then ${kind === 'inner' ? 'INNER' : 'LEFT'} JOIN`,
         rows: made.rows.length,
         total: made.total,
-        note: kind === 'left' ? 'Nothing went wrong.' : 'No copies, but Dee is dropped.',
+        note: kind === 'left' ? 'Nothing went wrong.' : 'No copies, but S4 is dropped.',
       };
     }),
   ];
 
+  const idsOf = (groupRows: { serviceId: number }[]) => groupRows.map((row) => `S${row.serviceId}`).join(' and ') || 'none';
   const filterRows = [
-    { label: 'HAVING COUNT(*) > 1', result: ids(having(boxesPerOrder(shipments), 1)) },
+    { label: 'HAVING COUNT(*) > 1', result: idsOf(having(hopsPerService(hops), 1)) },
     {
-      label: "WHERE size = 'small', then HAVING COUNT(*) > 1",
-      result: ids(
-        having(
-          boxesPerOrder(shipments, (shipment) => shipment.size === 'small'),
-          1,
-        ),
-      ),
+      label: "WHERE h.kind = 'longhaul', then HAVING COUNT(*) > 1",
+      result: idsOf(having(hopsPerService(hops, (hop) => hop.kind === 'longhaul'), 1)),
     },
   ];
-
-  function ids(groupRows: { orderId: number }[]) {
-    return groupRows.map((row) => nameOf(row.orderId)).join(' and ') || 'none';
-  }
 
   const showPick = step === 1 || step === 2;
   const showSwitch = step === 2 || step === 4;
 
-  return (
-    <section className="story-learn" id="learn-joins" aria-labelledby="learn-joins-title">
-      <header className="story-section-head">
-        <h2 id="learn-joins-title">{data.title}</h2>
-        <p>{data.promise}</p>
-      </header>
+  const art = (
+    <>
+      {step > 0 && step !== 3 && <FanOut services={services} result={result} picked={picked} />}
+      <Topology network={network} focus={pickedSpans} label="Spans the picked service crosses" />
 
-      <div className="story-stage">
-        <div className="story-stage-copy" aria-live="polite" aria-atomic="true">
-          <h3>{current.title}</h3>
-          <p>{current.plain}</p>
+      {step === 0 && (
+        <div className="learn-pair">
+          <table className="learn-table">
+            <caption>services</caption>
+            <thead><tr><th scope="col">id</th><th scope="col">Service</th><th scope="col">Rate</th></tr></thead>
+            <tbody>
+              {services.map((service) => (
+                <tr key={service.id}><td>{service.id}</td><td>{service.name}</td><td>{formatRate(service.rateG)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <table className="learn-table">
+            <caption>hops (one row per span crossed)</caption>
+            <thead><tr><th scope="col">id</th><th scope="col">service_id</th><th scope="col">Span</th><th scope="col">Kind</th></tr></thead>
+            <tbody>
+              {hops.map((hop) => (
+                <tr key={hop.id}><td>{hop.id}</td><td>{hop.serviceId}</td><td>{hop.link}</td><td>{hop.kind}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      )}
 
-        <div className="story-stage-art">
-          {step === 0 && (
-            <div className="learn-pair">
-              <table className="learn-table">
-                <caption>Orders</caption>
-                <thead>
-                  <tr><th scope="col">id</th><th scope="col">Customer</th><th scope="col">Total</th></tr>
-                </thead>
-                <tbody>
-                  {orders.map((order) => (
-                    <tr key={order.id}><td>{order.id}</td><td>{order.customer}</td><td>{dollars(order.total)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              <table className="learn-table">
-                <caption>Shipments (boxes)</caption>
-                <thead>
-                  <tr><th scope="col">id</th><th scope="col">Order id</th><th scope="col">Size</th></tr>
-                </thead>
-                <tbody>
-                  {shipments.map((shipment) => (
-                    <tr key={shipment.id}><td>{shipment.id}</td><td>{shipment.orderId}</td><td>{shipment.size}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+      {showPick && (
+        <table className="learn-table learn-orders">
+          <caption>Services. Press one to follow it on the map.</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Rate</th><th scope="col">Spans crossed</th></tr></thead>
+          <tbody>
+            {services.map((service, index) => (
+              <tr key={service.id}>
+                <td>
+                  <button type="button" aria-pressed={picked === service.id} onClick={() => setPicked(picked === service.id ? null : service.id)}>
+                    {service.name}
+                  </button>
+                </td>
+                <td>{formatRate(service.rateG)}</td>
+                <td>{copies[index]!.copies}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
-          {showPick && (
-            <table className="learn-table learn-orders">
-              <caption>Orders. Press a name to follow that order.</caption>
-              <thead>
-                <tr><th scope="col">Customer</th><th scope="col">Total</th><th scope="col">Boxes</th></tr>
-              </thead>
-              <tbody>
-                {orders.map((order, index) => (
-                  <tr key={order.id}>
-                    <td>
-                      <button
-                        type="button"
-                        aria-pressed={picked === order.id}
-                        onClick={() => setPicked(picked === order.id ? null : order.id)}
-                      >
-                        {order.customer}
-                      </button>
-                    </td>
-                    <td>{dollars(order.total)}</td>
-                    <td>{copies[index]!.copies}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+      {showSwitch && (
+        <Switch
+          id="joins-switch-label"
+          label="Join type"
+          value={join}
+          options={[{ value: 'inner', label: 'INNER' }, { value: 'left', label: 'LEFT' }]}
+          onChange={setJoin}
+        />
+      )}
 
-          {showSwitch && <JoinSwitch join={join} onChange={setJoin} />}
+      {step === 4 && (
+        <label className="learn-check">
+          <input type="checkbox" checked={countFirst} onChange={(event) => setCountFirst(event.target.checked)} />
+          Count hops first
+        </label>
+      )}
 
-          {step === 4 && (
+      {step === 3 && (
+        <div className="learn-control">
+          <span id="joins-filter-label">Filters (these groups use the INNER join)</span>
+          <div className="learn-checks" role="group" aria-labelledby="joins-filter-label">
             <label className="learn-check">
-              <input type="checkbox" checked={countFirst} onChange={(event) => setCountFirst(event.target.checked)} />
-              Count boxes first
+              <input type="checkbox" checked={whereLong} disabled={whereCount} onChange={(event) => setWhereLong(event.target.checked)} />
+              WHERE long-haul spans only
             </label>
-          )}
-
-          {step === 3 && (
-            <div className="learn-control">
-              <span id="joins-filter-label">Filters (these groups use the INNER join)</span>
-              <div className="learn-checks" role="group" aria-labelledby="joins-filter-label">
-                <label className="learn-check">
-                  <input type="checkbox" checked={whereSmall} disabled={whereCount} onChange={(event) => setWhereSmall(event.target.checked)} />
-                  WHERE small boxes only
-                </label>
-                <label className="learn-check">
-                  <input type="checkbox" checked={havingMore} disabled={whereCount} onChange={(event) => setHavingMore(event.target.checked)} />
-                  HAVING more than one box
-                </label>
-                <button type="button" className="learn-try" aria-pressed={whereCount} onClick={() => setWhereCount(!whereCount)}>
-                  Try WHERE COUNT(*) &gt; 1
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 ? (
-            whereCount ? (
-              <p className="learn-error">
-                <strong>{WHERE_COUNT_ERROR}</strong> WHERE runs before the rows are grouped, so there is no count to
-                test yet. Use HAVING.
-              </p>
-            ) : (
-              <table className="learn-table">
-                <caption>Boxes per order{whereSmall ? ', small boxes only' : ''}{havingMore ? ', more than one' : ''}</caption>
-                <thead>
-                  <tr><th scope="col">Order id</th><th scope="col">Customer</th><th scope="col">Boxes</th></tr>
-                </thead>
-                <tbody>
-                  {groups.map((group) => (
-                    <tr key={group.orderId}><td>{group.orderId}</td><td>{nameOf(group.orderId)}</td><td>{group.boxes}</td></tr>
-                  ))}
-                  {groups.length === 0 && (
-                    <tr><td colSpan={3}>No orders match.</td></tr>
-                  )}
-                </tbody>
-              </table>
-            )
-          ) : step > 0 ? (
-            <table className="learn-table">
-              <caption>
-                {result.mode === 'counted' ? 'Orders joined to their box counts' : 'Orders joined to shipments'}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Customer</th>
-                  <th scope="col">Total</th>
-                  <th scope="col">{result.mode === 'counted' ? 'Boxes' : 'Box'}</th>
-                  <th scope="col">Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((row, index) => (
-                  <tr key={`${row.orderId}-${index}`} className={row.orderId === picked ? 'is-picked' : undefined}>
-                    <td>{row.customer}</td>
-                    <td>{dollars(row.total)}</td>
-                    <td>{row.cell}</td>
-                    <td>{row.marks.join(', ')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-
-          {showPick && pickedOrder && (
-            <p className="learn-pick">
-              {appearsText(pickedOrder.customer, result.rows.filter((row) => row.orderId === pickedOrder.id).length)}
-            </p>
-          )}
-
-          {step > 0 && step !== 3 && dropped.length > 0 && (
-            <p className="learn-pick">Dropped: {dropped.map((order) => order.customer).join(', ')} (no box yet).</p>
-          )}
-
-          {step > 0 && (
-            <pre className="learn-sql" aria-label="The SQL for this table">
-              {queryText({
-                kind: step === 3 ? 'groups' : 'total',
-                join: joinInUse,
-                countFirst: step === 4 && countFirst,
-                where: whereSmall,
-                having: havingMore,
-                whereCount,
-              })}
-            </pre>
-          )}
-
-          <p className="learn-total" role="status">
-            {step === 0
-              ? `The orders add up to ${dollars(realTotal)}.`
-              : step === 3
-                ? whereCount
-                  ? 'That query fails.'
-                  : `${groups.length} ${groups.length === 1 ? 'order' : 'orders'} returned.`
-                : totalLine}
-          </p>
-        </div>
-
-        <div className="story-steps" role="group" aria-label="Join lesson steps" style={{ '--steps': steps.length } as CSSProperties}>
-          {steps.map(({ label }, index) => (
-            <button type="button" key={label} aria-pressed={index === step} onClick={() => setStep(index)}>
-              {label}
+            <label className="learn-check">
+              <input type="checkbox" checked={havingMore} disabled={whereCount} onChange={(event) => setHavingMore(event.target.checked)} />
+              HAVING more than one span
+            </label>
+            <button type="button" className="learn-try" aria-pressed={whereCount} onClick={() => setWhereCount(!whereCount)}>
+              Try WHERE COUNT(*) &gt; 1
             </button>
-          ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <p className="story-model-note">{data.madeUp}</p>
-      <p className="story-model-note">{data.dialectNote}</p>
-
-      <details className="story-disclosure">
-        <summary>Read all the steps</summary>
-        <ol>
-          {steps.map((item) => (
-            <li key={item.title}>
-              <strong>{item.title}</strong> {item.plain}
-            </li>
-          ))}
-        </ol>
-        <table className="learn-table learn-static">
-          <caption>What each version of the report says (real total {dollars(realTotal)})</caption>
+      {step === 3 ? (
+        whereCount ? (
+          <p className="learn-error">
+            <strong>{WHERE_COUNT_ERROR}</strong> WHERE runs before the rows are grouped, so there is no count to test yet. Use HAVING.
+          </p>
+        ) : (
+          <table className="learn-table">
+            <caption>Spans per service{whereLong ? ', long-haul only' : ''}{havingMore ? ', more than one' : ''}</caption>
+            <thead><tr><th scope="col">Service</th><th scope="col">Spans</th></tr></thead>
+            <tbody>
+              {groups.map((group) => (
+                <tr key={group.serviceId}><td>{nameOf(group.serviceId)}</td><td>{group.hops}</td></tr>
+              ))}
+              {groups.length === 0 && <tr><td colSpan={2}>No services match.</td></tr>}
+            </tbody>
+          </table>
+        )
+      ) : step > 0 ? (
+        <table className="learn-table">
+          <caption>{result.mode === 'counted' ? 'Services joined to their span counts' : 'Services joined to hops'}</caption>
           <thead>
-            <tr><th scope="col">Query</th><th scope="col">Rows</th><th scope="col">Total</th><th scope="col">What happened</th></tr>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Rate</th>
+              <th scope="col">{result.mode === 'counted' ? 'Spans' : 'Span'}</th>
+              <th scope="col">Note</th>
+            </tr>
           </thead>
           <tbody>
-            {summaryRows.map((row) => (
-              <tr key={row.label}><td>{row.label}</td><td>{row.rows}</td><td>{dollars(row.total)}</td><td>{row.note}</td></tr>
+            {tableRows.map((row) => (
+              <tr key={row.key} className={row.serviceId === picked ? 'is-picked' : undefined}>
+                <td>{row.name}</td>
+                <td>{formatRate(row.rateG)}</td>
+                <td>{row.cell}</td>
+                <td>{row.marks.join(', ')}</td>
+              </tr>
             ))}
           </tbody>
         </table>
-        <table className="learn-table learn-static">
-          <caption>Which orders each filter returns</caption>
-          <thead>
-            <tr><th scope="col">Filter</th><th scope="col">Orders returned</th></tr>
-          </thead>
-          <tbody>
-            {filterRows.map((row) => (
-              <tr key={row.label}><td>{row.label}</td><td>{row.result}</td></tr>
-            ))}
-            <tr><td>WHERE COUNT(*) &gt; 1</td><td>{WHERE_COUNT_ERROR}. WHERE runs before the rows are grouped.</td></tr>
-          </tbody>
-        </table>
-      </details>
+      ) : null}
 
-      {data.deeper.map((item) => (
-        <details className="story-disclosure" key={item.summary}>
-          <summary>{item.summary}</summary>
-          <p>{item.text}</p>
-          <SourceLinks ids={item.sourceIds} sources={sources} />
-        </details>
-      ))}
+      {showPick && pickedService && (
+        <p className="learn-pick">
+          {appearsText(pickedService.name, result.rows.filter((row) => row.serviceId === pickedService.id).length)}
+        </p>
+      )}
 
-      <p className="story-credit">
-        Sources, each read on {sources[0]?.readOn}:{' '}
-        {sources.map((source, index) => (
-          <span key={source.id}>
-            {index > 0 && '; '}
-            <a href={source.url}>{source.label}</a> ({source.published})
-          </span>
-        ))}
-        .
+      {step > 0 && step !== 3 && dropped.length > 0 && (
+        <p className="learn-pick">Dropped: {dropped.map((service) => service.name).join(', ')}.</p>
+      )}
+
+      {step > 0 && (
+        <pre className="learn-sql" aria-label="The SQL for this table">
+          {queryText({
+            kind: step === 3 ? 'groups' : 'total',
+            join: joinInUse,
+            countFirst: step === 4 && countFirst,
+            where: whereLong,
+            having: havingMore,
+            whereCount,
+          })}
+        </pre>
+      )}
+
+      <p className="learn-total" role="status">
+        {step === 0
+          ? `What you sold adds up to ${formatRate(realTotal)}.`
+          : step === 3
+            ? whereCount
+              ? 'That query fails.'
+              : `${groups.length} ${groups.length === 1 ? 'service' : 'services'} returned.`
+            : totalLine}
       </p>
-    </section>
+    </>
+  );
+
+  const readAll = (
+    <>
+      <table className="learn-table learn-static">
+        <caption>What each version of the report says (real total {formatRate(realTotal)})</caption>
+        <thead><tr><th scope="col">Query</th><th scope="col">Rows</th><th scope="col">Total</th><th scope="col">What happened</th></tr></thead>
+        <tbody>
+          {summaryRows.map((row) => (
+            <tr key={row.label}><td>{row.label}</td><td>{row.rows}</td><td>{formatRate(row.total)}</td><td>{row.note}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <table className="learn-table learn-static">
+        <caption>Which services each filter returns</caption>
+        <thead><tr><th scope="col">Filter</th><th scope="col">Services returned</th></tr></thead>
+        <tbody>
+          {filterRows.map((row) => (
+            <tr key={row.label}><td>{row.label}</td><td>{row.result}</td></tr>
+          ))}
+          <tr><td>WHERE COUNT(*) &gt; 1</td><td>{WHERE_COUNT_ERROR}. WHERE runs before the rows are grouped.</td></tr>
+        </tbody>
+      </table>
+    </>
+  );
+
+  return (
+    <Frame
+      data={data}
+      kicker="Chapter 2 · Inventory"
+      step={step}
+      onStep={setStep}
+      art={art}
+      readAll={readAll}
+      notes={<p className="story-model-note">{data.dialectNote}</p>}
+    />
   );
 }

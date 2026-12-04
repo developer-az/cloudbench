@@ -6,6 +6,7 @@ import interconnectRaw from './data/interconnect.json';
 import opticalRaw from './data/optical.json';
 import scenariosRaw from './data/scenarios.json';
 import vendorsRaw from './data/vendors.json';
+import { LEARN_HASHES } from './lib/chapters';
 import { compareWorkload } from './lib/estimate';
 import {
   compareOnramps,
@@ -43,15 +44,7 @@ const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodVie
 const LearnPage = lazy(() => import('./pages/LearnPage').then(({ LearnPage }) => ({ default: LearnPage })));
 
 const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
-const LEARN_CHAPTERS = new Set([
-  '#learn',
-  '#learn-trip',
-  '#learn-opsim',
-  '#learn-joins',
-  '#learn-pipeline',
-  '#learn-incident',
-  '#learn-handoff',
-]);
+const LEARN_CHAPTERS = new Set(LEARN_HASHES);
 const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;
@@ -272,7 +265,7 @@ export function App() {
           </nav>
           <span className="scope-label">
             {view === 'learn'
-              ? 'Learn · practice lessons'
+              ? 'Learn · a Ciena story'
               : view === 'optical'
                 ? 'Optical · 6 vendors'
                 : `Cloud · ${snapshot.regionLabel}`}

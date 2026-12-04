@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { dayOf, dayOfUtcOnly, localTime, runCases, weekdayIn } from '../../lib/handoff';
 import type { LearnHandoffModule } from '../../types';
+import { TimeZones } from './Charts';
 import { Frame, Switch } from './shared';
 
 type Code = 'buggy' | 'fixed';
+
+const PINS: { step: number; label: string }[] = [
+  { step: 1, label: 'test pushed' },
+  { step: 2, label: 'fix pushed' },
+  { step: 3, label: 'checks green' },
+  { step: 4, label: 'Meera back' },
+];
 
 export function HandoffModule({ data }: { data: LearnHandoffModule }) {
   const { people, cases, code, checks, steps } = data;
@@ -13,13 +21,15 @@ export function HandoffModule({ data }: { data: LearnHandoffModule }) {
 
   const current = steps[step]!;
   const showTests = step === 1 || step === 2;
-  // Step 2 always runs the code as Priya found it; step 3 runs whichever version is picked.
+  // Step 2 always runs the code as Meera found it; step 3 runs whichever version is picked.
   const active: Code = step === 1 ? 'buggy' : version;
   const key = `${step}:${active}`;
   const results = runCases(active === 'buggy' ? dayOfUtcOnly : dayOf, cases);
   const ran = ranKey === key;
   const failed = results.filter((result) => !result.pass).length;
   const fixedResults = runCases(dayOf, cases);
+  const pins = PINS.filter((pin) => pin.step <= step).map((pin) => ({ label: pin.label, instant: steps[pin.step]!.instant }));
+  const folks = Object.values(people);
 
   const status = showTests
     ? ran
@@ -30,16 +40,17 @@ export function HandoffModule({ data }: { data: LearnHandoffModule }) {
     : step === 3
       ? `Simulated run: ${checks.length} of ${checks.length} checks passed.`
       : step === 4
-        ? 'Green. Priya can move on.'
+        ? 'Green. Meera can move on.'
         : 'No test yet.';
 
   const art = (
     <>
+      <TimeZones people={folks} now={current.instant} pins={pins} />
       <table className="learn-table">
         <caption>Two clocks, one moment</caption>
         <thead><tr><th scope="col">Who</th><th scope="col">Where</th><th scope="col">Day</th><th scope="col">Time</th></tr></thead>
         <tbody>
-          {Object.values(people).map((person) => (
+          {folks.map((person) => (
             <tr key={person.name}>
               <td>{person.name}</td>
               <td>{person.city}</td>
@@ -52,7 +63,7 @@ export function HandoffModule({ data }: { data: LearnHandoffModule }) {
 
       {step === 0 && (
         <p className="learn-pick">
-          Priya's note to Mateo: “The report puts some late sales on the wrong day. Can you look?” Mateo is asleep, and there is nothing to run.
+          Meera's note to Noor: “The maintenance calendar puts some work on the wrong day. Can you look?” Noor is asleep, and there is nothing to run.
         </p>
       )}
 
@@ -132,5 +143,5 @@ export function HandoffModule({ data }: { data: LearnHandoffModule }) {
     </table>
   );
 
-  return <Frame data={data} step={step} onStep={setStep} art={art} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 6 · Distributed teams" step={step} onStep={setStep} art={art} readAll={readAll} />;
 }

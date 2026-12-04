@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { exchangeAt, wrappersAt, type Direction, type Wrapper } from '../../lib/trip';
 import type { LearnTripModule } from '../../types';
-import { Frame, Switch } from './shared';
+import { Frame, Photo, Switch } from './shared';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -9,7 +9,7 @@ const prefersReducedMotion = () =>
 /** Nested boxes, outermost first. Each box is labeled in words with its layer. */
 function Boxes({ wrappers, layerLabels }: { wrappers: Wrapper[]; layerLabels: Record<string, string> }) {
   const [outer, ...rest] = wrappers;
-  if (!outer) return <div className="learn-photo">The photo</div>;
+  if (!outer) return <div className="learn-payload">The photo</div>;
   return (
     <div className="learn-wrap">
       <span className="learn-wrap-label">{outer.name} <small>({layerLabels[outer.layer]} layer)</small></span>
@@ -19,7 +19,7 @@ function Boxes({ wrappers, layerLabels }: { wrappers: Wrapper[]; layerLabels: Re
 }
 
 export function TripModule({ data, onOpenOptical }: { data: LearnTripModule; onOpenOptical?: () => void }) {
-  const { steps, layers, nesting } = data;
+  const { steps, layers, nesting, photo } = data;
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<Direction>('sending');
   const [shown, setShown] = useState<Record<string, number>>({});
@@ -32,11 +32,33 @@ export function TripModule({ data, onOpenOptical }: { data: LearnTripModule; onO
   const messages = exchangeAt(current, count);
   const wrapped = wrappersAt(steps, nesting, step, direction);
   const introduced = current.wrappers ?? [];
+  const spot = current.spot ? photo.spots[current.spot] : null;
 
   const art = (
     <div className="learn-trip">
+      <Photo
+        compact
+        src={photo.src}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt}
+        caption={photo.caption}
+        data={data}
+        sourceId={photo.sourceId}
+      >
+        {spot && (
+          <div className="learn-spot" style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.w}%`, height: `${spot.h}%` }}>
+            <span>{spot.label}</span>
+          </div>
+        )}
+      </Photo>
+
       <div>
         <p className="learn-pick"><strong>{current.layerLabel}</strong></p>
+        <p className="learn-pick">
+          <span className="learn-tag">Equipment</span> {current.gear}
+          {spot ? `. ${spot.text}` : current.gear ? '. It is not in the photo.' : ''}
+        </p>
 
         {total > 0 && (
           <>
@@ -98,13 +120,14 @@ export function TripModule({ data, onOpenOptical }: { data: LearnTripModule; onO
 
   const readAll = (
     <table className="learn-table learn-static">
-      <caption>Each step and its layer</caption>
-      <thead><tr><th scope="col">Step</th><th scope="col">Layer</th><th scope="col">Puts around the data</th></tr></thead>
+      <caption>Each step, its layer and its equipment</caption>
+      <thead><tr><th scope="col">Step</th><th scope="col">Layer</th><th scope="col">Equipment</th><th scope="col">Puts around the data</th></tr></thead>
       <tbody>
         {steps.map((item, index) => (
           <tr key={item.id}>
             <td>{index + 1}. {item.label}</td>
             <td>{item.layerLabel}</td>
+            <td>{item.gear}</td>
             <td>{item.wrappers?.join(', ') ?? '–'}</td>
           </tr>
         ))}
@@ -112,5 +135,5 @@ export function TripModule({ data, onOpenOptical }: { data: LearnTripModule; onO
     </table>
   );
 
-  return <Frame data={data} step={step} onStep={setStep} art={art} readAll={readAll} />;
+  return <Frame data={data} kicker="Chapter 1 · The rack" step={step} onStep={setStep} art={art} readAll={readAll} />;
 }

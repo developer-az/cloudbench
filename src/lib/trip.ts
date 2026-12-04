@@ -20,6 +20,10 @@ export interface TripStep {
   alsoLayer?: Layer;
   /** The wrappers this step puts around the data, by name. */
   wrappers?: string[];
+  /** The equipment doing the work at this step, in words. */
+  gear?: string;
+  /** The part of the rack photo that shows it, when the photo shows it. */
+  spot?: 'router' | 'waveserver';
   exchange?: Message[];
   sourceIds?: string[];
 }

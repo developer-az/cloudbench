@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LearnModule } from '../types';
+import { CHAPTERS } from './chapters';
 
 const files = import.meta.glob<LearnModule>('../data/learn-*.json', { eager: true, import: 'default' });
 const modules = Object.entries(files).map(([path, module]) => ({ path, module }));
@@ -24,9 +25,28 @@ describe('Learn module data', () => {
     for (const { path, module } of modules) expect(path).toMatch(new RegExp(`learn-${module.slug}\\.json$`));
   });
 
+  it('has a data file for every chapter on the page, and for no other', () => {
+    expect(modules.map(({ module }) => module.slug).sort()).toEqual(CHAPTERS.map((chapter) => chapter.slug).sort());
+  });
+
+  it('opens every chapter with a story of its own', () => {
+    for (const { module } of modules) expect(module.story.length, module.slug).toBeGreaterThan(120);
+  });
+
+  it('backs every "what Ciena says" card with a source that exists', () => {
+    for (const { module } of modules) {
+      expect(module.evidence.length, module.slug).toBeGreaterThanOrEqual(2);
+      const known = new Set(module.sources.map((source) => source.id));
+      for (const card of module.evidence) {
+        expect(card.sourceIds.length, `${module.slug}: ${card.title}`).toBeGreaterThan(0);
+        for (const id of card.sourceIds) expect(known.has(id), `${module.slug}: ${id}`).toBe(true);
+      }
+    }
+  });
+
   it('keeps every first-layer sentence short', () => {
     for (const { module } of modules) {
-      const first = [module.promise, ...module.steps.map((step) => step.plain)];
+      const first = [module.promise, module.story, ...module.steps.map((step) => step.plain)];
       for (const sentence of first.flatMap(sentences)) {
         expect(words(sentence), `${module.slug}: "${sentence}"`).toBeLessThanOrEqual(MAX_WORDS);
       }
