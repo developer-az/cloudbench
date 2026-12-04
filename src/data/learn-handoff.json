@@ -1,0 +1,104 @@
+{
+  "slug": "handoff",
+  "title": "Tests as the time-zone handoff",
+  "promise": "Hand work to a teammate who is asleep, and let a test do the talking.",
+  "madeUp": "Made-up data: Priya in Pune and Mateo in Denver are invented, and so are their bake-sale report and its bug. The checks run is a simulation.",
+  "people": {
+    "priya": { "name": "Priya", "city": "Pune", "zone": "Asia/Kolkata" },
+    "mateo": { "name": "Mateo", "city": "Denver", "zone": "America/Denver" }
+  },
+  "code": {
+    "buggy": "function dayOf(instant) {\n  return new Date(instant).toISOString().slice(0, 10);\n}",
+    "fixed": "function dayOf(instant, zone) {\n  // the calendar day where the sale happened\n  return new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date(instant));\n}"
+  },
+  "cases": [
+    { "name": "Late night in Denver", "instant": "2026-03-02T06:30:00Z", "zone": "America/Denver", "expected": "2026-03-01" },
+    { "name": "Just after midnight in Pune", "instant": "2026-03-01T19:00:00Z", "zone": "Asia/Kolkata", "expected": "2026-03-02" },
+    { "name": "Midday in Denver", "instant": "2026-03-01T19:00:00Z", "zone": "America/Denver", "expected": "2026-03-01" }
+  ],
+  "checks": ["npm ci", "npm test", "npm run build"],
+  "steps": [
+    {
+      "label": "The note",
+      "title": "A note is hard to act on.",
+      "plain": "“The dates look off?” is hard to act on. A test says exactly what should happen.",
+      "instant": "2026-03-02T09:30:00Z"
+    },
+    {
+      "label": "Red",
+      "title": "The test fails.",
+      "plain": "Priya's test fails. It shows what she expected and what the code gave.",
+      "instant": "2026-03-02T10:30:00Z"
+    },
+    {
+      "label": "Green",
+      "title": "One change, and it passes.",
+      "plain": "Mateo changes one thing. The same test passes.",
+      "instant": "2026-03-02T15:30:00Z"
+    },
+    {
+      "label": "The checks",
+      "title": "A computer runs everything.",
+      "plain": "A computer runs every test on every change, so nobody has to remember to.",
+      "instant": "2026-03-02T15:40:00Z",
+      "sourceIds": ["fowler-ci", "gh-actions"]
+    },
+    {
+      "label": "Morning",
+      "title": "Green means done.",
+      "plain": "Priya opens her laptop. Green means done. No meeting was needed.",
+      "instant": "2026-03-03T03:30:00Z"
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "Red, green, refactor",
+      "text": "Test-driven development repeats three moves: write a test that fails, write the code that makes it pass, then tidy the code while the test keeps watch. Priya did the first move, Mateo the second.",
+      "sourceIds": ["fowler-tdd"]
+    },
+    {
+      "summary": "What CI is",
+      "text": "Continuous integration means every change is built and tested automatically, usually by a shared server, before it is merged. This repository does it with GitHub Actions: the steps are npm ci, npm test and npm run build. The run here is simulated.",
+      "sourceIds": ["fowler-ci", "gh-actions", "vitest"]
+    },
+    {
+      "summary": "Why a test beats a message when nobody is awake to answer",
+      "text": "A message can be read in two ways, and nobody is awake to ask which was meant. A failing test has one reading: given this input, expect this output. It also keeps working long after the conversation is forgotten.",
+      "sourceIds": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "fowler-tdd",
+      "label": "Martin Fowler, Test Driven Development",
+      "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
+      "published": "11 December 2023",
+      "readOn": "2026-12-03",
+      "supports": "Write the failing test first, then the code, then refactor."
+    },
+    {
+      "id": "fowler-ci",
+      "label": "Martin Fowler, Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "published": "18 January 2024",
+      "readOn": "2026-12-03",
+      "supports": "Every change is built and tested automatically."
+    },
+    {
+      "id": "vitest",
+      "label": "Vitest guide",
+      "url": "https://vitest.dev/guide/",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "The test runner this repository uses."
+    },
+    {
+      "id": "gh-actions",
+      "label": "GitHub Actions documentation",
+      "url": "https://docs.github.com/en/actions",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "What runs the checks for this repository."
+    }
+  ]
+}

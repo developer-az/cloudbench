@@ -1,3 +1,4 @@
+import type { DayCase } from './lib/handoff';
 import type { Order, Shipment } from './lib/joins';
 import type { SourceFile } from './lib/pipeline';
 
@@ -36,6 +37,13 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   steps: Step[];
   deeper: { summary: string; text: string; sourceIds: string[] }[];
   sources: LearnSource[];
+}
+
+export interface LearnHandoffModule extends LearnModule<LearnStep & { instant: string }> {
+  people: Record<'priya' | 'mateo', { name: string; city: string; zone: string }>;
+  code: { buggy: string; fixed: string };
+  cases: DayCase[];
+  checks: string[];
 }
 
 export interface LearnPipelineModule extends LearnModule {
