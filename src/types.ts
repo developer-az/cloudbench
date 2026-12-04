@@ -1,4 +1,5 @@
 import type { DayCase } from './lib/handoff';
+import type { Account, Risk, RunbookStep, System } from './lib/incident';
 import type { Order, Shipment } from './lib/joins';
 import type { SourceFile } from './lib/pipeline';
 
@@ -37,6 +38,14 @@ export interface LearnModule<Step extends LearnStep = LearnStep> {
   steps: Step[];
   deeper: { summary: string; text: string; sourceIds: string[] }[];
   sources: LearnSource[];
+}
+
+export interface LearnIncidentModule extends LearnModule {
+  scenario: string;
+  systems: System[];
+  accounts: { narrow: Account; wide: Account };
+  runbook: RunbookStep[];
+  risks: Risk[];
 }
 
 export interface LearnHandoffModule extends LearnModule<LearnStep & { instant: string }> {

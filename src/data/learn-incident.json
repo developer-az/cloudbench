@@ -1,0 +1,171 @@
+{
+  "slug": "incident",
+  "title": "Incident runbook",
+  "promise": "Work through a made-up phishing incident, then rank what to fix first.",
+  "madeUp": "Made-up data: the Maple Hollow Library, Sam, the systems and the risks are all invented.",
+  "scenario": "At the Maple Hollow Library, Sam at the front desk gets an email saying a password is about to expire. Sam types the password into a fake page.",
+  "systems": [
+    { "id": "loans", "name": "Loans desk", "sensitive": false },
+    { "id": "members", "name": "Member records", "sensitive": true },
+    { "id": "payroll", "name": "Payroll", "sensitive": true },
+    { "id": "doors", "name": "Building door codes", "sensitive": true }
+  ],
+  "accounts": {
+    "narrow": { "name": "Only what the job needs", "canReach": ["loans"] },
+    "wide": { "name": "Everything", "canReach": ["loans", "members", "payroll", "doors"] }
+  },
+  "runbook": [
+    {
+      "id": "triage",
+      "prompt": "What do you do first?",
+      "choices": [
+        { "id": "find-out", "label": "Find out whether the password was typed, and what Sam's account can open", "quality": "best", "outcome": "Sam did type it in. Now you know the account is at risk and what it can reach. That tells you how big this could be." },
+        { "id": "email-all", "label": "Email all staff before knowing anything", "quality": "costly", "outcome": "Everyone is warned fast, but you cannot yet say what happened or who is affected. People may panic or ignore it." },
+        { "id": "wait", "label": "Wait and see", "quality": "worse", "outcome": "Nothing is done. The attacker may already be signing in, and every hour makes it harder to tell what they touched." }
+      ]
+    },
+    {
+      "id": "contain",
+      "prompt": "How do you stop it spreading?",
+      "choices": [
+        { "id": "reset", "label": "Change the password, sign the account out everywhere, add a second sign-in check", "quality": "best", "outcome": "The attacker's way in is closed, and a stolen password alone no longer works. Sam keeps working with a new password." },
+        { "id": "network-off", "label": "Switch off the whole library network", "quality": "costly", "outcome": "The attacker is cut off, but so is every patron and every desk. It is a heavy way to stop one account." },
+        { "id": "delete-email", "label": "Delete the email from Sam's inbox only", "quality": "worse", "outcome": "The fake email is gone, but the stolen password still works. The attacker is still in." }
+      ]
+    },
+    {
+      "id": "communicate",
+      "prompt": "Who do you tell, and what do you say?",
+      "choices": [
+        { "id": "tell-facts", "label": "Tell staff what the fake email looks like and where to report it; tell the manager what is known and not known", "quality": "best", "outcome": "Staff know what to watch for. The manager can decide with honest facts, including what is still unknown." },
+        { "id": "silence", "label": "Say nothing until everything is certain", "quality": "costly", "outcome": "No wrong words get out, but staff may click the same email while you wait. Silence has a cost." },
+        { "id": "name-sam", "label": "Name Sam in an all-staff email", "quality": "worse", "outcome": "Sam is embarrassed, and others will be slower to report their own mistakes next time." }
+      ]
+    },
+    {
+      "id": "root-cause",
+      "prompt": "How do you finish?",
+      "choices": [
+        { "id": "ask-why", "label": "Ask why the email got through and why one account could open so much; write fixes with owners", "quality": "best", "outcome": "You find two weak spots: the email filter and an account with too much access. Each fix has a person's name on it." },
+        { "id": "close", "label": "Close it because nothing was taken", "quality": "costly", "outcome": "This time nothing was lost, but the same hole is still open for the next email." },
+        { "id": "blame", "label": "Blame Sam and close it", "quality": "worse", "outcome": "The weak spots stay. People hide mistakes, so the next problem will be found later." }
+      ]
+    }
+  ],
+  "risks": [
+    { "id": "reuse", "name": "Staff reuse one password", "likelihood": 3, "impact": 3 },
+    { "id": "shared", "name": "Shared front-desk login", "likelihood": 3, "impact": 2 },
+    { "id": "laptop", "name": "Old laptop without updates", "likelihood": 2, "impact": 2 },
+    { "id": "backup", "name": "No backup of the member list", "likelihood": 1, "impact": 3 },
+    { "id": "printer", "name": "Printer runs out of paper", "likelihood": 3, "impact": 1 }
+  ],
+  "steps": [
+    {
+      "label": "Triage",
+      "title": "Find out how big it is.",
+      "plain": "First find out what happened and how big it could be.",
+      "sourceIds": ["cisa-phishing"]
+    },
+    {
+      "label": "Contain",
+      "title": "Stop it spreading.",
+      "plain": "Stop it from spreading before you clean up.",
+      "sourceIds": ["sre-incidents"]
+    },
+    {
+      "label": "Communicate",
+      "title": "Say what you know.",
+      "plain": "Tell the right people what you know, and what you do not know yet.",
+      "sourceIds": ["sre-incidents"]
+    },
+    {
+      "label": "Root cause",
+      "title": "Ask why, not who.",
+      "plain": "Ask why it could happen, not who to blame. Then fix that.",
+      "sourceIds": ["sre-postmortem"]
+    },
+    {
+      "label": "What to fix first",
+      "title": "Rank the risks.",
+      "plain": "You cannot fix everything today. Rank each risk by how likely it is and how bad it would be.",
+      "sourceIds": ["nist-800-30"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "Why contain before you investigate fully",
+      "text": "Every minute an attacker keeps access, more can be touched. Closing the way in first limits the damage, and the investigation can continue safely afterwards. Roles and clear communication during an incident are covered in the Google SRE book.",
+      "sourceIds": ["sre-incidents"]
+    },
+    {
+      "summary": "Blameless reviews",
+      "text": "A blameless review asks what let the mistake happen, not who made it. People who expect blame hide mistakes, and hidden mistakes are found later and cost more.",
+      "sourceIds": ["sre-postmortem"]
+    },
+    {
+      "summary": "Least privilege",
+      "text": "Least privilege means an account can open only what its job needs. Sam's mistake is the same in both versions. With a narrow account, one system is exposed. With a wide one, four are, three of them sensitive. NIST SP 800-53 lists it as control AC-6.",
+      "sourceIds": ["nist-800-53"]
+    },
+    {
+      "summary": "Where these four steps come from",
+      "text": "The four steps here are a teaching outline, not NIST's wording. NIST SP 800-61 Rev. 3 organizes incident response around the Cybersecurity Framework 2.0 functions. It replaced Rev. 2, which used a four-phase life cycle.",
+      "sourceIds": ["nist-800-61"]
+    },
+    {
+      "summary": "How real risk scales differ from this 3 × 3 grid",
+      "text": "Multiplying likelihood by impact on a 3 × 3 grid is a simplification. NIST SP 800-30 treats likelihood and impact as the two parts of a risk rating, and gives example scales that each organization adapts to its own needs.",
+      "sourceIds": ["nist-800-30"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "nist-800-61",
+      "label": "NIST SP 800-61 Rev. 3",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "published": "April 2025",
+      "readOn": "2026-12-03",
+      "supports": "Incident response as part of managing risk; current US federal guidance, replacing Rev. 2."
+    },
+    {
+      "id": "nist-800-30",
+      "label": "NIST SP 800-30 Rev. 1",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "published": "September 2012",
+      "readOn": "2026-12-03",
+      "supports": "Likelihood and impact as the two parts of a risk rating."
+    },
+    {
+      "id": "nist-800-53",
+      "label": "NIST SP 800-53 Rev. 5",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "published": "September 2020, updated December 2020",
+      "readOn": "2026-12-03",
+      "supports": "Least privilege as control AC-6."
+    },
+    {
+      "id": "cisa-phishing",
+      "label": "CISA, Recognize and Report Phishing",
+      "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "What phishing looks like and how to report it."
+    },
+    {
+      "id": "sre-incidents",
+      "label": "Google SRE book, Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "published": "2016",
+      "readOn": "2026-12-03",
+      "supports": "Roles and communication during an incident."
+    },
+    {
+      "id": "sre-postmortem",
+      "label": "Google SRE book, Postmortem Culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "published": "2016",
+      "readOn": "2026-12-03",
+      "supports": "Blameless root-cause reviews."
+    }
+  ]
+}

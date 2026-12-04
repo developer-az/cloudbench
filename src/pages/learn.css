@@ -101,6 +101,23 @@
 .learn .learn-check input { width: 18px; height: 18px; accent-color: #92d8ff; }
 .learn .learn-check input:disabled { opacity: .5; cursor: not-allowed; }
 
+.learn .learn-choices { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+.learn .learn-choices legend { padding: 0 0 8px; font-weight: 700; }
+.learn .learn-choices .learn-check { display: flex; align-items: flex-start; }
+.learn .learn-ranked { margin: 0 0 12px; padding-left: 1.4em; }
+.learn .learn-risks { margin-bottom: 8px; }
+.learn .learn-select { display: inline-flex; align-items: center; gap: 6px; }
+.learn .learn-select select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #92d8ff;
+  border-radius: 4px;
+  background: #0b2945;
+  color: inherit;
+  font: inherit;
+}
+.learn .learn-select select:focus-visible { outline: 2px solid #92d8ff; outline-offset: 2px; }
+
 .learn .learn-sql {
   margin: 0 0 12px;
   padding: 12px;
