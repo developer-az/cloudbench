@@ -133,6 +133,8 @@
 .learn .learn-photo { padding: 8px 10px; border-radius: 4px; background: #d5eaff; color: #0b3558; font-weight: 700; }
 .learn .learn-try:disabled { opacity: .5; cursor: not-allowed; }
 
+.learn .learn-map { display: block; width: 100%; max-width: 440px; height: auto; margin-bottom: 12px; }
+
 .learn .learn-sql {
   margin: 0 0 12px;
   padding: 12px;

@@ -1,0 +1,103 @@
+{
+  "slug": "opsim",
+  "title": "Blue Planet, explained",
+  "promise": "Run a small made-up network the way operations software does, and stay in charge of the fix.",
+  "madeUp": "Made-up data: Alder, Birch, Cedar, Dogwood and Elm are invented sites, and the traffic on their links is invented.",
+  "notes": {
+    "simulation": "This is a small made-up network that shows the kinds of jobs operations software does. It is not a copy of Blue Planet.",
+    "agent": "The “software” that suggests a fix here is a few lines of ordinary code that look for another path. It is not an AI model. Real products use AI to make suggestions like this one.",
+    "approval": "The approve-or-reject step is this lesson's own design. It is not a description of how any product handles approvals."
+  },
+  "network": {
+    "sites": [
+      { "id": "alder", "name": "Alder" },
+      { "id": "birch", "name": "Birch" },
+      { "id": "cedar", "name": "Cedar" },
+      { "id": "dogwood", "name": "Dogwood" },
+      { "id": "elm", "name": "Elm" }
+    ],
+    "links": [
+      { "id": "L1", "a": "alder", "z": "birch", "capacityG": 400, "usedG": 100, "up": true },
+      { "id": "L2", "a": "birch", "z": "cedar", "capacityG": 400, "usedG": 100, "up": true },
+      { "id": "L3", "a": "alder", "z": "dogwood", "capacityG": 400, "usedG": 300, "up": true },
+      { "id": "L4", "a": "dogwood", "z": "cedar", "capacityG": 400, "usedG": 0, "up": true },
+      { "id": "L5", "a": "dogwood", "z": "elm", "capacityG": 400, "usedG": 200, "up": true },
+      { "id": "L6", "a": "elm", "z": "cedar", "capacityG": 400, "usedG": 200, "up": true }
+    ]
+  },
+  "steps": [
+    {
+      "label": "Inventory",
+      "title": "First, a list of what exists.",
+      "plain": "Before you can change a network, you need a list of what is in it."
+    },
+    {
+      "label": "Orchestration",
+      "title": "Ask for a connection.",
+      "plain": "Ask for a connection between two places. The software works out the path and sets it up at every stop."
+    },
+    {
+      "label": "Assurance",
+      "title": "Something breaks.",
+      "plain": "Something breaks. The software notices, and tells you who is affected."
+    },
+    {
+      "label": "A suggested fix",
+      "title": "You decide.",
+      "plain": "The software suggests a way around the break, and shows what it would change. You decide."
+    },
+    {
+      "label": "The record",
+      "title": "Written down.",
+      "plain": "Every change is written down with who made it."
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "OSS, in one paragraph",
+      "text": "OSS stands for operations support systems: the software a network operator uses to run its network, as opposed to the equipment that carries the traffic. Three of its jobs are keeping a record of what exists (inventory), setting up services across equipment (orchestration), and noticing and explaining problems (assurance).",
+      "sourceIds": []
+    },
+    {
+      "summary": "Inventory, orchestration and assurance in Blue Planet's own product list",
+      "text": "As read on 3 December 2026, Blue Planet's platform page lists Inventory, Orchestration, Unified Assurance and Analytics, Configuration and Change Management, and AI Studio among its products, and describes the platform as unifying data and automation across vendors and domains. Blue Planet is a division of Ciena. This lesson does not show how any of those products look or behave.",
+      "sourceIds": ["bp-platform", "bp-dtw25"]
+    },
+    {
+      "summary": "Where AI agents come in",
+      "text": "On 12 June 2025 Blue Planet announced an agentic AI framework for operations software, with AI Studio for building agents that work across inventory, orchestration and assurance. On 17 June 2026 it announced Configuration and Change Management, with pre-built agents for drift detection, compliance validation and change risk assessment. These are Blue Planet's own announcements, not independent results.",
+      "sourceIds": ["bp-dtw25", "bp-ccm"]
+    },
+    {
+      "summary": "Why a person approves",
+      "text": "A suggestion that changes a live network can have side effects. In this lesson the fix would use the last free capacity on a link, and only a person knows if that is acceptable. That is why the last step is yours. This is the lesson's design, not a description of any product.",
+      "sourceIds": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "bp-platform",
+      "label": "Blue Planet Cloud Native Platform",
+      "url": "https://www.blueplanet.com/cloud-native-platform",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "The product list and the platform's description."
+    },
+    {
+      "id": "bp-dtw25",
+      "label": "Blue Planet press release, DTW25",
+      "url": "https://www.blueplanet.com/about/press-releases/2025/blue-planet-showcases-agentic-ai-framework-at-dtw25",
+      "published": "12 June 2025",
+      "readOn": "2026-12-03",
+      "supports": "Blue Planet is a division of Ciena; its agentic AI framework and AI Studio."
+    },
+    {
+      "id": "bp-ccm",
+      "label": "Ciena investor news, Configuration and Change Management",
+      "url": "https://investor.ciena.com/news/news-details/2026/Blue-Planet-Brings-Trust-to-Autonomous-Networks-with-New-Configuration-and-Change-Management-Solution/default.aspx",
+      "published": "17 June 2026",
+      "readOn": "2026-12-03",
+      "supports": "Configuration and Change Management and its pre-built agents."
+    }
+  ]
+}
