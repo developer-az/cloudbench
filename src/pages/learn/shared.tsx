@@ -120,7 +120,7 @@ export function Frame({
   const { slug, steps, sources } = data;
   const current = steps[step]!;
   return (
-    <section className="story-learn" id={`learn-${slug}`} aria-labelledby={`learn-${slug}-title`}>
+    <section className="story-learn" tabIndex={-1} id={`learn-${slug}`} aria-labelledby={`learn-${slug}-title`}>
       <header className="story-section-head learn-chapter-head">
         <div>
           <p className="learn-kicker">{kicker}</p>

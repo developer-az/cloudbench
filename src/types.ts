@@ -438,3 +438,45 @@ export interface WireOffer {
   /** One-way propagation at 5 µs per km of fibre. */
   latencyMs: number;
 }
+
+export interface ShowcaseSource {
+  id: string;
+  label: string;
+  url: string;
+  published: string;
+  readOn: string;
+  supports: string;
+}
+
+export interface ShowcaseStat { value: string; label: string; note: string; sourceIds: string[]; }
+export interface ShowcaseTimelineEntry { year: string; title: string; text: string; change: string; sourceIds: string[]; }
+export interface ShowcasePrinciple { title: string; quote: string; attribution: string; practice: string; sourceIds: string[]; }
+export interface ShowcaseSegment { label: string; value: number; percent: number; sourceIds: string[]; }
+export interface ShowcaseFact { label: string; value: string; note: string; sourceIds: string[]; }
+export interface ShowcaseAcquisition { year: string; name: string; why: string; sourceIds: string[]; }
+export interface ShowcaseHingeStage { id: string; label: string; product: string; role: string; learnId: string; sourceIds: string[]; }
+export interface ShowcaseFinding { title: string; text: string; sourceIds: string[]; }
+
+export interface CienaShowcaseModule {
+  retrievedAt: string;
+  kicker: string;
+  title: string;
+  promise: string;
+  plainWords: string;
+  hero: {
+    sourceIds: string[];
+    photo: { src: string; width: number; height: number; alt: string; caption: string; sourceId: string };
+  };
+  stats: ShowcaseStat[];
+  timeline: ShowcaseTimelineEntry[];
+  principles: ShowcasePrinciple[];
+  company: {
+    revenue: { total: string; year: string; segments: ShowcaseSegment[] };
+    facts: ShowcaseFact[];
+    acquisitions: ShowcaseAcquisition[];
+  };
+  hinge: ShowcaseHingeStage[];
+  field: { intro: string; note: { text: string; sourceIds: string[] }; position: Record<string, string>; findings: ShowcaseFinding[] };
+  limits: string[];
+  sources: ShowcaseSource[];
+}

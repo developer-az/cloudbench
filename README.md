@@ -4,7 +4,7 @@
 
 Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
 the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
-deep as transponders, modulation and network software for readers who want that.
+deep as transponders, modulation and network software for readers who want that. A Ciena showcase page tells the company's story on one page, and it is the view the site opens on.
 
 ![The opening page: How a photo becomes light](docs/cloudbench.png)
 
@@ -113,6 +113,10 @@ inputs filled in. The index searches 2,689 server prices by provider, size and t
 ![Three scenarios with their cloud and fiber costs](docs/scenarios.png)
 
 ![The searchable index of 2,689 server prices](docs/index.png)
+
+### Puts Ciena's company story on one page
+
+The Ciena view (`#showcase`) lays out a dated timeline from 1992 to 2026, five principles from Gary Smith's published words, how the company earns and builds, where its software meets its hardware, and a six-vendor comparison. Each claim links to a dated source, and the hinge stages open the matching [Learn](#runs-a-ciena-network-as-a-story) chapter.
 
 ### Runs a Ciena network as a story
 
@@ -277,6 +281,7 @@ method pages load only when opened.
 | `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
 | `src/pages/CienaDeepDive.tsx` | Engineering lab |
 | `src/pages/CienaDevelopments.tsx` | Dated Ciena, Maryland and D.C. updates |
+| `src/pages/CienaShowcase.tsx`, `src/data/ciena-showcase.json`, `src/pages/ciena-showcase.css` | The Ciena showcase page |
 | `src/pages/LearnPage.tsx`, `src/pages/learn/` | The Learn story: seven chapters and their diagrams |
 | `src/App.tsx` | Navigation, cloud calculator and on-ramp |
 | `src/lib/` | Pricing models, lesson logic and tests |

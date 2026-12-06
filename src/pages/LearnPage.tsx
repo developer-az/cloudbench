@@ -1,4 +1,4 @@
-import { Fragment, useEffect, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import cienaDataRaw from '../data/ciena.json';
 import cienaRaw from '../data/learn-ciena.json';
 import compareRaw from '../data/learn-compare.json';
@@ -52,11 +52,6 @@ const TITLES: Record<string, string> = Object.fromEntries(
 );
 
 export function LearnPage({ onOpenOptical }: { onOpenOptical?: () => void }) {
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView();
-  }, []);
-
   const nodes: Record<(typeof CHAPTERS)[number]['slug'], ReactNode> = {
     ciena: <CienaModule data={hub} ciena={ciena} titles={TITLES} />,
     compare: <CompareModule data={compare} vendors={opticalVendors} profiles={profiles} ciena={ciena} />,

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 
 const STOPS = [
   {
@@ -60,14 +60,19 @@ export function OpticalStory() {
             <p>{current.text}</p>
           </div>
           <div className="story-stage-art" data-stop={stop} aria-hidden="true">
-            <div className="story-device story-sender"><img src={PHOTO} alt="" width="720" height="480" loading="lazy" /></div>
-            <div className="story-link">
-              {[0, 1, 2, 3, 4].map((lane) => (
-                <span key={lane} style={{ '--lane': lane - 2 } as CSSProperties}><i /></span>
-              ))}
-              <div className="story-fiber-end" />
+            <div className="story-device story-sender">
+              <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
             </div>
-            <div className="story-device story-receiver"><img src={PHOTO} alt="" width="720" height="480" loading="lazy" /></div>
+            <div className="story-link">
+              <span className="story-transponder">Bits → light</span>
+              {[0, 1, 2, 3, 4].map((lane) => (
+                <span key={lane}><i /></span>
+              ))}
+              <span className="story-amp">Amp</span>
+            </div>
+            <div className="story-device story-receiver">
+              <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
+            </div>
           </div>
           <div className="story-steps" role="group" aria-label="Photo journey stops">
             {STOPS.map(({ label }, index) => (
