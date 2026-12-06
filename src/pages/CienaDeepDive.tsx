@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import type { CienaDeployment, CienaProduct, CienaSnapshot, SoftwareProduct } from '../types';
 import { RackScene } from './RackScene';
 
@@ -74,7 +74,7 @@ export function CienaDeepDive({ ciena }: { ciena: CienaSnapshot }) {
       </dl>
       <details className="story-disclosure story-lab" data-ui>
       <summary>Open the engineering lab</summary>
-      <p>Explore each part of the signal path, open the 3D hardware stack, or see how the software fits together.</p>
+      <p>Explore each part of the signal path, open the hardware stack, or see how the software fits together.</p>
       <div className="fact-strip">
         {ciena.facts.map((fact) => (
           <div key={fact.label} className="fact">
@@ -255,19 +255,19 @@ function HardwarePanel({ products }: { products: CienaProduct[] }) {
   const items = products.filter((product) => product.layer === layer);
 
   return (
-    <div className="hw3d">
-      <div className="hw3d-scene" aria-label="Ciena hardware layers">
+    <div className="hw-stack">
+      <div className="hw-stack-list" role="group" aria-label="Ciena hardware layers">
         {LAYERS.map((item, index) => (
           <button
             key={item}
             type="button"
-            className={`hw3d-layer${item === layer ? ' is-active' : ''}`}
-            style={{ '--i': index } as CSSProperties}
+            className={`hw-stack-layer${item === layer ? ' is-active' : ''}`}
             aria-pressed={item === layer}
             onClick={() => setLayer(item)}
           >
-            <span className="hw3d-layer-name">{item}</span>
-            <span className="hw3d-layer-items">
+            <span className="hw-stack-num">{String(index + 1).padStart(2, '0')}</span>
+            <span className="hw-stack-name">{item}</span>
+            <span className="hw-stack-items">
               {products
                 .filter((product) => product.layer === item)
                 .map((product) => product.name)
@@ -277,10 +277,10 @@ function HardwarePanel({ products }: { products: CienaProduct[] }) {
         ))}
       </div>
 
-      <div className="hw3d-detail">
-        <p className="hw3d-hint">Click a layer to open it</p>
+      <div className="hw-stack-detail">
+        <p className="hw-stack-hint">Choose a layer to open it</p>
         {items.map((product) => (
-          <article className="hw3d-product" key={product.name}>
+          <article className="hw-stack-product" key={product.name}>
             <h3>{product.name}</h3>
             <p className="hw-spec">{product.spec}</p>
             <p className="hw-plain">{product.plain}</p>

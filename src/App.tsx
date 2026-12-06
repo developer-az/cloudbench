@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import billRaw from './data/bill.json';
 import cienaRaw from './data/ciena.json';
 import raw from './data/compute.json';
@@ -6,6 +6,7 @@ import interconnectRaw from './data/interconnect.json';
 import opticalRaw from './data/optical.json';
 import scenariosRaw from './data/scenarios.json';
 import vendorsRaw from './data/vendors.json';
+import { LEARN_HASHES } from './lib/chapters';
 import { compareWorkload } from './lib/estimate';
 import {
   compareOnramps,
@@ -40,7 +41,11 @@ const scenarios = scenariosRaw as Scenario[];
 const IndexView = lazy(() => import('./pages/ReferenceViews').then(({ IndexView }) => ({ default: IndexView })));
 const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodView }) => ({ default: MethodView })));
 
+const CienaShowcase = lazy(() => import('./pages/CienaShowcase').then(({ CienaShowcase }) => ({ default: CienaShowcase })));
+const LearnPage = lazy(() => import('./pages/LearnPage').then(({ LearnPage }) => ({ default: LearnPage })));
+
 const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
+const LEARN_CHAPTERS = new Set(LEARN_HASHES);
 const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;
@@ -70,18 +75,74 @@ const readOnOptical = new Date(`${vendorSnapshot.retrievedAt}T00:00:00Z`).toLoca
   },
 );
 
+const VIEWS = ['ciena', 'optical', 'compare', 'scenarios', 'index', 'method', 'learn'] as const;
+type ViewName = (typeof VIEWS)[number];
+
+const storedView = (): ViewName | null => {
+  const value = (window.history.state as { view?: unknown } | null)?.view;
+  return typeof value === 'string' && (VIEWS as readonly string[]).includes(value) ? (value as ViewName) : null;
+};
+
+const hashView = (hash: string): ViewName => {
+  if (!hash) return 'ciena';
+  if (hash.startsWith('#showcase')) return 'ciena';
+  if (CLOUD_CHAPTERS.has(hash)) return 'compare';
+  if (LEARN_CHAPTERS.has(hash)) return 'learn';
+  if (METHOD_CHAPTERS.has(hash)) return 'method';
+  return 'optical';
+};
+
+// '#showcase' marks the Ciena view; no element carries that id.
+const sectionOf = (hash: string) => (hash.length > 1 && hash !== '#showcase' ? hash.slice(1) : undefined);
+
 export function App() {
-  const [view, setView] = useState<'optical' | 'compare' | 'scenarios' | 'index' | 'method'>(
-    () => {
-      const { hash } = window.location;
-      if (CLOUD_CHAPTERS.has(hash)) return 'compare';
-      if (METHOD_CHAPTERS.has(hash)) return 'method';
-      return 'optical';
-    },
-  );
+  const [view, setView] = useState<ViewName>(() => storedView() ?? hashView(window.location.hash));
   useEffect(() => {
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    if (!storedView()) {
+      window.history.replaceState({ ...(window.history.state ?? {}), view }, '', window.location.href);
+    }
+    // run once, on the initial entry only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const focusToken = useRef(0);
+  const focusTarget = useCallback((section?: string) => {
+    const token = ++focusToken.current;
+    const tick = (attempt: number) => {
+      if (token !== focusToken.current) return;
+      if (section) {
+        const el = document.getElementById(section);
+        if (el) {
+          el.scrollIntoView();
+          el.focus({ preventScroll: true });
+          return;
+        }
+        if (attempt < 40) window.setTimeout(() => tick(attempt + 1), 25);
+        return;
+      }
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    tick(0);
+  }, []);
+  // Bumping the token turns every pending retry into a no-op.
+  useEffect(() => {
+    const section = sectionOf(window.location.hash);
+    if (section) focusTarget(section);
+    return () => {
+      focusToken.current++;
+    };
+  }, [focusTarget]);
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const state = event.state as { view?: ViewName; section?: string } | null;
+      const { hash } = window.location;
+      const next = state?.view && VIEWS.includes(state.view) ? state.view : hashView(hash);
+      setView(next);
+      focusTarget(state?.section ?? sectionOf(hash));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [focusTarget]);
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   );
@@ -167,20 +228,16 @@ export function App() {
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
   const openView = (next: typeof view, section?: string) => {
-    if (window.location.hash) {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-    }
+    const url = next === 'ciena' ? '#showcase' : `${window.location.pathname}${window.location.search}`;
+    window.history.pushState({ view: next, section }, '', url);
     setView(next);
-    window.setTimeout(() => {
-      if (section) {
-        const target = document.getElementById(section);
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView();
-      } else {
-        document.getElementById('main-content')?.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-    }, 0);
+    focusTarget(section);
+  };
+
+  const openLearn = (section?: string) => {
+    window.history.pushState({ view: 'learn' }, '', section ? `#${section}` : window.location.pathname);
+    setView('learn');
+    focusTarget(section);
   };
 
   const toggleTheme = () => {
@@ -210,7 +267,8 @@ export function App() {
   };
 
   return (
-    <div className={`app app-${view}`}>
+    // Learn reuses the photo-journey look, so it opts out of the tool views' `:not(.app-optical)` rules.
+    <div className={`app app-${view}${view === 'learn' || view === 'ciena' ? ' app-optical' : ''}`}>
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="./">
@@ -218,6 +276,13 @@ export function App() {
             <span>Cloudbench</span>
           </a>
           <nav className="view-nav" aria-label="Views">
+            <button
+              type="button"
+              aria-current={view === 'ciena' ? 'page' : undefined}
+              onClick={() => openView('ciena')}
+            >
+              Ciena
+            </button>
             <button
               type="button"
               aria-current={view === 'optical' ? 'page' : undefined}
@@ -249,16 +314,31 @@ export function App() {
             >
               Index
             </button>
+            <button
+              type="button"
+              aria-current={view === 'learn' ? 'page' : undefined}
+              onClick={() => openView('learn')}
+            >
+              Learn
+            </button>
           </nav>
           <span className="scope-label">
-            {view === 'optical' ? 'Optical · 6 vendors' : `Cloud · ${snapshot.regionLabel}`}
+            {view === 'ciena'
+              ? 'Ciena · the long game'
+              : view === 'learn'
+              ? 'Learn · a Ciena story'
+              : view === 'optical'
+                ? 'Optical · 6 vendors'
+                : `Cloud · ${snapshot.regionLabel}`}
           </span>
-          <span className="stamp">
-            Snapshot{' '}
-            <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
-              {view === 'optical' ? readOnOptical : readOn}
-            </time>
-          </span>
+          {view !== 'learn' && view !== 'ciena' && (
+            <span className="stamp">
+              Snapshot{' '}
+              <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
+                {view === 'optical' ? readOnOptical : readOn}
+              </time>
+            </span>
+          )}
         </div>
       </header>
 
@@ -270,6 +350,12 @@ export function App() {
             profiles={vendorSnapshot.vendors}
             onOpenCloud={() => openView('compare')}
           />
+        ) : view === 'ciena' ? (
+          <Suspense fallback={<p role="status">Loading the Ciena showcase…</p>}>
+            <CienaShowcase onOpenLearn={openLearn} />
+          </Suspense>
+        ) : view === 'learn' ? (
+          <Suspense fallback={<p role="status">Loading the lessons…</p>}><LearnPage onOpenOptical={() => openView('optical', 'journey')} /></Suspense>
         ) : view === 'index' ? (
           <Suspense fallback={<p role="status">Loading the price index…</p>}><IndexView /></Suspense>
         ) : view === 'scenarios' ? (

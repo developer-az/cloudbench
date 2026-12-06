@@ -1,0 +1,238 @@
+{
+  "retrievedAt": "2026-12-05",
+  "kicker": "Ciena · a company showcase",
+  "title": "The long game in optical",
+  "promise": "How a Maryland optical specialist survived the telecom crash, built a software business, and became an AI-era infrastructure company.",
+  "plainWords": "Ciena makes the equipment that carries data as light, and the software that tells that equipment what to do.",
+  "hero": {
+    "sourceIds": ["milestones", "gary-bio", "sec-fy2025"],
+    "photo": {
+      "src": "ciena-6500-rack.jpg",
+      "width": 900,
+      "height": 1200,
+      "alt": "A Ciena 6500 shelf with the Ciena logo and blue status lights, mounted in a rack below fiber patch panels with yellow fiber cords",
+      "caption": "A Ciena 6500 shelf in a rack, with fiber patch panels above it.",
+      "sourceId": "photo-6500"
+    }
+  },
+  "stats": [
+    { "value": "$4.77B", "label": "FY2025 revenue", "note": "Up 18.8% on fiscal 2024.", "sourceIds": ["sec-fy2025"] },
+    { "value": "68.1%", "label": "Optical networking", "note": "$3.25B of the $4.77B total.", "sourceIds": ["sec-fy2025"] },
+    { "value": "$848M", "label": "Research and development", "note": "17.8% of revenue in fiscal 2025.", "sourceIds": ["sec-fy2025"] },
+    { "value": "9,080", "label": "People", "note": "In 39 countries on 1 November 2025.", "sourceIds": ["ten-k"] },
+    { "value": "1.6 Tb/s", "label": "Per wavelength", "note": "WaveLogic 6 Extreme, single carrier.", "sourceIds": ["wavelogic6"] },
+    { "value": "1,200+", "label": "Networks on 6500", "note": "Ciena's own count for the 6500 family.", "sourceIds": ["6500"] }
+  ],
+  "timeline": [
+    {
+      "year": "1992",
+      "title": "A different name, one bet.",
+      "text": "Ciena is founded on 8 November as HydraLite, to squeeze more television channels onto cable. It becomes Ciena in 1994, named by its first CEO, Patrick Nettles.",
+      "change": "The company starts with a way to put more signals on the same glass.",
+      "sourceIds": ["milestones"]
+    },
+    {
+      "year": "1996",
+      "title": "The first 16-channel system.",
+      "text": "Ciena introduces MultiWave 1600, the first commercially available 16-channel DWDM platform. Sprint becomes its first customer.",
+      "change": "Dense wavelength division multiplexing turns one fiber into many lanes.",
+      "sourceIds": ["milestones"]
+    },
+    {
+      "year": "1997",
+      "title": "A record IPO.",
+      "text": "Ciena goes public in the largest venture-backed IPO of a startup at the time, with a first-day valuation of $3.4 billion.",
+      "change": "Ciena moves from a venture-backed startup to a public company.",
+      "sourceIds": ["milestones"]
+    },
+    {
+      "year": "2001",
+      "title": "Survival, and a new CEO.",
+      "text": "The telecom bubble bursts. Gary Smith becomes CEO, and Ciena launches CoreDirector, its first intelligent optical core switch.",
+      "change": "The company narrows to what it does best and keeps investing through the downturn.",
+      "sourceIds": ["milestones", "gary-bio"]
+    },
+    {
+      "year": "2008",
+      "title": "Packet meets optical.",
+      "text": "Ciena acquires World Wide Packets, the basis for its entry into packet and Ethernet networking.",
+      "change": "The box starts to switch traffic as well as carry it.",
+      "sourceIds": ["milestones"]
+    },
+    {
+      "year": "2010",
+      "title": "Global scale from Nortel.",
+      "text": "Ciena acquires Nortel's Metro Ethernet Networks business, adding global reach and the packet-optical base.",
+      "change": "A focused specialist becomes a global supplier.",
+      "sourceIds": ["milestones", "lightreading-2018"]
+    },
+    {
+      "year": "2015",
+      "title": "Software becomes a business.",
+      "text": "Ciena buys Cyan and creates the Blue Planet brand, adding multi-vendor inventory, orchestration and assurance software.",
+      "change": "The company now sells the layer that runs the network, not only the glass.",
+      "sourceIds": ["milestones", "ciena-cyan", "blueplanet"]
+    },
+    {
+      "year": "2016",
+      "title": "Programmable light.",
+      "text": "WaveLogic Ai is unveiled with tunable capacity from 100G to 400G in 50G steps and reach up to 14,000 km.",
+      "change": "One line card can trade speed for distance under software control.",
+      "sourceIds": ["milestones"]
+    },
+    {
+      "year": "2017",
+      "title": "A software-defined optical layer.",
+      "text": "Ciena unveils Liquid Spectrum, pairing WaveLogic Ai optics, Blue Planet software and a programmable photonic layer, so an operator can tune capacity and availability instead of rebuilding the line.",
+      "change": "Software turns raw capacity into something the operator can plan, change and restore.",
+      "sourceIds": ["liquid-spectrum-2017"]
+    },
+    {
+      "year": "2023",
+      "title": "1.6 Tb/s on one wavelength.",
+      "text": "Ciena announces WaveLogic 6, the first 1.6 Tb/s single-carrier coherent solution, with 800G across the longest links and 800G pluggables.",
+      "change": "The sixth generation doubles the top rate and cuts space and power per bit.",
+      "sourceIds": ["wl6-pr", "wavelogic6"]
+    },
+    {
+      "year": "2025",
+      "title": "AI changes the customer mix.",
+      "text": "Ciena closes the $270 million Nubis acquisition for co-packaged optics and reports $4.77 billion in revenue, with two cloud providers among its top five customers.",
+      "change": "The data center, not only the carrier, becomes a growth market.",
+      "sourceIds": ["nubis", "sec-fy2025", "ten-k"]
+    },
+    {
+      "year": "2026",
+      "title": "25 years, and the optical data center.",
+      "text": "Gary Smith marks 25 years as CEO. Ciena and Meta report 800G over 16,608 km on a transpacific cable.",
+      "change": "Optical networking is being pulled inside the AI data center.",
+      "sourceIds": ["gary-25", "meta-800g"]
+    }
+  ],
+  "principles": [
+    {
+      "title": "People first.",
+      "quote": "People ask, isn't it really about the technology? And I say, 'well, guess what? Who makes the technology, who keeps you at the front end of it? And the answer is it's the people.'",
+      "attribution": "Gary Smith, Ciena leadership profile",
+      "practice": "Ciena employs 9,080 people in 39 countries. Acquisitions are judged on cultural fit, Smith says, because you are buying the people behind the technology.",
+      "sourceIds": ["gary-bio", "ten-k", "gary-25"]
+    },
+    {
+      "title": "Best of breed, not generalist.",
+      "quote": "Our competitors were all massive, no one thought we could compete. But we pursued a very different, very focused, long-term strategy to become the best in the world at what we do.",
+      "attribution": "Gary Smith, Ciena leadership profile",
+      "practice": "Optical networking is still 68.1% of revenue, and Ciena spends 17.8% of revenue on research and development.",
+      "sourceIds": ["gary-bio", "sec-fy2025"]
+    },
+    {
+      "title": "Move the bits, then automate them.",
+      "quote": "Our focus used to be being the best in the world at moving optical bits. That's not changed… The second element is really: How can we automate those bits?",
+      "attribution": "Gary Smith, Light Reading, 16 January 2018",
+      "practice": "Navigator NCS plans and provisions the optical layer. Blue Planet keeps inventory, orchestrates services and groups alarms across vendors.",
+      "sourceIds": ["lightreading-2018", "navigator", "blueplanet"]
+    },
+    {
+      "title": "Acquire people, not just products.",
+      "quote": "You're not just acquiring technology—you're acquiring the people behind it. Cultural fit is critical.",
+      "attribution": "Gary Smith, Ciena 25-year interview, 4 May 2026",
+      "practice": "Nortel's optical business gave Ciena global scale in 2010. Cyan brought Blue Planet in 2015. Nubis brought co-packaged optics in 2025.",
+      "sourceIds": ["gary-25", "milestones", "ciena-cyan", "nubis"]
+    },
+    {
+      "title": "Play for the long term.",
+      "quote": "The one constant is the need for change and always playing for the long-term—making decisions you believe are right for the future, even if you have to adjust along the way.",
+      "attribution": "Gary Smith, Ciena 25-year interview, 4 May 2026",
+      "practice": "Ciena has shipped six generations of WaveLogic since 2008. Smith has been CEO through the 2001 crash, the optical build-out and the AI build-out.",
+      "sourceIds": ["gary-25", "wl6-pr"]
+    }
+  ],
+  "company": {
+    "revenue": {
+      "total": "$4.77B",
+      "year": "Fiscal 2025, ended 1 November 2025",
+      "segments": [
+        { "label": "Optical networking", "value": 3246.3, "percent": 68.1, "sourceIds": ["sec-fy2025"] },
+        { "label": "Routing and switching", "value": 430.1, "percent": 9.0, "sourceIds": ["sec-fy2025"] },
+        { "label": "Platform software and services", "value": 363.8, "percent": 7.6, "sourceIds": ["sec-fy2025"] },
+        { "label": "Blue Planet software and services", "value": 115.5, "percent": 2.4, "sourceIds": ["sec-fy2025"] },
+        { "label": "Global services", "value": 613.8, "percent": 12.9, "sourceIds": ["sec-fy2025"] }
+      ]
+    },
+    "facts": [
+      { "label": "People", "value": "9,080", "note": "In 39 countries; about 56% in the Americas, 36% in APAC and 8% in EMEA. 98% are full-time.", "sourceIds": ["ten-k"] },
+      { "label": "Manufacturing", "value": "Outsourced", "note": "Third-party contract manufacturers in Canada, Mexico, Thailand, Vietnam and the United States. Ciena designs the products and manages the supply chain.", "sourceIds": ["ten-k"] },
+      { "label": "Customers", "value": "Cloud, carriers, others", "note": "Cloud providers, service providers, cable and multiservice operators, governments, research and education networks, and enterprises. Two cloud providers were in the FY2025 top five.", "sourceIds": ["ten-k"] },
+      { "label": "Mix", "value": "80 / 20", "note": "About 80% of revenue came from products and 20% from services in fiscal 2025.", "sourceIds": ["sec-fy2025"] },
+      { "label": "Gross margin", "value": "42.0%", "note": "Fiscal 2025 GAAP gross margin.", "sourceIds": ["sec-fy2025"] }
+    ],
+    "acquisitions": [
+      { "year": "2008", "name": "World Wide Packets", "why": "Entry into packet and Ethernet networking.", "sourceIds": ["milestones"] },
+      { "year": "2010", "name": "Nortel Metro Ethernet Networks", "why": "Global scale and the packet-optical base.", "sourceIds": ["milestones"] },
+      { "year": "2015", "name": "Cyan", "why": "Created the Blue Planet software business.", "sourceIds": ["milestones", "ciena-cyan"] },
+      { "year": "2025", "name": "Nubis Communications", "why": "Co-packaged optics and active electrical cables for AI data centers. $270 million, closed 7 October 2025.", "sourceIds": ["nubis", "ten-k"] }
+    ]
+  },
+  "hinge": [
+    { "id": "create", "label": "Create the light", "product": "WaveLogic 6 Extreme · 6500 · RLS", "role": "The transponder turns client data into a wavelength. The line system muxes, amplifies and steers it.", "learnId": "learn-trip", "sourceIds": ["wavelogic6", "6500", "rls"] },
+    { "id": "plan", "label": "See and plan", "product": "Navigator NCS · Liquid Spectrum", "role": "The controller inventories the optical layer, plans a path and sets up the connection.", "learnId": "learn-light", "sourceIds": ["navigator", "liquid-spectrum"] },
+    { "id": "operate", "label": "Operate and assure", "product": "Blue Planet Inventory · Orchestration · Assurance", "role": "Multi-vendor software keeps the record of equipment and services, turns services on and groups alarms by cause.", "learnId": "learn-incident", "sourceIds": ["blueplanet"] },
+    { "id": "test", "label": "Test before rollout", "product": "Emulation Cloud", "role": "A hosted copy of Ciena hardware lets teams test integrations before touching live gear.", "learnId": "learn-handoff", "sourceIds": ["emulation"] }
+  ],
+  "field": {
+    "intro": "Ciena is not alone. The field has consolidated around a few scaled vendors, and each one sells boxes and software. Ask every company the same four questions: how fast is one wavelength, how far does it go, what box does it come in, and what software runs it?",
+    "note": { "text": "Nokia completed its acquisition of Infinera on 28 February 2025. Infinera is kept as a separate platform in the site's model.", "sourceIds": ["nokia-infinera"] },
+    "position": {
+      "ciena": "Optical specialist",
+      "nokia": "Broad vendor; owns Infinera since 28 February 2025",
+      "infinera": "Now part of Nokia; kept as a separate platform in the model",
+      "huawei": "Broad vendor",
+      "zte": "Broad vendor",
+      "cisco": "IP and optics generalist"
+    },
+    "findings": [
+      { "title": "No one wins every column.", "text": "Ciena and ZTE list 1.6 Tb/s; Nokia, Infinera, Huawei and Cisco list 1.2 Tb/s. At 2,500 km the model favors Infinera's 800G reach. The answer depends on the route.", "sourceIds": ["wavelogic6", "nokia-pse6s", "nokia-ice7", "huawei-osn", "zte-zxone", "cisco-ncs1014"] },
+      { "title": "Boxes are only half the sale.", "text": "All six companies sell software to run the boxes. Ciena's optical networking line was 68.1% of FY2025 revenue; its platform software and services, Blue Planet software and services, and global services lines together were about 23%.", "sourceIds": ["sec-fy2025", "navigator", "blueplanet"] },
+      { "title": "Ciena is the independent pure-play.", "text": "Among these six, Ciena is the only independent company whose business is mainly optical networking. Nokia owns Infinera; Huawei, ZTE and Cisco sell broad portfolios.", "sourceIds": ["nokia-infinera", "sec-fy2025"] }
+    ]
+  },
+  "limits": [
+    "The financial figures are Ciena's fiscal 2025, ended 1 November 2025. They are not a forecast.",
+    "'Philosophy' here is a synthesis of Gary Smith's published interviews and Ciena's leadership profile, not an official company doctrine.",
+    "Competitor speeds and reaches are each company's published claims or the site's conservative model, not independent measurements.",
+    "The cost model prices Ciena, Nokia and Infinera only. Huawei, ZTE and Cisco are compared on claims, not cost.",
+    "Ciena's product claims, including 1.6 Tb/s and 1,200+ networks, are the company's own."
+  ],
+  "sources": [
+    { "id": "milestones", "label": "25 Big Milestones from our 25 Years at Ciena", "url": "https://www.ciena.com/insights/articles/25-Big-Milestones-from-our-25-Years-at-Ciena.html", "published": "12 December 2017", "readOn": "2026-12-05", "supports": "Founding, MultiWave 1600, IPO, CoreDirector, World Wide Packets, Nortel, Cyan, WaveLogic Ai." },
+    { "id": "gary-bio", "label": "Gary B. Smith, Ciena leadership profile", "url": "https://ciena.com/about/leadership/gary-smith.html", "published": "Living page", "readOn": "2026-12-05", "supports": "People-first, best-of-breed values; the 2001 downturn; long-term focus; challenge-and-disrupt culture." },
+    { "id": "gary-25", "label": "25 years of reinvention: A conversation with Ciena CEO Gary Smith", "url": "https://ciena.com/insights/blog/2026/25-years-of-reinvention-a-conversation-with-ciena-ceo-gary-smith", "published": "4 May 2026", "readOn": "2026-12-05", "supports": "25 years as CEO, acquisitions and cultural fit, long-term decisions, AI and the optical data center." },
+    { "id": "liquid-spectrum-2017", "label": "Ciena unveils Liquid Spectrum", "url": "https://blueplanet.com/blog/2017/Ciena-unveils-Liquid-Spectrum-The-future-of-software-defined-optical-networks", "published": "15 March 2017", "readOn": "2026-12-05", "supports": "Liquid Spectrum combined WaveLogic Ai, Blue Planet and a programmable photonic layer, announced 15 March 2017." },
+    { "id": "lightreading-2018", "label": "Ciena CEO Gary Smith on Software's Brave New World", "url": "https://lightreading.com/network-automation/ciena-ceo-gary-smith-on-software-s-brave-new-world", "published": "16 January 2018", "readOn": "2026-12-05", "supports": "Optical bits plus automation; Liquid Spectrum; open software; systems integration." },
+    { "id": "sec-fy2025", "label": "Ciena FY2025 results (SEC filing)", "url": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm", "published": "11 December 2025", "readOn": "2026-12-05", "supports": "Revenue, segment split, R&D, gross margin, products and services." },
+    { "id": "ten-k", "label": "Ciena FY2025 Form 10-K", "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/cien-20251101.htm", "published": "Filed 12 December 2025", "readOn": "2026-12-05", "supports": "Employees, countries, manufacturing, customer segments and concentration." },
+    { "id": "wl6-pr", "label": "Ciena unveils WaveLogic 6", "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-unveils-wavelogic-6", "published": "21 February 2023", "readOn": "2026-12-05", "supports": "1.6 Tb/s single carrier, 800G pluggables, 3nm, availability." },
+    { "id": "nubis", "label": "Ciena to acquire Nubis Communications", "url": "https://ciena.com/about/newsroom/press-releases/ciena-to-acquire-nubis-communications-to-expand-its-inside-the-data-center-strategy-and-further-address-growing-ai-workloads", "published": "22 September 2025", "readOn": "2026-12-05", "supports": "$270 million all-cash deal, co-packaged optics, AI data centers, Q4 FY2025 close." },
+    { "id": "ciena-cyan", "label": "Ciena completes acquisition of Cyan", "url": "https://www.ciena.com/about/newsroom/press-releases/Ciena-Cyan-Acquisition-Now-Closed_prx.html", "published": "2015", "readOn": "2026-12-05", "supports": "Cyan acquisition and the Blue Planet product portfolio." },
+    { "id": "meta-800g", "label": "Ciena and Meta: 800G over 16,608 km", "url": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable", "published": "2026", "readOn": "2026-12-05", "supports": "800G record over a transpacific submarine cable." },
+    { "id": "wavelogic6", "label": "Ciena WaveLogic 6 Extreme", "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme", "published": "Living page", "readOn": "2026-12-05", "supports": "1.6 Tb/s per wavelength and the product family." },
+    { "id": "6500", "label": "Ciena 6500 family", "url": "https://www.ciena.com/products/6500", "published": "Living page", "readOn": "2026-12-05", "supports": "The 6500 platform and the 1,200+ networks claim." },
+    { "id": "rls", "label": "Ciena RLS line system", "url": "https://www.ciena.com/products/rls", "published": "Living page", "readOn": "2026-12-05", "supports": "ROADM and amplifier line system." },
+    { "id": "navigator", "label": "Ciena Navigator Network Control Suite", "url": "https://www.ciena.com/products/navigator-ncs", "published": "Living page", "readOn": "2026-12-05", "supports": "Domain control: inventory, planning, provisioning, telemetry." },
+    { "id": "liquid-spectrum", "label": "Ciena Liquid Spectrum", "url": "https://www.ciena.com/products/liquid-spectrum", "published": "Living page", "readOn": "2026-12-05", "supports": "Programmable optical line system and software control." },
+    { "id": "blueplanet", "label": "Blue Planet Cloud Native Platform", "url": "https://www.blueplanet.com/cloud-native-platform", "published": "Living page", "readOn": "2026-12-05", "supports": "Multi-vendor inventory, orchestration and assurance." },
+    { "id": "emulation", "label": "Ciena Emulation Cloud", "url": "https://www.ciena.com/products/emulation-cloud", "published": "Living page", "readOn": "2026-12-05", "supports": "A hosted replica of Ciena hardware for testing." },
+    { "id": "nokia-pse6s", "label": "Nokia PSE-6s", "url": "https://www.nokia.com/optical-networks/pse-6s", "published": "Living page", "readOn": "2026-12-05", "supports": "1.2 Tb/s over 118 km; 800G over 2,019 km." },
+    { "id": "nokia-ice7", "label": "Nokia ICE7 (Infinera)", "url": "https://www.nokia.com/optical-networks/ice7", "published": "Living page", "readOn": "2026-12-05", "supports": "Up to 1.2 Tb/s per wavelength; 800G to 3,000 km." },
+    { "id": "huawei-osn", "label": "Huawei OptiX OSN 9800", "url": "https://e.huawei.com/en/products/optical-transmission/osn-9800", "published": "Living page", "readOn": "2026-12-05", "supports": "400G to 1.2T programmable." },
+    { "id": "zte-zxone", "label": "ZTE ZXONE 9700", "url": "https://www.zte.com.cn/global/product_index/optical-network-en/item01-en/zxine-9700-en/zxine-9700-en.html", "published": "Living page", "readOn": "2026-12-05", "supports": "The ZXONE 9700 platform and its 1.6T listing." },
+    { "id": "cisco-ncs1014", "label": "Cisco NCS 1014 data sheet", "url": "https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-1000-series/ncs-1014c-band-transponder-line-card-ds.html", "published": "Living page", "readOn": "2026-12-05", "supports": "The NCS 1014 transponder and its 1.2T rate." },
+    { "id": "nokia-infinera", "label": "Nokia Form 6-K: completion of the Infinera acquisition", "url": "https://sec.gov/Archives/edgar/data/924613/000110465925038218/tm2513093d1_6k.htm", "published": "28 February 2025", "readOn": "2026-12-05", "supports": "Nokia completed the acquisition of Infinera on 28 February 2025." },
+    { "id": "photo-6500", "label": "Photo: C0pMer, Wikimedia Commons (CC BY-SA 4.0)", "url": "https://commons.wikimedia.org/wiki/File:Ciena_6500.jpg", "published": "8 May 2021", "readOn": "2026-12-05", "supports": "The Ciena 6500 rack photo; licensed CC BY-SA 4.0, resized." },
+    { "id": "logo-ciena", "label": "Ciena wordmark (Wikimedia file)", "url": "https://en.wikipedia.org/wiki/File:Ciena_logo.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "Ciena wordmark used for identification; public domain per its file page. Trademark of Ciena." },
+    { "id": "logo-nokia", "label": "Nokia wordmark (Wikimedia file)", "url": "https://en.wikipedia.org/wiki/File:Nokia_2023.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "Nokia wordmark used for identification; public domain per its file page. Trademark of Nokia." },
+    { "id": "logo-infinera", "label": "Infinera wordmark (Wikimedia file)", "url": "https://commons.wikimedia.org/wiki/File:Infinera_logo.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "Infinera wordmark used for identification; public domain per its file page. Trademark of Infinera." },
+    { "id": "logo-huawei", "label": "Huawei wordmark (Wikimedia file)", "url": "https://commons.wikimedia.org/wiki/File:Huawei_wordmark.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "Huawei wordmark used for identification; public domain per its file page. Trademark of Huawei." },
+    { "id": "logo-zte", "label": "ZTE wordmark (Wikimedia file)", "url": "https://en.wikipedia.org/wiki/File:ZTE_logo.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "ZTE wordmark used for identification; public domain per its file page. Trademark of ZTE." },
+    { "id": "logo-cisco", "label": "Cisco wordmark (Wikimedia file)", "url": "https://commons.wikimedia.org/wiki/File:Cisco_logo_blue_2016.svg", "published": "Living page", "readOn": "2026-12-05", "supports": "Cisco wordmark used for identification; public domain per its file page. Trademark of Cisco." }
+  ]
+}

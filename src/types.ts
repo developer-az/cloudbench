@@ -1,4 +1,111 @@
+import type { DayCase } from './lib/handoff';
+import type { BackgroundAlarm } from './lib/alarms';
+import type { Risk, RunbookStep } from './lib/incident';
+import type { Network, RateOption } from './lib/rwa';
+import type { PortfolioLayer } from './lib/portfolio';
+import type { Layer, TripStep, Wrapper } from './lib/trip';
+import type { Equipment, Wavelength } from './lib/joins';
+import type { SourceFile } from './lib/pipeline';
+
 export type Provider = 'AWS' | 'Azure' | 'GCP';
+
+/** One step of a Learn module's stepper. */
+export interface LearnStep {
+  label: string;
+  title: string;
+  /** First-layer wording, in plain language. */
+  plain: string;
+  sourceIds?: string[];
+}
+
+export interface LearnSource {
+  id: string;
+  label: string;
+  /** https only. */
+  url: string;
+  /** The date the source gives for itself. */
+  published?: string;
+  /** ISO date a person last opened it. */
+  readOn: string;
+  /** The claim it backs. */
+  supports: string;
+}
+
+/** The words, steps and sources every Learn module file carries. */
+export interface LearnModule<Step extends LearnStep = LearnStep> {
+  slug: string;
+  title: string;
+  /** One sentence under the title. */
+  promise: string;
+  /** The opening of the chapter, told as a story in plain words. */
+  story: string;
+  /** One or two short sentences with an everyday comparison, shown large under the story. */
+  plainWords: string;
+  /** What Ciena itself says, each claim linked to its dated source. */
+  evidence: { title: string; text: string; sourceIds: string[] }[];
+  /** Starts with "Made-up data". */
+  madeUp: string;
+  steps: Step[];
+  deeper: { summary: string; text: string; sourceIds: string[] }[];
+  sources: LearnSource[];
+}
+
+export interface LearnCompareModule extends LearnModule {
+  /** Control software by vendor id, each with the source that describes it. */
+  software: Record<string, { name: string; role: string; sourceId: string }[]>;
+  laserInRouter: { vendorId: string; name: string; text: string; sourceId: string }[];
+}
+
+export interface LearnCienaModule extends LearnModule {
+  layers: PortfolioLayer[];
+}
+
+export interface LearnLightModule extends LearnModule {
+  /** Slots of 50 GHz each rate occupies: a modeled assumption shared by every vendor. */
+  slotsByGbps: Record<string, number>;
+  rates: RateOption[];
+  network: Network;
+}
+
+export interface LearnTripModule extends LearnModule<LearnStep & TripStep> {
+  layers: { id: Layer; label: string }[];
+  nesting: Wrapper[];
+  photo: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+    sourceId: string;
+    /** Rectangles as a percent of the photo. */
+    spots: Record<'router' | 'waveserver', { x: number; y: number; w: number; h: number; label: string; text: string }>;
+  };
+}
+
+export interface LearnIncidentModule extends LearnModule {
+  background: BackgroundAlarm[];
+  runbook: RunbookStep[];
+  risks: Risk[];
+}
+
+export interface LearnHandoffModule extends LearnModule<LearnStep & { instant: string }> {
+  people: Record<'meera' | 'noor', { name: string; city: string; zone: string }>;
+  code: { buggy: string; fixed: string };
+  cases: DayCase[];
+  checks: string[];
+}
+
+export interface LearnPipelineModule extends LearnModule {
+  expected: string[];
+  requiredOsnrDb: number;
+  files: SourceFile[];
+}
+
+export interface LearnJoinsModule extends LearnModule {
+  dialectNote: string;
+  equipment: Equipment[];
+  wavelengths: Wavelength[];
+}
 
 /**
  * One publicly listed on-demand compute price, normalized to a common shape so providers can be
@@ -330,4 +437,46 @@ export interface WireOffer {
   monthlyCents: number;
   /** One-way propagation at 5 µs per km of fibre. */
   latencyMs: number;
+}
+
+export interface ShowcaseSource {
+  id: string;
+  label: string;
+  url: string;
+  published: string;
+  readOn: string;
+  supports: string;
+}
+
+export interface ShowcaseStat { value: string; label: string; note: string; sourceIds: string[]; }
+export interface ShowcaseTimelineEntry { year: string; title: string; text: string; change: string; sourceIds: string[]; }
+export interface ShowcasePrinciple { title: string; quote: string; attribution: string; practice: string; sourceIds: string[]; }
+export interface ShowcaseSegment { label: string; value: number; percent: number; sourceIds: string[]; }
+export interface ShowcaseFact { label: string; value: string; note: string; sourceIds: string[]; }
+export interface ShowcaseAcquisition { year: string; name: string; why: string; sourceIds: string[]; }
+export interface ShowcaseHingeStage { id: string; label: string; product: string; role: string; learnId: string; sourceIds: string[]; }
+export interface ShowcaseFinding { title: string; text: string; sourceIds: string[]; }
+
+export interface CienaShowcaseModule {
+  retrievedAt: string;
+  kicker: string;
+  title: string;
+  promise: string;
+  plainWords: string;
+  hero: {
+    sourceIds: string[];
+    photo: { src: string; width: number; height: number; alt: string; caption: string; sourceId: string };
+  };
+  stats: ShowcaseStat[];
+  timeline: ShowcaseTimelineEntry[];
+  principles: ShowcasePrinciple[];
+  company: {
+    revenue: { total: string; year: string; segments: ShowcaseSegment[] };
+    facts: ShowcaseFact[];
+    acquisitions: ShowcaseAcquisition[];
+  };
+  hinge: ShowcaseHingeStage[];
+  field: { intro: string; note: { text: string; sourceIds: string[] }; position: Record<string, string>; findings: ShowcaseFinding[] };
+  limits: string[];
+  sources: ShowcaseSource[];
 }

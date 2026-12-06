@@ -1,0 +1,162 @@
+{
+  "slug": "ciena",
+  "title": "Ciena, layer by layer",
+  "promise": "Where each Ciena product sits, from chip to software, and which chapter explores it.",
+  "plainWords": "Ciena makes the trucks that carry data as light, and the dispatch software that tells them where to go.",
+  "story": "Ciena does two jobs. It builds the equipment that turns data into light and sends it down fiber. And it sells the software that tells a network operator what that equipment is doing. This chapter puts both on one picture. The six chapters after it each zoom into one layer.",
+  "madeUp": "Made-up data: none in this chapter. The products, figures and dates come from Ciena's own pages and filings, each linked below.",
+  "layers": [
+    { "id": "silicon-modules", "label": "Chips and modules", "kind": "hardware", "hardware": ["Silicon", "Module"], "chapters": ["learn-compare", "learn-trip"] },
+    { "id": "shelves-routers", "label": "Shelves and routers", "kind": "hardware", "hardware": ["Shelf", "Routing"], "chapters": ["learn-trip"] },
+    { "id": "line-system", "label": "Line system", "kind": "hardware", "hardware": ["Line system"], "chapters": ["learn-light"] },
+    { "id": "domain-control", "label": "Domain control", "kind": "software", "software": ["Navigator NCS"], "chapters": ["learn-light", "learn-pipeline"] },
+    { "id": "operations", "label": "Operations software", "kind": "software", "software": ["Blue Planet"], "chapters": ["learn-compare", "learn-joins", "learn-incident"] },
+    { "id": "lab", "label": "Test before rollout", "kind": "software", "software": ["Emulation Cloud"], "chapters": ["learn-handoff"] }
+  ],
+  "steps": [
+    {
+      "label": "Chips and modules",
+      "title": "The part that makes light.",
+      "plain": "At the bottom are the chips and plug-in modules that turn data into light. WaveLogic is the family name.",
+      "sourceIds": ["wavelogic-6-extreme"]
+    },
+    {
+      "label": "Shelves and routers",
+      "title": "Boxes in a rack.",
+      "plain": "Modules sit in shelves and routers. These are the boxes in a rack that connect to your network on one side and the fiber on the other.",
+      "sourceIds": ["c6500"]
+    },
+    {
+      "label": "Line system",
+      "title": "Steering the colors.",
+      "plain": "Between the box and the fiber sits the line system. Its amplifiers and switches boost and steer each color of light.",
+      "sourceIds": ["rls"]
+    },
+    {
+      "label": "Domain control",
+      "title": "One controller for the glass.",
+      "plain": "One controller sees the whole optical network, plans routes and sets up connections.",
+      "sourceIds": ["navigator"]
+    },
+    {
+      "label": "Operations software",
+      "title": "A record of everything.",
+      "plain": "On top, software keeps a record of every device and service, sets up services, and notices problems across vendors.",
+      "sourceIds": ["bp-platform"]
+    },
+    {
+      "label": "Test before rollout",
+      "title": "Try it on a copy first.",
+      "plain": "Before touching live equipment, developers can try their work against a hosted copy of the hardware.",
+      "sourceIds": ["emulation-cloud"]
+    }
+  ],
+  "evidence": [
+    {
+      "title": "Mostly optical",
+      "text": "In fiscal 2025, which ended 1 November 2025, Ciena's revenue was $4.77B. Of that, $3.25B, or 68%, came from optical networking.",
+      "sourceIds": ["sec-fy2025"]
+    },
+    {
+      "title": "Heavy on research",
+      "text": "Ciena spent $848M on research and development in fiscal 2025. That is 17.8% of revenue, before share-based compensation.",
+      "sourceIds": ["sec-fy2025"]
+    },
+    {
+      "title": "Hardware and software together",
+      "text": "Blue Planet, Ciena's operations software, describes itself in a 12 June 2025 press release as a division of Ciena. The 6500 family, by Ciena's count, runs in more than 1,200 networks.",
+      "sourceIds": ["bp-dtw25", "c6500"]
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "How to read the six layers",
+      "text": "The first three layers are equipment: they carry the light. The last three are software: they decide what the equipment should do and watch whether it does. A network operator buys both because the equipment alone cannot tell you which services it carries or what failed.",
+      "sourceIds": []
+    },
+    {
+      "summary": "What the figures are and are not",
+      "text": "The revenue and research figures are from Ciena's filing with the SEC and are for one fiscal year. Product figures such as 1.6 Tb/s per wavelength and 1,200 networks are Ciena's own published claims, not independent measurements.",
+      "sourceIds": ["sec-fy2025", "wavelogic-6-extreme", "c6500"]
+    },
+    {
+      "summary": "Where to go deeper on the site",
+      "text": "The Optical page's engineering lab has the full signal path, a 3D hardware stack, the modulation explainer and a glossary. This Learn view uses the same sources but tells it as one working story.",
+      "sourceIds": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "sec-fy2025",
+      "label": "Ciena FY2025 results (SEC filing)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm",
+      "published": "Fiscal year ended 1 November 2025",
+      "readOn": "2026-11-29",
+      "supports": "Revenue, the optical share and research spending for fiscal 2025."
+    },
+    {
+      "id": "wavelogic-6-extreme",
+      "label": "Ciena WaveLogic 6 Extreme",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "1.6 Tb/s per wavelength with a single carrier."
+    },
+    {
+      "id": "c6500",
+      "label": "Ciena 6500 family",
+      "url": "https://www.ciena.com/products/6500",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "Platform roles and the claim of more than 1,200 networks."
+    },
+    {
+      "id": "rls",
+      "label": "Ciena RLS line system",
+      "url": "https://www.ciena.com/products/rls",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "ROADM and amplifier line system."
+    },
+    {
+      "id": "navigator",
+      "label": "Ciena Navigator Network Control Suite",
+      "url": "https://www.ciena.com/products/navigator-ncs",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Domain control: seeing the network, planning paths, setting up connections."
+    },
+    {
+      "id": "bp-platform",
+      "label": "Blue Planet Cloud Native Platform",
+      "url": "https://www.blueplanet.com/cloud-native-platform",
+      "published": "Living page",
+      "readOn": "2026-12-03",
+      "supports": "Inventory, orchestration and assurance for multi-vendor networks."
+    },
+    {
+      "id": "bp-dtw25",
+      "label": "Blue Planet press release, DTW25",
+      "url": "https://www.blueplanet.com/about/press-releases/2025/blue-planet-showcases-agentic-ai-framework-at-dtw25",
+      "published": "12 June 2025",
+      "readOn": "2026-12-03",
+      "supports": "Blue Planet is a division of Ciena."
+    },
+    {
+      "id": "emulation-cloud",
+      "label": "Ciena Emulation Cloud",
+      "url": "https://www.ciena.com/products/emulation-cloud",
+      "published": "Living page",
+      "readOn": "2026-11-29",
+      "supports": "A hosted replica of Ciena hardware for testing integrations."
+    },
+    {
+      "id": "photo-6500",
+      "label": "Photo: C0pMer, Wikimedia Commons (CC BY-SA 4.0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Ciena_6500.jpg",
+      "published": "8 May 2021",
+      "readOn": "2026-12-03",
+      "supports": "The photo of a Ciena 6500 shelf; licensed CC BY-SA 4.0, resized."
+    }
+  ]
+}

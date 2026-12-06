@@ -143,7 +143,7 @@
   min-height: 310px;
   padding: 32px;
   background: #123f66;
-  perspective: 650px;
+  perspective: none;
 }
 
 .story-device {
@@ -158,13 +158,11 @@
   border-bottom-width: 7px;
   border-radius: 14px;
   background: #0b2945;
-  transition: transform .55s ease, opacity .35s ease;
-  transform: rotateY(-24deg) rotateX(9deg);
+  transition: opacity .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 
 .story-receiver {
   justify-self: end;
-  transform: rotateY(24deg) rotateX(9deg);
 }
 
 .story-device img {
@@ -176,64 +174,67 @@
 
 .story-stage-art:not([data-stop='0']) .story-sender,
 .story-stage-art:not([data-stop='3']) .story-receiver {
-  opacity: .42;
+  opacity: .38;
 }
 
 .story-stage-art[data-stop='0'] .story-sender,
 .story-stage-art[data-stop='3'] .story-receiver {
-  transform: rotateY(0) rotateX(0) translateZ(36px);
+  border-color: var(--story-line);
+  box-shadow: 0 0 0 3px var(--story-line);
 }
 
 .story-link {
   position: relative;
   display: grid;
-  gap: 4px;
-  transform-style: preserve-3d;
-  transform: rotateX(18deg) rotateZ(-8deg);
-  transition: transform .55s ease;
+  gap: 6px;
+  align-content: center;
 }
 
-.story-fiber-end {
-  position: absolute;
-  right: -12px;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  border: 8px solid #8aadc8;
-  border-radius: 50%;
-  background: #b8e8ff;
-  opacity: 0;
-  transform: translateY(-50%) rotateY(70deg);
-  transition: transform .55s ease, opacity .35s ease;
-}
-
-.story-stage-art[data-stop='2'] .story-fiber-end {
-  opacity: .89;
-  transform: translateY(-50%) rotateY(52deg) translateZ(12px);
-}
-
-.story-link span {
+.story-link > span:not(.story-amp):not(.story-transponder) {
   display: block;
   height: 4px;
   background: #759dbb;
   border-radius: 3px;
   overflow: hidden;
-  transform: translateZ(calc(var(--lane) * 7px));
 }
 
 .story-link i {
   display: block;
-  width: 22%;
+  width: 100%;
   height: 100%;
   background: var(--story-line);
-  transform: translateX(-100%);
-  transition: transform .55s ease;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s ease;
 }
 
-.story-stage-art[data-stop='1'] .story-link i { transform: translateX(50%); }
-.story-stage-art[data-stop='2'] .story-link { transform: rotateX(35deg) rotateZ(-2deg) scaleY(2); }
-.story-stage-art[data-stop='2'] .story-link i { transform: translateX(230%); }
-.story-stage-art[data-stop='3'] .story-link i { transform: translateX(355%); }
+.story-stage-art[data-stop='1'] .story-link i { transform: scaleX(.12); }
+.story-stage-art[data-stop='2'] .story-link i,
+.story-stage-art[data-stop='3'] .story-link i { transform: scaleX(1); }
+
+.story-transponder {
+  position: absolute;
+  left: 0;
+  top: -26px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: #b9d6ee;
+  white-space: nowrap;
+}
+
+.story-amp {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #759dbb;
+  transition: color .25s ease;
+}
+
+.story-stage-art[data-stop='2'] .story-amp { color: var(--story-line); }
 
 .story-steps {
   grid-column: 1 / -1;
@@ -432,7 +433,7 @@
   overflow: visible;
 }
 .story-lab .fact { min-width: 0; }
-.story-lab :is(.fact-label, .fact-note, .fact-foot, .stage-what, .stage-copy a, .hw3d-hint),
+.story-lab :is(.fact-label, .fact-note, .fact-foot, .stage-what, .stage-copy a, .hw-stack-hint),
 .optical-story :is(.vendor-table-fold > summary, .price-note, .ciena-cta p, .ciena-cta button) {
   font-size: .95rem;
 }
@@ -478,39 +479,10 @@
   .story-software > div { gap: 4px; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .story-hero h1 > *,
-  .story-hero-end > * {
-    animation: story-arrive .5s ease-out both;
-  }
-  .story-hero h1 img { animation-delay: 65ms; }
-  .story-hero h1 span:last-child { animation-delay: 130ms; }
-  .story-hero-end > * { animation-delay: 195ms; }
-
-  @keyframes story-arrive {
-    from { opacity: 0; transform: translateY(12px); }
-  }
-
-  @supports (animation-timeline: view()) {
-    .story-section-head > *,
-    .story-photos > figure,
-    .story-stage-art,
-    .story-updates > li {
-      animation: story-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-    @keyframes story-rise {
-      from { transform: translateY(12px); }
-    }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .story-device,
-  .story-link,
   .story-link i,
-  .story-fiber-end { transition: none; }
+  .story-amp { transition: none; }
 }
 
 .story-lab :is(p, span, dt, dd, small, li, a, button, strong, th, td):not(svg *) {

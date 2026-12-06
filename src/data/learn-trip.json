@@ -1,0 +1,459 @@
+{
+  "slug": "trip",
+  "title": "Inside the rack",
+  "promise": "Follow one photo from your phone to the light inside a Ciena rack.",
+  "plainWords": "Your photo is put into envelope after envelope. At the last step, the envelope is made of light.",
+  "madeUp": "Made-up data: photos.example.com and 192.0.2.10 are reserved example names that point to nothing real. No timings are shown, because this site has no measurement for these steps.",
+  "layers": [
+    {
+      "id": "application",
+      "label": "Application"
+    },
+    {
+      "id": "security",
+      "label": "Security"
+    },
+    {
+      "id": "transport",
+      "label": "Transport"
+    },
+    {
+      "id": "internet",
+      "label": "Internet"
+    },
+    {
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "id": "optical",
+      "label": "Optical"
+    }
+  ],
+  "nesting": [
+    {
+      "name": "HTTP message",
+      "layer": "application"
+    },
+    {
+      "name": "TLS record",
+      "layer": "security"
+    },
+    {
+      "name": "TCP segment",
+      "layer": "transport"
+    },
+    {
+      "name": "IP packet",
+      "layer": "internet"
+    },
+    {
+      "name": "Frame",
+      "layer": "link"
+    },
+    {
+      "name": "OTN frame",
+      "layer": "optical"
+    }
+  ],
+  "steps": [
+    {
+      "id": "type",
+      "label": "Type the address",
+      "title": "You ask for a photo by name.",
+      "plain": "You ask for a photo by name.",
+      "layer": "application",
+      "layerLabel": "Application",
+      "sourceIds": [
+        "rfc-9110"
+      ],
+      "gear": "Your phone, and the server it is talking to"
+    },
+    {
+      "id": "dns",
+      "label": "Look up the name",
+      "title": "Names become numbers.",
+      "plain": "Computers find each other by number. Your phone asks a directory for the number that goes with the name.",
+      "layer": "application",
+      "layerLabel": "Application (DNS)",
+      "exchange": [
+        {
+          "from": "you",
+          "says": "What is the number for photos.example.com?"
+        },
+        {
+          "from": "them",
+          "says": "192.0.2.10"
+        }
+      ],
+      "sourceIds": [
+        "rfc-1034",
+        "rfc-1035"
+      ],
+      "gear": "A directory server on the internet"
+    },
+    {
+      "id": "tcp",
+      "label": "Say hello",
+      "title": "Three short messages.",
+      "plain": "Your phone and the server swap three short messages, so each knows the other is listening.",
+      "layer": "transport",
+      "layerLabel": "Transport (TCP)",
+      "exchange": [
+        {
+          "from": "you",
+          "says": "SYN"
+        },
+        {
+          "from": "them",
+          "says": "SYN-ACK"
+        },
+        {
+          "from": "you",
+          "says": "ACK"
+        }
+      ],
+      "sourceIds": [
+        "rfc-9293"
+      ],
+      "gear": "Your phone and the server"
+    },
+    {
+      "id": "tls",
+      "label": "Agree on a secret",
+      "title": "A secret code for two.",
+      "plain": "They agree on a secret code, and the server proves who it is. Now nobody in between can read along.",
+      "layer": "security",
+      "layerLabel": "Security (TLS)",
+      "wrappers": [
+        "TLS record"
+      ],
+      "exchange": [
+        {
+          "from": "you",
+          "says": "ClientHello"
+        },
+        {
+          "from": "them",
+          "says": "ServerHello, certificate, Finished"
+        },
+        {
+          "from": "you",
+          "says": "Finished"
+        }
+      ],
+      "sourceIds": [
+        "rfc-8446"
+      ],
+      "gear": "Your phone and the server"
+    },
+    {
+      "id": "http",
+      "label": "Ask for the photo",
+      "title": "Please send the photo.",
+      "plain": "Your phone says “please send photo.jpg”. The server says “OK” and sends it.",
+      "layer": "application",
+      "layerLabel": "Application (HTTP)",
+      "wrappers": [
+        "HTTP message"
+      ],
+      "exchange": [
+        {
+          "from": "you",
+          "says": "GET /photo.jpg"
+        },
+        {
+          "from": "them",
+          "says": "200 OK, then the photo"
+        }
+      ],
+      "sourceIds": [
+        "rfc-9110"
+      ],
+      "gear": "Your phone and the server"
+    },
+    {
+      "id": "packets",
+      "label": "Cut into packets",
+      "title": "Small pieces with address labels.",
+      "plain": "The photo is cut into small pieces. Each gets an address label. Routers pass them along, one hop at a time.",
+      "layer": "transport",
+      "alsoLayer": "internet",
+      "layerLabel": "Transport and internet (TCP, IP)",
+      "wrappers": [
+        "TCP segment",
+        "IP packet"
+      ],
+      "sourceIds": [
+        "rfc-9293",
+        "rfc-791",
+        "rfc-8200"
+      ],
+      "gear": "The router at the data center",
+      "spot": "router"
+    },
+    {
+      "id": "link",
+      "label": "Cross one link",
+      "title": "One hop, one frame.",
+      "plain": "For each hop, the packet rides in a frame meant for just that cable or radio.",
+      "layer": "link",
+      "layerLabel": "Link (Ethernet, Wi-Fi)",
+      "wrappers": [
+        "Frame"
+      ],
+      "sourceIds": [
+        "rfc-1122"
+      ],
+      "gear": "The router, then the Waveserver beside it",
+      "spot": "router"
+    },
+    {
+      "id": "light",
+      "label": "Become light",
+      "title": "Into the glass.",
+      "plain": "On the long hops, the frames ride inside laser light in glass. This is where the photo journey begins.",
+      "layer": "optical",
+      "layerLabel": "Optical",
+      "wrappers": [
+        "OTN frame"
+      ],
+      "sourceIds": [
+        "itu-g709"
+      ],
+      "gear": "The Waveserver line side, the yellow fiber, then the glass",
+      "spot": "waveserver"
+    }
+  ],
+  "deeper": [
+    {
+      "summary": "The layer names",
+      "text": "The internet's own model has four layers: application, transport, internet and link. The seven-layer OSI model splits them differently, and its numbers are often quoted. TLS and optical transport do not fit neatly into either list, which is why this lesson names six layers in words and never by number.",
+      "sourceIds": [
+        "rfc-1122",
+        "itu-x200"
+      ]
+    },
+    {
+      "summary": "When steps are skipped",
+      "text": "Your phone often remembers a recent name lookup, so step 2 can be skipped. A connection that is already open can be reused, so steps 3 and 4 can be skipped too. The order shown is what happens the first time.",
+      "sourceIds": [
+        "rfc-1034",
+        "rfc-1035"
+      ]
+    },
+    {
+      "summary": "HTTP/3",
+      "text": "HTTP/3 runs over QUIC, which runs on UDP instead of TCP. QUIC folds the hello and the secret-code steps into one exchange, so steps 3 and 4 are merged.",
+      "sourceIds": [
+        "rfc-9114",
+        "rfc-9000"
+      ]
+    },
+    {
+      "summary": "IP over optical",
+      "text": "Routers only see a link. Underneath, a transponder puts the frames inside an OTN frame on one wavelength of light. Amplifiers and optical switches pass that light along without ever reading the packets.",
+      "sourceIds": [
+        "itu-g709"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc-1122",
+      "label": "RFC 1122",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122",
+      "published": "October 1989",
+      "readOn": "2026-12-03",
+      "supports": "The four internet layers."
+    },
+    {
+      "id": "itu-x200",
+      "label": "ITU-T X.200",
+      "url": "https://www.itu.int/rec/T-REC-X.200/en",
+      "published": "Edition in force on the ITU page",
+      "readOn": "2026-12-03",
+      "supports": "The seven-layer OSI model."
+    },
+    {
+      "id": "rfc-1034",
+      "label": "RFC 1034",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "published": "November 1987",
+      "readOn": "2026-12-03",
+      "supports": "DNS turns names into addresses: concepts."
+    },
+    {
+      "id": "rfc-1035",
+      "label": "RFC 1035",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035",
+      "published": "November 1987",
+      "readOn": "2026-12-03",
+      "supports": "DNS turns names into addresses: implementation."
+    },
+    {
+      "id": "rfc-9293",
+      "label": "RFC 9293",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "published": "August 2022",
+      "readOn": "2026-12-03",
+      "supports": "The TCP three-way handshake."
+    },
+    {
+      "id": "rfc-8446",
+      "label": "RFC 8446",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "published": "August 2018",
+      "readOn": "2026-12-03",
+      "supports": "The TLS 1.3 handshake."
+    },
+    {
+      "id": "rfc-9110",
+      "label": "RFC 9110",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "published": "June 2022",
+      "readOn": "2026-12-03",
+      "supports": "HTTP requests and responses."
+    },
+    {
+      "id": "rfc-9114",
+      "label": "RFC 9114",
+      "url": "https://www.rfc-editor.org/rfc/rfc9114",
+      "published": "June 2022",
+      "readOn": "2026-12-03",
+      "supports": "HTTP/3 as a version of HTTP."
+    },
+    {
+      "id": "rfc-9000",
+      "label": "RFC 9000",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000",
+      "published": "May 2021",
+      "readOn": "2026-12-03",
+      "supports": "QUIC, which HTTP/3 runs on."
+    },
+    {
+      "id": "rfc-791",
+      "label": "RFC 791",
+      "url": "https://www.rfc-editor.org/rfc/rfc791",
+      "published": "September 1981",
+      "readOn": "2026-12-03",
+      "supports": "IP packets and addresses (IPv4)."
+    },
+    {
+      "id": "rfc-8200",
+      "label": "RFC 8200",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200",
+      "published": "July 2017",
+      "readOn": "2026-12-03",
+      "supports": "IP packets and addresses (IPv6)."
+    },
+    {
+      "id": "itu-g709",
+      "label": "ITU-T G.709",
+      "url": "https://www.itu.int/rec/T-REC-G.709/en",
+      "published": "Edition in force on the ITU page",
+      "readOn": "2026-12-03",
+      "supports": "The OTN frame that carries client signals over a wavelength."
+    },
+    {
+      "id": "rfc-2606",
+      "label": "RFC 2606",
+      "url": "https://www.rfc-editor.org/rfc/rfc2606",
+      "published": "June 1999",
+      "readOn": "2026-12-03",
+      "supports": "Reserved example domain names."
+    },
+    {
+      "id": "rfc-5737",
+      "label": "RFC 5737",
+      "url": "https://www.rfc-editor.org/rfc/rfc5737",
+      "published": "January 2010",
+      "readOn": "2026-12-03",
+      "supports": "Reserved example IPv4 addresses."
+    },
+    {
+      "published": "Living page",
+      "label": "Ciena Waveserver",
+      "supports": "Waveserver 5 at 12.8 Tb/s in 2 RU; Waveserver Ai at 2.4 Tb/s in 1 RU.",
+      "readOn": "2026-11-29",
+      "id": "waveserver",
+      "url": "https://www.ciena.com/products/waveserver"
+    },
+    {
+      "published": "Living page",
+      "label": "Ciena 8192 Coherent Router",
+      "supports": "A router that hosts WaveLogic 6 Nano pluggables.",
+      "readOn": "2026-11-29",
+      "id": "router-8192",
+      "url": "https://www.ciena.com/products/8192"
+    },
+    {
+      "published": "Living page",
+      "label": "Ciena WaveLogic 6 Extreme",
+      "supports": "1.6 Tb/s per wavelength with a single carrier.",
+      "readOn": "2026-12-03",
+      "id": "wavelogic-6-extreme",
+      "url": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
+    },
+    {
+      "published": "7 May 2021",
+      "label": "Photo: C0pMer, Wikimedia Commons (CC BY-SA 4.0)",
+      "supports": "The photo of Waveserver units in a rack; licensed CC BY-SA 4.0, resized.",
+      "readOn": "2026-12-03",
+      "id": "photo-waveserver",
+      "url": "https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg"
+    }
+  ],
+  "story": "You type an address and a photo appears. In between, your request is looked up, wrapped, cut into pieces and handed from machine to machine. On the long hops it finally becomes light. This chapter follows one photo from a phone, through a data-center rack, to the fiber.",
+  "evidence": [
+    {
+      "sourceIds": [
+        "wavelogic-6-extreme",
+        "itu-g709"
+      ],
+      "text": "Ciena describes WaveLogic 6 Extreme as turning client traffic into a single 1.6 Tb/s wavelength. The step before the light is framing: the OTN frame in ITU-T G.709 wraps the client signal and adds error correction.",
+      "title": "Where bits become symbols"
+    },
+    {
+      "sourceIds": [
+        "waveserver",
+        "photo-waveserver"
+      ],
+      "text": "Ciena describes Waveserver 5 as a 2 RU unit with up to 12.8 Tb/s of client and line capacity, and Waveserver Ai as a 1 RU unit with up to 2.4 Tb/s. The photo shows Waveserver units of this family in a data-center rack.",
+      "title": "A box for data-center links"
+    },
+    {
+      "sourceIds": [
+        "router-8192"
+      ],
+      "text": "Ciena describes its 8192 Coherent Router as hosting WaveLogic 6 Nano pluggables. On some routes that removes the separate transponder shelf, so the router itself puts the light on the fiber.",
+      "title": "A router that speaks light"
+    }
+  ],
+  "photo": {
+    "caption": "Ciena Waveserver units in a data-center rack, below a router. Yellow fiber patch cords run to the front of each unit.",
+    "spots": {
+      "waveserver": {
+        "x": 3,
+        "label": "The Waveserver units (line side)",
+        "text": "Each unit takes Ethernet in on its client ports, frames it, adds error correction and turns it into light for the fiber.",
+        "w": 90,
+        "h": 38,
+        "y": 44
+      },
+      "router": {
+        "x": 8,
+        "label": "The router (client side)",
+        "text": "The router hands over ordinary Ethernet frames. At this point they are still electrical data.",
+        "w": 80,
+        "h": 16,
+        "y": 31
+      }
+    },
+    "src": "waveserver-rack.jpg",
+    "alt": "A data-center rack: a router at the top and three Ciena Waveserver units below it, with bundles of yellow fiber patch cords running to the front of each unit",
+    "width": 900,
+    "height": 1200,
+    "sourceId": "photo-waveserver"
+  }
+}
