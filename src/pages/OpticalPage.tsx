@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BENCH_MAX_KM, BENCH_MIN_KM } from '../lib/bench';
 import { formatCents } from '../lib/money';
 import {
   compareWire,
@@ -8,6 +9,7 @@ import {
 import type { CienaSnapshot, OpticalVendor, OpticalVendorProfile } from '../types';
 import { CienaDeepDive } from './CienaDeepDive';
 import { CienaDevelopments } from './CienaDevelopments';
+import { OpticalBench } from './OpticalBench';
 import { OpticalStory } from './OpticalStory';
 import { RouteScene } from './RouteScene';
 import './optical-story.css';
@@ -71,11 +73,22 @@ export function OpticalPage({
   const bestNames = bestOffers.map((offer) => offer.vendor.name);
 
   return (
-    <div className="optical-story">
+    <div className="optical-story optical-page">
       <OpticalStory />
+      <OpticalBench
+        vendors={vendors}
+        distanceKm={distance}
+        capacityGbps={capacity}
+        onPickDistance={(km) => {
+          setDistance(Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, km)));
+          const heading = document.getElementById('budget-title');
+          heading?.scrollIntoView({ block: 'start' });
+          heading?.focus({ preventScroll: true });
+        }}
+      />
       <section className="story-budget" id="route" aria-labelledby="budget-title">
         <header className="story-section-head">
-          <h2 id="budget-title">What does the trip cost?</h2>
+          <h2 id="budget-title" tabIndex={-1}>What does the trip cost?</h2>
           <p>Try a longer route or send more data at once. Compare the estimated monthly costs for the same job.</p>
         </header>
       <div className="optical-hero" data-ui>
@@ -87,10 +100,10 @@ export function OpticalPage({
               </span>
               <input
                 type="range"
-                min={100}
-                max={6000}
+                min={BENCH_MIN_KM}
+                max={BENCH_MAX_KM}
                 step={50}
-                value={Math.min(6000, Math.max(100, distance))}
+                value={Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, distance))}
                 aria-label="Route distance in kilometres"
                 onChange={(event) => setDistance(Number(event.target.value))}
               />

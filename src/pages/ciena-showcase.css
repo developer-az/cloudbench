@@ -1,8 +1,30 @@
 /*
-  Ciena showcase, Milestone 2 museum treatment: plates, era rail, accordion timeline,
-  featured quote, grouped revenue figure, process diagram, logo rows, disclosure sources.
-  Hierarchy comes from scale, weight, case, colour, rules and space. No motion lives here.
+  Ciena showcase, Milestone 4 white-room treatment: the rack photo sits on a 3D stage with a
+  spotlight and plinth, the copy sits in a warm gallery band, and every content block is a white
+  room plate. Hierarchy still comes from scale, weight, case, colour, rules and space.
+  Motion exists only on hover: plate lift, shadow bloom, one sheen sweep, and the stage object.
 */
+
+/* ── Room tokens ──────────────────────────────────────────────────────── */
+
+.showcase {
+  --room: #f6f6f4;
+  --room-2: #efefec;
+  --room-ink: #14181c;
+  --room-muted: #5c646c;
+  --room-line: #deded8;
+  --metal: #c9c2b4;
+  --room-shadow: 0 30px 60px -30px rgba(16, 24, 32, .35), 0 10px 24px -12px rgba(16, 24, 32, .18);
+  --room-lift: 0 44px 84px -32px rgba(16, 24, 32, .42), 0 16px 36px -18px rgba(16, 24, 32, .2);
+}
+
+:root[data-theme='dark'] .showcase {
+  --room: #0f1215;
+  --room-2: #14181c;
+  --room-ink: #f2f5f7;
+  --room-muted: #9aa4ad;
+  --room-line: #262c31;
+}
 
 /* ── Frame and shared type ladder ─────────────────────────────────────── */
 
@@ -89,14 +111,92 @@
   cursor: pointer;
 }
 
+/* ── Room plates ──────────────────────────────────────────────────────── */
+
+.showcase .sc-tiles > div,
+.showcase .sc-feature,
+.showcase .sc-principle,
+.showcase .showcase-fact,
+.showcase .sc-acq li,
+.showcase .sc-hinge-node,
+.showcase .showcase-finding,
+.showcase .sc-onsite-plate {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  box-shadow: var(--room-shadow);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+/* The timeline rail and the table are single large plates: same line and shadow, no lift under
+   the cursor, because moving a scroll region or a twelve-row accordion while it is used reads
+   as a wobble rather than a display. */
+.showcase .sc-tl,
+.showcase .showcase-table-wrap {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  box-shadow: var(--room-shadow);
+}
+
+/* One sheen, once, on the entry of a hover. The pseudo rides inside the clipped plate. */
+.showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate) {
+  overflow: hidden;
+}
+
+.showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .3) 50%, transparent 68%);
+  opacity: 0;
+  transform: translateX(-130%);
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .sc-hinge-node, .showcase-finding, .sc-onsite-plate):hover {
+    transform: perspective(1200px) translateZ(8px);
+    box-shadow: var(--room-lift);
+  }
+
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate):hover::after {
+    opacity: 1;
+    transform: translateX(130%);
+    transition: opacity .2s ease, transform .55s ease;
+  }
+
+  /* Two classes below the room, because the shared card hover uses :is(.sc-tiles > div) and
+     carries an element in its specificity. */
+  .showcase .sc-onsite .sc-onsite-plate:hover {
+    transform: translateY(-4px);
+  }
+
+  .showcase .showcase-table-wrap:hover {
+    transform: perspective(1400px) translateZ(8px);
+    box-shadow: var(--room-lift);
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+}
+
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 
+/* The hero is not a band: the page itself is the room, so the copy and the stage sit straight
+   on the floor. Only the bottom hairline of the ribbon below separates them. */
 .showcase .showcase-hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
   gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-  padding-block: clamp(2.5rem, 6vw, 5rem) 1rem;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(26px, 4vw, 44px);
+  color: var(--room-ink);
 }
 
 .showcase .showcase-hero h1 {
@@ -112,15 +212,17 @@
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: .8rem;
   letter-spacing: .1em;
-  color: var(--muted);
+  color: var(--room-muted);
 }
 
 .showcase .showcase-plain {
   max-width: 52ch;
   margin: 16px 0 0;
   padding: 14px 18px;
+  border: 1px solid var(--room-line);
   border-left: 5px solid var(--story-field);
-  background: var(--story-wash);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .showcase .showcase-actions {
@@ -144,42 +246,110 @@
   cursor: pointer;
 }
 
-.showcase .showcase-cta.is-secondary {
-  background: transparent;
-  border: 1px solid var(--story-action);
-  color: var(--story-action);
-}
-
 .showcase .showcase-cta:hover {
   text-decoration: underline;
 }
 
 .showcase .showcase-hero .story-credit {
   margin-top: 16px;
+  color: var(--room-muted);
 }
 
-.showcase .showcase-hero figure {
+/* ── Product stage ────────────────────────────────────────────────────── */
+
+.showcase .show-stage {
+  position: relative;
   margin: 0;
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
 }
 
-.showcase .showcase-hero figure img {
+.showcase .show-stage-inner {
+  position: relative;
+  z-index: 1;
+  padding: 24px 16px 34px;
+  transform-style: preserve-3d;
+  transform: rotateX(3deg);
+}
+
+.showcase .show-object {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #10161c;
+  box-shadow: var(--room-shadow);
+  transform: translateZ(28px);
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+
+.showcase .show-object img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
-  max-height: 520px;
+  max-height: 560px;
   object-fit: cover;
-  border: 4px solid var(--story-field);
 }
 
-.showcase .showcase-hero figcaption {
-  font-size: .95rem;
-  color: var(--muted);
-  margin-top: 8px;
+.showcase .show-stage:hover .show-object {
+  transform: translateZ(40px);
+  box-shadow: var(--room-lift);
 }
 
-.showcase .showcase-hero figcaption .sc-fig-num {
+/* The light cone: screen-blended so it only ever adds light to the object under it. Its bright
+   core sits above the band, so the room shows the falloff rather than the hot edge. */
+.showcase .show-spot {
+  position: absolute;
+  z-index: 2;
+  top: -16%;
+  left: 4%;
+  right: 4%;
+  height: 66%;
+  background: radial-gradient(60% 70% at 50% 0%, rgba(255, 255, 255, .95), transparent 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* Plinth: a blurred reflection of the object, dark in the light room, lit in the dark one. */
+.showcase .show-plinth {
+  position: absolute;
+  z-index: 0;
+  left: 10%;
+  right: 10%;
+  bottom: 10px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(16, 24, 32, .4), rgba(16, 24, 32, .12) 58%, transparent 80%);
+  filter: blur(12px);
+}
+
+:root[data-theme='dark'] .showcase .show-plinth {
+  background: radial-gradient(closest-side, rgba(186, 214, 238, .32), rgba(186, 214, 238, .08) 58%, transparent 80%);
+}
+
+/* The caption is the spec plate that sits in front of the product. */
+.showcase .show-stage figcaption {
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--room-shadow);
+  font-size: .92rem;
+  line-height: 1.45;
+  color: var(--room-muted);
+}
+
+.showcase .show-stage figcaption .sc-fig-num {
   margin: 0 0 6px;
+}
+
+.showcase .show-stage figcaption .story-credit {
+  margin: 6px 0 0;
+  font-size: .78rem;
 }
 
 .showcase .sc-ribbon {
@@ -197,13 +367,12 @@
 .showcase .sc-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(18px, 2.4vw, 28px);
+  gap: 16px clamp(16px, 2.2vw, 22px);
   margin: 20px 0 0;
 }
 
 .showcase .sc-tiles > div {
-  padding: 18px 0 16px;
-  border-top: 1px solid var(--border);
+  padding: 18px 20px 20px;
 }
 
 .showcase .sc-tile-dot {
@@ -242,12 +411,50 @@
   margin-top: 6px;
 }
 
+/* ── On site photo plates ─────────────────────────────────────────────── */
+
+.showcase .sc-onsite {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 24px);
+  margin-top: 22px;
+}
+
+.showcase .sc-onsite-plate {
+  margin: 0;
+  padding: 10px;
+}
+
+.showcase .sc-onsite-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--room-2);
+}
+
+.showcase .sc-onsite-plate figcaption {
+  padding: 12px 6px 4px;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+
+.showcase .sc-credit {
+  display: block;
+  margin-top: 6px;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .showcase .sc-hero-src {
   margin: 16px 0 0;
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: .72rem;
   letter-spacing: .06em;
-  color: var(--muted);
+  color: var(--room-muted);
 }
 
 .showcase .sc-index {
@@ -320,36 +527,43 @@
   position: relative;
   list-style: none;
   margin: 14px 0 0;
-  padding: 0;
+  padding: 4px 22px;
 }
 
 .showcase .sc-tl::before {
   content: '';
   position: absolute;
-  left: 95px;
-  top: 12px;
-  bottom: 12px;
+  left: 117px;
+  top: 16px;
+  bottom: 16px;
   width: 1px;
-  background: var(--border);
+  background: var(--room-line);
 }
 
 .showcase .sc-tl-head {
   display: grid;
   grid-template-columns: 80px 30px minmax(0, 1fr) 22px;
+  grid-template-rows: auto auto;
   align-items: center;
   width: 100%;
   padding: 13px 0;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--room-line);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
+.showcase .sc-tl li:last-child .sc-tl-head {
+  border-bottom: 0;
+}
+
 .showcase .sc-tl-head::after {
   content: '+';
+  grid-column: 4;
+  grid-row: 1 / span 2;
   justify-self: end;
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 1.05rem;
@@ -361,6 +575,8 @@
 }
 
 .showcase .sc-tl-year {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: .95rem;
   font-weight: 700;
@@ -373,6 +589,8 @@
 }
 
 .showcase .sc-tl-dot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   justify-self: center;
   width: 11px;
   height: 11px;
@@ -381,9 +599,24 @@
 }
 
 .showcase .sc-tl-title {
+  grid-column: 3;
+  grid-row: 1;
   font-weight: 600;
   font-size: 1.02rem;
   line-height: 1.35;
+}
+
+.showcase .sc-tl-change {
+  grid-column: 3;
+  grid-row: 2;
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: .82rem;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .showcase .sc-tl-head:hover .sc-tl-title {
@@ -399,23 +632,12 @@
   margin: 0 0 10px;
 }
 
-.showcase .sc-changed {
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-  margin-top: 4px;
-}
-
-.showcase .sc-changed strong {
-  color: var(--muted);
-}
-
 /* ── Featured quote and numbered principle cards ──────────────────────── */
 
 .showcase .sc-feature {
   margin: 26px 0 0;
   padding: clamp(26px, 4vw, 44px);
   max-width: 820px;
-  background: var(--story-wash);
   border-top: 3px solid #1f6aa8;
 }
 
@@ -441,6 +663,7 @@
 
 .showcase .sc-feature figcaption cite {
   display: block;
+  margin-top: 10px;
   font-style: normal;
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: .85rem;
@@ -461,9 +684,13 @@
   padding: 0;
 }
 
+.showcase .sc-principles > li {
+  display: flex;
+}
+
 .showcase .sc-principle {
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+  flex: 1;
+  padding: 18px 20px 20px;
 }
 
 .showcase .sc-num {
@@ -637,13 +864,12 @@
 .showcase .sc-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(18px, 2.4vw, 28px);
+  gap: 16px clamp(16px, 2.2vw, 22px);
   margin: 30px 0 0;
 }
 
 .showcase .showcase-fact {
-  padding: 16px 0;
-  border-top: 1px solid var(--border);
+  padding: 18px 20px 20px;
 }
 
 .showcase .showcase-fact dt {
@@ -691,7 +917,7 @@
 
 .showcase .sc-acq li {
   border-top: 3px solid var(--story-field);
-  padding-top: 12px;
+  padding: 16px 16px 18px;
 }
 
 .showcase .sc-acq-year {
@@ -735,9 +961,9 @@
   gap: 6px;
   align-content: start;
   min-height: 118px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 18px;
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -792,8 +1018,11 @@
 }
 
 .showcase .showcase-hinge-detail {
+  border: 1px solid var(--room-line);
   border-left: 4px solid var(--story-field);
-  background: var(--story-wash);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--room-shadow);
   padding: 18px 22px;
   margin-top: 18px;
 }
@@ -832,6 +1061,7 @@
   /* Chrome folds collapsed table borders into the viewport's scrollable area despite overflow: auto;
      painting inside the box keeps the page from sliding sideways on phones. */
   contain: paint;
+  padding: 6px 10px;
   margin-top: 18px;
 }
 
@@ -959,7 +1189,7 @@
 
 .showcase .showcase-finding {
   border-top: 3px solid var(--story-field);
-  padding-top: 14px;
+  padding: 18px 20px 20px;
 }
 
 .showcase .showcase-finding h3 {
@@ -1032,6 +1262,12 @@
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 
+@media (max-width: 1000px) {
+  .showcase .sc-onsite {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .showcase .showcase-hero {
     grid-template-columns: 1fr;
@@ -1078,6 +1314,12 @@
   }
 }
 
+@media (max-width: 640px) {
+  .showcase .sc-onsite {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 520px) {
   .showcase .showcase-hero h1 {
     font-size: clamp(2.4rem, 10vw, 3.2rem);
@@ -1095,7 +1337,11 @@
   }
 
   .showcase .sc-tl::before {
-    left: 71px;
+    left: 85px;
+  }
+
+  .showcase .sc-tl {
+    padding: 4px 14px;
   }
 
   .showcase .sc-tl-head {
@@ -1116,5 +1362,35 @@
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
     border-top: 9px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  }
+}
+
+/* Motion is decoration here: no transition, no lift, no sheen. The static stage tilt stays. */
+@media (prefers-reduced-motion: reduce) {
+  .showcase .show-object,
+  .showcase .showcase-table-wrap,
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .sc-hinge-node, .showcase-finding, .sc-onsite-plate),
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .sc-hinge-node, .showcase-finding, .sc-onsite-plate):hover,
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate)::after,
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate):hover::after {
+    transition: none;
+  }
+
+  .showcase .show-stage:hover .show-object {
+    transform: translateZ(28px);
+  }
+
+  .showcase .showcase-table-wrap:hover,
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .sc-hinge-node, .showcase-finding, .sc-onsite-plate):hover {
+    transform: none;
+  }
+
+  .showcase .sc-onsite .sc-onsite-plate:hover {
+    transform: none;
+  }
+
+  .showcase :is(.sc-tiles > div, .sc-feature, .sc-principle, .showcase-fact, .sc-acq li, .showcase-finding, .sc-onsite-plate):hover::after {
+    opacity: 0;
+    transform: none;
   }
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import vendorsJson from '../data/optical.json';
+import type { OpticalVendor } from '../types';
 
 const STOPS = [
   {
@@ -23,69 +25,166 @@ const STOPS = [
   },
 ];
 
+const SIGNAL = [
+  { name: 'Phone', line: 'You take a photo.' },
+  { name: 'Radio', line: 'It leaves by radio.' },
+  { name: 'Laser', line: 'A laser writes it on light.' },
+  { name: 'Glass', line: 'The light crosses the country.' },
+  { name: 'Cloud', line: 'It lands in a data center.' },
+];
+
 const PHOTO = `${import.meta.env.BASE_URL}story/photo.jpg`;
 
+const CIENA_SOURCE = (vendorsJson as OpticalVendor[]).find((vendor) => vendor.id === 'ciena')!.source;
+
+function SignalIcon({ stage }: { stage: number }) {
+  const common = {
+    className: 'signal-icon',
+    viewBox: '0 0 28 28',
+    width: 28,
+    height: 28,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+
+  if (stage === 0) {
+    return (
+      <svg {...common}>
+        <rect x="8" y="4" width="12" height="20" rx="2.5" />
+        <path d="M11.5 7.5h5" />
+        <circle cx="14" cy="20" r="1" />
+      </svg>
+    );
+  }
+  if (stage === 1) {
+    return (
+      <svg {...common}>
+        <circle cx="8" cy="19" r="1.8" fill="currentColor" stroke="none" />
+        <path d="M12 14.5a7 7 0 0 1 0 9" />
+        <path d="M15.5 11a11 11 0 0 1 0 16" />
+      </svg>
+    );
+  }
+  if (stage === 2) {
+    return (
+      <svg {...common}>
+        <rect x="4" y="11" width="9" height="6" rx="1" />
+        <path d="M13 14h10" />
+        <path d="M20 11l3 3-3 3" />
+      </svg>
+    );
+  }
+  if (stage === 3) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="14" r="8" />
+        <circle cx="12" cy="14" r="3.5" />
+        <path d="M20 14c3 0 4 2 4 5" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="7" y="4" width="14" height="20" rx="1.5" />
+      <path d="M7 10h14M7 15h14M7 20h14" />
+      <path d="M10 7h2M10 12h2M10 17h2" />
+    </svg>
+  );
+}
+
 export function OpticalStory() {
-  const [stop, setStop] = useState(0);
-  const current = STOPS[stop]!;
+  // Drives only the decorative stage art; all explanations are always visible.
+  const [activeStop, setActiveStop] = useState(0);
 
   return (
     <>
       <header className="story-hero">
-        <h1 aria-label="How a photo becomes light">
-          <span>How a photo</span>
-          <img src={PHOTO} width="720" height="480" alt="" fetchPriority="high" />
-          <span>becomes light</span>
-        </h1>
-        <div className="story-hero-end">
-          <p>Follow a photo through a fiber network. Then see what it costs to connect two places.</p>
-          <a className="story-action" href="#journey">Follow the photo ↓</a>
+        <div className="story-hero-copy">
+          <p className="story-eyebrow">Optical · in plain words</p>
+          <h1 aria-label="How a photo becomes light">How a photo becomes light</h1>
+          <p className="story-lede">
+            You take a picture. It leaves your phone, turns into light, and crosses the country
+            through glass. Here is that trip, and what it costs.
+          </p>
+          <ul className="story-facts">
+            <li>
+              <a href={CIENA_SOURCE} rel="noreferrer"><strong>1.6 Tb/s</strong></a>
+              {' '}— one colour, short metro spans
+            </li>
+            <li><strong>≈5 µs</strong> — one kilometre of glass</li>
+            <li><strong>≈200,000 km/s</strong> — light in fiber</li>
+          </ul>
+          <p className="story-facts-note">Approximate: light in silica travels at about two-thirds of its speed in a vacuum.</p>
         </div>
+        <figure className="show-stage story-hero-figure">
+          <span className="show-spot" aria-hidden="true" />
+          <div className="show-stage-inner">
+            <div className="show-object">
+              <img src={PHOTO} width="720" height="480" alt="" fetchPriority="high" />
+            </div>
+            <span className="show-plinth" aria-hidden="true" />
+          </div>
+          <figcaption>A photo, before it becomes light.</figcaption>
+        </figure>
       </header>
 
-      <nav className="story-nav" aria-label="Optical guide chapters">
-        <a href="#journey">The journey</a>
-        <a href="#route">Route budget</a>
-        <a href="#vendors">Vendor comparison</a>
-        <a href="#ciena">Inside Ciena</a>
-        <a href="#developments">Latest developments</a>
-        <a href="#maryland-dc">Maryland &amp; D.C.</a>
+      <ol className="signal-strip" aria-label="The five stages of one photo">
+        {SIGNAL.map((stage, index) => (
+          <li key={stage.name}>
+            <SignalIcon stage={index} />
+            <strong>{stage.name}</strong>
+            <span>{stage.line}</span>
+          </li>
+        ))}
+      </ol>
+
+      <nav className="story-rail" aria-label="Optical guide chapters">
+        <a href="#journey"><span>01</span> The trip</a>
+        <a href="#bench"><span>02</span> Bench</a>
+        <a href="#route"><span>03</span> What it costs</a>
+        <a href="#vendors"><span>04</span> Vendors</a>
+        <a href="#ciena"><span>05</span> Inside Ciena</a>
+        <a href="#developments"><span>06</span> News</a>
+        <a href="#maryland-dc"><span>07</span> Maryland</a>
       </nav>
 
       <section className="story-journey" id="journey" aria-labelledby="journey-title">
         <h2 id="journey-title">From phone to fiber</h2>
-        <div className="story-stage">
-          <div className="story-stage-copy" aria-live="polite" aria-atomic="true">
-            <h3>{current.title}</h3>
-            <p>{current.text}</p>
+        <div className="story-stage-art" data-stop={activeStop} aria-hidden="true">
+          <div className="story-device story-sender">
+            <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
           </div>
-          <div className="story-stage-art" data-stop={stop} aria-hidden="true">
-            <div className="story-device story-sender">
-              <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
-            </div>
-            <div className="story-link">
-              <span className="story-transponder">Bits → light</span>
-              {[0, 1, 2, 3, 4].map((lane) => (
-                <span key={lane}><i /></span>
-              ))}
-              <span className="story-amp">Amp</span>
-            </div>
-            <div className="story-device story-receiver">
-              <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
-            </div>
-          </div>
-          <div className="story-steps" role="group" aria-label="Photo journey stops">
-            {STOPS.map(({ label }, index) => (
-              <button type="button" key={label} aria-pressed={index === stop} onClick={() => setStop(index)}>
-                {label}
-              </button>
+          <div className="story-link">
+            <span className="story-transponder">Bits → light</span>
+            {[0, 1, 2, 3, 4].map((lane) => (
+              <span key={lane}><i /></span>
             ))}
+            <span className="story-amp">Amp</span>
+          </div>
+          <div className="story-device story-receiver">
+            <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
           </div>
         </div>
-        <details className="story-disclosure">
-          <summary>Read the whole journey</summary>
-          <ol>{STOPS.map(({ title, text }) => <li key={title}><strong>{title}</strong> {text}</li>)}</ol>
-        </details>
+
+        <ol className="journey-cards">
+          {STOPS.map((item, index) => (
+            <li key={item.label}>
+              <article
+                className={`journey-card${index === activeStop ? ' is-active' : ''}`}
+                onMouseEnter={() => setActiveStop(index)}
+              >
+                <span className="journey-card-label">{`0${index + 1} · ${item.label}`}</span>
+                <h3 className="journey-card-title">{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            </li>
+          ))}
+        </ol>
+
         <p className="story-credit">Sample photo: <a href="https://unsplash.com/photos/X0OoHrPvgXE">Luca Zanon / Unsplash</a>.</p>
       </section>
 

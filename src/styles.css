@@ -3,13 +3,15 @@
 :root {
   color-scheme: light;
 
-  --canvas: #f8f9fb;
+  --canvas: #f6f6f4;
   --surface: #fff;
-  --raised: #f0f3f8;
-  --border: #d4e0ed;
-  --rule: #e3eaf3;
-  --text: #0b3558;
-  --muted: #476788;
+  --raised: #f0f1ee;
+  --border: #deded8;
+  --rule: #ecebe6;
+  --room-line: #deded8;
+  --text: #14181c;
+  --muted: #5c646c;
+  --logo-plate: #fbfaf6;
   --disabled: #8a909b;
   --link: #004eba;
   --signal: #004eba;
@@ -30,7 +32,11 @@
   --earth-line: #857e70;
 
   --radius: 8px;
-  --radius-control: 6px;
+  --radius-control: 10px;
+
+  --card-radius: 18px;
+  --card-shadow: 0 24px 48px -28px rgba(16, 24, 32, .28), 0 8px 18px -12px rgba(16, 24, 32, .14);
+  --card-lift: 0 36px 64px -30px rgba(16, 24, 32, .34), 0 14px 28px -16px rgba(16, 24, 32, .18);
 
   --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 
@@ -42,13 +48,15 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #131518;
+  --canvas: #0f1215;
   --surface: #1a1d22;
   --raised: #23272e;
-  --border: #343a44;
-  --rule: #272b33;
-  --text: #eef1f5;
-  --muted: #a7aeb9;
+  --border: #262c31;
+  --rule: #22272c;
+  --room-line: #262c31;
+  --text: #f2f5f7;
+  --muted: #9aa4ad;
+  --logo-plate: #e8e6e0;
   --disabled: #6f7682;
   --link: #9cc2ff;
   --signal: #63c9b6;
@@ -1285,9 +1293,10 @@ h1 {
 
 .scenario-name {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.03em;
 }
 
 .scenario-meta {
@@ -1377,6 +1386,7 @@ h1 {
   border-color: var(--text);
 }
 
+/* Scenario glossary */
 .glossary {
   margin-top: 36px;
   padding-top: 26px;
@@ -1487,6 +1497,7 @@ h1 {
   font-size: 13px;
 }
 
+/* Footer */
 .foot {
   display: flex;
   align-items: center;
@@ -1522,6 +1533,7 @@ h1 {
   text-underline-offset: 2px;
 }
 
+/* Method */
 .method-block {
   margin: 0 0 32px;
 }
@@ -1841,23 +1853,6 @@ h1 {
     min-width: 100%;
   }
 
-  .view-nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .view-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .stamp {
-    display: none;
-  }
-
-  .view-nav button {
-    padding: 6px 7px;
-  }
-
   .index-stats {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1984,36 +1979,6 @@ h1 {
 }
 
 @media (max-width: 620px) {
-  .topbar-inner {
-    padding: 0 16px;
-    gap: 8px;
-  }
-
-  .brand span {
-    display: none;
-  }
-
-  .view-nav button {
-    padding: 6px;
-    font-size: 13px;
-  }
-
-  .scope-label {
-    display: none;
-  }
-
-  .page {
-    padding: 22px 16px 56px;
-  }
-
-  h1 {
-    font-size: 30px;
-  }
-
-  .lede {
-    font-size: 14px;
-  }
-
   .total-parts {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -3117,10 +3082,6 @@ a.vendor-name:hover {
   .ciena-intro {
     max-width: 70ch;
   }
-
-  .scope-label {
-    display: none;
-  }
 }
 
 @media (max-width: 860px) {
@@ -3138,19 +3099,6 @@ a.vendor-name:hover {
 
   .explain-list {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .view-nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .view-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .stamp {
-    display: none;
   }
 }
 
@@ -4230,5 +4178,530 @@ a.vendor-name:hover {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ═══ Showroom system ══════════════════════════════════════════════════
+   Milestone 4 core-app pass: one shell, one control set, one card surface,
+   one type scale. Overrides the admin-era rules above; motion is hover and
+   focus only, never at rest. The showroom pages keep their own scoped tokens.
+   ────────────────────────────────────────────────────────────────────── */
+
+/* Shell: sticky glass bar, one column, one hairline. */
+.topbar {
+  background: color-mix(in srgb, var(--canvas) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--room-line);
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  height: 64px;
+  padding: 0 24px;
+  gap: 20px;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.scope-label,
+.stamp {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+
+.scope-label {
+  padding-left: 16px;
+  border-left: 1px solid var(--room-line);
+}
+
+.view-nav {
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.view-nav button {
+  position: relative;
+  padding: 8px 10px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease;
+}
+
+.view-nav button::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 3px;
+  left: 10px;
+  height: 2px;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .18s ease, background-color .18s ease;
+}
+
+.view-nav button:hover {
+  color: var(--text);
+  background: none;
+}
+
+.view-nav button:hover::after {
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  transform: scaleX(1);
+}
+
+.view-nav button[aria-current='page'] {
+  color: var(--text);
+  background: none;
+  font-weight: 600;
+}
+
+.view-nav button[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.page {
+  max-width: 1200px;
+  padding: 36px 24px 72px;
+}
+
+.foot {
+  flex-wrap: wrap;
+  max-width: 1200px;
+  gap: 14px 22px;
+  padding: 24px;
+  background: transparent;
+  border-top: 1px solid var(--room-line);
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+
+.foot :is(a, button) {
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.foot :is(a, button):hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Controls: one radius, one padding, ink for primary, surface for secondary. */
+:where(.app-compare, .app-scenarios, .app-index, .app-method) button {
+  padding: 12px 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:is(.app-compare, .app-scenarios, .app-index, .app-method) :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
+  height: auto;
+  min-height: 40px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.app-index .search input {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.app-index .search {
+  height: 44px;
+  min-width: 280px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+}
+
+.app-index .search:focus-within {
+  border-color: color-mix(in srgb, var(--text) 35%, var(--room-line));
+  color: var(--text);
+}
+
+:is(.app-compare, .app-scenarios, .app-index, .app-method) :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.scenario-button {
+  align-self: flex-start;
+  height: auto;
+  margin-top: auto;
+  padding: 12px 18px;
+  color: var(--canvas);
+  background: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.scenario-button:hover {
+  background: color-mix(in srgb, var(--text) 86%, var(--canvas));
+  border-color: color-mix(in srgb, var(--text) 86%, var(--canvas));
+}
+
+.foot .theme-toggle {
+  margin-left: auto;
+  padding: 12px 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.foot .theme-toggle:hover {
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--text) 30%, var(--room-line));
+}
+
+.segmented {
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.segmented button {
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.chip {
+  height: auto;
+  padding: 12px 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.chip:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--text) 30%, var(--room-line));
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-pressed='true']:hover {
+  color: var(--canvas);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+/* One card surface: hairline, 18px radius, layered shadow, lift on hover only. */
+.offer,
+.plat-card,
+.ramp-card,
+.scenario,
+.total,
+.vendor-card {
+  background: var(--surface);
+  border: 1px solid var(--room-line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.offer:hover,
+.offer:focus-within,
+.plat-card:hover,
+.plat-card:focus-within,
+.ramp-card:hover,
+.ramp-card:focus-within,
+.scenario:hover,
+.scenario:focus-within,
+.total:hover,
+.total:focus-within,
+.vendor-card:hover,
+.vendor-card:focus-within {
+  border-color: color-mix(in srgb, var(--text) 24%, var(--room-line));
+  box-shadow: var(--card-lift);
+  transform: translateY(-3px);
+}
+
+/* The optical vendor list is deliberately flat; keep the surface off it. */
+.story-vendor-list .vendor-card,
+.story-vendor-list .vendor-card:hover,
+.story-vendor-list .vendor-card:focus-within {
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+/* One masthead scale. */
+.masthead {
+  max-width: none;
+  padding-bottom: 26px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--room-line);
+}
+
+.masthead h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.masthead .lede {
+  max-width: 60ch;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* Tables: hairline rows, mono header strip, tabular figures. */
+:is(.app-compare, .app-index, .app-method) .wire-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+:is(.app-compare, .app-index, .app-method) .wire-table th {
+  padding: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  border-bottom: 1px solid var(--room-line);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:is(.app-compare, .app-index, .app-method) .wire-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--room-line);
+}
+
+:is(.app-compare, .app-index, .app-method) .wire-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:is(.app-compare, .app-index, .app-method) .wire-table :is(td, th) {
+  vertical-align: middle;
+}
+
+:is(.app-compare, .app-index, .app-method) .wire-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stats: one label/value treatment across the three grids. */
+.app :is(.index-stats span, .index-stats .stat-sub, .total-label, .scenario-costs dt) {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.app :is(.index-stats strong, .total-parts strong, .scenario-costs dd, .scenario-total dd) {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Definitions: one label column, hairline rows, stacked below 640. */
+.app :is(.glossary dl, .explain-list, .method-list) {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.app :is(.glossary dl, .explain-list, .method-list) > div {
+  display: contents;
+}
+
+.app :is(.glossary dl, .explain-list, .method-list) :is(dt, dd) {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--room-line);
+  font-size: .95rem;
+  line-height: 1.55;
+}
+
+.app :is(.glossary dl, .explain-list, .method-list) dt {
+  padding-right: 20px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.app :is(.glossary dl, .explain-list, .method-list) dd {
+  color: var(--text);
+}
+
+.app :is(.glossary dl, .explain-list, .method-list) > div:first-child :is(dt, dd) {
+  border-top: 0;
+}
+
+.app .explain-list.compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app .explain-list.compact dd {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cloud-receipt {
+  color: var(--panel-ink);
+  background: var(--panel);
+  border-radius: var(--card-radius);
+}
+
+.cloud-receipt dt {
+  color: var(--panel-muted);
+}
+
+.vendor-logo {
+  background: var(--logo-plate);
+}
+
+/* One topbar breakpoint pair replaces the three overlapping blocks above. */
+@media (max-width: 1100px) {
+  .scope-label,
+  .stamp {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .topbar-inner {
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .view-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .view-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .view-nav button {
+    padding: 8px;
+  }
+
+  .page {
+    padding: 24px 16px 56px;
+  }
+
+  .foot > span {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .app :is(.glossary dl, .explain-list, .method-list) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app :is(.glossary dl, .explain-list, .method-list) dt {
+    padding-bottom: 2px;
+    border-top: 1px solid var(--room-line);
+  }
+
+  .app :is(.glossary dl, .explain-list, .method-list) dd {
+    padding-top: 0;
+    padding-bottom: 14px;
+    border-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-nav button,
+  .view-nav button::after,
+  .offer,
+  .plat-card,
+  .ramp-card,
+  .scenario,
+  .total,
+  .vendor-card {
+    transition: none;
+  }
+
+  .offer:hover,
+  .offer:focus-within,
+  .plat-card:hover,
+  .plat-card:focus-within,
+  .ramp-card:hover,
+  .ramp-card:focus-within,
+  .scenario:hover,
+  .scenario:focus-within,
+  .total:hover,
+  .total:focus-within,
+  .vendor-card:hover,
+  .vendor-card:focus-within {
+    transform: none;
   }
 }

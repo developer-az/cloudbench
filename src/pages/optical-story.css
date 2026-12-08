@@ -9,6 +9,27 @@
   line-height: 1.55;
 }
 
+.optical-story.optical-page {
+  --room: #f6f6f4;
+  --room-2: #efefec;
+  --room-ink: #14181c;
+  --room-muted: #5c646c;
+  --room-line: #deded8;
+  --room-spot: rgba(255, 255, 255, .9);
+  --room-shadow: 0 30px 60px -30px rgba(16, 24, 32, .35), 0 10px 24px -12px rgba(16, 24, 32, .18);
+  --room-lift: 0 44px 84px -32px rgba(16, 24, 32, .42), 0 16px 36px -18px rgba(16, 24, 32, .2);
+  line-height: 1.6;
+}
+
+:root[data-theme='dark'] .optical-story.optical-page {
+  --room: #0f1215;
+  --room-2: #14181c;
+  --room-ink: #f2f5f7;
+  --room-muted: #9aa4ad;
+  --room-line: #262c31;
+  --room-spot: rgba(190, 214, 232, .16);
+}
+
 :root[data-theme='dark'] .optical-story {
   --story-wash: #242e3a;
 }
@@ -29,52 +50,115 @@
   font-size: clamp(2rem, 4.3vw, 3.65rem);
 }
 
+.optical-story.optical-page h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+}
+
 .optical-story :is(section, header)[id] {
   scroll-margin-top: 84px;
 }
 
+/* Hero: copy left, photo right, sized to share one screen with the strip. */
 .story-hero {
-  padding-block: clamp(2.5rem, 7vw, 6.5rem) 3rem;
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 0;
+}
+
+.story-eyebrow {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 
 .story-hero h1 {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 1.35fr) 1fr;
-  align-items: center;
-  gap: clamp(14px, 2.8vw, 32px);
+  max-width: 15ch;
   margin: 0;
-  font-size: clamp(2rem, 5vw, 4.6rem);
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -.04em;
 }
 
-.story-hero h1 span:last-child {
-  text-align: right;
+.story-lede {
+  max-width: 62ch;
+  margin: 14px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
-.story-hero img {
+.story-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .8rem;
+}
+
+.story-facts strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.story-facts-note {
+  max-width: 62ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.story-hero-figure {
+  margin: 0;
+}
+
+.story-hero-figure img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
+  max-height: 300px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--story-wash);
 }
 
-.story-hero-end,
+.story-hero-figure figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
 .story-section-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
   align-items: end;
   gap: 24px;
+  margin-bottom: 32px;
 }
 
-.story-hero-end {
-  margin-top: 32px;
-}
-
-.story-hero-end p,
 .story-section-head p {
   max-width: 48ch;
   margin: 0;
   font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+.optical-story.optical-page .story-section-head {
+  margin-bottom: 24px;
+}
+
+.optical-story.optical-page .story-section-head p {
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
 }
 
 .story-action {
@@ -88,6 +172,95 @@
 }
 
 .story-action:hover {
+  text-decoration: underline;
+}
+
+.signal-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signal-strip li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 3px;
+  padding: 14px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.signal-strip li:hover {
+  border-color: var(--story-action);
+  background: var(--story-wash);
+}
+
+.signal-strip li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  left: 100%;
+  width: 10px;
+  height: 2px;
+  background: var(--border);
+  transition: background-color .15s ease;
+}
+
+.signal-strip li:hover::after {
+  background: var(--story-action);
+}
+
+.signal-strip .signal-icon {
+  color: var(--story-action);
+}
+
+.signal-strip strong {
+  margin-top: 6px;
+  font-size: .9rem;
+}
+
+.signal-strip li > span {
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.story-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .75rem;
+  letter-spacing: .04em;
+}
+
+.story-rail a {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 0;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.story-rail a span {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.story-rail a:hover,
+.story-rail a:focus-visible {
+  color: var(--story-action);
   text-decoration: underline;
 }
 
@@ -108,10 +281,15 @@
   margin-block: clamp(64px, 10vw, 144px) 0;
 }
 
-.story-section-head {
-  margin-bottom: 32px;
+.optical-story.optical-page > section {
+  margin-block: clamp(28px, 4vw, 56px) 0;
 }
 
+.optical-story #budget-title {
+  scroll-margin-top: 84px;
+}
+
+/* Journey stage: shared with Learn, so the Optical-only trim is scoped below. */
 .story-stage {
   display: grid;
   grid-template-columns: .85fr 1.15fr;
@@ -135,6 +313,38 @@
   margin: 0;
 }
 
+.story-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #102f4c;
+}
+
+.story-steps button {
+  min-height: 56px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.story-steps button[aria-pressed='true'] {
+  background: #d5eaff;
+  color: #0b3558;
+  font-weight: 700;
+}
+
+.story-steps button:hover {
+  text-decoration: underline;
+}
+
+.story-steps button:focus-visible {
+  outline: 2px solid #92d8ff;
+  outline-offset: -4px;
+}
+
 .story-stage-art {
   display: grid;
   grid-template-columns: 1fr 1.1fr 1fr;
@@ -144,6 +354,58 @@
   padding: 32px;
   background: #123f66;
   perspective: none;
+}
+
+.story-journey .story-stage-art {
+  min-height: 280px;
+  margin-top: 16px;
+  border-radius: 6px;
+}
+
+.journey-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-card {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.journey-card.is-active {
+  border-color: var(--story-action);
+  background: var(--story-wash);
+}
+
+.journey-card-label {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.journey-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.journey-card p {
+  max-width: 62ch;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .95rem;
 }
 
 .story-device {
@@ -236,38 +498,6 @@
 
 .story-stage-art[data-stop='2'] .story-amp { color: var(--story-line); }
 
-.story-steps {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: #102f4c;
-}
-
-.story-steps button {
-  min-height: 56px;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: white;
-  font: inherit;
-  cursor: pointer;
-}
-
-.story-steps button[aria-pressed='true'] {
-  background: #d5eaff;
-  color: #0b3558;
-  font-weight: 700;
-}
-
-.story-steps button:hover {
-  text-decoration: underline;
-}
-
-.story-steps button:focus-visible {
-  outline: 2px solid #92d8ff;
-  outline-offset: -4px;
-}
-
 .story-disclosure {
   margin-top: 16px;
 }
@@ -284,7 +514,6 @@
 }
 
 .story-credit,
-.story-update-date,
 .story-model-note {
   color: var(--muted);
   font-size: .95rem;
@@ -406,22 +635,17 @@
 
 .optical-story .ciena-section { border: 0; padding-top: 0; }
 
-.story-software,
-.story-updates {
+.story-software {
   margin: 24px 0;
   padding: 0;
-}
-
-.story-software > div,
-.story-updates > li {
-  padding: 18px 0;
-  border-top: 2px solid var(--border);
 }
 
 .story-software > div {
   display: grid;
   grid-template-columns: 1fr 1.8fr;
   gap: 16px;
+  padding: 18px 0;
+  border-top: 2px solid var(--border);
 }
 
 .story-software dt { font-weight: 700; }
@@ -461,32 +685,405 @@
   font-size: 1.4rem;
   line-height: 1.2;
 }
-.story-updates { list-style: none; }
+
+/* News: a dated river. Each row reads date | dot | copy. */
+.story-updates {
+  position: relative;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-updates::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 120px;
+  width: 1px;
+  background: var(--border);
+}
+
+.story-river-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 32px;
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--border);
+  transition: background-color .15s ease;
+}
+
+.story-river-item:first-child {
+  border-top: 0;
+}
+
+.story-river-item::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 116px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.story-river-item:hover,
+.story-river-item:focus-within {
+  background: var(--story-wash);
+}
+
+.story-river-item:hover::before,
+.story-river-item:focus-within::before {
+  border-color: var(--story-action);
+  background: var(--story-action);
+}
+
+.story-updates .story-river-date {
+  max-width: none;
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .68rem;
+  line-height: 1.4;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.story-river-date time {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.story-river-copy {
+  min-width: 0;
+}
+
+.story-river-copy > :first-child {
+  margin-top: 0;
+}
+
 .story-updates h3 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 6px 0; }
 .story-updates p { max-width: 70ch; margin: 6px 0; }
 
+@media (max-width: 1000px) {
+  .signal-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .signal-strip li::after { display: none; }
+}
+
+@media (max-width: 860px) {
+  .journey-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 760px) {
-  .story-hero h1,
+  .story-hero,
   .story-stage,
   .story-photos,
   .story-section-head,
-  .story-hero-end,
   .story-software > div { grid-template-columns: minmax(0, 1fr); }
-  .story-hero h1 { font-size: clamp(2.25rem, 9vw, 4.2rem); }
-  .story-action { justify-self: start; }
+  .story-hero { gap: 18px; }
+  .story-hero h1 { font-size: clamp(2.25rem, 9vw, 3.4rem); }
+  .optical-story.learn .story-action { justify-self: start; }
   .story-stage-art { min-height: 190px; padding: 20px; }
   .story-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .story-software > div { gap: 4px; }
+  .story-updates::before { display: none; }
+  .story-river-item { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .story-river-item::before { display: none; }
+}
+
+@media (max-width: 560px) {
+  .signal-strip { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .story-device,
   .story-link i,
-  .story-amp { transition: none; }
+  .story-amp,
+  .signal-strip li,
+  .signal-strip li::after,
+  .journey-card,
+  .story-river-item,
+  .story-river-item::before { transition: none; }
 }
 
 .story-lab :is(p, span, dt, dd, small, li, a, button, strong, th, td):not(svg *) {
   font-family: inherit;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Showroom, Optical view only. Every rule below is scoped to
+   .optical-story.optical-page so the Ciena showcase and Learn are untouched.
+--------------------------------------------------------------------------- */
+
+/* The page is the room now: the hero copy and stage sit on the floor, not in a rounded band. */
+.optical-story.optical-page .story-hero {
+  margin-bottom: clamp(16px, 2.4vw, 26px);
+  padding-block: clamp(20px, 3vw, 40px);
+  overflow: hidden;
+}
+
+.optical-story.optical-page .story-hero :is(h1, .story-lede) {
+  color: var(--room-ink);
+}
+
+.optical-story.optical-page .story-hero :is(.story-eyebrow, .story-facts, .story-facts-note) {
+  color: var(--room-muted);
+}
+
+.optical-story.optical-page .story-hero .story-facts strong {
+  color: var(--room-ink);
+}
+
+/* The hero photo sits on the same stage as the showcase: spot, tilted plane, plinth. */
+.optical-story.optical-page .show-stage {
+  position: relative;
+  margin: 0;
+  perspective: 1400px;
+}
+
+.optical-story.optical-page .show-spot {
+  position: absolute;
+  top: -6%;
+  right: 6%;
+  left: 6%;
+  height: 64%;
+  background: radial-gradient(50% 60% at 50% 0%, var(--room-spot), transparent 72%);
+  pointer-events: none;
+}
+
+.optical-story.optical-page .show-stage-inner {
+  position: relative;
+  padding-inline: 14px;
+  transform-style: preserve-3d;
+  transform: rotateX(3deg);
+}
+
+.optical-story.optical-page .show-object {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--room);
+  box-shadow: var(--room-shadow);
+  transform: translateZ(28px);
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+
+.optical-story.optical-page .show-plinth {
+  position: absolute;
+  right: 9%;
+  bottom: -10px;
+  left: 9%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    color-mix(in srgb, var(--room-ink) 24%, transparent),
+    transparent 74%
+  );
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+.optical-story.optical-page .show-stage:hover .show-object,
+.optical-story.optical-page .show-stage:focus-within .show-object {
+  box-shadow: var(--room-lift);
+  transform: translateZ(40px);
+}
+
+.optical-story.optical-page .story-hero-figure figcaption {
+  color: var(--room-muted);
+}
+
+/* The five signal cards become showroom plates: hover is a 4px lift, no idle motion. */
+.optical-story.optical-page .signal-strip li {
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  background: var(--room);
+  color: var(--room-ink);
+  box-shadow: var(--room-shadow);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.optical-story.optical-page .signal-strip li:hover {
+  border-color: var(--room-line);
+  background: var(--room);
+  box-shadow: var(--room-lift);
+  transform: translateY(-4px);
+}
+
+.optical-story.optical-page .signal-strip li:hover::after {
+  background: var(--border);
+}
+
+.optical-story.optical-page .signal-strip strong {
+  color: var(--room-ink);
+}
+
+.optical-story.optical-page .signal-strip li > span {
+  color: var(--room-muted);
+}
+
+.optical-story.optical-page .signal-strip .signal-icon {
+  color: color-mix(in srgb, var(--story-action) 62%, var(--room-ink));
+}
+
+/* News coverage strip: one tick per selected update, coloured and sized by kind. */
+.optical-story.optical-page .story-news {
+  margin: 20px 0 6px;
+}
+
+.optical-story.optical-page .story-news-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.optical-story.optical-page .story-news-plot {
+  --tick-engineering: #004eba;
+  --tick-trial: #0a6b5e;
+  --tick-financial: #7a3fa8;
+  --tick-regional: #a25200;
+  position: relative;
+  height: 72px;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-theme='dark'] .optical-story.optical-page .story-news-plot {
+  --tick-engineering: #7fb0ff;
+  --tick-trial: #5dd0bd;
+  --tick-financial: #c9a2ff;
+  --tick-regional: #f2ab63;
+}
+
+.optical-story.optical-page .story-news-tick {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--tick-engineering);
+  opacity: .86;
+  transition: opacity .15s ease;
+}
+
+.optical-story.optical-page .story-news-tick[data-kind='trial'] {
+  background: var(--tick-trial);
+}
+
+.optical-story.optical-page .story-news-tick[data-kind='financial'] {
+  background: var(--tick-financial);
+}
+
+.optical-story.optical-page .story-news-tick[data-kind='regional'] {
+  background: var(--tick-regional);
+}
+
+.optical-story.optical-page .story-news-tick:hover {
+  opacity: 1;
+}
+
+.optical-story.optical-page .story-news-summary {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-story.optical-page .show-object,
+  .optical-story.optical-page .signal-strip li,
+  .optical-story.optical-page .story-news-tick {
+    transition: none;
+  }
+
+  .optical-story.optical-page .show-object,
+  .optical-story.optical-page .show-stage:hover .show-object,
+  .optical-story.optical-page .show-stage:focus-within .show-object,
+  .optical-story.optical-page .signal-strip li:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Continuity: the floor is the room, every block on it is an object.
+   Still scoped to the Optical view; nothing here reaches the showcase or Learn.
+--------------------------------------------------------------------------- */
+
+/* The journey slab is a display case on the floor, not a panel glued into the page. */
+.optical-story.optical-page .story-stage-art {
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--room-shadow);
+}
+
+/* The route controls are the pricing section's panel: same plate as the rest of the room. */
+.optical-story.optical-page .story-budget .optical-hero {
+  background: var(--room-2);
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  box-shadow: var(--room-shadow);
+}
+
+/* News: two room-2 panels on the floor; the dated rows stay white cards inside them. */
+.optical-story.optical-page .story-developments {
+  padding-inline: 0;
+  background: none;
+}
+
+.optical-story.optical-page .story-global-title {
+  margin-top: 34px;
+}
+
+.optical-story.optical-page .story-region,
+.optical-story.optical-page .story-developments > .story-updates {
+  padding: clamp(16px, 2.4vw, 28px);
+  background: var(--room-2);
+  border: 1px solid var(--room-line);
+  border-radius: 18px;
+  box-shadow: var(--room-shadow);
+}
+
+.optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+/* The river line only reads on a band; inside a panel the cards carry the rhythm. */
+.optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates)::before {
+  display: none;
+}
+
+.optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) .story-river-item {
+  padding: 14px 16px;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) .story-river-item:hover,
+.optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) .story-river-item:focus-within {
+  background: color-mix(in srgb, var(--room) 55%, var(--surface));
+}
+
+@media (min-width: 761px) {
+  .optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) .story-river-item {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  /* The dot keeps to the gap between the date column and the copy, now that the row has padding. */
+  .optical-story.optical-page :is(.story-region .story-updates, .story-developments > .story-updates) .story-river-item::before {
+    top: 20px;
+    left: 132px;
+  }
 }
