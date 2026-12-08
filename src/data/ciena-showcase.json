@@ -35,14 +35,14 @@
       "year": "1996",
       "title": "The first 16-channel system.",
       "text": "Ciena introduces MultiWave 1600, the first commercially available 16-channel DWDM platform. Sprint becomes its first customer.",
-      "change": "Dense wavelength division multiplexing turns one fiber into many lanes.",
+      "change": "Many colors of light share one glass strand, so one fiber carries far more.",
       "sourceIds": ["milestones"]
     },
     {
       "year": "1997",
       "title": "A record IPO.",
       "text": "Ciena goes public in the largest venture-backed IPO of a startup at the time, with a first-day valuation of $3.4 billion.",
-      "change": "Ciena moves from a venture-backed startup to a public company.",
+      "change": "Ciena goes from a young, investor-funded company to one anyone can buy a share of.",
       "sourceIds": ["milestones"]
     },
     {
@@ -77,7 +77,7 @@
       "year": "2016",
       "title": "Programmable light.",
       "text": "WaveLogic Ai is unveiled with tunable capacity from 100G to 400G in 50G steps and reach up to 14,000 km.",
-      "change": "One line card can trade speed for distance under software control.",
+      "change": "A card in the box can swap speed for distance, set by software.",
       "sourceIds": ["milestones"]
     },
     {
@@ -91,14 +91,14 @@
       "year": "2023",
       "title": "1.6 Tb/s on one wavelength.",
       "text": "Ciena announces WaveLogic 6, the first 1.6 Tb/s single-carrier coherent solution, with 800G across the longest links and 800G pluggables.",
-      "change": "The sixth generation doubles the top rate and cuts space and power per bit.",
+      "change": "The sixth generation doubles the top speed and uses less power and space for the same data.",
       "sourceIds": ["wl6-pr", "wavelogic6"]
     },
     {
       "year": "2025",
       "title": "AI changes the customer mix.",
       "text": "Ciena closes the $270 million Nubis acquisition for co-packaged optics and reports $4.77 billion in revenue, with two cloud providers among its top five customers.",
-      "change": "The data center, not only the carrier, becomes a growth market.",
+      "change": "Data centers, not just phone and internet companies, become a growing market.",
       "sourceIds": ["nubis", "sec-fy2025", "ten-k"]
     },
     {

@@ -24,12 +24,13 @@ const TOP_RATE_GBPS = 1600;
 
 const NAV = [
   ['showcase-stats', '01 In numbers'],
-  ['showcase-timeline', '02 How it was built'],
-  ['showcase-principles', '03 What he believes'],
-  ['showcase-company', '04 How the company works'],
-  ['showcase-software', '05 Where software meets light'],
-  ['showcase-field', '06 Against the field'],
-  ['showcase-sources', '07 Sources'],
+  ['showcase-onsite', '02 On site'],
+  ['showcase-timeline', '03 How it was built'],
+  ['showcase-principles', '04 What he believes'],
+  ['showcase-company', '05 How the company works'],
+  ['showcase-software', '06 Where software meets light'],
+  ['showcase-field', '07 Against the field'],
+  ['showcase-sources', '08 Sources'],
 ] as const;
 
 // Era rail over the timeline: four spans that group the twelve years, in palette order.
@@ -87,9 +88,6 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
             <button type="button" className="showcase-cta" onClick={() => onOpenLearn('learn-ciena')}>
               See it run a network ↓
             </button>
-            <button type="button" className="showcase-cta is-secondary" onClick={() => onOpenLearn('learn-compare')}>
-              Compare the platforms
-            </button>
           </div>
           <p className="sc-hero-src">
             Sources:{' '}
@@ -105,13 +103,19 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
             .
           </p>
         </div>
-        <figure>
-          <img
-            src={`${import.meta.env.BASE_URL}learn/${hero.photo.src}`}
-            width={hero.photo.width}
-            height={hero.photo.height}
-            alt={hero.photo.alt}
-          />
+        <figure className="show-stage">
+          <span className="show-spot" aria-hidden="true" />
+          <div className="show-stage-inner">
+            <div className="show-object">
+              <img
+                src={`${import.meta.env.BASE_URL}learn/${hero.photo.src}`}
+                width={hero.photo.width}
+                height={hero.photo.height}
+                alt={hero.photo.alt}
+              />
+            </div>
+            <span className="show-plinth" aria-hidden="true" />
+          </div>
           <figcaption>
             <span className="sc-fig-num">FIG. 1 — A 6500 SHELF</span>
             {hero.photo.caption}
@@ -137,12 +141,66 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
         </dl>
       </section>
 
+      <section tabIndex={-1} id="showcase-onsite" aria-labelledby="showcase-onsite-title">
+        <Plate n="02" label="ON SITE" />
+        <h2 id="showcase-onsite-title">On site</h2>
+        <p className="sc-statement">The gear is real and it lives in racks and on poles.</p>
+        <div className="sc-onsite">
+          <figure className="sc-onsite-plate">
+            <img
+              src={`${import.meta.env.BASE_URL}learn/waveserver-rack.jpg`}
+              width="960"
+              height="1280"
+              alt="Three Ciena Waveserver units in a data-center rack with yellow fiber cords"
+            />
+            <figcaption>
+              Three Waveserver units in a rack, fiber plugged in.
+              <span className="sc-credit">
+                <a href="https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg">Waveserver rack</a> by C0pMer,{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+              </span>
+            </figcaption>
+          </figure>
+          <figure className="sc-onsite-plate">
+            <img
+              src={`${import.meta.env.BASE_URL}story/installation.jpg`}
+              width="960"
+              height="637"
+              loading="lazy"
+              alt="Workers feed a coil of fiber cable into a manhole on a Manhattan street at night"
+            />
+            <figcaption>
+              A crew pulling fiber under a Manhattan street.
+              <span className="sc-credit">
+                <a href="https://commons.wikimedia.org/wiki/File:Stealth_Fiber_Crew_installing_fiber_cable_underneath_the_streets_of_Manhattan.jpg">Photo by Stealth Communications</a>,{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+              </span>
+            </figcaption>
+          </figure>
+          <figure className="sc-onsite-plate">
+            <img
+              src={`${import.meta.env.BASE_URL}learn/aerial-fibre-pole.jpg`}
+              width="1280"
+              height="1579"
+              loading="lazy"
+              alt="Aerial fiber cable strung along utility poles"
+            />
+            <figcaption>
+              Aerial fiber strung pole to pole, where digging is not worth it.
+              <span className="sc-credit">
+                <a href="https://commons.wikimedia.org/wiki/File:Aerial_ADSS_FTTH_Poland.jpg">Wikimedia Commons: Aerial ADSS FTTH Poland</a>, CC0.
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <nav className="sc-index" aria-label="On this page">
         {NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
 
       <section tabIndex={-1} id="showcase-timeline" aria-labelledby="showcase-timeline-title">
-        <Plate n="02" label="HOW CIENA WAS BUILT" />
+        <Plate n="03" label="HOW CIENA WAS BUILT" />
         <h2 id="showcase-timeline-title">How Ciena was built</h2>
         <p className="sc-statement">Twelve moments from a cable-TV bet in 1992 to the AI data center.</p>
         <ol className="sc-eras" aria-hidden="true">
@@ -173,6 +231,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
                   <b className="sc-tl-year">{item.year}</b>
                   <span className="sc-tl-dot" style={{ background: era.color }} />
                   <span className="sc-tl-title">{item.title}</span>
+                  <span className="sc-tl-change">{item.change}</span>
                 </button>
                 <div
                   className="sc-tl-panel"
@@ -182,7 +241,6 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
                   hidden={!open}
                 >
                   <p>{item.text}</p>
-                  <p className="sc-changed"><strong>What it changed:</strong> {item.change}</p>
                   <SourceLinks ids={item.sourceIds} sources={sources} />
                 </div>
               </li>
@@ -192,7 +250,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
       </section>
 
       <section tabIndex={-1} id="showcase-principles" aria-labelledby="showcase-principles-title">
-        <Plate n="03" label="WHAT GARY SMITH BELIEVES" />
+        <Plate n="04" label="WHAT GARY SMITH BELIEVES" />
         <h2 id="showcase-principles-title">What Gary Smith believes</h2>
         <p className="sc-statement">A synthesis of his interviews, not a company doctrine.</p>
         <figure className="sc-feature">
@@ -225,7 +283,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
       </section>
 
       <section tabIndex={-1} id="showcase-company" aria-labelledby="showcase-company-title">
-        <Plate n="04" label="HOW THE COMPANY WORKS" />
+        <Plate n="05" label="HOW THE COMPANY WORKS" />
         <h2 id="showcase-company-title">How the company works</h2>
         <p className="sc-statement">{data.company.revenue.total} in revenue. {data.company.revenue.year}.</p>
         <figure className="sc-figure">
@@ -313,7 +371,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
       </section>
 
       <section tabIndex={-1} id="showcase-software" aria-labelledby="showcase-software-title">
-        <Plate n="05" label="WHERE THE SOFTWARE MEETS THE LIGHT" />
+        <Plate n="06" label="WHERE THE SOFTWARE MEETS THE LIGHT" />
         <h2 id="showcase-software-title">Where the software meets the light</h2>
         <p className="sc-statement">Hardware makes capacity. Software makes it a service.</p>
         <p className="sc-body">The loop runs from plan to build to measure to assure, then back to plan.</p>
@@ -347,7 +405,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
       </section>
 
       <section tabIndex={-1} id="showcase-field" aria-labelledby="showcase-field-title">
-        <Plate n="06" label="CIENA AGAINST THE FIELD" />
+        <Plate n="07" label="CIENA AGAINST THE FIELD" />
         <h2 id="showcase-field-title">Ciena against the field</h2>
         <p className="sc-statement">{fieldStatement}</p>
         {fieldQuestion && <p className="sc-body">{fieldQuestion}</p>}
@@ -448,7 +506,7 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
       </section>
 
       <section tabIndex={-1} id="showcase-sources" aria-labelledby="showcase-sources-title">
-        <Plate n="07" label="WHAT THIS PAGE IS AND IS NOT" />
+        <Plate n="08" label="WHAT THIS PAGE IS AND IS NOT" />
         <h2 id="showcase-sources-title">What this page is and is not</h2>
         <div className="sc-cols">
           <div>

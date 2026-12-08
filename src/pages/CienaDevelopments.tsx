@@ -77,6 +77,42 @@ const REGIONAL_UPDATES = [
   },
 ];
 
+const KIND_HEIGHT: Record<string, number> = {
+  engineering: 44,
+  trial: 30,
+  financial: 56,
+  regional: 24,
+};
+
+/** Regional kinds all follow the "<place> · <what> announcement" naming in the data. */
+function newsKind(kind: string): 'engineering' | 'trial' | 'financial' | 'regional' {
+  if (kind.includes(' · ')) return 'regional';
+  if (kind === 'Live trial') return 'trial';
+  if (kind === 'Financial results') return 'financial';
+  return 'engineering';
+}
+
+const NEWS = [...UPDATES, ...REGIONAL_UPDATES].map(({ date, kind, url }) => ({ date, kind, url }));
+const NEWS_START = Math.min(...NEWS.map((item) => Number(item.date.slice(0, 4))));
+const NEWS_END = Math.max(...NEWS.map((item) => Number(item.date.slice(0, 4))));
+// Whole calendar years, so an update late in the last year still sits inside the strip.
+const NEWS_SPAN = NEWS_END + 1 - NEWS_START;
+
+function newsLeft(date: string): number {
+  const year = Number(date.slice(0, 4));
+  const dayOfYear = (Date.UTC(year, Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) -
+    Date.UTC(year, 0, 1)) / 86_400_000;
+  return ((year - NEWS_START + dayOfYear / 365) / NEWS_SPAN) * 100;
+}
+
+const NEWS_COUNTS = NEWS.reduce(
+  (counts, item) => {
+    counts[newsKind(item.kind)] += 1;
+    return counts;
+  },
+  { engineering: 0, trial: 0, financial: 0, regional: 0 },
+);
+
 export function CienaDevelopments() {
   return (
     <section className="story-developments" id="developments" aria-labelledby="developments-title">
@@ -84,17 +120,46 @@ export function CienaDevelopments() {
       <p>Selected updates checked <time dateTime="2026-12-01">Dec 1, 2026</time>. Follow the
         {' '}<a href="https://www.ciena.com/insights/list?type=blogs">official Ciena blog</a>
         {' '}or <a href="https://www.ciena.com/about/newsroom/press-releases">newsroom</a> for new posts.</p>
+      <div className="story-news">
+        <p className="story-news-label">
+          Selected updates, {NEWS_START}-{NEWS_END} - not a full count.
+        </p>
+        <div className="story-news-plot" aria-hidden="true">
+          {NEWS.map((item) => (
+            <span
+              key={item.url}
+              className="story-news-tick"
+              data-kind={newsKind(item.kind)}
+              style={{
+                left: `${newsLeft(item.date).toFixed(2)}%`,
+                height: `${KIND_HEIGHT[newsKind(item.kind)]}px`,
+              }}
+            />
+          ))}
+        </div>
+        <p className="story-news-summary">
+          {NEWS.length} selected updates between {NEWS_START} and {NEWS_END}:{' '}
+          {NEWS_COUNTS.engineering} Ciena engineering blog, {NEWS_COUNTS.trial} Live trial,{' '}
+          {NEWS_COUNTS.financial} Financial results, and {NEWS_COUNTS.regional} about Maryland and
+          the D.C. area.
+        </p>
+      </div>
       <section className="story-region" id="maryland-dc" aria-labelledby="region-title">
         <h3 id="region-title">Ciena in Maryland and the D.C. area</h3>
         <p>From the Columbia area to the Capital Beltway: an office move and two examples of what local fiber networks do.</p>
         <ul className="story-updates">
           {REGIONAL_UPDATES.map(({ date, day, kind, title, summary, url, source, followUp }) => (
-            <li key={url}>
-              <h4>{title}</h4>
-              <p className="story-update-date"><time dateTime={date}>{day}</time> · {kind}</p>
-              <p>{summary}</p>
-              <a href={url}>{source} ↗</a>
-              {followUp && <p><a href={followUp}>Read Ciena’s customer story ↗</a></p>}
+            <li className="story-river-item" key={url}>
+              <p className="story-river-date">
+                <time dateTime={date}>{day}</time>
+                <span>{kind}</span>
+              </p>
+              <div className="story-river-copy">
+                <h4>{title}</h4>
+                <p>{summary}</p>
+                <a href={url}>{source} ↗</a>
+                {followUp && <p><a href={followUp}>Read Ciena’s customer story ↗</a></p>}
+              </div>
             </li>
           ))}
         </ul>
@@ -102,15 +167,20 @@ export function CienaDevelopments() {
       <h3 className="story-global-title">Engineering and company updates</h3>
       <ul className="story-updates">
         {UPDATES.map((update) => (
-          <li key={update.url}>
-            <h3>{update.title}</h3>
-            <p className="story-update-date"><time dateTime={update.date}>{update.day}</time> · {update.kind}</p>
-            <p>{update.summary}</p>
-            <details className="story-disclosure">
-              <summary>Technical context</summary>
-              <p>{update.detail}</p>
-            </details>
-            <a href={update.url}>Read the original source ↗</a>
+          <li className="story-river-item" key={update.url}>
+            <p className="story-river-date">
+              <time dateTime={update.date}>{update.day}</time>
+              <span>{update.kind}</span>
+            </p>
+            <div className="story-river-copy">
+              <h3>{update.title}</h3>
+              <p>{update.summary}</p>
+              <details className="story-disclosure">
+                <summary>Technical context</summary>
+                <p>{update.detail}</p>
+              </details>
+              <a href={update.url}>Read the original source ↗</a>
+            </div>
           </li>
         ))}
       </ul>
