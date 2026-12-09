@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CienaShowcaseModule } from '../types';
+import atlasRaw from '../data/atlas-sites.json';
 import compareRaw from '../data/learn-compare.json';
 import showcaseRaw from '../data/ciena-showcase.json';
 import vendorsRaw from '../data/vendors.json';
@@ -99,5 +100,32 @@ describe('Ciena showcase data', () => {
     expect(data.stats.length).toBeGreaterThanOrEqual(6);
     expect(data.limits.length).toBeGreaterThanOrEqual(4);
     expect(data.principles).toHaveLength(5);
+  });
+
+  it('keeps five dated, sourced and linkable news items', () => {
+    const news = data.recentNews;
+    const years = new Set(data.timeline.map((entry) => entry.year));
+    const linkIds = new Set(atlasRaw.links.map((link) => link.id));
+    expect(news).toHaveLength(5);
+    expect(new Set(news.map((item) => item.id)).size).toBe(5);
+    const dates = news.map((item) => item.date);
+    for (const date of dates) expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date);
+    expect(dates).toEqual([...dates].sort());
+    for (const item of news) {
+      expect(item.sourceIds.length, item.id).toBeGreaterThan(0);
+      for (const id of item.sourceIds) expect(sourceIds.has(id), `${item.id}:${id}`).toBe(true);
+      expect(years.has(item.timelineYear), item.id).toBe(true);
+      if (item.atlasLinkId) expect(linkIds.has(item.atlasLinkId), item.id).toBe(true);
+    }
+    expect(news.filter((item) => item.revenueTarget).length).toBeLessThanOrEqual(1);
+  });
+
+  it('points each news item at its action target', () => {
+    const byId = Object.fromEntries(data.recentNews.map((item) => [item.id, item]));
+    expect(byId['nubis-270m']).toMatchObject({ timelineYear: '2025' });
+    expect(byId['fy2025-revenue']).toMatchObject({ revenueTarget: true });
+    expect(byId['meta-bifrost']).toMatchObject({ atlasLinkId: 'trial-bifrost' });
+    expect(byId['gary-25']).toMatchObject({ timelineYear: '2026' });
+    expect(byId['internet2-2104']).toMatchObject({ timelineYear: '2026' });
   });
 });
