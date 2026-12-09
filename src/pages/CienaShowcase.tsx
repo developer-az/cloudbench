@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type CSSProperties } from 'react';
 import showcaseRaw from '../data/ciena-showcase.json';
 import compareRaw from '../data/learn-compare.json';
 import opticalRaw from '../data/optical.json';
@@ -9,6 +9,7 @@ import { VENDOR_COLORS } from './learn/CompareCharts';
 import { SourceLinks } from './learn/shared';
 import './optical-story.css';
 import './ciena-showcase.css';
+import './ciena-interaction.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
 const compare = compareRaw as unknown as {
@@ -41,8 +42,18 @@ const ERAS = [
   { from: 2023, to: 2026, range: '2023–2026', name: 'AI', color: '#c9a36a' },
 ] as const;
 
-const eraOf = (year: string) =>
-  ERAS.find((era) => Number(year) >= era.from && Number(year) <= era.to) ?? ERAS[3]!;
+const eraIndexFor = (year: string) => {
+  const found = ERAS.findIndex((era) => Number(year) >= era.from && Number(year) <= era.to);
+  return found === -1 ? ERAS.length - 1 : found;
+};
+
+const eraOf = (year: string) => ERAS[eraIndexFor(year)]!;
+
+// The revenue legend, both bars and the source grouping share one three-way token.
+type RevenueGroup = 'optical' | 'routing' | 'software';
+
+const revenueGroupOf = (index: number): RevenueGroup =>
+  index === 0 ? 'optical' : index === 1 ? 'routing' : 'software';
 
 const RIBBON = '1992 founded · 1997 IPO · 2015 Blue Planet · 2023 1.6 Tb/s · 2025 Nubis';
 
@@ -62,6 +73,9 @@ const Plate = ({ n, label }: { n: string; label: string }) => (
 
 export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string) => void }) {
   const [openYear, setOpenYear] = useState<number | null>(0);
+  const [eraIndex, setEraIndex] = useState(0);
+  const [eraPreview, setEraPreview] = useState<number | null>(null);
+  const [revenueInspect, setRevenueInspect] = useState<RevenueGroup | null>(null);
   const [stageId, setStageId] = useState(data.hinge[0]!.id);
   const stage = data.hinge.find((item) => item.id === stageId) ?? data.hinge[0]!;
   const { sources, hero } = data;
@@ -75,6 +89,23 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
   const routingSegment = segments[1]!;
   const [fieldStatement, ...fieldRest] = (data.field.intro.match(/[^.?!]+[.?!]/g) ?? []).map((s) => s.trim());
   const fieldQuestion = fieldRest.join(' ');
+  // Every era reads its own members from the timeline, so the counts and first years cannot drift.
+  const eraGroups = ERAS.map((era) => {
+    const entries = data.timeline
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => Number(item.year) >= era.from && Number(item.year) <= era.to);
+    return { era, entries, count: entries.length, first: entries[0]! };
+  });
+  const shownEra = eraGroups[eraPreview ?? eraIndex] ?? eraGroups[0]!;
+  const previewing = eraPreview !== null && eraPreview !== eraIndex;
+  const selectEra = (index: number) => {
+    setEraIndex(index);
+    setEraPreview(null);
+    setOpenYear(eraGroups[index]!.first.index);
+  };
+  const inspectOn = (group: RevenueGroup) => () => setRevenueInspect(group);
+  const inspectOff = (group: RevenueGroup) => () =>
+    setRevenueInspect((current) => (current === group ? null : current));
 
   return (
     <div className="optical-story showcase">
@@ -122,6 +153,48 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
             <SourceLinks ids={[hero.photo.sourceId]} sources={sources} />
           </figcaption>
         </figure>
+        <div className="sc-era-rail">
+          <div className="sc-era-picker" role="group" aria-label="Timeline eras">
+            {eraGroups.map((group, index) => (
+              <button
+                type="button"
+                key={group.era.range}
+                className="sc-era-btn"
+                style={{ '--era-color': group.era.color } as CSSProperties}
+                aria-pressed={index === eraIndex}
+                data-era-preview={eraPreview === index && index !== eraIndex ? 'true' : undefined}
+                onMouseEnter={() => setEraPreview(index)}
+                onMouseLeave={() => setEraPreview((current) => (current === index ? null : current))}
+                onFocus={() => setEraPreview(index)}
+                onBlur={() => setEraPreview((current) => (current === index ? null : current))}
+                onClick={() => selectEra(index)}
+              >
+                <span className="sc-era-years">{group.era.range}</span>
+                <span className="sc-era-name">{group.era.name}</span>
+                <span className="sc-era-count">{group.count} moments</span>
+              </button>
+            ))}
+          </div>
+          <div className="sc-era-preview" aria-live="polite" aria-atomic="true">
+            <p className="sc-era-preview-label">
+              {previewing ? `Preview · ${shownEra.era.range}` : `Selected milestone · ${shownEra.era.range}`}
+            </p>
+            <p className="sc-era-preview-year">{shownEra.first.item.year}</p>
+            <h2 className="sc-era-preview-title">{shownEra.first.item.title}</h2>
+            <p className="sc-era-preview-change">{shownEra.first.item.change}</p>
+            <button
+              type="button"
+              className="sc-era-preview-link"
+              onClick={() => {
+                selectEra(eraPreview ?? eraIndex);
+                // The panel is still hidden until React commits, so focus (and its scroll) waits a frame.
+                requestAnimationFrame(() => document.getElementById(`sc-tl-head-${shownEra.first.item.year}`)?.focus());
+              }}
+            >
+              See this era in the timeline ↓
+            </button>
+          </div>
+        </div>
       </header>
 
       <p className="sc-ribbon">{RIBBON}</p>
@@ -203,15 +276,6 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
         <Plate n="03" label="HOW CIENA WAS BUILT" />
         <h2 id="showcase-timeline-title">How Ciena was built</h2>
         <p className="sc-statement">Twelve moments from a cable-TV bet in 1992 to the AI data center.</p>
-        <ol className="sc-eras" aria-hidden="true">
-          {ERAS.map((era) => (
-            <li key={era.range}>
-              <b>{era.range}</b>
-              <span>{era.name}</span>
-              <i className="sc-era-seg" style={{ background: era.color }} />
-            </li>
-          ))}
-        </ol>
         <ol className="sc-tl">
           {data.timeline.map((item, index) => {
             const open = index === openYear;
@@ -226,7 +290,11 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
                   className="sc-tl-head"
                   aria-expanded={open}
                   aria-controls={panelId}
-                  onClick={() => setOpenYear(open ? null : index)}
+                  onClick={() => {
+                    setOpenYear(open ? null : index);
+                    setEraIndex(eraIndexFor(item.year));
+                    setEraPreview(null);
+                  }}
                 >
                   <b className="sc-tl-year">{item.year}</b>
                   <span className="sc-tl-dot" style={{ background: era.color }} />
@@ -286,14 +354,18 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
         <Plate n="05" label="HOW THE COMPANY WORKS" />
         <h2 id="showcase-company-title">How the company works</h2>
         <p className="sc-statement">{data.company.revenue.total} in revenue. {data.company.revenue.year}.</p>
-        <figure className="sc-figure">
+        <figure className="sc-figure sc-revenue-inspect" data-inspect={revenueInspect ?? undefined}>
           <div className="showcase-revenue-bar" aria-hidden="true">
             {segments.map((segment, index) => {
               const light = index >= 2;
+              const group = revenueGroupOf(index);
               return (
                 <span
                   key={segment.label}
-                  className="showcase-revenue-seg"
+                  className={`showcase-revenue-seg${revenueInspect === group ? ' is-inspect' : ''}`}
+                  data-revenue={group}
+                  onMouseEnter={inspectOn(group)}
+                  onMouseLeave={inspectOff(group)}
                   style={{
                     width: `${segment.percent}%`,
                     background: SEGMENT_COLORS[index % SEGMENT_COLORS.length],
@@ -307,21 +379,54 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
           </div>
           <div className="sc-group">
             <div className="sc-group-bar" aria-hidden="true">
-              <span style={{ width: `${opticalSegment.percent}%`, background: SEGMENT_COLORS[0] }} />
-              <span style={{ width: `${softwarePercent}%`, background: SEGMENT_COLORS[3] }} />
-              <span style={{ width: `${routingSegment.percent}%`, background: 'color-mix(in srgb, var(--muted) 35%, transparent)' }} />
+              <span
+                data-revenue="optical"
+                className={revenueInspect === 'optical' ? 'is-inspect' : undefined}
+                onMouseEnter={inspectOn('optical')}
+                onMouseLeave={inspectOff('optical')}
+                style={{ width: `${opticalSegment.percent}%`, background: SEGMENT_COLORS[0] }}
+              />
+              <span
+                data-revenue="software"
+                className={revenueInspect === 'software' ? 'is-inspect' : undefined}
+                onMouseEnter={inspectOn('software')}
+                onMouseLeave={inspectOff('software')}
+                style={{ width: `${softwarePercent}%`, background: SEGMENT_COLORS[3] }}
+              />
+              <span
+                data-revenue="routing"
+                className={revenueInspect === 'routing' ? 'is-inspect' : undefined}
+                onMouseEnter={inspectOn('routing')}
+                onMouseLeave={inspectOff('routing')}
+                style={{ width: `${routingSegment.percent}%`, background: 'color-mix(in srgb, var(--muted) 35%, transparent)' }}
+              />
             </div>
           </div>
           <ul className="showcase-revenue-legend">
-            {segments.map((segment, index) => (
-              <li key={segment.label}>
-                <span className="showcase-swatch" style={{ background: SEGMENT_COLORS[index % SEGMENT_COLORS.length] }} />
-                <span>{segment.label}</span>
-                <span className="sc-legend-value">{billions(segment.value)}</span>
-                <span className="showcase-pct">{segment.percent.toFixed(1)}%</span>
-                <span className="sc-legend-src">
-                  {segment.sourceIds.map((id, srcIndex) => {
-                    const source = sources.find((item) => item.id === id);
+            {segments.map((segment, index) => {
+              const group = revenueGroupOf(index);
+              return (
+                <li
+                  key={segment.label}
+                  data-revenue={group}
+                  tabIndex={0}
+                  className={revenueInspect === group ? 'is-inspect' : undefined}
+                  onMouseEnter={inspectOn(group)}
+                  onMouseLeave={inspectOff(group)}
+                  onFocus={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) inspectOn(group)();
+                  }}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) inspectOff(group)();
+                  }}
+                >
+                  <span className="showcase-swatch" style={{ background: SEGMENT_COLORS[index % SEGMENT_COLORS.length] }} />
+                  <span>{segment.label}</span>
+                  <span className="sc-legend-value">{billions(segment.value)}</span>
+                  <span className="showcase-pct">{segment.percent.toFixed(1)}%</span>
+                  <span className="sc-legend-src">
+                    {segment.sourceIds.map((id, srcIndex) => {
+                      const source = sources.find((item) => item.id === id);
                     return source ? (
                       <Fragment key={id}>
                         {srcIndex > 0 && ' · '}
@@ -330,8 +435,9 @@ export function CienaShowcase({ onOpenLearn }: { onOpenLearn: (section?: string)
                     ) : null;
                   })}
                 </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
           <figcaption className="sc-caption">
             <span className="sc-fig-num">FIG. 2 — FY2025 REVENUE BY REPORTING LINE</span>

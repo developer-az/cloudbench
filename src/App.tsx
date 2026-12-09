@@ -20,6 +20,8 @@ import {
 } from './lib/wire';
 import { OpticalPage } from './pages/OpticalPage';
 import { ScenariosPage } from './pages/ScenariosPage';
+import './pages/cloud-view.css';
+import './pages/shell-view.css';
 import type {
   BillExtras,
   CienaSnapshot,
@@ -39,14 +41,18 @@ const vendors = opticalRaw as OpticalVendor[];
 const vendorSnapshot = vendorsRaw as VendorSnapshot;
 const scenarios = scenariosRaw as Scenario[];
 const IndexView = lazy(() => import('./pages/ReferenceViews').then(({ IndexView }) => ({ default: IndexView })));
+const IndexSnapshotStamp = lazy(() =>
+  import('./pages/ReferenceViews').then(({ IndexSnapshotStamp: Stamp }) => ({ default: Stamp })),
+);
 const MethodView = lazy(() => import('./pages/ReferenceViews').then(({ MethodView }) => ({ default: MethodView })));
 
 const CienaShowcase = lazy(() => import('./pages/CienaShowcase').then(({ CienaShowcase }) => ({ default: CienaShowcase })));
 const LearnPage = lazy(() => import('./pages/LearnPage').then(({ LearnPage }) => ({ default: LearnPage })));
 
 const CLOUD_CHAPTERS = new Set(['#workload', '#wire', '#onramp', '#monthly-total']);
+const SCENARIOS_CHAPTERS = new Set(['#glossary-title']);
 const LEARN_CHAPTERS = new Set(LEARN_HASHES);
-const METHOD_CHAPTERS = new Set(['#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
+const METHOD_CHAPTERS = new Set(['#method-sandbox', '#sources-title', '#assumptions-title', '#excluded-title', '#measure-title']);
 
 const TERMS = [1, 3, 5] as const;
 
@@ -78,25 +84,69 @@ const readOnOptical = new Date(`${vendorSnapshot.retrievedAt}T00:00:00Z`).toLoca
 const VIEWS = ['ciena', 'optical', 'compare', 'scenarios', 'index', 'method', 'learn'] as const;
 type ViewName = (typeof VIEWS)[number];
 
+// Each view names itself in the URL, so a deep link and Back both restore the view directly.
+const VIEW_HASH: Record<ViewName, string> = {
+  ciena: '#showcase',
+  optical: '#optical',
+  compare: '#compare',
+  scenarios: '#scenarios',
+  index: '#index',
+  method: '#method',
+  learn: '#learn',
+};
+
+// Index scope reads the lazily loaded price index, so IndexSnapshotStamp renders it instead.
+const VIEW_SCOPE: Record<Exclude<ViewName, 'index'>, string> = {
+  ciena: 'Ciena · the long game',
+  optical: `Optical · ${vendorSnapshot.vendors.length} vendors`,
+  compare: `Cloud · ${snapshot.regionLabel}`,
+  scenarios: `Scenarios · ${scenarios.length} jobs`,
+  method: 'Method · models and sources',
+  learn: 'Learn · a Ciena story',
+};
+
+const VIEW_STAMP: Record<ViewName, { at: string; text: string } | null> = {
+  ciena: null,
+  optical: { at: vendorSnapshot.retrievedAt, text: readOnOptical },
+  compare: { at: snapshot.retrievedAt, text: readOn },
+  scenarios: null,
+  index: null,
+  method: null,
+  learn: null,
+};
+
+const VIEW_BY_HASH = new Map<string, ViewName>(
+  (Object.entries(VIEW_HASH) as [ViewName, string][]).map(([name, hash]) => [hash, name]),
+);
+const VIEW_MARKERS = new Set<string>(Object.values(VIEW_HASH));
+
 const storedView = (): ViewName | null => {
   const value = (window.history.state as { view?: unknown } | null)?.view;
   return typeof value === 'string' && (VIEWS as readonly string[]).includes(value) ? (value as ViewName) : null;
 };
 
-const hashView = (hash: string): ViewName => {
+export const hashView = (hash: string): ViewName => {
   if (!hash) return 'ciena';
   if (hash.startsWith('#showcase')) return 'ciena';
+  const marker = VIEW_BY_HASH.get(hash);
+  if (marker) return marker;
   if (CLOUD_CHAPTERS.has(hash)) return 'compare';
   if (LEARN_CHAPTERS.has(hash)) return 'learn';
   if (METHOD_CHAPTERS.has(hash)) return 'method';
+  if (SCENARIOS_CHAPTERS.has(hash)) return 'scenarios';
   return 'optical';
 };
 
-// '#showcase' marks the Ciena view; no element carries that id.
-const sectionOf = (hash: string) => (hash.length > 1 && hash !== '#showcase' ? hash.slice(1) : undefined);
+// '#showcase' marks the Ciena view; no element carries that id. The other sentinels are view markers too.
+const sectionOf = (hash: string) =>
+  hash.length > 1 && !VIEW_MARKERS.has(hash) ? hash.slice(1) : undefined;
 
 export function App() {
-  const [view, setView] = useState<ViewName>(() => storedView() ?? hashView(window.location.hash));
+  // An explicit hash wins over the view inherited through history state; bare legacy entries keep the state.
+  const [view, setView] = useState<ViewName>(() => {
+    const { hash } = window.location;
+    return hash.length > 1 ? hashView(hash) : storedView() ?? 'ciena';
+  });
   useEffect(() => {
     if (!storedView()) {
       window.history.replaceState({ ...(window.history.state ?? {}), view }, '', window.location.href);
@@ -111,7 +161,13 @@ export function App() {
       if (token !== focusToken.current) return;
       if (section) {
         const el = document.getElementById(section);
-        if (el) {
+        // A closed <details> still reports client rects in Chrome, so also ask whether it is visible.
+        const visible =
+          el !== null &&
+          el.getClientRects().length > 0 &&
+          el.checkVisibility() &&
+          el.closest('details:not([open])') === null;
+        if (el && visible) {
           el.scrollIntoView();
           el.focus({ preventScroll: true });
           return;
@@ -136,9 +192,22 @@ export function App() {
     const onPop = (event: PopStateEvent) => {
       const state = event.state as { view?: ViewName; section?: string } | null;
       const { hash } = window.location;
-      const next = state?.view && VIEWS.includes(state.view) ? state.view : hashView(hash);
+      const next =
+        hash.length > 1
+          ? hashView(hash)
+          : state?.view && VIEWS.includes(state.view)
+            ? state.view
+            : hashView(hash);
       setView(next);
-      focusTarget(state?.section ?? sectionOf(hash));
+      if (
+        state?.section === 'wire' ||
+        state?.section === 'onramp' ||
+        hash === '#wire' ||
+        hash === '#onramp'
+      ) {
+        setLinesOpen(true);
+      }
+      focusTarget(sectionOf(hash) ?? state?.section);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -163,6 +232,19 @@ export function App() {
   const [fiberCost, setFiberCost] = useState(DEFAULT_FIBER_PER_KM_CENTS / 100);
   const [volumeTb, setVolumeTb] = useState(100);
   const [rampGbps, setRampGbps] = useState(10);
+  // One hover/focus value links the path drawing and the receipt rows.
+  const [activeLine, setActiveLine] = useState<string | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
+  // Arriving on "On-ramp" from another view focuses #onramp, so it must already be out of the disclosure.
+  const [linesOpen, setLinesOpen] = useState(() => {
+    const section = (window.history.state as { section?: string } | null)?.section;
+    return (
+      section === 'wire' ||
+      section === 'onramp' ||
+      window.location.hash === '#wire' ||
+      window.location.hash === '#onramp'
+    );
+  });
 
   const offers = useMemo(() => {
     const shape = SHAPES.find((s) => s.vcpu === vcpu) ?? SHAPES[0];
@@ -224,18 +306,79 @@ export function App() {
   const bestWireNames = wire.filter((offer) => offer.monthlyCents === bestWire?.monthlyCents)
     .map((offer) => offer.vendor.name);
   const wireNanoUsd = bestWire ? centsToNano(bestWire.monthlyCents) : 0;
-  const totalNanoUsd = (cheapest?.monthlyNanoUsd ?? 0) + wireNanoUsd;
+  const selected = offers.find((offer) => offer.provider === selectedProvider) ?? cheapest;
+  // Same cloud + wire formula as before, now with the receipt following the chosen provider.
+  const totalNanoUsd = (selected?.monthlyNanoUsd ?? 0) + wireNanoUsd;
   const wireShare = totalNanoUsd > 0 ? wireNanoUsd / totalNanoUsd : 0;
 
+  // Visual encodings are computed from the same rows the receipt prints.
+  const receiptLines: { key: string; label: string; nano: number }[] = selected
+    ? [
+        { key: 'compute', label: 'Compute', nano: selected.computeNanoUsd },
+        { key: 'storage', label: 'Storage', nano: selected.storageNanoUsd },
+        { key: 'egress', label: 'Egress', nano: selected.egressNanoUsd },
+      ]
+    : [];
+  if (selected && selected.serverlessNanoUsd > 0) {
+    receiptLines.push({ key: 'functions', label: 'Functions', nano: selected.serverlessNanoUsd });
+  }
+  if (selected && selected.postgresNanoUsd > 0) {
+    receiptLines.push({ key: 'postgres', label: 'Postgres', nano: selected.postgresNanoUsd });
+  }
+  const pathParts = [
+    { key: 'compute', node: 'Laptop', line: 'Compute', nano: selected?.computeNanoUsd ?? 0 },
+    { key: 'egress', node: 'Internet', line: 'Egress', nano: selected?.egressNanoUsd ?? 0 },
+    { key: 'wire', node: 'Fiber route', line: 'The wire', nano: wireNanoUsd },
+    {
+      key: 'region',
+      node: 'Region',
+      line: 'Cloud services',
+      nano:
+        (selected?.storageNanoUsd ?? 0) +
+        (selected?.serverlessNanoUsd ?? 0) +
+        (selected?.postgresNanoUsd ?? 0),
+    },
+  ];
+  const shareOfTotal = (nano: number) => (totalNanoUsd > 0 ? nano / totalNanoUsd : 0);
+  // Receipt rows and path segments share these groups: functions and Postgres are region services.
+  const lineGroup: Record<string, string> = {
+    compute: 'compute',
+    storage: 'region',
+    functions: 'region',
+    postgres: 'region',
+    egress: 'egress',
+    wire: 'wire',
+  };
+  const activeGroup = activeLine ? lineGroup[activeLine] ?? activeLine : null;
+  // The Index stamp comes from the lazy index JSON, so it renders through IndexSnapshotStamp.
+  const stamp = view === 'index' ? null : VIEW_STAMP[view];
+
   const openView = (next: typeof view, section?: string) => {
-    const url = next === 'ciena' ? '#showcase' : `${window.location.pathname}${window.location.search}`;
-    window.history.pushState({ view: next, section }, '', url);
+    const hash = section ? `#${section}` : VIEW_HASH[next];
+    window.history.pushState(
+      { view: next, section },
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
     setView(next);
+    // "On-ramp" targets live inside the line-items disclosure; open it before focus lands.
+    if (section === 'wire' || section === 'onramp') setLinesOpen(true);
+    focusTarget(section);
+  };
+
+  const openLineItem = (section: 'wire' | 'onramp') => {
+    setLinesOpen(true);
+    window.history.pushState({ view, section }, '', `#${section}`);
     focusTarget(section);
   };
 
   const openLearn = (section?: string) => {
-    window.history.pushState({ view: 'learn' }, '', section ? `#${section}` : window.location.pathname);
+    const hash = section ? `#${section}` : VIEW_HASH.learn;
+    window.history.pushState(
+      { view: 'learn', section },
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
     setView('learn');
     focusTarget(section);
   };
@@ -269,7 +412,7 @@ export function App() {
   return (
     // Learn reuses the photo-journey look, so it opts out of the tool views' `:not(.app-optical)` rules.
     <div className={`app app-${view}${view === 'learn' || view === 'ciena' ? ' app-optical' : ''}`}>
-      <header className="topbar">
+      <header className="topbar shell-header">
         <div className="topbar-inner">
           <a className="brand" href="./">
             <Mark />
@@ -316,28 +459,32 @@ export function App() {
             </button>
             <button
               type="button"
+              aria-current={view === 'method' ? 'page' : undefined}
+              onClick={() => openView('method')}
+            >
+              Method
+            </button>
+            <button
+              type="button"
               aria-current={view === 'learn' ? 'page' : undefined}
               onClick={() => openView('learn')}
             >
               Learn
             </button>
           </nav>
-          <span className="scope-label">
-            {view === 'ciena'
-              ? 'Ciena · the long game'
-              : view === 'learn'
-              ? 'Learn · a Ciena story'
-              : view === 'optical'
-                ? 'Optical · 6 vendors'
-                : `Cloud · ${snapshot.regionLabel}`}
-          </span>
-          {view !== 'learn' && view !== 'ciena' && (
-            <span className="stamp">
-              Snapshot{' '}
-              <time dateTime={view === 'optical' ? vendorSnapshot.retrievedAt : snapshot.retrievedAt}>
-                {view === 'optical' ? readOnOptical : readOn}
-              </time>
-            </span>
+          {view === 'index' ? (
+            <Suspense fallback={null}>
+              <IndexSnapshotStamp />
+            </Suspense>
+          ) : (
+            <>
+              <span className="scope-label">{VIEW_SCOPE[view]}</span>
+              {stamp && (
+                <span className="stamp">
+                  Snapshot <time dateTime={stamp.at}>{stamp.text}</time>
+                </span>
+              )}
+            </>
           )}
         </div>
       </header>
@@ -380,86 +527,179 @@ export function App() {
               Compare that same job on AWS, Azure and Google Cloud, then see what a private connection adds.
             </p>
           </div>
-          <dl className="cloud-receipt" aria-label="Current workload">
-            <div><dt>Server</dt><dd>{shape.vcpu} vCPU · {shape.memoryGb} GB memory</dd></div>
-            <div><dt>Files stored</dt><dd>{storageGb.toLocaleString('en-US')} GB</dd></div>
-            <div><dt>Data sent per month</dt><dd>{egressGb.toLocaleString('en-US')} GB</dd></div>
-          </dl>
         </header>
         <nav className="tool-chapters" aria-label="Cloud chapters">
           <a href="#workload">Compare cloud bills</a>
-          <a href="#wire">Price the fiber route</a>
-          <a href="#onramp">Compare ways to connect</a>
+          <a
+            href="#wire"
+            onClick={(event) => {
+              event.preventDefault();
+              openLineItem('wire');
+            }}
+          >
+            Price the fiber route
+          </a>
+          <a
+            href="#onramp"
+            onClick={(event) => {
+              event.preventDefault();
+              openLineItem('onramp');
+            }}
+          >
+            Compare ways to connect
+          </a>
           <a href="#monthly-total">See the combined bill</a>
         </nav>
 
-        <section id="workload" className="tool-section" aria-labelledby="workload-title">
-          <h2 id="workload-title">What does the app cost?</h2>
-        <div className="layout">
-          <aside className="controls" aria-label="Workload">
-            <div className="field">
-              <p className="field-label" id="shape-label">
-                Server size
+        <section id="workload" className="tool-section cloud-stage" aria-labelledby="workload-title">
+          <div className="cv-stage-head">
+            <h2 id="workload-title">What does the app cost?</h2>
+            {cheapest && dearest ? (
+              <p className="cv-verdict">
+                <strong>{cheapest.provider}</strong> is cheapest at{' '}
+                <strong>{formatMonthly(cheapest.monthlyNanoUsd)}</strong> a month
+                {spread > 0 ? (
+                  <>
+                    {' '}
+                    — <span className="cv-save">{formatMonthly(spread)}</span> below{' '}
+                    {dearest.provider}
+                  </>
+                ) : (
+                  ' — all three agree'
+                )}
+                .
               </p>
-              <div className="segmented" role="group" aria-labelledby="shape-label">
-                {SHAPES.map((s) => (
-                  <button
-                    key={s.vcpu}
-                    type="button"
-                    aria-pressed={s.vcpu === vcpu}
-                    onClick={() => setVcpu(s.vcpu)}
-                  >
-                    <strong>{s.vcpu}</strong> vCPU
-                    <span>{s.memoryGb} GB</span>
-                  </button>
-                ))}
+            ) : (
+              <p className="cv-verdict">No provider publishes an instance this large.</p>
+            )}
+          </div>
+
+          <div className="results cloud-stage-grid" aria-live="polite">
+            <aside className="controls cv-panel cv-workload" aria-label="Workload">
+              <div className="cv-panel-head">
+                <span className="cv-panel-label">Workload</span>
+                <span className="cv-panel-region">{snapshot.regionLabel}</span>
               </div>
-            </div>
+              <p className="cv-panel-hint">
+                us-east-1 · eastus · us-east1. Same region class, different cities.
+              </p>
 
-            <label className="field">
-              <span className="field-label" id="hours-label">
-                Hours per month
-              </span>
-              <input
-                className="hours"
-                type="number"
-                min={1}
-                max={744}
-                step={1}
-                value={hours}
-                aria-labelledby="hours-label"
-                onChange={(e) => {
-                  const next = Number(e.target.value);
-                  setHours(Number.isFinite(next) ? Math.min(744, Math.max(1, next)) : 1);
-                }}
-              />
-              <span className="field-hint">730 is always on. Fewer hours price a working day.</span>
-            </label>
+              <div className="cv-shape">
+                <p className="cv-control-label" id="shape-label">
+                  Server size
+                </p>
+                <div className="segmented" role="group" aria-labelledby="shape-label">
+                  {SHAPES.map((s) => (
+                    <button
+                      key={s.vcpu}
+                      type="button"
+                      aria-pressed={s.vcpu === vcpu}
+                      onClick={() => setVcpu(s.vcpu)}
+                    >
+                      <strong>{s.vcpu}</strong> vCPU
+                      <span>{s.memoryGb} GB</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <div className="pair-fields">
-              <label className="field">
-                <span className="field-label">Storage, GB</span>
-                <input
-                  className="hours"
-                  type="number"
-                  min={0}
-                  step={50}
-                  value={storageGb}
-                  onChange={(e) => setStorageGb(Math.max(0, Number(e.target.value) || 0))}
-                />
-              </label>
-              <label className="field">
-                <span className="field-label">Data sent out, GB</span>
-                <input
-                  className="hours"
-                  type="number"
-                  min={0}
-                  step={50}
-                  value={egressGb}
-                  onChange={(e) => setEgressGb(Math.max(0, Number(e.target.value) || 0))}
-                />
-              </label>
-            </div>
+              <div className="cv-control">
+                <label className="cv-control-label" id="hours-label" htmlFor="cv-hours">
+                  Hours per month
+                </label>
+                <div className="cv-stepper" role="group" aria-labelledby="hours-label">
+                  <button
+                    type="button"
+                    aria-label="Fewer hours"
+                    onClick={() => setHours(Math.max(1, hours - 1))}
+                  >
+                    −
+                  </button>
+                  <input
+                    className="cv-step-input"
+                    id="cv-hours"
+                    type="number"
+                    min={1}
+                    max={744}
+                    step={1}
+                    value={hours}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setHours(Number.isFinite(next) ? Math.min(744, Math.max(1, next)) : 1);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    aria-label="More hours"
+                    onClick={() => setHours(Math.min(744, hours + 1))}
+                  >
+                    +
+                  </button>
+                </div>
+                <span className="cv-control-hint">730 is always on. Fewer hours price a working day.</span>
+              </div>
+
+              <div className="cv-control">
+                <label className="cv-control-label" htmlFor="cv-storage">
+                  Storage, GB
+                </label>
+                <div className="cv-stepper" role="group" aria-label="Storage">
+                  <button
+                    type="button"
+                    aria-label="Less storage"
+                    onClick={() => setStorageGb(Math.max(0, storageGb - 50))}
+                  >
+                    −
+                  </button>
+                  <input
+                    className="cv-step-input"
+                    id="cv-storage"
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={storageGb}
+                    onChange={(e) => setStorageGb(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                  <button
+                    type="button"
+                    aria-label="More storage"
+                    onClick={() => setStorageGb(storageGb + 50)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="cv-control">
+                <label className="cv-control-label" htmlFor="cv-egress">
+                  Data sent out, GB
+                </label>
+                <div className="cv-stepper" role="group" aria-label="Data sent out">
+                  <button
+                    type="button"
+                    aria-label="Less data sent"
+                    onClick={() => setEgressGb(Math.max(0, egressGb - 50))}
+                  >
+                    −
+                  </button>
+                  <input
+                    className="cv-step-input"
+                    id="cv-egress"
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={egressGb}
+                    onChange={(e) => setEgressGb(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                  <button
+                    type="button"
+                    aria-label="More data sent"
+                    onClick={() => setEgressGb(egressGb + 50)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
 
             <details className="more">
               <summary>
@@ -499,7 +739,7 @@ export function App() {
               </div>
             </details>
 
-            <details className="more" open>
+            <details className="more">
               <summary>
                 Managed Postgres · {postgresOn ? `${postgresGb} GB` : 'off'}
               </summary>
@@ -573,135 +813,268 @@ export function App() {
                 </div>
               </dl>
             </details>
+            </aside>
 
-            <div className="field">
-              <p className="field-label">Region</p>
-              <p className="field-value">{snapshot.regionLabel}</p>
-              <p className="field-hint">
-                us-east-1 · eastus · us-east1. Same region class, different cities.
+            <div className="cv-panel cv-path-panel">
+              <svg className="cv-path" viewBox="0 0 440 212" aria-hidden="true" focusable="false">
+                {[108, 216, 324].map((x) => (
+                  <path key={x} className="cv-flow" d={`M${x - 4} 124 l7 4 -7 4`} />
+                ))}
+                {pathParts.map((part, index) => {
+                  const share = shareOfTotal(part.nano);
+                  const cx = index * 108 + 54;
+                  const x1 = index * 108 + 14;
+                  const active = activeGroup === part.key;
+                  return (
+                    <g
+                      key={part.key}
+                      data-line={part.key}
+                      className={`cv-seg cv-key-${part.key}${active ? ' is-active' : ''}`}
+                      onMouseEnter={() => setActiveLine(part.key)}
+                      onMouseLeave={() => setActiveLine(null)}
+                    >
+                      <rect className="cv-seg-hit" x={index * 108 + 4} y="34" width="100" height="166" rx="8" />
+                      {index === 0 && (
+                        <g className="cv-icon" transform={`translate(${cx} 74)`}>
+                          <rect x="-18" y="-11" width="36" height="22" rx="2" />
+                          <path d="M-24 14h48l-4-4h-40z" />
+                        </g>
+                      )}
+                      {index === 1 && (
+                        <g className="cv-icon" transform={`translate(${cx} 74)`}>
+                          <circle r="15" />
+                          <ellipse rx="7" ry="15" />
+                          <path d="M-15 0h30" />
+                        </g>
+                      )}
+                      {index === 2 && (
+                        <g className="cv-icon" transform={`translate(${cx} 74)`}>
+                          <rect x="-18" y="-11" width="36" height="22" rx="3" />
+                          <path d="M-12 0h24" />
+                          <circle className="cv-icon-led" cx="-11" cy="-6" r="1.6" />
+                          <circle className="cv-icon-led" cx="-11" cy="0" r="1.6" />
+                        </g>
+                      )}
+                      {index === 3 && (
+                        <g className="cv-icon" transform={`translate(${cx} 74)`}>
+                          <rect x="-14" y="-16" width="28" height="10" rx="2" />
+                          <rect x="-14" y="-3" width="28" height="10" rx="2" />
+                          <rect x="-14" y="10" width="28" height="10" rx="2" />
+                        </g>
+                      )}
+                      <line
+                        className="cv-seg-track"
+                        x1={x1}
+                        x2={x1 + 80}
+                        y1="128"
+                        y2="128"
+                        strokeWidth={2}
+                      />
+                      {share > 0 && (
+                        <>
+                          <line
+                            className="cv-seg-glow"
+                            x1={x1}
+                            x2={x1 + 80}
+                            y1="128"
+                            y2="128"
+                            strokeWidth={share * 22}
+                          />
+                          <line
+                            className="cv-seg-line"
+                            x1={x1}
+                            x2={x1 + 80}
+                            y1="128"
+                            y2="128"
+                            strokeWidth={Math.max(1.5, share * 18)}
+                            strokeOpacity={0.35 + share * 0.65}
+                          />
+                        </>
+                      )}
+                      <text className="cv-node" x={cx} y="160" textAnchor="middle">
+                        {part.node}
+                      </text>
+                      <text className="cv-sublabel" x={cx} y="177" textAnchor="middle">
+                        {part.line}
+                      </text>
+                      {active && (
+                        <text className="cv-cost" x={cx} y="196" textAnchor="middle">
+                          {formatMonthly(part.nano)} · {formatPercent(share)}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+              <p className="cv-path-legend">
+                Thickness is the share of the total; small shares keep a minimum. Hover or focus a
+                line for its exact share; the thin track is the route.
               </p>
             </div>
 
-            <p className="controls-note">
-              {shape.vcpu} vCPU and {shape.memoryGb} GB, on-demand Linux, one instance per
-              provider.
-            </p>
-          </aside>
-
-          <section className="results" aria-live="polite">
-            {cheapest && dearest ? (
-              <p className="verdict">
-                <strong>{cheapest.provider}</strong> is cheapest at{' '}
-                <strong>{formatMonthly(cheapest.monthlyNanoUsd)}</strong> a month
-                {spread > 0 ? (
-                  <>
-                    {' '}
-                    — <span className="save">{formatMonthly(spread)}</span> below{' '}
-                    {dearest.provider}
-                  </>
-                ) : (
-                  ' — all three agree'
+            <section className="cv-panel cv-receipt" id="monthly-total" aria-labelledby="total-title">
+              <h2 id="total-title">Put the bill together.</h2>
+              <p className="cv-receipt-sub">Cloud bill · {selected?.provider ?? 'No estimate'}</p>
+              <strong className="cv-cloud-total">
+                {formatMonthly(selected?.monthlyNanoUsd ?? 0)}
+              </strong>
+              <div className="cv-stack" aria-hidden="true">
+                {receiptLines.map((line) => (
+                  <span
+                    key={line.key}
+                    className={`cv-stack-part cv-key-${line.key}`}
+                    style={{ width: `${shareOfTotal(line.nano) * 100}%` }}
+                  />
+                ))}
+                {bestWire && (
+                  <span className="cv-stack-part cv-key-wire" style={{ width: `${wireShare * 100}%` }} />
                 )}
-                .
-              </p>
-            ) : (
-              <p className="verdict">No provider publishes an instance this large.</p>
-            )}
-
-            <ul className="offers">
-              {offers.map((offer) => {
-                const isCheapest = offer === cheapest;
-                return (
+              </div>
+              <ul className="cv-lines-list" aria-label="Monthly line items">
+                {receiptLines.map((line) => (
                   <li
-                    key={offer.provider}
-                    className={`offer${isCheapest ? ' is-cheapest' : ''}`}
+                    key={line.key}
+                    data-line={lineGroup[line.key]}
+                    className={`cv-line cv-key-${line.key}${
+                      activeLine === line.key ||
+                      (activeLine === 'region' && lineGroup[line.key] === 'region')
+                        ? ' is-active'
+                        : ''
+                    }`}
+                    tabIndex={0}
+                    onMouseEnter={() => setActiveLine(line.key)}
+                    onMouseLeave={() => setActiveLine(null)}
+                    onFocus={() => setActiveLine(line.key)}
+                    onBlur={() => setActiveLine(null)}
                   >
-                    <div className="offer-head">
-                      <span className={`provider provider-${MARKS[offer.provider]}`}>
-                        {offer.provider}
-                      </span>
-                      {isCheapest && <span className="tag">Cheapest</span>}
-                    </div>
-
-                    <p className="instance">{offer.instance}</p>
-
-                    <p className="price">
-                      {formatMonthly(offer.monthlyNanoUsd)}
-                      <span>/mo</span>
-                    </p>
-                    <p className="rate mono">
-                      {formatHourly(offer.hourlyNanoUsd)}/hr compute × {hours} h
-                    </p>
-                    <p className="breakdown">
-                      {formatMonthly(offer.computeNanoUsd)} compute ·{' '}
-                      {formatMonthly(offer.storageNanoUsd)} storage ·{' '}
-                      {formatMonthly(offer.egressNanoUsd)} egress
-                      {offer.serverlessNanoUsd > 0 && (
-                        <> · {formatMonthly(offer.serverlessNanoUsd)} functions</>
-                      )}
-                      {offer.postgresNanoUsd > 0 && (
-                        <> · {formatMonthly(offer.postgresNanoUsd)} postgres</>
-                      )}
-                    </p>
-
-                    <div className="meter" aria-hidden="true">
-                      <span style={{ width: `${Math.max(4, offer.shareOfMax * 100)}%` }} />
-                    </div>
-
-                    <p className="delta">
-                      {isCheapest ? (
-                        <>Baseline for this shape</>
-                      ) : (
-                        <>
-                          +{formatMonthly(offer.vsCheapestNanoUsd)} vs {cheapest!.provider} ·{' '}
-                          {formatPercent(
-                            offer.monthlyNanoUsd / cheapest!.monthlyNanoUsd - 1,
-                          )}{' '}
-                          more
-                        </>
-                      )}
-                    </p>
-
-                    <div className="offer-foot">
-                      <span className="mono">{offer.region}</span>
-                      <a href={offer.source} target="_blank" rel="noreferrer">
-                        List price ↗
-                      </a>
-                    </div>
+                    <span className="cv-line-dot" aria-hidden="true" />
+                    <span className="cv-line-label">{line.label}</span>
+                    <span className="cv-line-value">{formatMonthly(line.nano)}</span>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+                <li
+                  data-line="wire"
+                  className={`cv-line cv-line-wire cv-key-wire${activeLine === 'wire' ? ' is-active' : ''}`}
+                  tabIndex={0}
+                  onMouseEnter={() => setActiveLine('wire')}
+                  onMouseLeave={() => setActiveLine(null)}
+                  onFocus={() => setActiveLine('wire')}
+                  onBlur={() => setActiveLine(null)}
+                >
+                  <span className="cv-line-dot" aria-hidden="true" />
+                  <span className="cv-line-label">The wire</span>
+                  <span className="cv-line-value">
+                    {bestWire ? formatCents(bestWire.monthlyCents) : '—'}
+                  </span>
+                  <span className="cv-line-sub">
+                    {bestWire
+                      ? `${bestWireNames.length > 1 ? 'Tied lowest price' : bestWire.vendor.name} · ${distance.toLocaleString('en-US')} km`
+                      : 'No route estimate'}
+                  </span>
+                </li>
+              </ul>
+              <div className="cv-total">
+                <span className="cv-total-label">Total</span>
+                <strong className="cv-total-value">
+                  {bestWire && selected ? formatMonthly(totalNanoUsd) : '—'}
+                </strong>
+                <span className="cv-total-sub">per month, before tax and discounts</span>
+              </div>
+              <p className="cv-receipt-note">
+                {bestWire && selected
+                  ? `The fiber route makes up ${formatPercent(wireShare)} of this monthly estimate. The on-ramp comparison is separate.`
+                  : 'A combined estimate needs both a cloud price and a fiber route price.'}
+              </p>
+            </section>
 
-            {bestWire && (
-              <a
-                className="wire-jump"
-                href="#wire"
-              >
-                <span className="wire-jump-label">The wire</span>
-                <span className="wire-jump-main">
-                  {formatCents(bestWire.monthlyCents)}/mo ·{' '}
-                  {distance.toLocaleString('en-US')} km
-                </span>
-                <span className="wire-jump-arrow" aria-hidden="true">
-                  ↓
-                </span>
-              </a>
-            )}
+            <div className="cv-meters" role="group" aria-labelledby="cv-meters-title">
+              <div className="cv-meters-head">
+                <h3 id="cv-meters-title" className="cv-meters-title">
+                  Cloud bill
+                </h3>
+                <p className="cv-meters-hint">Choose a provider to update this receipt.</p>
+              </div>
+              <ul className="cv-meter-list">
+                {offers.map((offer) => {
+                  const isCheapest = offer === cheapest;
+                  const isSelected = selected === offer;
+                  return (
+                    <li
+                      key={offer.provider}
+                      className={`cv-meter${isCheapest ? ' is-cheapest' : ''}${
+                        isSelected ? ' is-selected' : ''
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        className="cv-meter-main"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedProvider(offer.provider)}
+                      >
+                        <span className="cv-meter-who">
+                          {offer.provider}
+                          {isCheapest && <span className="tag">Cheapest</span>}
+                        </span>
+                        <span className="cv-meter-price">
+                          {formatMonthly(offer.monthlyNanoUsd)}
+                          <small>/mo</small>
+                        </span>
+                        <span className="cv-meter-track" aria-hidden="true">
+                          <i style={{ width: `${Math.max(4, offer.shareOfMax * 100)}%` }} />
+                        </span>
+                        <span className="cv-meter-delta">
+                          {isCheapest ? (
+                            <>Baseline for this shape</>
+                          ) : (
+                            <>
+                              +{formatMonthly(offer.vsCheapestNanoUsd)} vs {cheapest!.provider} ·{' '}
+                              {formatPercent(
+                                offer.monthlyNanoUsd / cheapest!.monthlyNanoUsd - 1,
+                              )}{' '}
+                              more
+                            </>
+                          )}
+                        </span>
+                      </button>
+                      <p className="cv-meter-meta">
+                        {offer.instance} · {formatHourly(offer.hourlyNanoUsd)}/hr compute × {hours} h
+                        · <span className="mono">{offer.region}</span> ·{' '}
+                        <a href={offer.source} target="_blank" rel="noreferrer">
+                          List price ↗
+                        </a>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
 
+        <details
+          className="cv-lines"
+          open={linesOpen}
+          onToggle={(event) => setLinesOpen(event.currentTarget.open)}
+        >
+          <summary className="cv-lines-summary">
+            <span className="cv-lines-mark" aria-hidden="true" />
+            <span className="cv-lines-title">Show the line items</span>
+          </summary>
+          <div className="cv-lines-body">
             <p className="basis">
               <strong>What's in this number.</strong> On-demand Linux compute, block storage,
               internet egress, serverless functions and managed Postgres for this workload — no
               support, commitments or inter-region transfer.
             </p>
-          </section>
-        </div>
-        </section>
+            <p className="controls-note">
+              {shape.vcpu} vCPU and {shape.memoryGb} GB, on-demand Linux, one instance per
+              provider.
+            </p>
 
-        <section className="wire" id="wire" aria-labelledby="wire-title">
+        <section className="wire" aria-labelledby="wire">
           <div className="wire-head">
             <div className="wire-copy">
-              <h2 id="wire-title">Price a private fiber route.</h2>
+              <h2 id="wire" tabIndex={-1}>Price a private fiber route.</h2>
               <p className="wire-lede">
                 If the app needs a private link between sites, add the cost of renting fiber and
                 the boxes that send data as light. Change the distance or capacity to see where the
@@ -1019,10 +1392,10 @@ export function App() {
           </details>
         </section>
 
-        <section className="onramp" id="onramp" aria-labelledby="onramp-title" tabIndex={-1}>
+        <section className="onramp" aria-labelledby="onramp">
           <div className="wire-head">
             <div className="wire-copy">
-              <h2 id="onramp-title">Internet or private connection?</h2>
+              <h2 id="onramp" tabIndex={-1}>Internet or private connection?</h2>
               <p className="wire-lede">
                 Data leaving the cloud can travel over the public internet or a private connection
                 called an on-ramp. The private option adds a fixed fee but often costs less per
@@ -1295,44 +1668,13 @@ export function App() {
             </ol>
             <p>
               The wire and the on-ramp are two ways to reach the cloud, not two line items: the
-              total below uses the wire, so the circuit is priced here and not added to it.
+              total uses the wire, so the circuit is priced here and not added to it.
             </p>
           </details>
         </section>
-
-        <section className="total" id="monthly-total" aria-labelledby="total-title">
-          <h2 id="total-title">Put the bill together.</h2>
-          <div className="total-parts">
-            <div>
-              <span className="total-label">Cloud bill</span>
-              <strong>{formatMonthly(cheapest?.monthlyNanoUsd ?? 0)}</strong>
-              <span className="total-sub">{cheapest?.provider ?? 'No estimate'}</span>
-            </div>
-            <div>
-              <span className="total-label">The wire</span>
-              <strong>{bestWire ? formatCents(bestWire.monthlyCents) : '—'}</strong>
-              <span className="total-sub">
-                {bestWire ? `${bestWireNames.length > 1 ? 'Tied lowest price' : bestWire.vendor.name} · ${distance.toLocaleString('en-US')} km` : 'No route estimate'}
-              </span>
-            </div>
-            <div className="total-sum">
-              <span className="total-label">Total</span>
-              <strong>{bestWire && cheapest ? formatMonthly(totalNanoUsd) : '—'}</strong>
-              <span className="total-sub">per month, before tax and discounts</span>
-            </div>
           </div>
-          {bestWire && cheapest && (
-            <div className="split" aria-hidden="true">
-              <span className="split-cloud" style={{ width: `${(1 - wireShare) * 100}%` }} />
-              <span className="split-wire" style={{ width: `${wireShare * 100}%` }} />
-            </div>
-          )}
-          <p className="total-note">
-            {bestWire && cheapest
-              ? `The fiber route makes up ${formatPercent(wireShare)} of this monthly estimate. The on-ramp comparison is separate.`
-              : 'A combined estimate needs both a cloud price and a fiber route price.'}
-          </p>
-        </section>
+        </details>
+
           </>
         )}
       </main>

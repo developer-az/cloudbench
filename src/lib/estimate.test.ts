@@ -178,6 +178,25 @@ describe('managed Postgres', () => {
     ).toBe('$118.18');
   });
 
+  it('bills managed Postgres storage from the Postgres size, not the workload storage', () => {
+    const postgres = { storageGb: 100 };
+    const offerFor = (storageGb: number) =>
+      compareWorkload(snapshot, extras, {
+        vcpu: 2,
+        memoryGb: 8,
+        hoursPerMonth: 730,
+        storageGb,
+        egressGb: 0,
+        postgres,
+      }).find((o) => o.provider === 'AWS')!;
+
+    const aws = offerFor(200);
+    expect(aws.postgresNanoUsd).toBe(
+      postgresCost(priceFor('AWS'), { hoursPerMonth: 730, storageGb: 100 }),
+    );
+    expect(offerFor(50).postgresNanoUsd).toBe(aws.postgresNanoUsd);
+  });
+
   it('adds the database to the workload and reorders AWS and Azure', () => {
     const offers = compareWorkload(snapshot, extras, {
       vcpu: 2,

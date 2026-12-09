@@ -13,6 +13,7 @@ import { OpticalBench } from './OpticalBench';
 import { OpticalStory } from './OpticalStory';
 import { RouteScene } from './RouteScene';
 import './optical-story.css';
+import './optical-interaction.css';
 
 const CAPACITIES = [400, 800, 1600, 3200, 6400];
 const PRICED = new Set(['ciena', 'nokia', 'infinera']);
@@ -74,17 +75,20 @@ export function OpticalPage({
 
   return (
     <div className="optical-story optical-page">
-      <OpticalStory />
-      <OpticalBench
-        vendors={vendors}
-        distanceKm={distance}
-        capacityGbps={capacity}
-        onPickDistance={(km) => {
-          setDistance(Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, km)));
-          const heading = document.getElementById('budget-title');
-          heading?.scrollIntoView({ block: 'start' });
-          heading?.focus({ preventScroll: true });
-        }}
+      <OpticalStory
+        bench={
+          <OpticalBench
+            vendors={vendors}
+            distanceKm={distance}
+            capacityGbps={capacity}
+            onPickDistance={(km) => {
+              setDistance(Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, km)));
+              const heading = document.getElementById('budget-title');
+              heading?.scrollIntoView({ block: 'start' });
+              heading?.focus({ preventScroll: true });
+            }}
+          />
+        }
       />
       <section className="story-budget" id="route" aria-labelledby="budget-title">
         <header className="story-section-head">
@@ -146,10 +150,16 @@ export function OpticalPage({
               <small>/mo</small>
             </span>
           </div>
-          <RouteScene offer={selected} distance={distance} capacity={capacity} />
+          <div className="route-drawing" aria-hidden="true">
+            <RouteScene offer={selected} distance={distance} capacity={capacity} />
+          </div>
           <div className="route-caption">
             <span>{distance.toLocaleString('en-US')} km</span>
-            <span>{selected.wavelengths} light channels</span>
+            <span>{rateLabel(capacity)} total capacity</span>
+            <span>
+              {selected.wavelengths} light channels at {rateLabel(selected.rate.gbps)} each
+            </span>
+            <span>{selected.regenerators + 1} span{selected.regenerators === 0 ? '' : 's'}</span>
             <span>{selected.regenerators} signal rebuild {selected.regenerators === 1 ? 'stop' : 'stops'}</span>
           </div>
         </div>

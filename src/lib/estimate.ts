@@ -76,7 +76,12 @@ export function compareWorkload(
       const serverlessNanoUsd =
         serverless && request.serverless ? serverlessCost(serverless, request.serverless) : 0;
       const postgresNanoUsd =
-        postgres && request.postgres ? postgresCost(postgres, request) : 0;
+        postgres && request.postgres
+          ? postgresCost(postgres, {
+              hoursPerMonth: request.hoursPerMonth,
+              storageGb: request.postgres.storageGb,
+            })
+          : 0;
       return {
         ...p,
         computeNanoUsd,

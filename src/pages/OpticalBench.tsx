@@ -81,13 +81,24 @@ export function OpticalBench({
   distanceKm,
   capacityGbps,
   onPickDistance,
+  onPreviewNode,
+  onSelectNode,
 }: {
   vendors: OpticalVendor[];
   distanceKm: number;
   capacityGbps: number;
   onPickDistance: (km: number) => void;
+  // The story owns the node -> journey-stop map; the bench only reports hovered and picked nodes.
+  onPreviewNode?: (id: string | null) => void;
+  onSelectNode?: (id: string) => void;
 }) {
-  const [activeCity, setActiveCity] = useState<string | null>(null);
+  // Kept apart so a passing pointer cannot clear the keyboard-focus highlight.
+  const [hoverCity, setHoverCity] = useState<string | null>(null);
+  const [focusCity, setFocusCity] = useState<string | null>(null);
+  const activeCity = hoverCity ?? focusCity;
+  const [selectedNodeId, setSelectedNodeId] = useState('phone');
+  // Preview follows hover/focus; the readout falls back to the committed node.
+  const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
 
   const routes = useMemo(() => benchRoutes(vendors, capacityGbps, 50), [vendors, capacityGbps]);
   const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
@@ -108,6 +119,9 @@ export function OpticalBench({
   ];
 
   const totalMs = nodes.reduce((sum, node) => sum + (node.latency ?? 0), 0);
+  const activeNode =
+    nodes.find((node) => node.id === (previewNodeId ?? selectedNodeId)) ?? nodes[0]!;
+  const activeShare = activeNode.latency == null ? 0 : activeNode.latency / totalMs;
 
   const position = (city: BenchCity) => ({
     left: `${((city.lon + 125) / 59) * 100}%`,
@@ -125,22 +139,68 @@ export function OpticalBench({
 
       <div className="bench-system">
         <div className="bench-stage">
+          <span className="bench-path" aria-hidden="true" />
           <ol className="bench-strip" aria-label="The six pieces on the path">
             {nodes.map((node) => (
-              <li className="bench-node" key={node.id}>
-                <BenchIcon id={node.id} />
-                <strong>{node.label}</strong>
-                <span className="bench-owner">{node.owner}</span>
-                <span className="bench-lat">{node.latency == null ? '—' : `${fmtMs(node.latency)} ms`}</span>
-                <p className="bench-note">{node.detail}</p>
+              <li key={node.id}>
+                <button
+                  type="button"
+                  className="bench-step"
+                  aria-pressed={node.id === selectedNodeId}
+                  onMouseEnter={() => {
+                    setPreviewNodeId(node.id);
+                    onPreviewNode?.(node.id);
+                  }}
+                  onMouseLeave={() => {
+                    setPreviewNodeId(null);
+                    onPreviewNode?.(null);
+                  }}
+                  onFocus={() => {
+                    setPreviewNodeId(node.id);
+                    onPreviewNode?.(node.id);
+                  }}
+                  onBlur={() => {
+                    setPreviewNodeId(null);
+                    onPreviewNode?.(null);
+                  }}
+                  onClick={() => {
+                    setSelectedNodeId(node.id);
+                    onSelectNode?.(node.id);
+                  }}
+                >
+                  <BenchIcon id={node.id} />
+                  <strong>{node.label}</strong>
+                  <span className="bench-owner">{node.owner}</span>
+                  <span className="bench-lat">
+                    {node.latency == null ? '—' : `${fmtMs(node.latency)} ms`}
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
         </div>
-        <p className="bench-total">
-          <span>Modelled one-way subtotal · five timed stages: <strong>{fmtMs(totalMs)} ms</strong></span>
-          <span>Phone time not modelled · return trip not included · modelled, not measured</span>
-        </p>
+        <div className="bench-readout">
+          <p className="bench-total">
+            <span>Modelled one-way subtotal · five timed stages: <strong>{fmtMs(totalMs)} ms</strong></span>
+            <span>Phone time not modelled · return trip not included · modelled, not measured</span>
+          </p>
+          <div className="bench-stage-detail">
+            <span className="bench-detail-top">
+              <span className="bench-detail-name">{activeNode.label}</span>
+              <strong className="bench-detail-time">
+                {activeNode.latency == null ? 'Untimed' : `${fmtMs(activeNode.latency)} ms`}
+              </strong>
+            </span>
+            <span className="bench-detail-bar" aria-hidden="true">
+              <i style={{ width: `${activeShare * 100}%` }} />
+            </span>
+            <p className="bench-detail-copy">
+              {activeNode.latency == null
+                ? 'The phone stage is untimed: it happens before the network, so the model starts counting at the radio.'
+                : `${Math.round(activeShare * 100)}% of the modelled one-way time. ${activeNode.detail}`}
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="bench-routes">
@@ -180,13 +240,13 @@ export function OpticalBench({
               <button
                 key={route.city.id}
                 type="button"
-                className="bench-city"
+                className={`bench-city${activeCity === route.city.id ? ' is-active' : ''}`}
                 style={position(route.city)}
                 aria-label={`${route.city.name}, ${route.distanceKm} kilometres, ${route.platform}, ${formatCents(route.monthlyCents)} per month. Load this route.`}
-                onMouseEnter={() => setActiveCity(route.city.id)}
-                onMouseLeave={() => setActiveCity(null)}
-                onFocus={() => setActiveCity(route.city.id)}
-                onBlur={() => setActiveCity(null)}
+                onMouseEnter={() => setHoverCity(route.city.id)}
+                onMouseLeave={() => setHoverCity(null)}
+                onFocus={() => setFocusCity(route.city.id)}
+                onBlur={() => setFocusCity(null)}
                 onClick={() => onPickDistance(route.distanceKm)}
               >
                 <span className="bench-city-num" aria-hidden="true">{index + 1}</span>
@@ -213,9 +273,24 @@ export function OpticalBench({
             </thead>
             <tbody>
               {routes.map((route, index) => (
-                <tr key={route.city.id}>
+                <tr
+                  key={route.city.id}
+                  className={activeCity === route.city.id ? 'is-active' : undefined}
+                  onMouseEnter={() => setHoverCity(route.city.id)}
+                  onMouseLeave={() => setHoverCity(null)}
+                >
                   <td>{index + 1}</td>
-                  <th scope="row">{route.city.name}, {route.city.state}</th>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="bench-row-city"
+                      onFocus={() => setFocusCity(route.city.id)}
+                      onBlur={() => setFocusCity(null)}
+                      onClick={() => onPickDistance(route.distanceKm)}
+                    >
+                      {route.city.name}, {route.city.state}
+                    </button>
+                  </th>
                   <td>{route.distanceKm.toLocaleString('en-US')} km</td>
                   <td>{route.platform}</td>
                   <td>{formatCents(route.monthlyCents)}/mo</td>

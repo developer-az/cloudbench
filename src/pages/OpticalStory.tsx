@@ -1,6 +1,21 @@
-import { useState } from 'react';
+import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import vendorsJson from '../data/optical.json';
 import type { OpticalVendor } from '../types';
+
+// Bench stages map onto the four journey stops: sending, turning into light, distance, arrival.
+const NODE_STOP: Record<string, number> = {
+  phone: 0,
+  radio: 0,
+  metro: 1,
+  'long-haul': 2,
+  edge: 3,
+  server: 3,
+};
+
+type BenchSlotProps = {
+  onPreviewNode?: (id: string | null) => void;
+  onSelectNode?: (id: string) => void;
+};
 
 const STOPS = [
   {
@@ -96,9 +111,25 @@ function SignalIcon({ stage }: { stage: number }) {
   );
 }
 
-export function OpticalStory() {
-  // Drives only the decorative stage art; all explanations are always visible.
+export function OpticalStory({ bench }: { bench: ReactNode }) {
+  // activeStop is the committed stop; previewStop follows hover/focus and falls back to it.
   const [activeStop, setActiveStop] = useState(0);
+  const [previewStop, setPreviewStop] = useState<number | null>(null);
+  const shownStop = previewStop ?? activeStop;
+  // The bench arrives as a built element from the page; it only needs the preview and select callbacks.
+  const benchSlot =
+    bench && isValidElement<BenchSlotProps>(bench)
+      ? cloneElement(bench as ReactElement<BenchSlotProps>, {
+          onPreviewNode: (id) => setPreviewStop(id ? NODE_STOP[id] ?? null : null),
+          onSelectNode: (id) => {
+            const stop = NODE_STOP[id];
+            if (stop != null) {
+              setActiveStop(stop);
+              setPreviewStop(null);
+            }
+          },
+        })
+      : bench;
 
   return (
     <>
@@ -132,6 +163,8 @@ export function OpticalStory() {
         </figure>
       </header>
 
+      {benchSlot}
+
       <ol className="signal-strip" aria-label="The five stages of one photo">
         {SIGNAL.map((stage, index) => (
           <li key={stage.name}>
@@ -154,7 +187,7 @@ export function OpticalStory() {
 
       <section className="story-journey" id="journey" aria-labelledby="journey-title">
         <h2 id="journey-title">From phone to fiber</h2>
-        <div className="story-stage-art" data-stop={activeStop} aria-hidden="true">
+        <div className="story-stage-art" data-stop={shownStop} aria-hidden="true">
           <div className="story-device story-sender">
             <img src={PHOTO} alt="" width="720" height="480" loading="lazy" />
           </div>
@@ -173,14 +206,23 @@ export function OpticalStory() {
         <ol className="journey-cards">
           {STOPS.map((item, index) => (
             <li key={item.label}>
-              <article
-                className={`journey-card${index === activeStop ? ' is-active' : ''}`}
-                onMouseEnter={() => setActiveStop(index)}
+              <button
+                type="button"
+                className={`journey-select${index === shownStop ? ' is-active' : ''}`}
+                aria-pressed={index === activeStop}
+                onMouseEnter={() => setPreviewStop(index)}
+                onMouseLeave={() => setPreviewStop(null)}
+                onFocus={() => setPreviewStop(index)}
+                onBlur={() => setPreviewStop(null)}
+                onClick={() => {
+                  setActiveStop(index);
+                  setPreviewStop(null);
+                }}
               >
                 <span className="journey-card-label">{`0${index + 1} · ${item.label}`}</span>
-                <h3 className="journey-card-title">{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
+                <span className="journey-card-title">{item.title}</span>
+                <span className="journey-card-copy">{item.text}</span>
+              </button>
             </li>
           ))}
         </ol>

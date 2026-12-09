@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { centsToNano, formatCents, formatMonthly, formatPercent } from '../lib/money';
 import { compareWorkload } from '../lib/estimate';
 import {
@@ -6,6 +7,7 @@ import {
   DEFAULT_TRANSPONDER_COST_CENTS,
 } from '../lib/wire';
 import type { BillExtras, ComputeSnapshot, OpticalVendor, Scenario } from '../types';
+import './scenarios-view.css';
 
 const GLOSSARY = [
   ['vCPU', 'A virtual core, billed by the hour. Two vCPU on one provider is the same amount of work as two on another, which is why the comparison matches on it.'],
@@ -21,6 +23,27 @@ const GLOSSARY = [
   ['p95', 'The value 95% of samples fall below. A better guide to what users feel than an average.'],
 ] as const;
 
+/** The six lines the stage can inspect, in stack order. */
+type ScenarioLineKey = 'compute' | 'storage' | 'egress' | 'functions' | 'postgres' | 'wire';
+
+const LINE_LABELS: Record<ScenarioLineKey, string> = {
+  compute: 'Compute',
+  storage: 'Block storage',
+  egress: 'Egress',
+  functions: 'Functions',
+  postgres: 'Postgres',
+  wire: 'Fiber route',
+};
+
+const LINE_ORDER: ScenarioLineKey[] = [
+  'compute',
+  'storage',
+  'egress',
+  'functions',
+  'postgres',
+  'wire',
+];
+
 export function ScenariosPage({
   scenarios,
   compute,
@@ -34,6 +57,83 @@ export function ScenariosPage({
   vendors: OpticalVendor[];
   onApply: (scenario: Scenario) => void;
 }) {
+  const [selectedId, setSelectedId] = useState(scenarios[0]?.id ?? '');
+  const [inspectLine, setInspectLine] = useState<ScenarioLineKey | null>(null);
+
+  const scenario = scenarios.find((item) => item.id === selectedId) ?? scenarios[0];
+
+  // One priced job at a time: the rail swaps the job, everything below reads from this.
+  const priced = useMemo(() => {
+    if (!scenario) return null;
+
+    const offers = compareWorkload(compute, bill, {
+      vcpu: scenario.workload.vcpu,
+      memoryGb: scenario.workload.vcpu * 4,
+      hoursPerMonth: scenario.workload.hoursPerMonth,
+      storageGb: scenario.workload.storageGb,
+      egressGb: scenario.workload.egressGb,
+      serverless: scenario.workload.serverless,
+      postgres: { storageGb: scenario.workload.postgresGb },
+    });
+    const cloud = offers[0] ?? null;
+
+    const wireOffers = compareWire(vendors, {
+      ...scenario.wire,
+      transponderCostCents: DEFAULT_TRANSPONDER_COST_CENTS,
+      fiberPerKmMonthCents: DEFAULT_FIBER_PER_KM_CENTS,
+    });
+    const wireOffer = wireOffers.find((offer) => offer.monthlyCents > 0) ?? null;
+
+    const values: Record<ScenarioLineKey, number | null> = {
+      compute: cloud ? cloud.computeNanoUsd : null,
+      storage: cloud ? cloud.storageNanoUsd : null,
+      egress: cloud ? cloud.egressNanoUsd : null,
+      functions: cloud ? cloud.serverlessNanoUsd : null,
+      postgres: cloud ? cloud.postgresNanoUsd : null,
+      wire: wireOffer ? centsToNano(wireOffer.monthlyCents) : null,
+    };
+
+    const cloudSubtotal = LINE_ORDER.reduce(
+      (sum, key) => sum + (key === 'wire' ? 0 : values[key] ?? 0),
+      0,
+    );
+    const total = cloud && wireOffer ? cloudSubtotal + values.wire! : null;
+    const denominator = total && total > 0 ? total : cloudSubtotal;
+
+    return { cloud, wireOffer, values, total, denominator };
+  }, [scenario, compute, bill, vendors]);
+
+  const selectJob = (id: string) => {
+    setSelectedId(id);
+    setInspectLine(null);
+  };
+
+  const clearInspect = () => setInspectLine(null);
+
+  const totalText = priced?.total != null ? formatMonthly(priced.total) : 'Unavailable';
+
+  const totalShareLabel = priced?.total != null ? 'of combined total' : 'of cloud subtotal';
+
+  const assumptions = scenario
+    ? [
+        ['vCPU', `${scenario.workload.vcpu}`],
+        ['Hours/month', scenario.workload.hoursPerMonth.toLocaleString('en-US')],
+        ['Block storage', `${scenario.workload.storageGb.toLocaleString('en-US')} GB`],
+        ['Egress', `${scenario.workload.egressGb.toLocaleString('en-US')} GB`],
+        [
+          'Functions',
+          `${(scenario.workload.serverless.requests / 1_000_000).toLocaleString('en-US', {
+            maximumFractionDigits: 1,
+          })}M runs · ${scenario.workload.serverless.durationMs} ms · ${scenario.workload.serverless.memoryMb} MB`,
+        ],
+        ['Postgres', `${scenario.workload.postgresGb.toLocaleString('en-US')} GB`],
+        ['Route distance', `${scenario.wire.distanceKm.toLocaleString('en-US')} km`],
+        ['Route capacity', `${scenario.wire.capacityGbps / 1000} Tb/s`],
+        ['Protection', scenario.wire.protected ? '1+1' : 'None'],
+        ['Term', `${scenario.wire.years} years`],
+      ]
+    : [];
+
   return (
     <>
       <header className="masthead tool-masthead">
@@ -44,75 +144,159 @@ export function ScenariosPage({
         </p>
       </header>
 
-      <div className="scenarios">
-        {scenarios.map((scenario) => {
-          const offers = compareWorkload(compute, bill, {
-            vcpu: scenario.workload.vcpu,
-            memoryGb: scenario.workload.vcpu * 4,
-            hoursPerMonth: scenario.workload.hoursPerMonth,
-            storageGb: scenario.workload.storageGb,
-            egressGb: scenario.workload.egressGb,
-            serverless: scenario.workload.serverless,
-            postgres: { storageGb: scenario.workload.postgresGb },
-          });
-          const cloud = offers[0]?.monthlyNanoUsd ?? 0;
-          const wireOffers = compareWire(vendors, {
-            ...scenario.wire,
-            transponderCostCents: DEFAULT_TRANSPONDER_COST_CENTS,
-            fiberPerKmMonthCents: DEFAULT_FIBER_PER_KM_CENTS,
-          });
-          const wireCents = wireOffers[0]?.monthlyCents ?? 0;
-          const wire = centsToNano(wireCents);
-          const total = cloud + wire;
-          const share = total > 0 ? wire / total : 0;
+      <section className="job-switcher" aria-label="Scenario jobs">
+        <div className="job-rail" role="group" aria-label="Choose a job">
+          {scenarios.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={item.id === selectedId}
+              onClick={() => selectJob(item.id)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
 
-          return (
-            <article className="scenario" key={scenario.id}>
-              <div className="scenario-story">
-                <h2 className="scenario-name">{scenario.name}</h2>
-                <p className="scenario-meta">
-                  {scenario.wire.distanceKm.toLocaleString('en-US')} km ·{' '}
-                  {scenario.wire.capacityGbps / 1000} Tb/s · {scenario.workload.vcpu} vCPU
-                  {scenario.wire.protected ? ' · Backup equipment' : ''}
-                </p>
-                <p className="scenario-who">{scenario.who}</p>
-                <p className="scenario-lesson">{scenario.lesson}</p>
+        {scenario && priced && (
+          <article className="job-stage" aria-labelledby={`job-title-${scenario.id}`}>
+            <div className="job-context">
+              <div className="job-identity">
+                <h2 className="job-name" id={`job-title-${scenario.id}`}>
+                  {scenario.name}
+                </h2>
+                <p className="job-who">{scenario.who}</p>
+                <p className="job-lesson">{scenario.lesson}</p>
               </div>
+              <p className="job-truth">
+                <span className="job-truth-row">
+                  <span className="job-truth-label">Lowest modeled cloud offer</span>
+                  <strong>{priced.cloud?.provider ?? 'No cloud offer'}</strong>
+                  {priced.cloud && <span className="job-truth-detail">{priced.cloud.instance}</span>}
+                </span>
+                <span className="job-truth-row">
+                  <span className="job-truth-label">Wire route</span>
+                  {priced.wireOffer ? (
+                    <>
+                      <strong>{priced.wireOffer.vendor.name}</strong>
+                      <span className="job-truth-detail">
+                        {priced.wireOffer.vendor.platform} · {priced.wireOffer.rate.gbps}G
+                      </span>
+                    </>
+                  ) : (
+                    <strong>No priced wire offer</strong>
+                  )}
+                </span>
+              </p>
+            </div>
 
-              <div className="scenario-bill">
-              <dl className="scenario-costs">
-                <div>
-                  <dt>Cloud</dt>
-                  <dd>{formatMonthly(cloud)}</dd>
-                </div>
-                <div>
-                  <dt>Fiber route</dt>
-                  <dd>{formatCents(wireCents)}</dd>
-                </div>
-                <div className="scenario-total">
+            <div
+              className="job-stack"
+              aria-hidden="true"
+              data-inspecting={inspectLine ?? undefined}
+              onMouseLeave={clearInspect}
+            >
+              {LINE_ORDER.map((key) => {
+                const nano = priced.values[key];
+                const share =
+                  nano != null && priced.denominator > 0 ? nano / priced.denominator : 0;
+                return (
+                  <span
+                    key={key}
+                    className="job-stack-part"
+                    data-line={key}
+                    data-active={inspectLine === key ? '' : undefined}
+                    style={{ width: `${share * 100}%` }}
+                    onMouseEnter={() => setInspectLine(key)}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="job-bill">
+              <dl className="job-receipt">
+                {LINE_ORDER.map((key) => {
+                  const nano = priced.values[key];
+                  const amountText =
+                    nano == null
+                      ? '—'
+                      : key === 'wire' && priced.wireOffer
+                        ? formatCents(priced.wireOffer.monthlyCents)
+                        : formatMonthly(nano);
+                  const percentText =
+                    nano == null || priced.denominator <= 0
+                      ? '—'
+                      : formatPercent(nano / priced.denominator);
+
+                  return (
+                    <div
+                      key={key}
+                      className="job-receipt-row"
+                      data-line={key}
+                      data-active={inspectLine === key ? '' : undefined}
+                      tabIndex={0}
+                      aria-label={`${LINE_LABELS[key]}: ${amountText}, ${percentText} ${totalShareLabel}`}
+                      onMouseEnter={() => setInspectLine(key)}
+                      onFocus={() => setInspectLine(key)}
+                      onMouseLeave={clearInspect}
+                      onBlur={clearInspect}
+                    >
+                      <dt>{LINE_LABELS[key]}</dt>
+                      <dd>
+                        <span className="job-receipt-amount">{amountText}</span>
+                        <span className="job-receipt-percent">{percentText}</span>
+                      </dd>
+                    </div>
+                  );
+                })}
+                <div className="job-receipt-row job-receipt-row-total">
                   <dt>Monthly total</dt>
-                  <dd>{formatMonthly(total)}</dd>
+                  <dd>
+                    <span className="job-receipt-amount">{totalText}</span>
+                    <span className="job-receipt-percent" aria-hidden="true" />
+                  </dd>
                 </div>
               </dl>
 
-              <p className="scenario-share">
-                The fiber route is {formatPercent(share)} of this bill.
-              </p>
-              <div className="scenario-share-track" aria-hidden="true">
-                <span style={{ width: `${share * 100}%` }} />
-              </div>
-              </div>
+              {priced.total == null && (
+                <p className="job-note">
+                  {priced.cloud
+                    ? 'No priced wire offer for this route'
+                    : priced.wireOffer
+                      ? 'No modeled cloud offer for this workload'
+                      : 'No modeled cloud offer for this workload and no priced wire offer for this route'}
+                  , so the combined monthly total is unavailable.
+                </p>
+              )}
 
-              <button type="button" className="scenario-button" onClick={() => onApply(scenario)}>
+              <button type="button" className="job-apply" onClick={() => onApply(scenario)}>
                 Try this in the calculator
               </button>
-            </article>
-          );
-        })}
-      </div>
+              <p className="job-handoff-note">
+                The calculator keeps the provider you already picked if it has an offer for this
+                workload; this job&apos;s price uses the lowest modeled offer.
+              </p>
+            </div>
+
+            <dl className="job-assumptions" aria-label="Workload and route basis">
+              {assumptions.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="job-status" role="status" aria-live="polite">
+              {scenario.name} selected: {totalText} a month, wire at{' '}
+              {priced.wireOffer?.vendor.name ?? 'no offer'}.
+            </p>
+          </article>
+        )}
+      </section>
 
       <section className="glossary" aria-labelledby="glossary-title">
-        <h2 id="glossary-title">What the terms mean</h2>
+        <h2 id="glossary-title" tabIndex={-1}>What the terms mean</h2>
         <dl>
           {GLOSSARY.map(([term, definition]) => (
             <div key={term}>
