@@ -244,7 +244,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
           >
             <span className="rail-live" aria-hidden="true" />
             <span className="rail-current-text">
-              {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '03–04 / NEXT ROOMS'}
+              {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '04 / STORY'}
             </span>
             <span className="rail-hint" aria-hidden="true">
               {menuOpen ? '−' : '+'}

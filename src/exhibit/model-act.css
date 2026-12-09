@@ -1,0 +1,765 @@
+/* 03 / Model — the drafting table. One curve, three dials, real steps. */
+
+.model-act {
+  --model-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --model-amber: #b8782c;
+
+  position: relative;
+  padding: clamp(56px, 4.6vw, 62px) 0 clamp(50px, 4.4vw, 60px);
+  scroll-margin-top: 24px;
+}
+
+.model-inner {
+  max-width: 1276px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3.4vw, 48px);
+}
+
+.model-chapter {
+  margin: 0;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+  align-items: end;
+  gap: 16px 48px;
+  margin-top: 12px;
+}
+
+.model-mast h2 {
+  margin: 0;
+  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.model-deck {
+  max-width: 44ch;
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #4a443a;
+  text-wrap: pretty;
+}
+
+/* ── Dial row ───────────────────────────────────────────────────────────── */
+
+.model-dials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 3.6vw, 56px);
+  margin-top: clamp(26px, 2.4vw, 30px);
+}
+
+.model-dial {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.model-dial-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.model-dial label.model-dial-head {
+  cursor: ew-resize;
+}
+
+.model-label {
+  margin: 0;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-dial-value {
+  font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.model-dial-value i {
+  margin-left: 7px;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-range {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 9px 0 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: ew-resize;
+}
+
+.model-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgba(20, 17, 13, 0.4);
+}
+
+.model-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -5.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.model-range::-moz-range-track {
+  height: 1px;
+  background: rgba(20, 17, 13, 0.4);
+}
+
+.model-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.model-range:focus-visible {
+  outline: none;
+}
+
+.model-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--room), 0 0 0 3px var(--ink);
+}
+
+.model-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--room), 0 0 0 3px var(--ink);
+}
+
+.model-term {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 22px;
+  margin-top: 9px;
+}
+
+.model-term-opt {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.model-term-opt input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.model-term-opt span {
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.model-term-opt:hover span {
+  color: var(--ink);
+}
+
+.model-term-opt input:checked + span {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.model-term-opt input:focus-visible + span {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── The curve ──────────────────────────────────────────────────────────── */
+
+.model-sheet {
+  margin-top: clamp(26px, 2.6vw, 32px);
+}
+
+.model-plot {
+  position: relative;
+  height: clamp(440px, 34vw, 500px);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.model-plot:focus-visible {
+  outline: 1px solid rgba(20, 17, 13, 0.5);
+  outline-offset: 6px;
+}
+
+.model-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.model-grid {
+  stroke: rgba(20, 17, 13, 0.055);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.model-grid-major {
+  stroke: rgba(20, 17, 13, 0.12);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.model-baseline {
+  stroke: rgba(20, 17, 13, 0.28);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.model-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Re-ranging the y axis is a short vertical zoom, not a redraw; the curve keeps its x. */
+.model-zoom {
+  transform-box: view-box;
+  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.model-grid,
+.model-grid-major,
+.model-baseline,
+.model-line,
+.model-step-riser,
+.model-probe-line {
+  vector-effect: non-scaling-stroke;
+}
+
+.model-step-riser {
+  stroke: var(--model-amber);
+  stroke-width: 1.4;
+}
+
+.model-step-dot {
+  fill: var(--model-amber);
+}
+
+.model-step-text {
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--model-amber);
+  paint-order: stroke;
+  stroke: var(--room);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.model-probe-line {
+  stroke: rgba(20, 17, 13, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.model-probe-ring {
+  fill: var(--room);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.model-probe-core {
+  fill: var(--model-amber);
+}
+
+.model-tick {
+  font-family: var(--model-mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.model-axis-note {
+  position: absolute;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ── Distance scrubber ──────────────────────────────────────────────────── */
+
+.model-scrub {
+  margin-top: 4px;
+}
+
+.model-scrub-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.model-scrub-meta > span {
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.model-range--distance {
+  height: 28px;
+  margin-top: 2px;
+}
+
+.model-range--distance::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(20, 17, 13, 0.34);
+}
+
+.model-range--distance::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -7px;
+  border: 1px solid var(--ink);
+  background: var(--amber);
+}
+
+.model-range--distance::-moz-range-track {
+  height: 2px;
+  background: rgba(20, 17, 13, 0.34);
+}
+
+.model-range--distance::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--ink);
+  background: var(--amber);
+}
+
+/* ── Probe ──────────────────────────────────────────────────────────────── */
+
+.model-probe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'km total'
+    'meta meta'
+    'balance balance';
+  align-items: end;
+  gap: 14px clamp(18px, 3vw, 40px);
+  margin-top: clamp(18px, 1.8vw, 24px);
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.model-probe-km {
+  grid-area: km;
+  min-width: 0;
+}
+
+.model-probe-total {
+  grid-area: total;
+  min-width: 0;
+  text-align: right;
+}
+
+.model-km-figure,
+.model-total-figure {
+  margin: 8px 0 0;
+  font-size: clamp(3.2rem, 8.2vw, 6.9rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.model-km-figure i,
+.model-total-figure i {
+  margin-left: 8px;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-preview {
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--model-amber);
+}
+
+.model-probe-meta {
+  display: grid;
+  grid-area: meta;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 22px;
+  margin: 0;
+}
+
+.model-probe-meta dt {
+  margin: 0;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-probe-meta dd {
+  margin: 3px 0 0;
+  font-family: var(--model-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.model-balance {
+  grid-area: balance;
+  margin-top: 10px;
+}
+
+.model-balance-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(20, 17, 13, 0.06);
+}
+
+.model-balance-equip {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.model-balance-fibre {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c98a3f 0%, var(--amber) 58%, #ffcd97 100%);
+}
+
+.model-balance-legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 6px;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-balance-legend b {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* ── Steps ──────────────────────────────────────────────────────────────── */
+
+.model-steps {
+  margin-top: clamp(28px, 2.8vw, 34px);
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.model-steps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.model-steps-note {
+  margin: 0;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: right;
+}
+
+.model-steps-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.model-step {
+  display: grid;
+  grid-template-columns: 104px minmax(210px, 0.85fr) 108px minmax(0, 1.5fr);
+  grid-template-areas: 'km money delta what';
+  gap: 8px 24px;
+  width: 100%;
+  padding: 10px 0 9px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--model-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  color: #4a443a;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.model-steps-list li:last-child .model-step {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.model-step:hover,
+.model-step:focus-visible {
+  background: rgba(255, 178, 100, 0.12);
+}
+
+.model-step-km {
+  grid-area: km;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.model-step-km::before {
+  content: '';
+  width: 8px;
+  height: 1px;
+  background: var(--model-amber);
+  transform: translateY(-3px);
+}
+
+.model-step-money {
+  grid-area: money;
+  white-space: nowrap;
+}
+
+.model-step-delta {
+  grid-area: delta;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.model-step-what {
+  grid-area: what;
+  color: var(--muted);
+}
+
+.model-steps-empty {
+  margin: 12px 0 0;
+  font-family: var(--model-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.model-caveat {
+  max-width: 110ch;
+  margin: 18px 0 0;
+  font-family: var(--model-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.model-caveat a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(20, 17, 13, 0.32);
+}
+
+/* ── Narrow rooms ───────────────────────────────────────────────────────── */
+
+@media (max-width: 1120px) {
+  .model-probe {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'km total'
+      'meta meta'
+      'balance balance';
+    row-gap: 12px;
+  }
+
+  .model-probe-meta {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .model-mast {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .model-deck {
+    max-width: 52ch;
+  }
+
+  .model-step {
+    grid-template-columns: 96px minmax(0, 1fr) 104px;
+    grid-template-areas:
+      'km money delta'
+      'what what what';
+  }
+}
+
+@media (max-width: 900px) {
+  .model-dials {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .model-dial {
+    padding-top: 8px;
+  }
+
+  .model-dial-head {
+    align-items: baseline;
+  }
+}
+
+@media (max-width: 760px) {
+  .model-act {
+    padding-top: 64px;
+  }
+
+  .model-mast h2 {
+    font-size: clamp(2.3rem, 8.4vw, 3rem);
+  }
+
+  .model-deck {
+    font-size: 16px;
+  }
+
+  .model-plot {
+    height: 320px;
+  }
+
+  .model-scrub-meta > span {
+    max-width: 46%;
+    text-align: right;
+  }
+
+  .model-probe {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'km'
+      'total'
+      'meta'
+      'balance';
+    row-gap: 14px;
+  }
+
+  .model-probe-total {
+    text-align: left;
+  }
+
+  .model-probe-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+
+  .model-km-figure,
+  .model-total-figure {
+    font-size: clamp(3.2rem, 15vw, 5.4rem);
+  }
+
+  .model-balance-legend {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  .model-steps-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .model-steps-note {
+    text-align: left;
+  }
+
+  .model-step {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'km delta'
+      'money money'
+      'what what';
+    gap: 6px 16px;
+    font-size: 11.5px;
+  }
+
+  .model-step-delta {
+    text-align: right;
+  }
+}
+
+@media (max-width: 420px) {
+  .model-km-figure,
+  .model-total-figure {
+    font-size: 3.1rem;
+  }
+
+  .model-plot {
+    height: 320px;
+  }
+
+  .model-dial-value {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-act *,
+  .model-act *::before,
+  .model-act *::after {
+    transition: none !important;
+  }
+}

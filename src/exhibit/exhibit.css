@@ -1236,6 +1236,47 @@
   border-top: 1px solid var(--hairline);
 }
 
+/* One remaining room: a full-width row, not a narrow column and not an empty cell. */
+.next--single .next-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.next--single .next-col {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'n label cta'
+    'n line cta';
+  column-gap: clamp(20px, 3vw, 40px);
+  min-height: 0;
+  padding-top: 22px;
+}
+
+.next--single .next-n {
+  grid-area: n;
+  font-size: clamp(54px, 6vw, 76px);
+}
+
+.next--single .next-label {
+  grid-area: label;
+  align-self: end;
+  margin-top: 0;
+}
+
+.next--single .next-line {
+  grid-area: line;
+  align-self: start;
+  margin-top: 8px;
+  max-width: 56ch;
+}
+
+.next--single .next-cta {
+  grid-area: cta;
+  align-self: center;
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .next-col {
   display: flex;
   flex-direction: column;
@@ -1665,6 +1706,27 @@
 
   .next-cta {
     margin-top: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .next--single .next-col {
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas:
+      'n label'
+      'line line'
+      'cta cta';
+    padding-bottom: 24px;
+  }
+
+  .next--single .next-n {
+    font-size: 54px;
+  }
+
+  .next--single .next-cta {
+    margin-top: 14px;
+    padding-bottom: 5px;
+    align-self: start;
   }
 }
 

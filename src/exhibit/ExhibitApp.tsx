@@ -4,20 +4,13 @@ import type { OpticalVendor } from '../types';
 import { ChapterRail } from './ChapterRail';
 import { CostAct } from './CostAct';
 import { LightAct } from './LightAct';
+import { ModelAct } from './ModelAct';
 import { Prologue } from './Prologue';
 import './exhibit.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 
 const NEXT_ROOMS = [
-  {
-    id: 'exhibit-model',
-    n: '03',
-    label: 'Model',
-    line: 'Every figure in this room is modelled from published reach and list prices. Here is the working.',
-    href: '#method',
-    cta: 'Read the method',
-  },
   {
     id: 'exhibit-story',
     n: '04',
@@ -40,11 +33,12 @@ export function ExhibitApp() {
       <Prologue onContents={() => setContentsOpen(true)} />
       <LightAct vendors={vendors} />
       <CostAct />
+      <ModelAct />
 
-      <section className="next" aria-labelledby="next-title">
+      <section className="next next--single" aria-labelledby="next-title">
         <div className="next-inner">
           <header className="next-head">
-            <p className="next-kicker">Next rooms</p>
+            <p className="next-kicker">Next room</p>
             <h2 id="next-title">Continue the exhibition.</h2>
           </header>
           <div className="next-grid">
