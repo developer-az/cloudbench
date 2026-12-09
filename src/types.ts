@@ -457,6 +457,17 @@ export interface ShowcaseAcquisition { year: string; name: string; why: string; 
 export interface ShowcaseHingeStage { id: string; label: string; product: string; role: string; learnId: string; sourceIds: string[]; }
 export interface ShowcaseFinding { title: string; text: string; sourceIds: string[]; }
 
+export interface ShowcaseNewsItem {
+  id: string;
+  date: string;
+  title: string;
+  summary: string;
+  sourceIds: string[];
+  timelineYear: string;
+  atlasLinkId?: string;
+  revenueTarget?: true;
+}
+
 export interface CienaShowcaseModule {
   retrievedAt: string;
   kicker: string;
@@ -478,5 +489,6 @@ export interface CienaShowcaseModule {
   hinge: ShowcaseHingeStage[];
   field: { intro: string; note: { text: string; sourceIds: string[] }; position: Record<string, string>; findings: ShowcaseFinding[] };
   limits: string[];
+  recentNews: ShowcaseNewsItem[];
   sources: ShowcaseSource[];
 }

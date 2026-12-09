@@ -741,8 +741,49 @@
   color: #9db0b8;
 }
 
-.lx-ms.is-untimed {
-  color: #647d88;
+/* The scope line and the Atlas hand-off continue the station sequence, not a new block. */
+.lx-scope {
+  max-width: 52ch;
+  margin: 18px 0 0;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  color: #7f99a4;
+  text-wrap: pretty;
+}
+
+.lx-atlas-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 7px 0 0;
+  padding: 0 0 3px;
+  border-bottom: 1px solid rgba(143, 233, 255, 0.34);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #c6dfe7;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.lx-atlas-link::after {
+  content: '\2192';
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lx-atlas-link:hover {
+  color: #f4fafb;
+  border-color: rgba(143, 233, 255, 0.8);
+}
+
+.lx-atlas-link:focus-visible {
+  outline-color: var(--cyan);
+  outline-offset: 4px;
 }
 
 .lx-meter {
@@ -1569,6 +1610,11 @@
     display: none;
   }
 
+  /* Room to scroll the last rows clear of the fixed Contents pill. */
+  .exhibit {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
   .rail-pill {
     position: fixed;
     z-index: 70;
@@ -1755,6 +1801,12 @@
     margin-left: auto;
   }
 
+  /* The two follow-on lines sit under the station text, not the rail. */
+  .lx-scope,
+  .lx-atlas-link {
+    margin-left: 64px;
+  }
+
   .lx-meter {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -1892,6 +1944,7 @@
   .lx-route,
   .lx-city-dot,
   .lx-city-name,
+  .lx-atlas-link,
   .sheet-arrow {
     transition: none;
   }

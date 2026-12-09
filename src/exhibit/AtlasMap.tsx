@@ -21,14 +21,51 @@ const VIEW_TITLE: Record<AtlasViewId, string> = {
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-// Labels sit above the marker, or below it when the marker is near the top edge.
+interface LabelBounds {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+// IBM Plex Mono at 15 units runs about 9.4 units a character.
+const LABEL_CHAR = 9.4;
+
+// Place a label beside its marker and pull it back inside the viewBox, so a long name near the
+// Pacific edge or the top of the map stays readable instead of running off the frame.
 function labelSpot(
   x: number,
   y: number,
-  right: number,
+  text: string,
+  bounds: LabelBounds,
 ): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } {
-  const anchor = x < 130 ? 'start' : x > right - 130 ? 'end' : 'middle';
-  return { x, y: y < 26 ? y + 26 : y - 14, anchor };
+  const pad = 10;
+  const width = Math.min(text.length * LABEL_CHAR, bounds.right - bounds.left - pad * 2);
+  const half = width / 2;
+  let anchor: 'start' | 'middle' | 'end' = 'middle';
+  let lx = x;
+
+  if (x + half > bounds.right - pad) {
+    anchor = 'end';
+    lx = Math.min(x, bounds.right - pad);
+    if (lx - width < bounds.left + pad) {
+      anchor = 'start';
+      lx = bounds.left + pad;
+    }
+  } else if (x - half < bounds.left + pad) {
+    anchor = 'start';
+    lx = Math.max(x, bounds.left + pad);
+    if (lx + width > bounds.right - pad) {
+      anchor = 'end';
+      lx = bounds.right - pad;
+    }
+  }
+
+  let ly = y - 14;
+  if (y < bounds.top + 24) ly = y + 26;
+  else if (y > bounds.bottom - 18) ly = y - 16;
+
+  return { x: lx, y: ly, anchor };
 }
 
 function markerRadius(kind: AtlasSite['kind']): number {
@@ -50,7 +87,7 @@ function SiteMarker({
   site,
   x,
   y,
-  right,
+  bounds,
   selected,
   hovered,
   onEnter,
@@ -60,7 +97,7 @@ function SiteMarker({
   site: AtlasSite;
   x: number;
   y: number;
-  right: number;
+  bounds: LabelBounds;
   selected: boolean;
   hovered: boolean;
   onEnter: () => void;
@@ -70,7 +107,7 @@ function SiteMarker({
   const r = markerRadius(site.kind);
   const open = site.kind === 'office' || site.kind === 'model-origin' || site.kind === 'trial-proxy';
   const shapeClass = `atlas-marker-shape${open ? ' atlas-marker-shape--open' : ''}`;
-  const label = labelSpot(x, y, right);
+  const label = labelSpot(x, y, site.label, bounds);
 
   let shape;
   if (site.kind === 'cloud-region') {
@@ -125,7 +162,7 @@ export function AtlasMap({
 }) {
   const geometry = model.geometry.views[view];
   const [x0, y0, width, height] = geometry.viewBox;
-  const right = x0 + width;
+  const bounds: LabelBounds = { left: x0, right: x0 + width, top: y0, bottom: y0 + height };
   const sites = sitesInView(view, geometry, model.data.sites);
   const visible = new Set(sites.map((site) => site.id));
   const links = model.data.links.filter((link) => visible.has(link.from) && visible.has(link.to));
@@ -206,12 +243,18 @@ export function AtlasMap({
                 const points = parts.flatMap((part) => part.points);
                 const a = points[Math.floor((points.length - 1) / 2)]!;
                 const b = points[Math.ceil((points.length - 1) / 2)]!;
+                const spot = labelSpot(
+                  (a.x + b.x) / 2,
+                  (a.y + b.y) / 2,
+                  'Schematic',
+                  bounds,
+                );
                 return (
                   <text
                     className="atlas-link-label"
-                    x={(a.x + b.x) / 2}
-                    y={(a.y + b.y) / 2 - 9}
-                    textAnchor="middle"
+                    x={spot.x}
+                    y={spot.y - 2}
+                    textAnchor={spot.anchor}
                   >
                     Schematic
                   </text>
@@ -231,7 +274,7 @@ export function AtlasMap({
               site={site}
               x={point.x}
               y={point.y}
-              right={right}
+              bounds={bounds}
               selected={false}
               hovered={hover?.kind === 'site' && hover.id === site.id}
               onEnter={() => onHover({ kind: 'site', id: site.id })}
@@ -270,7 +313,7 @@ export function AtlasMap({
               site={site}
               x={point.x}
               y={point.y}
-              right={right}
+              bounds={bounds}
               selected
               hovered={hover?.kind === 'site' && hover.id === site.id}
               onEnter={() => onHover({ kind: 'site', id: site.id })}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import computeRaw from '../data/compute.json';
 import geometryRaw from '../data/atlas-geometry.json';
 import indexRaw from '../data/index.json';
@@ -134,7 +134,7 @@ function MeasurementFacts({ measurement }: { measurement: AtlasMeasurement }) {
   return (
     <>
       <h4 className="atlas-detail-sub">TLS measurement</h4>
-      <dl className="atlas-facts">
+      <dl className="atlas-facts atlas-facts--reading">
         <div>
           <dt>Host</dt>
           <dd>{measurement.host}</dd>
@@ -322,7 +322,12 @@ function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean;
   );
 }
 
-export function AtlasAct() {
+const REQUEST_VIEWS: Record<string, AtlasViewId> = {
+  'measure-us-east-1': 'world',
+  'trial-bifrost': 'pacific',
+};
+
+export function AtlasAct({ request }: { request?: { target: string; nonce: number } | null }) {
   const [view, setView] = useState<AtlasViewId>('world');
   const [selection, setSelection] = useState<AtlasTarget | null>(null);
   const [hover, setHover] = useState<AtlasTarget | null>(null);
@@ -380,6 +385,18 @@ export function AtlasAct() {
     setSelection(target);
     setAnnounce(announceFor(target));
   };
+
+  const requestNonce = request?.nonce;
+  useEffect(() => {
+    const view = request && REQUEST_VIEWS[request.target];
+    if (!request || !view) return;
+    const target: AtlasTarget = { kind: 'link', id: request.target };
+    setView(view);
+    setHover(null);
+    setSelection(target);
+    setAnnounce(announceFor(target));
+    // Keyed on the nonce so a repeat request for the same target re-selects it.
+  }, [requestNonce]);
 
   const chooseView = (next: AtlasViewId) => {
     if (next === view) return;

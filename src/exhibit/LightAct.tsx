@@ -24,7 +24,13 @@ const position = (city: BenchCity) => ({
 
 const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] as const;
 
-export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
+export function LightAct({
+  vendors,
+  onOpenAtlas,
+}: {
+  vendors: OpticalVendor[];
+  onOpenAtlas?: (target: string) => void;
+}) {
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
   const [stationCursor, setStationCursor] = useState(() => stationKeys.indexOf('long-haul'));
   const [previewStation, setPreviewStation] = useState<string | null>(null);
@@ -163,12 +169,15 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                 <span className="lx-node" aria-hidden="true" />
                 <span className="lx-name">{station.name}</span>
                 <span className="lx-owner">{station.owner}</span>
-                <span className={`lx-ms${station.ms == null ? ' is-untimed' : ''}`}>
-                  {station.ms == null ? 'not modelled' : `${fmtMs(station.ms)} ms`}
-                </span>
+                {station.ms != null && <span className="lx-ms">{fmtMs(station.ms)} ms</span>}
               </button>
             ))}
           </div>
+
+          <p className="lx-scope">Only one-way propagation through glass is modelled here.</p>
+          <button type="button" className="lx-atlas-link" onClick={() => onOpenAtlas?.('measure-us-east-1')}>
+            See the measured handshakes in Atlas
+          </button>
 
           <div className="lx-meter">
             <div className="lx-total">
@@ -178,16 +187,17 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                 <i>ms</i>
               </span>
               <span className="lx-note">
-                Propagation only: 5 microseconds a kilometre. Radio, metro, edge and server are
-                not modelled.
+                Propagation only: 5 microseconds a kilometre.
               </span>
             </div>
             <div className="lx-focus" aria-live="polite">
               <span className="lx-kicker">{activeStation.name}</span>
-              <span className="lx-figure lx-figure--focus">
-                {activeStation.ms == null ? '—' : fmtMs(activeStation.ms)}
-                <i>{activeStation.ms == null ? 'not modelled' : 'ms'}</i>
-              </span>
+              {activeStation.ms != null && (
+                <span className="lx-figure lx-figure--focus">
+                  {fmtMs(activeStation.ms)}
+                  <i>ms</i>
+                </span>
+              )}
               <p className="lx-detail">{activeStation.detail}</p>
             </div>
           </div>

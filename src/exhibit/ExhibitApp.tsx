@@ -17,9 +17,22 @@ export function ExhibitApp() {
   // The sheet returns focus to whatever opened it, and a tap does not focus that trigger by itself.
   const contentsOpener = useRef<HTMLElement | null>(null);
 
+  const [atlasRequest, setAtlasRequest] = useState<{ target: string; nonce: number } | null>(null);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const openAtlas = (target: string) => {
+    setAtlasRequest((current) => ({ target, nonce: (current?.nonce ?? 0) + 1 }));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('exhibit-atlas')
+      ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    window.setTimeout(() => {
+      document.getElementById('atlas-title')?.focus({ preventScroll: true });
+    }, 80);
+  };
 
   return (
     <div className="exhibit">
@@ -29,11 +42,11 @@ export function ExhibitApp() {
           setContentsOpen(true);
         }}
       />
-      <LightAct vendors={vendors} />
+      <LightAct vendors={vendors} onOpenAtlas={openAtlas} />
       <CostAct />
       <ModelAct />
-      <AtlasAct />
-      <StoryAct />
+      <AtlasAct request={atlasRequest} />
+      <StoryAct onOpenAtlas={openAtlas} />
 
       <ChapterRail
         open={contentsOpen}

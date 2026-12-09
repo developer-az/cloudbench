@@ -397,7 +397,7 @@ const CHAPTER_VIEWS: ChapterView[] = [
 
 const tabId = (slug: string) => `story-tab-${slug}`;
 
-export function StoryAct() {
+export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => void }) {
   const [active, setActive] = useState(0);
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
@@ -530,7 +530,7 @@ export function StoryAct() {
           </article>
         </div>
 
-        <CienaWall />
+        <CienaWall onOpenAtlas={onOpenAtlas} />
 
         <p className="story-close">
           The full chapters and sources open in the Learn reference, in a new tab.{' '}

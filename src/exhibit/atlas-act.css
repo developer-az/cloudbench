@@ -102,8 +102,9 @@
 
 .atlas-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
-  gap: clamp(24px, 3vw, 44px);
+  /* The map is the room's object; the index is a margin column, not an equal partner. */
+  grid-template-columns: minmax(0, 1fr) minmax(272px, 320px);
+  gap: clamp(20px, 2.2vw, 34px);
   align-items: start;
   margin-top: clamp(16px, 1.8vw, 24px);
 }
@@ -128,15 +129,19 @@
 }
 
 .atlas-land path {
-  fill: #e3dccb;
-  stroke: none;
+  fill: #d8cdb4;
+  stroke: rgba(20, 17, 13, 0.3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .atlas-states path {
   fill: none;
-  stroke: rgba(20, 17, 13, 0.18);
-  stroke-width: 0.8;
+  stroke: rgba(20, 17, 13, 0.26);
+  stroke-width: 1;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 /* ── Links ─────────────────────────────────────────────────────────────── */
@@ -154,13 +159,19 @@
 }
 
 .atlas-link--trial {
-  stroke: rgba(20, 17, 13, 0.6);
-  stroke-dasharray: 7 5;
+  stroke: rgba(20, 17, 13, 0.62);
+  stroke-width: 1.6;
+  stroke-dasharray: 8 5;
 }
 
+/* Weight and a longer dash carry the selection without leaning on colour alone. */
 .atlas-link.is-selected {
   stroke: var(--ink);
-  stroke-width: 2.4;
+  stroke-width: 3;
+}
+
+.atlas-link.is-selected.atlas-link--trial {
+  stroke-dasharray: 10 4;
 }
 
 .atlas-link-hit {
@@ -173,11 +184,13 @@
 .atlas-link-label {
   fill: var(--ink);
   font-family: var(--atlas-mono);
-  font-size: 14px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   paint-order: stroke;
   stroke: var(--room);
-  stroke-width: 4px;
+  stroke-width: 4.5px;
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -214,17 +227,18 @@
 .atlas-marker-ring {
   fill: none;
   stroke: var(--atlas-amber);
-  stroke-width: 1.6;
+  stroke-width: 2.2;
 }
 
 .atlas-marker-label {
   fill: var(--ink);
   font-family: var(--atlas-mono);
   font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0.01em;
   paint-order: stroke;
   stroke: var(--room);
-  stroke-width: 4px;
+  stroke-width: 5px;
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -253,7 +267,7 @@
 .atlas-cluster-ring {
   fill: none;
   stroke: var(--atlas-amber);
-  stroke-width: 1.6;
+  stroke-width: 2.2;
   pointer-events: none;
 }
 
@@ -296,7 +310,7 @@
 
 .atlas-detail-title {
   margin: 8px 0 0;
-  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.7vw, 1.6rem);
   font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.03em;
@@ -333,15 +347,21 @@
 .atlas-facts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 16px 0 0;
+  margin: 14px 0 0;
 }
 
+/* Rows rule off like a readings table; there is no box around them. */
 .atlas-facts > div {
   display: grid;
   grid-template-columns: 82px minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid rgba(20, 17, 13, 0.09);
+}
+
+.atlas-facts > div:last-child {
+  border-bottom: 1px solid rgba(20, 17, 13, 0.09);
 }
 
 .atlas-facts dt {
@@ -357,11 +377,23 @@
   font-size: 13.5px;
   line-height: 1.4;
   color: #322c24;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
+/* Measured numbers carry more weight than the labels around them. */
+.atlas-facts--reading dd {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.atlas-facts--reading > div:first-child dd {
+  font-weight: 500;
+}
+
 .atlas-detail-note {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: #5a5348;
@@ -370,13 +402,16 @@
 
 .atlas-detail-count {
   margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #322c24;
+  font-family: var(--atlas-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #4a443a;
+  overflow-wrap: anywhere;
 }
 
 .atlas-method {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-family: var(--atlas-mono);
   font-size: 10px;
   line-height: 1.55;
@@ -385,6 +420,8 @@
 
 .atlas-sources {
   margin: 16px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--hairline);
   font-family: var(--atlas-mono);
   font-size: 9.5px;
   line-height: 1.7;
@@ -399,7 +436,12 @@
 
 .atlas-sources a {
   text-decoration: underline;
-  text-decoration-color: rgba(20, 17, 13, 0.26);
+  text-decoration-color: rgba(20, 17, 13, 0.3);
+}
+
+.atlas-sources a:hover {
+  color: var(--ink);
+  text-decoration-color: rgba(20, 17, 13, 0.55);
 }
 
 .atlas-cluster-list {
@@ -432,7 +474,6 @@
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
-
 .atlas-list summary {
   display: flex;
   align-items: baseline;
@@ -468,9 +509,10 @@
 
 /* The index scrolls on its own so the detail above stays in view while a deep row is picked. */
 .atlas-list-body {
-  max-height: clamp(260px, 44vh, 430px);
+  max-height: clamp(190px, 30vh, 310px);
   overflow-y: auto;
   padding-right: 4px;
+  scroll-padding-block: 6px;
   scrollbar-width: thin;
 }
 
@@ -499,6 +541,11 @@
   text-align: left;
   color: #3a342b;
   transition: color 0.16s;
+}
+
+/* The chosen row gets a solid edge as well as a heavier label. */
+.atlas-row[aria-pressed='true'] {
+  box-shadow: inset 2px 0 0 var(--ink);
 }
 
 .atlas-row:hover,
@@ -574,6 +621,7 @@
 
   .atlas-panel {
     gap: 20px;
+    max-width: 44rem;
   }
 }
 

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import showcaseRaw from '../data/ciena-showcase.json';
 import type { CienaShowcaseModule, ShowcaseSource } from '../types';
+import { CienaRecentNews } from './CienaRecentNews';
 import './ciena-wall.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
@@ -41,7 +42,7 @@ const TINTS = [
 // The revenue total and the optical share already head the bar; these four are the rest of the size.
 const SIZE_STATS = [2, 3, 4, 5].map((index) => data.stats[index]!);
 
-export function CienaWall() {
+export function CienaWall({ onOpenAtlas }: { onOpenAtlas?: (target: string) => void }) {
   const [active, setActive] = useState(0);
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
@@ -85,6 +86,21 @@ export function CienaWall() {
     event.preventDefault();
     setActive(next);
     yearRefs.current[next]?.focus();
+  };
+
+  const selectTimelineYear = (year: string) => {
+    const index = data.timeline.findIndex((entry) => entry.year === year);
+    if (index === -1) return;
+    setActive(index);
+    requestAnimationFrame(() => document.getElementById(`cw-year-${index}`)?.focus());
+  };
+
+  const focusRevenue = () => {
+    const target = document.getElementById('cw-size-title');
+    if (!target) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
   };
 
   return (
@@ -183,8 +199,16 @@ export function CienaWall() {
           </div>
         </article>
 
+        <CienaRecentNews
+          items={data.recentNews}
+          sources={data.sources}
+          onSelectTimeline={selectTimelineYear}
+          onFocusRevenue={focusRevenue}
+          onOpenAtlas={(target) => onOpenAtlas?.(target)}
+        />
+
         <aside className="cw-size" aria-labelledby="cw-size-title">
-          <p className="cw-size-kicker" id="cw-size-title">
+          <p className="cw-size-kicker" id="cw-size-title" tabIndex={-1}>
             The size of it
           </p>
           <p className="cw-size-total">{REVENUE.total}</p>
