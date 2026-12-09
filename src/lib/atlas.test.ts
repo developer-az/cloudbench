@@ -96,6 +96,15 @@ describe('atlas joins', () => {
     expect(measuredAt && vantage && method).toBeTruthy();
   });
 
+  it('throws when a measurement link points away from its endpoint', () => {
+    const broken = structuredClone(data);
+    broken.links.find((link) => link.id === 'measure-us-east-1')!.to = 'aws-us-west-2';
+    expect(() => buildAtlasModel(broken, geometry, latency, market, compute)).toThrow(
+      /measure-us-east-1.*endpointKey "AWS:us-east-1".*destination "aws-us-west-2"/,
+    );
+    expect(() => buildAtlasModel(data, geometry, latency, market, compute)).not.toThrow();
+  });
+
   it('throws when rows move to another region with the total unchanged', () => {
     const swapped: MarketInput = {
       entries: market.entries.map((e) => (e.region === 'us-east-1' ? { ...e, region: 'eastus' } : { ...e })),
@@ -244,6 +253,29 @@ describe('atlas seam', () => {
     for (const part of parts) {
       expect(Math.abs(part.at(-1)!.lon - part[0]!.lon)).toBeLessThanOrEqual(180);
     }
+  });
+
+  it('puts both seam ends at the independently computed latitude', () => {
+    const cm = world.centralMeridian ?? 0;
+    const rel = (lon: number) => ((((lon - cm + 180) % 360) + 360) % 360) - 180;
+    const d1 = rel(from.lon);
+    const wrapped = d1 > 0 ? rel(to.lon) + 360 : rel(to.lon) - 360;
+    const seam = d1 > 0 ? 180 : -180;
+    const expected = from.lat + ((seam - d1) / (wrapped - d1)) * (to.lat - from.lat);
+    const [first, second] = splitAtlasLonLat(world, from, to);
+    expect(Math.abs(first!.at(-1)!.lat - expected)).toBeLessThan(1e-9);
+    expect(Math.abs(second![0]!.lat - expected)).toBeLessThan(1e-9);
+  });
+
+  it('returns one finite part from +180 to -180', () => {
+    const parts = splitAtlasLonLat(world, { lon: 180, lat: 10 }, { lon: -180, lat: 20 });
+    expect(parts).toHaveLength(1);
+    const part = parts[0]!;
+    for (const p of part) {
+      expect(Number.isFinite(p.lon) && Number.isFinite(p.lat)).toBe(true);
+      expect(Math.abs(p.lon)).toBeLessThanOrEqual(180);
+    }
+    expect(part.map((p) => p.lat)).toEqual([10, 20]);
   });
 
   it('projects the two parts to opposite edges and keeps the original endpoints', () => {

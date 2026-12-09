@@ -128,4 +128,25 @@ describe('Ciena showcase data', () => {
     expect(byId['gary-25']).toMatchObject({ timelineYear: '2026' });
     expect(byId['internet2-2104']).toMatchObject({ timelineYear: '2026' });
   });
+
+  it('resolves each news item to one action, with the component precedence', () => {
+    const resolved = Object.fromEntries(
+      data.recentNews.map((item) => [
+        item.id,
+        item.revenueTarget
+          ? ['revenue']
+          : item.atlasLinkId
+            ? ['atlas', item.atlasLinkId]
+            : ['timeline', item.timelineYear],
+      ]),
+    );
+    expect(resolved).toEqual({
+      'nubis-270m': ['timeline', '2025'],
+      'fy2025-revenue': ['revenue'],
+      'meta-bifrost': ['atlas', 'trial-bifrost'],
+      'gary-25': ['timeline', '2026'],
+      'internet2-2104': ['timeline', '2026'],
+    });
+    expect(data.recentNews.filter((item) => item.revenueTarget && item.atlasLinkId)).toEqual([]);
+  });
 });
