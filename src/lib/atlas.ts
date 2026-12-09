@@ -232,6 +232,8 @@ export function splitAtlasLonLat(view: AtlasViewGeometry, from: LonLat, to: LonL
 
   const wrapped = d1 > 0 ? d2 + 360 : d2 - 360;
   const seamRel = d1 > 0 ? 180 : -180;
+  // +180 and -180 are the same meridian: no crossing to interpolate, and the division below is 0/0.
+  if (Math.abs(wrapped - d1) < 1e-9) return [[a, { lon: a.lon, lat: b.lat }]];
   const lat = from.lat + ((seamRel - d1) / (wrapped - d1)) * (to.lat - from.lat);
   return [
     [a, { lon: seamRel + cm, lat }],
@@ -336,6 +338,13 @@ export function buildAtlasModel(
     if (!key) throw new Error(`atlas: measurement link "${link.id}" has no endpointKey`);
     if (endpointKeys.has(key)) throw new Error(`atlas: endpointKey "${key}" used by more than one link`);
     endpointKeys.add(key);
+    const dest = siteById.get(link.to)!;
+    const destKey = dest.datasetProvider && dest.regionKey ? `${dest.datasetProvider}:${dest.regionKey}` : null;
+    if (destKey !== key) {
+      throw new Error(
+        `atlas: measurement link "${link.id}" endpointKey "${key}" does not match destination "${link.to}" ("${destKey}")`,
+      );
+    }
     const hits = latency.endpoints.filter((e) => `${e.provider}:${e.region}` === key);
     if (hits.length !== 1) throw new Error(`atlas: link "${link.id}" endpoint ${key} matches ${hits.length} latency rows`);
     const e = hits[0]!;

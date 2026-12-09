@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import computeRaw from '../data/compute.json';
 import geometryRaw from '../data/atlas-geometry.json';
 import indexRaw from '../data/index.json';
@@ -19,7 +19,7 @@ import type {
   LatencyInput,
   MarketInput,
 } from '../lib/atlas';
-import { ATLAS_CLUSTER_IDS, AtlasMap } from './AtlasMap';
+import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
 import type { AtlasTarget } from './AtlasMap';
 import './atlas-act.css';
 
@@ -161,6 +161,7 @@ function MeasurementFacts({ measurement }: { measurement: AtlasMeasurement }) {
         </div>
       </dl>
       <p className="atlas-method">{snapshot.method}</p>
+      <SourceLinks ids={['latency-snapshot']} />
     </>
   );
 }
@@ -175,7 +176,9 @@ function SiteDetail({ site }: { site: AtlasSite }) {
   return (
     <>
       <p className="atlas-detail-kind">{KIND_WORDS[site.kind]}</p>
-      <h3 className="atlas-detail-title">{site.label}</h3>
+      <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
+        {site.label}
+      </h3>
       <p className="atlas-detail-operator">{site.operator}</p>
       <dl className="atlas-facts">
         <div>
@@ -204,7 +207,14 @@ function SiteDetail({ site }: { site: AtlasSite }) {
       )}
       {note && <p className="atlas-detail-note">{note}</p>}
       {measurement && <MeasurementFacts measurement={measurement} />}
-      <SourceLinks ids={[site.coordinateSourceId, ...site.claimSourceIds]} />
+      <SourceLinks
+        ids={[
+          site.coordinateSourceId,
+          ...site.claimSourceIds,
+          ...(market !== undefined ? ['market-index'] : []),
+          ...(calculator !== undefined ? ['compute-snapshot'] : []),
+        ]}
+      />
     </>
   );
 }
@@ -219,7 +229,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
     return (
       <>
         <p className="atlas-detail-kind">Reported trial</p>
-        <h3 className="atlas-detail-title">
+        <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
           {from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Reported trial'}
         </h3>
         <p className="atlas-detail-figure">
@@ -235,7 +245,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
   return (
     <>
       <p className="atlas-detail-kind">Measurement</p>
-      <h3 className="atlas-detail-title">
+      <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
         {from && to ? `${from.label} → ${to.label}` : 'Measurement'}
       </h3>
       {measurement ? (
@@ -247,17 +257,23 @@ function LinkDetail({ link }: { link: AtlasLink }) {
   );
 }
 
-function ClusterDetail({ onPick }: { onPick: (id: string) => void }) {
+const clusterById = (id: string) => ATLAS_CLUSTER_GROUPS.find((group) => group.id === id);
+
+function ClusterDetail({ id: groupId, onPick }: { id: string; onPick: (id: string) => void }) {
+  const group = clusterById(groupId);
+  if (!group) return <EmptyDetail />;
   return (
     <>
       <p className="atlas-detail-kind">Cluster</p>
-      <h3 className="atlas-detail-title">Virginia / Maryland</h3>
-      <p className="atlas-detail-operator">6 sites</p>
+      <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
+        {group.label}
+      </h3>
+      <p className="atlas-detail-operator">{group.ids.length} sites</p>
       <p className="atlas-detail-note">
         One hit target on the map. Each site stays selectable here.
       </p>
       <div className="atlas-cluster-list">
-        {ATLAS_CLUSTER_IDS.map((id) => {
+        {group.ids.map((id) => {
           const site = model.siteById.get(id);
           if (!site) return null;
           return (
@@ -280,7 +296,9 @@ function EmptyDetail() {
   return (
     <>
       <p className="atlas-detail-kind">Atlas</p>
-      <h3 className="atlas-detail-title">Choose a location.</h3>
+      <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
+        Choose a location.
+      </h3>
       <p className="atlas-detail-note">
         Every point is a public address, a city or state proxy, or a display point from sourced
         data. Select a marker on the map, or use the list below.
@@ -356,7 +374,7 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
     const ids = new Set(
       sitesInView(nextView, nextGeometry, model.data.sites).map((site) => site.id),
     );
-    if (target.kind === 'cluster') return ATLAS_CLUSTER_IDS.every((id) => ids.has(id));
+    if (target.kind === 'cluster') return clusterById(target.id)?.ids.every((id) => ids.has(id)) ?? false;
     if (target.kind === 'site') return ids.has(target.id);
     return model.data.links.some(
       (link) => link.id === target.id && ids.has(link.from) && ids.has(link.to),
@@ -364,7 +382,10 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
   };
 
   const announceFor = (target: AtlasTarget): string => {
-    if (target.kind === 'cluster') return 'Selected 6 sites in Virginia and Maryland.';
+    if (target.kind === 'cluster') {
+      const group = clusterById(target.id);
+      return group ? `Selected ${group.ids.length} sites in ${group.label}.` : '';
+    }
     if (target.kind === 'site') {
       const site = model.siteById.get(target.id);
       if (!site) return '';
@@ -402,13 +423,32 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
     if (next === view) return;
     setView(next);
     setHover(null);
-    setSelection((current) => (current && keepSelection(current, next) ? current : null));
+    if (selection && !keepSelection(selection, next)) {
+      setSelection(null);
+      setAnnounce(`View changed to ${VIEWS.find((item) => item.id === next)!.label}. Selection cleared.`);
+    }
   };
+
+  // The picked button unmounts with the cluster list, so focus moves to the new detail heading.
+  const focusDetail = useRef(false);
+  useEffect(() => {
+    if (!focusDetail.current) return;
+    focusDetail.current = false;
+    document.getElementById('atlas-detail-title')?.focus();
+  }, [selection]);
 
   const detail = (() => {
     if (!selection) return <EmptyDetail />;
     if (selection.kind === 'cluster') {
-      return <ClusterDetail onPick={(id) => select({ kind: 'site', id })} />;
+      return (
+        <ClusterDetail
+          id={selection.id}
+          onPick={(id) => {
+            focusDetail.current = true;
+            select({ kind: 'site', id });
+          }}
+        />
+      );
     }
     if (selection.kind === 'site') {
       const site = model.siteById.get(selection.id);

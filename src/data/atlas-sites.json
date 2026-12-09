@@ -115,17 +115,31 @@
     },
     {
       "id": "bench-cities",
-      "label": "Fibre model city list (checked in)",
-      "url": "src/lib/bench.ts",
+      "label": "Fibre model city list (repository snapshot, 9 Dec 2026)",
+      "url": "https://github.com/developer-az/cloudbench/blob/dec12aac18491ab78567ecfd91bb2d94c3a22511/src/lib/bench.ts",
       "accessedOn": "2026-12-09",
       "supports": "BENCH_CITIES entry ashburn: lat 39.04, lon -77.49. Model-derived origin, not geocoded."
     },
     {
       "id": "latency-snapshot",
-      "label": "TLS latency snapshot (checked in)",
-      "url": "src/data/latency.json",
+      "label": "TLS latency snapshot (repository snapshot, 9 Dec 2026)",
+      "url": "https://github.com/developer-az/cloudbench/blob/dec12aac18491ab78567ecfd91bb2d94c3a22511/src/data/latency.json",
       "accessedOn": "2026-12-09",
       "supports": "measuredAt 2026-11-29T03:51:18.464Z; vantage \"Columbia, Maryland - one workstation\"; 15 TLS handshakes per endpoint for five AWS regions."
+    },
+    {
+      "id": "market-index",
+      "label": "Market Wall dataset (repository snapshot, 9 Dec 2026)",
+      "url": "https://github.com/developer-az/cloudbench/blob/dec12aac18491ab78567ecfd91bb2d94c3a22511/src/data/index.json",
+      "accessedOn": "2026-12-09",
+      "supports": "Market Wall price rows by provider and region: AWS us-east-1 870, Azure eastus 1501, GCP us-central1 315, GCP us-east1 3."
+    },
+    {
+      "id": "compute-snapshot",
+      "label": "Calculator dataset (repository snapshot, 9 Dec 2026)",
+      "url": "https://github.com/developer-az/cloudbench/blob/dec12aac18491ab78567ecfd91bb2d94c3a22511/src/data/compute.json",
+      "accessedOn": "2026-12-09",
+      "supports": "Calculator quote rows by provider and region: three each for AWS us-east-1, Azure eastus and GCP us-east1."
     },
     {
       "id": "natural-earth-terms",

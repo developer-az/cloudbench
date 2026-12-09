@@ -1,15 +1,15 @@
 import { projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
 
-// The six sites that share one Virginia/Maryland hit target in every view that holds all six.
-export const ATLAS_CLUSTER_IDS = [
-  'ciena-fulton',
-  'ciena-hanover',
-  'ashburn',
-  'columbia',
-  'aws-us-east-1',
-  'azure-eastus',
-] as const;
+// Sites too close to hit separately share one badge in every view that holds the whole group.
+export const ATLAS_CLUSTER_GROUPS = [
+  {
+    id: 'mid-atlantic',
+    label: 'Virginia / Maryland',
+    ids: ['ciena-fulton', 'ciena-hanover', 'ashburn', 'columbia', 'aws-us-east-1', 'azure-eastus'],
+  },
+  { id: 'seattle-redmond', label: 'Seattle / Redmond', ids: ['aws-seattle', 'microsoft-redmond'] },
+];
 
 export type AtlasTarget = { kind: 'site' | 'link' | 'cluster'; id: string };
 
@@ -167,21 +167,19 @@ export function AtlasMap({
   const visible = new Set(sites.map((site) => site.id));
   const links = model.data.links.filter((link) => visible.has(link.from) && visible.has(link.to));
 
-  const clusterMembers = ATLAS_CLUSTER_IDS.map((id) => sites.find((site) => site.id === id)).filter(
-    (site): site is AtlasSite => Boolean(site),
+  const clusters = ATLAS_CLUSTER_GROUPS.filter((group) => group.ids.every((id) => visible.has(id))).map(
+    (group) => {
+      const points = sites
+        .filter((site) => group.ids.includes(site.id))
+        .map((site) => projectAtlasPoint(geometry, site.lon, site.lat));
+      return {
+        ...group,
+        x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+        y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+      };
+    },
   );
-  const clustered = clusterMembers.length === ATLAS_CLUSTER_IDS.length;
-  const clusterPoint = clustered
-    ? clusterMembers.reduce(
-        (point, site) => {
-          const p = projectAtlasPoint(geometry, site.lon, site.lat);
-          return { x: point.x + p.x / clusterMembers.length, y: point.y + p.y / clusterMembers.length };
-        },
-        { x: 0, y: 0 },
-      )
-    : null;
-
-  const clusterSelected = clustered && selection?.kind === 'cluster';
+  const clusteredIds = new Set(clusters.flatMap((cluster) => cluster.ids));
 
   return (
     <svg
@@ -237,8 +235,7 @@ export function AtlasMap({
                 points={part.points.map((p) => `${round(p.x)},${round(p.y)}`).join(' ')}
               />
             ))}
-            {selected &&
-              trial &&
+            {trial &&
               (() => {
                 const points = parts.flatMap((part) => part.points);
                 const a = points[Math.floor((points.length - 1) / 2)]!;
@@ -265,7 +262,7 @@ export function AtlasMap({
       })}
 
       {sites
-        .filter((site) => !(selection?.kind === 'site' && selection.id === site.id))
+        .filter((site) => !clusteredIds.has(site.id) && !(selection?.kind === 'site' && selection.id === site.id))
         .map((site) => {
           const point = projectAtlasPoint(geometry, site.lon, site.lat);
           return (
@@ -284,23 +281,25 @@ export function AtlasMap({
           );
         })}
 
-      {clusterPoint && (
-        <g
-          className={`atlas-cluster${clusterSelected ? ' is-selected' : ''}`}
-          onClick={() => onSelect({ kind: 'cluster', id: 'mid-atlantic' })}
-          onPointerEnter={() => onHover({ kind: 'cluster', id: 'mid-atlantic' })}
-          onPointerLeave={() => onHover(null)}
-        >
-          <title>Virginia / Maryland</title>
-          {clusterSelected && (
-            <circle className="atlas-cluster-ring" cx={clusterPoint.x} cy={clusterPoint.y} r={21} />
-          )}
-          <circle className="atlas-cluster-dot" cx={clusterPoint.x} cy={clusterPoint.y} r={14} />
-          <text className="atlas-cluster-count" x={clusterPoint.x} y={clusterPoint.y + 4.5}>
-            6
-          </text>
-        </g>
-      )}
+      {clusters.map((cluster) => {
+        const selected = selection?.kind === 'cluster' && selection.id === cluster.id;
+        return (
+          <g
+            key={cluster.id}
+            className={`atlas-cluster${selected ? ' is-selected' : ''}`}
+            onClick={() => onSelect({ kind: 'cluster', id: cluster.id })}
+            onPointerEnter={() => onHover({ kind: 'cluster', id: cluster.id })}
+            onPointerLeave={() => onHover(null)}
+          >
+            <title>{cluster.label}</title>
+            {selected && <circle className="atlas-cluster-ring" cx={cluster.x} cy={cluster.y} r={21} />}
+            <circle className="atlas-cluster-dot" cx={cluster.x} cy={cluster.y} r={14} />
+            <text className="atlas-cluster-count" x={cluster.x} y={cluster.y + 4.5}>
+              {cluster.ids.length}
+            </text>
+          </g>
+        );
+      })}
 
       {/* The selected marker sits above the cluster target so the list's choice stays visible. */}
       {sites
@@ -308,18 +307,20 @@ export function AtlasMap({
         .map((site) => {
           const point = projectAtlasPoint(geometry, site.lon, site.lat);
           return (
-            <SiteMarker
-              key={site.id}
-              site={site}
-              x={point.x}
-              y={point.y}
-              bounds={bounds}
-              selected
-              hovered={hover?.kind === 'site' && hover.id === site.id}
-              onEnter={() => onHover({ kind: 'site', id: site.id })}
-              onLeave={() => onHover(null)}
-              onSelect={() => onSelect({ kind: 'site', id: site.id })}
-            />
+            // A clustered member is highlight only; the badge stays its one hit target.
+            <g key={site.id} pointerEvents={clusteredIds.has(site.id) ? 'none' : undefined}>
+              <SiteMarker
+                site={site}
+                x={point.x}
+                y={point.y}
+                bounds={bounds}
+                selected
+                hovered={hover?.kind === 'site' && hover.id === site.id}
+                onEnter={() => onHover({ kind: 'site', id: site.id })}
+                onLeave={() => onHover(null)}
+                onSelect={() => onSelect({ kind: 'site', id: site.id })}
+              />
+            </g>
           );
         })}
     </svg>
