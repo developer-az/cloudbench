@@ -41,7 +41,7 @@ Equal Earth constants: A1 1.340264, A2 -0.081106, A3 0.000893, A4 0.003796. Padd
 
 ## Sites
 
-`src/data/atlas-sites.json` holds 17 sites, 6 links and 19 sources, all accessed 2026-12-09.
+`src/data/atlas-sites.json` holds 17 sites, 6 links and 21 sources, all accessed 2026-12-09.
 
 **Precision convention.** Address pins are Census Geocoder results stored to 4 decimals; the UI says "address pin (geocoded; rounded)", not a door. Campus points are geocoded to the campus. City and state points are the 2025 Census Gazetteer internal point or the Natural Earth place point, rounded to 2 decimals. Regional display points (AWS US East, Azure East US) and all other cloud-region markers are display proxies, not data-centre locations; none of the cited sources publish a data-centre address.
 

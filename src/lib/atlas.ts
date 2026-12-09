@@ -232,9 +232,15 @@ export function splitAtlasLonLat(view: AtlasViewGeometry, from: LonLat, to: LonL
 
   const wrapped = d1 > 0 ? d2 + 360 : d2 - 360;
   const seamRel = d1 > 0 ? 180 : -180;
-  // +180 and -180 are the same meridian: no crossing to interpolate, and the division below is 0/0.
-  if (Math.abs(wrapped - d1) < 1e-9) return [[a, { lon: a.lon, lat: b.lat }]];
-  const lat = from.lat + ((seamRel - d1) / (wrapped - d1)) * (to.lat - from.lat);
+  const span = wrapped - d1;
+  // +180 and -180 are one meridian (the division below would be 0/0); draw it at both edges to keep both endpoints.
+  if (Math.abs(span) < 1e-9) {
+    return [
+      [a, { lon: a.lon, lat: b.lat }],
+      [{ lon: b.lon, lat: a.lat }, b],
+    ];
+  }
+  const lat = from.lat + ((seamRel - d1) / span) * (to.lat - from.lat);
   return [
     [a, { lon: seamRel + cm, lat }],
     [{ lon: -seamRel + cm, lat }, b],
