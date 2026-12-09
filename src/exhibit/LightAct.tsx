@@ -26,6 +26,7 @@ const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] a
 
 export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
+  const [stationCursor, setStationCursor] = useState(() => stationKeys.indexOf('long-haul'));
   const [previewStation, setPreviewStation] = useState<string | null>(null);
   const [pinnedCity, setPinnedCity] = useState<string | null>(null);
   const [hoverCity, setHoverCity] = useState<string | null>(null);
@@ -140,6 +141,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
           >
             <span className="lx-rail-line" aria-hidden="true" />
             <span className="lx-rail-reflection" aria-hidden="true" />
+            {/* The tab stop follows the keyboard cursor, not the pinned station. */}
             {stations.map((station, index) => (
               <button
                 key={station.id}
@@ -148,10 +150,13 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                   station.id === activeStationId ? ' is-active' : ''
                 }${index === activeIndex ? ' is-lit' : ''}`}
                 aria-pressed={station.id === pinnedStation}
-                tabIndex={station.id === pinnedStation ? 0 : -1}
+                tabIndex={index === stationCursor ? 0 : -1}
                 onMouseEnter={() => setPreviewStation(station.id)}
                 onMouseLeave={() => setPreviewStation(null)}
-                onFocus={() => setPreviewStation(station.id)}
+                onFocus={() => {
+                  setPreviewStation(station.id);
+                  setStationCursor(index);
+                }}
                 onBlur={() => setPreviewStation(null)}
                 onClick={() => setPinnedStation(station.id)}
               >

@@ -10,11 +10,21 @@ const STOPS = [
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ChapterRail({
+  open,
+  onOpenChange,
+  openerRef,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The control that opened the sheet, so closing can put focus back on it. */
+  openerRef: { current: HTMLElement | null };
+}) {
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuCursor, setMenuCursor] = useState(0);
   const [onDark, setOnDark] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -24,7 +34,6 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
   const firstRowRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const sheetFirstRef = useRef<HTMLButtonElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const lastYRef = useRef(0);
   // A click pins its chapter briefly so the scroll that follows cannot re-label the control mid-flight.
@@ -119,8 +128,6 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
 
   useEffect(() => {
     if (!open) return;
-    openerRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : pillRef.current;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     sheetFirstRef.current?.focus();
@@ -150,10 +157,10 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
+      // Keep the trigger on record: StrictMode re-runs this effect and must not lose it.
       openerRef.current?.focus({ preventScroll: true });
-      openerRef.current = null;
     };
-  }, [open, onOpenChange]);
+  }, [open, onOpenChange, openerRef]);
 
   const go = (id: string, index: number) => {
     pinRef.current = { index, until: Date.now() + 1500 };
@@ -245,6 +252,27 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
         onBlur={onNavBlur}
       >
         <div className={`rail-hud${conceal ? ' is-hidden' : ''}`}>
+          {/* DOM order puts the current row before the menu so Tab reaches the menu and Shift+Tab leaves it;
+              CSS `order` keeps the menu above it on screen. */}
+          <button
+            ref={currentRef}
+            type="button"
+            className="rail-current"
+            aria-expanded={menuOpen}
+            aria-controls="rail-menu"
+            onFocus={() => setMenuOpen(true)}
+            onClick={() => {
+              if (!menuOpen) setMenuCursor(active);
+              setMenuOpen(!menuOpen);
+            }}
+          >
+            <span className="rail-live" aria-hidden="true" />
+            <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
+            <span className="rail-hint" aria-hidden="true">
+              {menuOpen ? '−' : '+'}
+            </span>
+          </button>
+
           {menuOpen && (
             <div className="rail-menu" id="rail-menu">
               {STOPS.map((stop, index) => (
@@ -254,12 +282,18 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
                   type="button"
                   className={`rail-menu-row${index === active ? ' is-active' : ''}`}
                   aria-current={index === active ? 'true' : undefined}
-                  tabIndex={index === active ? 0 : -1}
+                  tabIndex={index === menuCursor ? 0 : -1}
                   onMouseEnter={() => setPreview(index)}
                   onMouseLeave={() => setPreview(null)}
-                  onFocus={() => setPreview(index)}
+                  onFocus={() => {
+                    setPreview(index);
+                    setMenuCursor(index);
+                  }}
                   onBlur={() => setPreview(null)}
-                  onClick={() => go(stop.id, index)}
+                  onClick={() => {
+                    setMenuCursor(active);
+                    go(stop.id, index);
+                  }}
                 >
                   <span className="rail-menu-n">{stop.n}</span>
                   <span className="rail-menu-label">{stop.label}</span>
@@ -268,22 +302,6 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
               ))}
             </div>
           )}
-
-          <button
-            ref={currentRef}
-            type="button"
-            className="rail-current"
-            aria-expanded={menuOpen}
-            aria-controls="rail-menu"
-            onFocus={() => setMenuOpen(true)}
-            onClick={() => setMenuOpen((value) => !value)}
-          >
-            <span className="rail-live" aria-hidden="true" />
-            <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
-            <span className="rail-hint" aria-hidden="true">
-              {menuOpen ? '−' : '+'}
-            </span>
-          </button>
         </div>
 
         <span className="rail-progress" aria-hidden="true">
@@ -295,7 +313,11 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
         ref={pillRef}
         type="button"
         className={`rail-pill${conceal ? ' is-hidden' : ''}`}
-        onClick={() => onOpenChange(true)}
+        onClick={() => {
+          // A tap does not focus the pill, so record it by hand before the sheet takes over.
+          openerRef.current = pillRef.current;
+          onOpenChange(true);
+        }}
         onFocus={onNavFocus}
         onBlur={onNavBlur}
       >

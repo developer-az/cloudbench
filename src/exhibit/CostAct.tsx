@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react';
 import billRaw from '../data/bill.json';
 import computeRaw from '../data/compute.json';
 import indexRaw from '../data/index.json';
@@ -402,13 +406,17 @@ export function CostAct() {
     return best;
   };
 
-  // One press pins the group's first price; pressing the same mark again walks to the next price.
-  const pinMark = (mark: Mark) => {
+  // Activation pins the record under inspection; activating the same mark again walks its prices.
+  // Pointer and keyboard both come through here, so the two paths cannot drift apart.
+  const pinMark = (mark: Mark, inspectedKey: string) => {
     const pinnedMark = pinKey ? layout.markByKey.get(pinKey) : null;
     const advancing = pinnedMark === mark && mark.entries.length > 1;
     const index = advancing
       ? (mark.entries.findIndex((entry) => keyOf(entry) === pinKey) + 1) % mark.entries.length
-      : 0;
+      : Math.max(
+          0,
+          mark.entries.findIndex((entry) => keyOf(entry) === inspectedKey),
+        );
     const entry = mark.entries[index]!;
     setFocusKey(keyOf(entry));
     setPinKey(keyOf(entry));
@@ -420,14 +428,23 @@ export function CostAct() {
     setKeyMode(false);
     const rect = event.currentTarget.getBoundingClientRect();
     const mark = pickNearest(event.clientX - rect.left, event.clientY - rect.top);
-    setFocusKey(mark ? keyOf(mark.entries[0]!) : null);
+    if (!mark) {
+      setFocusKey(null);
+      return;
+    }
+    // Hovering the mark that is already pinned keeps its cycled price on screen.
+    const pinnedHere = pinKey !== null && mark.entries.some((entry) => keyOf(entry) === pinKey);
+    setFocusKey(pinnedHere ? pinKey : keyOf(mark.entries[0]!));
   };
 
-  // A finger has no hover, so a tap picks and pins the nearest price in one gesture.
-  const onFieldDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  // A click commits at the point that was pressed; a press dragged off the field never reaches here.
+  const onFieldClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (event.detail === 0) return; // a keyboard-generated click, not a pointer press
+    if (event.button !== 0) return; // primary button only
     const rect = event.currentTarget.getBoundingClientRect();
     const mark = pickNearest(event.clientX - rect.left, event.clientY - rect.top);
-    if (mark) pinMark(mark);
+    if (!mark) return;
+    pinMark(mark, keyOf(mark.entries[0]!));
   };
 
   const onFieldKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -455,7 +472,10 @@ export function CostAct() {
     }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      setPinKey(focusKey ?? panelKey);
+      const key = focusKey ?? panelKey;
+      const mark = layout.markByKey.get(key);
+      if (mark) pinMark(mark, key);
+      else setPinKey(key);
       return;
     }
     if (event.key === 'Escape') setPinKey(null);
@@ -687,7 +707,7 @@ export function CostAct() {
               'en-US',
             )} on-demand Linux prices. Some marks hold more than one price. Use the arrow keys to inspect a price, Enter to pin it, and press the same mark again to cycle its prices.`}
             onPointerMove={onFieldMove}
-            onPointerDown={onFieldDown}
+            onClick={onFieldClick}
             onPointerLeave={() => {
               setFocusKey(null);
               setKeyMode(false);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor } from '../types';
 import { ChapterRail } from './ChapterRail';
@@ -13,6 +13,8 @@ const vendors = vendorsRaw as OpticalVendor[];
 
 export function ExhibitApp() {
   const [contentsOpen, setContentsOpen] = useState(false);
+  // The sheet returns focus to whatever opened it, and a tap does not focus that trigger by itself.
+  const contentsOpener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -20,13 +22,22 @@ export function ExhibitApp() {
 
   return (
     <div className="exhibit">
-      <Prologue onContents={() => setContentsOpen(true)} />
+      <Prologue
+        onContents={(trigger) => {
+          contentsOpener.current = trigger;
+          setContentsOpen(true);
+        }}
+      />
       <LightAct vendors={vendors} />
       <CostAct />
       <ModelAct />
       <StoryAct />
 
-      <ChapterRail open={contentsOpen} onOpenChange={setContentsOpen} />
+      <ChapterRail
+        open={contentsOpen}
+        onOpenChange={setContentsOpen}
+        openerRef={contentsOpener}
+      />
     </div>
   );
 }

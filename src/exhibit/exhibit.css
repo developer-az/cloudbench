@@ -1245,6 +1245,8 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 6px;
+  /* The menu follows the current row in the DOM for Tab order; `order` keeps it above on screen. */
+  order: -1;
 }
 
 .rail-menu-row {
@@ -1902,6 +1904,12 @@
   .lx-city:hover .lx-city-dot,
   .lx-city:focus-visible .lx-city-dot,
   .lx-city.is-active .lx-city-dot {
+    transform: none;
+  }
+
+  /* The sheet arrow slides on hover; under reduce it stays put. */
+  .sheet-row:hover .sheet-arrow,
+  .sheet-row:focus-visible .sheet-arrow {
     transform: none;
   }
 }

@@ -9,8 +9,9 @@ const EXAMPLE_MS = (EXAMPLE_KM * FIBRE_MS_PER_KM).toFixed(1);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function Prologue({ onContents }: { onContents: () => void }) {
+export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const contentsRef = useRef<HTMLButtonElement>(null);
 
   // Pointer parallax is damped in a rAF loop and only ever runs on movement, never on a timer.
   useEffect(() => {
@@ -85,8 +86,13 @@ export function Prologue({ onContents }: { onContents: () => void }) {
   };
 
   const openContents = () => {
-    if (window.matchMedia('(max-width: 760px)').matches) onContents();
-    else goToLight();
+    if (!window.matchMedia('(max-width: 760px)').matches) {
+      goToLight();
+      return;
+    }
+    // The tapped button is the sheet's way back, so hand it over before opening.
+    const trigger = contentsRef.current;
+    if (trigger) onContents(trigger);
   };
 
   return (
@@ -96,7 +102,7 @@ export function Prologue({ onContents }: { onContents: () => void }) {
           <span className="pro-mark" aria-hidden="true" />
           Cloudbench
         </a>
-        <button type="button" className="pro-contents" onClick={openContents}>
+        <button ref={contentsRef} type="button" className="pro-contents" onClick={openContents}>
           Contents
         </button>
       </header>
