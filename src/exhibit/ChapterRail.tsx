@@ -1,0 +1,250 @@
+import { useEffect, useRef, useState } from 'react';
+
+const STOPS = [
+  { id: 'exhibit-light', n: '01', label: 'Light' },
+  { id: 'exhibit-cost', n: '02', label: 'Cost' },
+  { id: 'exhibit-model', n: '03', label: 'Model' },
+  { id: 'exhibit-story', n: '04', label: 'Story' },
+];
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const [progress, setProgress] = useState(0);
+  const [active, setActive] = useState(0);
+  const [preview, setPreview] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [onDark, setOnDark] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const currentRef = useRef<HTMLButtonElement>(null);
+  const firstRowRef = useRef<HTMLButtonElement>(null);
+  // A click pins its chapter briefly so the scroll that follows cannot re-label the control mid-flight.
+  const pinRef = useRef<{ index: number; until: number } | null>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+
+      const line = window.innerHeight * 0.42;
+      let current = 0;
+      STOPS.forEach((stop, index) => {
+        const el = document.getElementById(stop.id);
+        if (el && el.getBoundingClientRect().top <= line) current = index;
+      });
+
+      const pin = pinRef.current;
+      if (pin && Date.now() < pin.until) current = pin.index;
+      else pinRef.current = null;
+      setActive(current);
+      // The last three chapters share one band, so the end of the page reads as a range.
+      setAtEnd(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4);
+
+      const light = document.getElementById('exhibit-light');
+      if (light) {
+        const rect = light.getBoundingClientRect();
+        const railLine = window.innerHeight - 34;
+        setOnDark(rect.top <= railLine && rect.bottom >= railLine);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    // Hovering opens the menu without moving focus, so Escape has to be caught at the window.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      setPreview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    firstRowRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onOpenChange(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onOpenChange]);
+
+  const go = (id: string, index: number) => {
+    pinRef.current = { index, until: Date.now() + 1500 };
+    setActive(index);
+    setMenuOpen(false);
+    setPreview(null);
+    onOpenChange(false);
+    // The sheet locks body scroll, so wait for its cleanup before moving the page.
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: reduced() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 80);
+  };
+
+  const closeIfBlurred = (related: EventTarget | null) => {
+    if (!(related instanceof Node) || !navRef.current?.contains(related)) setMenuOpen(false);
+  };
+
+  const onRailKey = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenuOpen(false);
+      currentRef.current?.focus();
+      return;
+    }
+
+    const rows = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('button.rail-menu-row'),
+    );
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!menuOpen) {
+        setMenuOpen(true);
+        window.setTimeout(() => firstRowRef.current?.focus(), 0);
+        return;
+      }
+      const index = rows.indexOf(document.activeElement as HTMLButtonElement);
+      const start = index === -1 ? (event.key === 'ArrowDown' ? -1 : rows.length) : index;
+      const next = (start + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+      rows[next]?.focus();
+      return;
+    }
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const next = (active + (event.key === 'ArrowRight' ? 1 : -1) + STOPS.length) % STOPS.length;
+      go(STOPS[next]!.id, next);
+    }
+  };
+
+  const shown = preview !== null ? STOPS[preview] : atEnd ? null : (STOPS[active] ?? STOPS[0]!);
+
+  return (
+    <>
+      <nav
+        ref={navRef}
+        className={`rail${onDark ? ' is-on-dark' : ''}${menuOpen ? ' is-open' : ''}`}
+        aria-label="Chapters"
+        onKeyDown={onRailKey}
+        onMouseEnter={() => setMenuOpen(true)}
+        onMouseLeave={() => {
+          if (!navRef.current?.contains(document.activeElement)) setMenuOpen(false);
+        }}
+        onBlur={(event) => closeIfBlurred(event.relatedTarget)}
+      >
+        {menuOpen && (
+          <div className="rail-menu" id="rail-menu">
+            {STOPS.map((stop, index) => (
+              <button
+                key={stop.id}
+                ref={index === 0 ? firstRowRef : undefined}
+                type="button"
+                className={`rail-menu-row${index === active ? ' is-active' : ''}`}
+                aria-current={index === active ? 'true' : undefined}
+                onMouseEnter={() => setPreview(index)}
+                onMouseLeave={() => setPreview(null)}
+                onFocus={() => setPreview(index)}
+                onBlur={() => setPreview(null)}
+                onClick={() => go(stop.id, index)}
+              >
+                <span className="rail-menu-n">{stop.n}</span>
+                <span className="rail-menu-label">{stop.label}</span>
+                <span className="rail-menu-mark" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button
+          ref={currentRef}
+          type="button"
+          className="rail-current"
+          aria-expanded={menuOpen}
+          aria-controls="rail-menu"
+          onFocus={() => setMenuOpen(true)}
+          onClick={() => setMenuOpen((value) => !value)}
+        >
+          <span className="rail-live" aria-hidden="true" />
+          <span className="rail-current-text">
+            {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '02–04 / NEXT ROOMS'}
+          </span>
+          <span className="rail-hint" aria-hidden="true">
+            {menuOpen ? '−' : '+'}
+          </span>
+        </button>
+
+        <span className="rail-progress" aria-hidden="true">
+          <span className="rail-progress-fill" style={{ width: `${progress * 100}%` }} />
+        </span>
+      </nav>
+
+      <button type="button" className="rail-pill" onClick={() => onOpenChange(true)}>
+        <span aria-hidden="true">≡</span> Contents
+      </button>
+
+      {open && (
+        <div className="sheet-layer" onClick={() => onOpenChange(false)}>
+          <div
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sheet-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="sheet-head">
+              <p id="sheet-title" className="sheet-title">
+                Contents
+              </p>
+              <button type="button" className="sheet-close" onClick={() => onOpenChange(false)}>
+                Close
+              </button>
+            </header>
+            <div className="sheet-rows">
+              {STOPS.map((stop, index) => (
+                <button
+                  key={stop.id}
+                  ref={index === 0 ? firstRowRef : undefined}
+                  type="button"
+                  className="sheet-row"
+                  onClick={() => go(stop.id, index)}
+                >
+                  <span className="sheet-n">{stop.n}</span>
+                  <span className="sheet-label">{stop.label}</span>
+                  <span className="sheet-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="sheet-foot">Cloudbench · optical economics</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

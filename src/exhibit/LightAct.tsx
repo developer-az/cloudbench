@@ -1,0 +1,315 @@
+import { useMemo, useState } from 'react';
+import { BENCH_CITIES, BENCH_ORIGIN_ID, benchRoutes } from '../lib/bench';
+import type { BenchCity } from '../lib/bench';
+import { formatCents } from '../lib/money';
+import type { OpticalVendor } from '../types';
+
+// The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
+const CAPACITY_GBPS = 3200;
+const FIBER = `${import.meta.env.BASE_URL}story/fiber.jpg`;
+
+const fmtMs = (value: number) => value.toFixed(1);
+
+const mapX = (lon: number) => ((lon + 125) / 59) * 1000;
+const mapY = (lat: number) => ((50 - lat) / 26) * 520;
+const position = (city: BenchCity) => ({
+  left: `${((city.lon + 125) / 59) * 100}%`,
+  top: `${((50 - city.lat) / 26) * 100}%`,
+});
+
+const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] as const;
+
+export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
+  const [distanceKm, setDistanceKm] = useState(500);
+  const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
+  const [previewStation, setPreviewStation] = useState<string | null>(null);
+  const [pinnedCity, setPinnedCity] = useState('denver');
+  const [hoverCity, setHoverCity] = useState<string | null>(null);
+  const [focusCity, setFocusCity] = useState<string | null>(null);
+
+  const stations = useMemo(
+    () => [
+      {
+        id: 'phone',
+        name: 'Phone',
+        owner: 'You',
+        ms: null as number | null,
+        detail: 'The photo is a grid of coloured dots. The phone turns it into bits.',
+      },
+      {
+        id: 'radio',
+        name: 'Radio',
+        owner: 'Carrier',
+        ms: 5,
+        detail: 'The bits ride radio waves to the nearest tower. About 5 ms.',
+      },
+      {
+        id: 'metro',
+        name: 'Metro fiber',
+        owner: 'Carrier',
+        ms: 0.2,
+        detail: 'A short run of glass carries them across town.',
+      },
+      {
+        id: 'long-haul',
+        name: 'Long haul',
+        owner: 'Ciena + carrier',
+        ms: distanceKm * 0.005,
+        detail: `One laser, one colour, ${distanceKm.toLocaleString('en-US')} km of glass. Light in fiber takes about 5 microseconds a kilometre.`,
+      },
+      {
+        id: 'edge',
+        name: 'Cloud edge',
+        owner: 'Cloud',
+        ms: 0.5,
+        detail: 'The cloud’s front door reads the address and picks a server.',
+      },
+      {
+        id: 'server',
+        name: 'Server',
+        owner: 'Cloud',
+        ms: 0.2,
+        detail: 'The photo is stored on a server your friend’s phone can fetch.',
+      },
+    ],
+    [distanceKm],
+  );
+
+  const totalMs = stations.reduce((sum, station) => sum + (station.ms ?? 0), 0);
+  const activeStationId = previewStation ?? pinnedStation;
+  const activeStation = stations.find((station) => station.id === activeStationId) ?? stations[0]!;
+  const activeIndex = stationKeys.indexOf(activeStationId as (typeof stationKeys)[number]);
+
+  const routes = useMemo(() => benchRoutes(vendors, CAPACITY_GBPS, 50), [vendors]);
+  const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
+
+  const activeCityId = hoverCity ?? focusCity ?? pinnedCity;
+  const activeRoute = routes.find((route) => route.city.id === activeCityId) ?? routes[0]!;
+
+  const onStationsKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('button.lx-station'),
+    );
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (index === -1) return;
+    event.preventDefault();
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  };
+
+  const pickCity = (route: (typeof routes)[number]) => {
+    setPinnedCity(route.city.id);
+    setDistanceKm(route.distanceKm);
+  };
+
+  return (
+    <section id="exhibit-light" className="lx" aria-labelledby="lx-title">
+      <div className="lx-inner">
+        <header className="lx-head">
+          <div className="lx-mast">
+            <p className="lx-chapter">01 / Light</p>
+            <h2 id="lx-title">The path</h2>
+          </div>
+          <p className="lx-deck">
+            Six pieces carry one photo. Each adds a little time; the numbers are a model, not a
+            measurement.
+          </p>
+        </header>
+
+        <div className="lx-path">
+          <div className="lx-path-floor" aria-hidden="true" />
+          <div
+            className="lx-stations"
+            role="group"
+            aria-label="The six pieces on the path"
+            onKeyDown={onStationsKey}
+          >
+            <span className="lx-rail-line" aria-hidden="true" />
+            <span className="lx-rail-reflection" aria-hidden="true" />
+            {stations.map((station, index) => (
+              <button
+                key={station.id}
+                type="button"
+                className={`lx-station${
+                  station.id === activeStationId ? ' is-active' : ''
+                }${index === activeIndex ? ' is-lit' : ''}`}
+                aria-pressed={station.id === pinnedStation}
+                onMouseEnter={() => setPreviewStation(station.id)}
+                onMouseLeave={() => setPreviewStation(null)}
+                onFocus={() => setPreviewStation(station.id)}
+                onBlur={() => setPreviewStation(null)}
+                onClick={() => setPinnedStation(station.id)}
+              >
+                <span className="lx-node" aria-hidden="true" />
+                <span className="lx-name">{station.name}</span>
+                <span className="lx-owner">{station.owner}</span>
+                <span className={`lx-ms${station.ms == null ? ' is-untimed' : ''}`}>
+                  {station.ms == null ? 'untimed' : `${fmtMs(station.ms)} ms`}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="lx-meter">
+            <div className="lx-total">
+              <span className="lx-kicker">One-way total</span>
+              <span className="lx-figure">
+                {fmtMs(totalMs)}
+                <i>ms</i>
+              </span>
+              <span className="lx-note">Five timed stages · return trip not included</span>
+            </div>
+            <div className="lx-focus" aria-live="polite">
+              <span className="lx-kicker">{activeStation.name}</span>
+              <span className="lx-figure lx-figure--focus">
+                {activeStation.ms == null ? '—' : fmtMs(activeStation.ms)}
+                <i>{activeStation.ms == null ? 'untimed' : 'ms'}</i>
+              </span>
+              <p className="lx-detail">{activeStation.detail}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="lx-distance">
+          <header className="lx-distance-head">
+            <h3>Where the distance goes</h3>
+            <p>
+              Every city is priced from Ashburn, Virginia. Choose one to load its distance and its
+              monthly cost.
+            </p>
+          </header>
+
+          <div className="lx-map-case">
+            <div className="lx-map" role="group" aria-label="Schematic routes from Ashburn">
+              <span className="lx-map-coord lx-map-coord--tl">37° N · 123° W</span>
+              <span className="lx-map-coord lx-map-coord--bl">Schematic · straight-line km</span>
+              <svg className="lx-map-art" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="lx-grid" width="62.5" height="52" patternUnits="userSpaceOnUse">
+                    <path className="lx-grid-line" d="M62.5 0H0V52" fill="none" />
+                  </pattern>
+                </defs>
+                <rect width="1000" height="520" fill="url(#lx-grid)" />
+                {routes.map((route) => (
+                  <line
+                    key={route.city.id}
+                    className={`lx-route${activeCityId === route.city.id ? ' is-active' : ''}`}
+                    x1={mapX(origin.lon)}
+                    y1={mapY(origin.lat)}
+                    x2={mapX(route.city.lon)}
+                    y2={mapY(route.city.lat)}
+                  />
+                ))}
+                <circle className="lx-origin-ring" cx={mapX(origin.lon)} cy={mapY(origin.lat)} r="15" />
+                <circle className="lx-origin-dot" cx={mapX(origin.lon)} cy={mapY(origin.lat)} r="5" />
+              </svg>
+
+              <span className="lx-origin-label" style={position(origin)}>
+                Ashburn<span className="lx-origin-suffix"> · origin</span>
+              </span>
+
+              {routes.map((route) => (
+                <button
+                  key={route.city.id}
+                  type="button"
+                  className={`lx-city lx-city--${route.city.id}${
+                    activeCityId === route.city.id ? ' is-active' : ''
+                  }`}
+                  style={position(route.city)}
+                  aria-label={`${route.city.name}, ${route.city.state}: ${route.distanceKm} kilometres, ${formatCents(route.monthlyCents)} per month. Load this distance.`}
+                  onMouseEnter={() => setHoverCity(route.city.id)}
+                  onMouseLeave={() => setHoverCity(null)}
+                  onFocus={() => setFocusCity(route.city.id)}
+                  onBlur={() => setFocusCity(null)}
+                  onClick={() => pickCity(route)}
+                >
+                  <span className="lx-city-dot" aria-hidden="true" />
+                  <span className="lx-city-name" aria-hidden="true">
+                    {route.city.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="lx-city-readout" aria-live="polite">
+              <span className="lx-kicker">
+                {activeRoute.city.name}, {activeRoute.city.state}
+              </span>
+              <span className="lx-figure lx-figure--city">
+                {activeRoute.distanceKm.toLocaleString('en-US')}
+                <i>km</i>
+              </span>
+              <span className="lx-price">
+                {formatCents(activeRoute.monthlyCents)}
+                <i>/mo</i>
+              </span>
+              <span className="lx-city-meta">
+                {activeRoute.vendorName} · {activeRoute.platform} · {activeRoute.wavelengths}{' '}
+                wavelength{activeRoute.wavelengths === 1 ? '' : 's'}
+              </span>
+              <span className="lx-city-note">
+                {activeRoute.city.id === pinnedCity
+                  ? 'Loaded into the path at the long-haul stage.'
+                  : 'Select to load this distance into the long-haul stage.'}
+              </span>
+            </div>
+          </div>
+
+          <div className="lx-city-strip" role="group" aria-label="Monthly route prices from Ashburn">
+            {routes.map((route) => (
+              <button
+                key={route.city.id}
+                type="button"
+                className={`lx-city-col${activeCityId === route.city.id ? ' is-active' : ''}`}
+                onMouseEnter={() => setHoverCity(route.city.id)}
+                onMouseLeave={() => setHoverCity(null)}
+                onFocus={() => setFocusCity(route.city.id)}
+                onBlur={() => setFocusCity(null)}
+                onClick={() => pickCity(route)}
+              >
+                <span className="lx-city-col-name">{route.city.name}</span>
+                <span className="lx-city-col-km">
+                  {route.distanceKm.toLocaleString('en-US')} <i>km</i>
+                </span>
+                <span className="lx-city-col-price">{formatCents(route.monthlyCents)}</span>
+              </button>
+            ))}
+          </div>
+
+          <p className="lx-caption">
+            Straight-line distances rounded to the nearest 50 km, not real routes. Prices are
+            modelled estimates for an unprotected 3-year term at 3.2 Tb/s — not quotes.
+          </p>
+        </div>
+      </div>
+
+      <figure className="lx-plate">
+        <img
+          src={FIBER}
+          width={960}
+          height={248}
+          loading="lazy"
+          alt="A cut-open fiber cable with bundles of hair-thin strands inside coloured sleeves"
+        />
+        <figcaption>
+          <span>Inside a fiber cable. The coloured sleeves group strands so crews can tell them apart.</span>
+          <span className="lx-credit">
+            <a href="https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg" target="_blank" rel="noreferrer">
+              Photo by Infestor
+            </a>{' '}
+            ·{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
+              CC BY-SA 4.0
+            </a>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+  );
+}

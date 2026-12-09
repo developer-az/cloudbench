@@ -141,7 +141,7 @@ export const hashView = (hash: string): ViewName => {
 const sectionOf = (hash: string) =>
   hash.length > 1 && !VIEW_MARKERS.has(hash) ? hash.slice(1) : undefined;
 
-export function App() {
+function LegacyApp() {
   // An explicit hash wins over the view inherited through history state; bare legacy entries keep the state.
   const [view, setView] = useState<ViewName>(() => {
     const { hash } = window.location;
@@ -1750,5 +1750,36 @@ function Mark() {
       <path d="M5 20v-5M12 20v-9M19 20V7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       <circle cx="19" cy="7" r="2.4" fill="currentColor" />
     </svg>
+  );
+}
+
+// The exhibit is a separate room: only an `#exhibit` hash enters it, every other hash keeps the tool views.
+const ExhibitApp = lazy(() =>
+  import('./exhibit/ExhibitApp').then(({ ExhibitApp: Exhibit }) => ({ default: Exhibit })),
+);
+
+const isExhibitHash = () => window.location.hash.startsWith('#exhibit');
+
+export function App() {
+  const [exhibit, setExhibit] = useState(isExhibitHash);
+
+  useEffect(() => {
+    const sync = () => setExhibit(isExhibitHash());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  if (!exhibit) return <LegacyApp />;
+
+  return (
+    <Suspense
+      fallback={<div aria-hidden="true" style={{ position: 'fixed', inset: 0, background: '#f3f0e9' }} />}
+    >
+      <ExhibitApp />
+    </Suspense>
   );
 }
