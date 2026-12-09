@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor } from '../types';
+import { AtlasAct } from './AtlasAct';
 import { ChapterRail } from './ChapterRail';
 import { CostAct } from './CostAct';
 import { LightAct } from './LightAct';
@@ -31,6 +32,7 @@ export function ExhibitApp() {
       <LightAct vendors={vendors} />
       <CostAct />
       <ModelAct />
+      <AtlasAct />
       <StoryAct />
 
       <ChapterRail

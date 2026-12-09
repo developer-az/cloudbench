@@ -1,0 +1,563 @@
+import { useState } from 'react';
+import computeRaw from '../data/compute.json';
+import geometryRaw from '../data/atlas-geometry.json';
+import indexRaw from '../data/index.json';
+import latencyRaw from '../data/latency.json';
+import sitesRaw from '../data/atlas-sites.json';
+import { buildAtlasModel, sitesInView } from '../lib/atlas';
+import type {
+  AtlasData,
+  AtlasGeometry,
+  AtlasKind,
+  AtlasLink,
+  AtlasMeasurement,
+  AtlasPrecision,
+  AtlasSite,
+  AtlasSource,
+  AtlasViewId,
+  ComputeInput,
+  LatencyInput,
+  MarketInput,
+} from '../lib/atlas';
+import { ATLAS_CLUSTER_IDS, AtlasMap } from './AtlasMap';
+import type { AtlasTarget } from './AtlasMap';
+import './atlas-act.css';
+
+const model = buildAtlasModel(
+  sitesRaw as unknown as AtlasData,
+  geometryRaw as unknown as AtlasGeometry,
+  latencyRaw as unknown as LatencyInput,
+  indexRaw as unknown as MarketInput,
+  computeRaw as unknown as ComputeInput,
+);
+
+const VIEWS: Array<{ id: AtlasViewId; label: string }> = [
+  { id: 'world', label: 'World' },
+  { id: 'us', label: 'United States' },
+  { id: 'pacific', label: 'Pacific' },
+];
+
+const KIND_WORDS: Record<AtlasKind, string> = {
+  hq: 'Headquarters',
+  office: 'Office',
+  'cloud-region': 'Cloud region',
+  'model-origin': 'Model origin',
+  'measurement-vantage': 'Measurement vantage',
+  'trial-proxy': 'Trial proxy',
+};
+
+const KIND_HINT: Record<AtlasKind, string> = {
+  hq: 'HQ',
+  office: 'Office',
+  'cloud-region': 'Cloud region',
+  'model-origin': 'Model origin',
+  'measurement-vantage': 'Vantage',
+  'trial-proxy': 'Trial proxy',
+};
+
+const PRECISION_WORDS: Record<AtlasPrecision, string> = {
+  address: 'Address pin (geocoded; rounded)',
+  campus: 'Campus pin (geocoded)',
+  city: 'City proxy',
+  state: 'State proxy',
+  country: 'Country proxy',
+  'regional-display-point': 'Regional display point',
+};
+
+const PRECISION_HINT: Record<AtlasPrecision, string> = {
+  address: 'address pin',
+  campus: 'campus pin',
+  city: 'city proxy',
+  state: 'state proxy',
+  country: 'country proxy',
+  'regional-display-point': 'display point',
+};
+
+// UTC keeps a late-evening snapshot on the date it was measured.
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function placeOf(site: AtlasSite): string {
+  if (!site.publicAddress) return '';
+  const parts = site.publicAddress.split(',').map((part) => part.trim()).filter(Boolean);
+  return parts.length >= 2 ? parts.slice(-2).join(', ') : '';
+}
+
+function endpointName(site: AtlasSite): string {
+  return site.label.replace(/\s*\(.*\)$/, '');
+}
+
+function measurementForSite(siteId: string): AtlasMeasurement | null {
+  const link = model.data.links.find((item) => item.kind === 'measurement' && item.to === siteId);
+  if (!link) return null;
+  return model.measurements.find((item) => item.linkId === link.id) ?? null;
+}
+
+function SourceLinks({ ids }: { ids: string[] }) {
+  const seen = new Set<string>();
+  const sources = ids
+    .filter((id) => {
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .map((id) => model.sourceById.get(id))
+    .filter((source): source is AtlasSource => Boolean(source));
+
+  if (sources.length === 0) return null;
+
+  return (
+    <p className="atlas-sources">
+      <span className="atlas-sources-label">Sources</span>{' '}
+      {sources.map((source, index) => (
+        <span key={source.id}>
+          {index > 0 && ', '}
+          <a href={source.url} target="_blank" rel="noreferrer">
+            {source.label}
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function MeasurementFacts({ measurement }: { measurement: AtlasMeasurement }) {
+  const snapshot = model.measurementSnapshot;
+  return (
+    <>
+      <h4 className="atlas-detail-sub">TLS measurement</h4>
+      <dl className="atlas-facts">
+        <div>
+          <dt>Host</dt>
+          <dd>{measurement.host}</dd>
+        </div>
+        <div>
+          <dt>Median</dt>
+          <dd>{measurement.medianMs} ms</dd>
+        </div>
+        <div>
+          <dt>p95</dt>
+          <dd>{measurement.p95Ms} ms</dd>
+        </div>
+        <div>
+          <dt>Samples</dt>
+          <dd>{measurement.samples}</dd>
+        </div>
+        <div>
+          <dt>Measured</dt>
+          <dd>{formatDate(snapshot.measuredAt)}</dd>
+        </div>
+        <div>
+          <dt>Vantage</dt>
+          <dd>{snapshot.vantage}</dd>
+        </div>
+      </dl>
+      <p className="atlas-method">{snapshot.method}</p>
+    </>
+  );
+}
+
+function SiteDetail({ site }: { site: AtlasSite }) {
+  const measurement = measurementForSite(site.id);
+  const market = model.marketBySite.get(site.id);
+  const calculator = model.calculatorBySite.get(site.id);
+  // The data note often repeats the precision line word for word; show it once.
+  const note = site.note && !site.note.startsWith(PRECISION_WORDS[site.precision]) ? site.note : null;
+
+  return (
+    <>
+      <p className="atlas-detail-kind">{KIND_WORDS[site.kind]}</p>
+      <h3 className="atlas-detail-title">{site.label}</h3>
+      <p className="atlas-detail-operator">{site.operator}</p>
+      <dl className="atlas-facts">
+        <div>
+          <dt>Precision</dt>
+          <dd>{PRECISION_WORDS[site.precision]}</dd>
+        </div>
+        {site.publicAddress && (
+          <div>
+            <dt>Address</dt>
+            <dd>{site.publicAddress}</dd>
+          </div>
+        )}
+        {site.asOf && (
+          <div>
+            <dt>As of</dt>
+            <dd>{formatDate(site.asOf)}</dd>
+          </div>
+        )}
+      </dl>
+      {(market !== undefined || calculator !== undefined) && (
+        <p className="atlas-detail-count">
+          {market !== undefined && `Market Wall: ${market.toLocaleString('en-US')} prices`}
+          {market !== undefined && calculator !== undefined && ' · '}
+          {calculator !== undefined && `Calculator: ${calculator} quotes`}
+        </p>
+      )}
+      {note && <p className="atlas-detail-note">{note}</p>}
+      {measurement && <MeasurementFacts measurement={measurement} />}
+      <SourceLinks ids={[site.coordinateSourceId, ...site.claimSourceIds]} />
+    </>
+  );
+}
+
+function LinkDetail({ link }: { link: AtlasLink }) {
+  const from = model.siteById.get(link.from);
+  const to = model.siteById.get(link.to);
+
+  if (link.kind === 'reported-trial') {
+    const capacity = link.capacityGbps ?? 800;
+    const distance = (link.reportedDistanceKm ?? 0).toLocaleString('en-US');
+    return (
+      <>
+        <p className="atlas-detail-kind">Reported trial</p>
+        <h3 className="atlas-detail-title">
+          {from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Reported trial'}
+        </h3>
+        <p className="atlas-detail-figure">
+          {capacity} Gb/s single carrier · {distance} km · reported trial, Singapore-California
+        </p>
+        <p className="atlas-detail-note">Schematic, not a cable route.</p>
+        <SourceLinks ids={link.sourceIds ?? []} />
+      </>
+    );
+  }
+
+  const measurement = model.measurements.find((item) => item.linkId === link.id);
+  return (
+    <>
+      <p className="atlas-detail-kind">Measurement</p>
+      <h3 className="atlas-detail-title">
+        {from && to ? `${from.label} → ${to.label}` : 'Measurement'}
+      </h3>
+      {measurement ? (
+        <MeasurementFacts measurement={measurement} />
+      ) : (
+        <p className="atlas-detail-note">No measurement row for this link.</p>
+      )}
+    </>
+  );
+}
+
+function ClusterDetail({ onPick }: { onPick: (id: string) => void }) {
+  return (
+    <>
+      <p className="atlas-detail-kind">Cluster</p>
+      <h3 className="atlas-detail-title">Virginia / Maryland</h3>
+      <p className="atlas-detail-operator">6 sites</p>
+      <p className="atlas-detail-note">
+        One hit target on the map. Each site stays selectable here.
+      </p>
+      <div className="atlas-cluster-list">
+        {ATLAS_CLUSTER_IDS.map((id) => {
+          const site = model.siteById.get(id);
+          if (!site) return null;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="atlas-cluster-btn"
+              onClick={() => onPick(id)}
+            >
+              {site.label}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function EmptyDetail() {
+  return (
+    <>
+      <p className="atlas-detail-kind">Atlas</p>
+      <h3 className="atlas-detail-title">Choose a location.</h3>
+      <p className="atlas-detail-note">
+        Every point is a public address, a city or state proxy, or a display point from sourced
+        data. Select a marker on the map, or use the list below.
+      </p>
+    </>
+  );
+}
+
+function SiteRow({ site, active, onSelect }: { site: AtlasSite; active: boolean; onSelect: () => void }) {
+  return (
+    <button type="button" className="atlas-row" aria-pressed={active} onClick={onSelect}>
+      <span className="atlas-row-mark" aria-hidden="true" />
+      <span className="atlas-row-label">{site.label}</span>
+      <span className="atlas-row-hint">
+        {`${KIND_HINT[site.kind]} · ${PRECISION_HINT[site.precision]}`}
+      </span>
+    </button>
+  );
+}
+
+function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean; onSelect: () => void }) {
+  const from = model.siteById.get(link.from);
+  const to = model.siteById.get(link.to);
+  const measurement = model.measurements.find((item) => item.linkId === link.id);
+  const label = from && to ? `${from.label} → ${to.label}` : 'Link';
+  const hint =
+    link.kind === 'reported-trial'
+      ? 'reported trial'
+      : measurement
+        ? `${measurement.medianMs} ms median`
+        : 'measurement';
+
+  return (
+    <button type="button" className="atlas-row" aria-pressed={active} onClick={onSelect}>
+      <span className="atlas-row-mark" aria-hidden="true" />
+      <span className="atlas-row-label">{label}</span>
+      <span className="atlas-row-hint">{hint}</span>
+    </button>
+  );
+}
+
+export function AtlasAct() {
+  const [view, setView] = useState<AtlasViewId>('world');
+  const [selection, setSelection] = useState<AtlasTarget | null>(null);
+  const [hover, setHover] = useState<AtlasTarget | null>(null);
+  const [announce, setAnnounce] = useState('');
+
+  const geometry = model.geometry.views[view];
+  const visibleSites = sitesInView(view, geometry, model.data.sites);
+  const visible = new Set(visibleSites.map((site) => site.id));
+  const visibleLinks = model.data.links.filter(
+    (link) => visible.has(link.from) && visible.has(link.to),
+  );
+
+  const officeSites = visibleSites.filter((site) => site.kind === 'hq' || site.kind === 'office');
+  const regionSites = visibleSites.filter((site) => site.kind === 'cloud-region');
+  const modelSites = visibleSites.filter(
+    (site) => site.kind === 'model-origin' || site.kind === 'measurement-vantage',
+  );
+  const trialSites = visibleSites.filter((site) => site.kind === 'trial-proxy');
+  const measurementLinks = visibleLinks.filter((link) => link.kind === 'measurement');
+  const trialLinks = visibleLinks.filter((link) => link.kind === 'reported-trial');
+
+  const outside = model.data.sites.length - visibleSites.length;
+
+  const keepSelection = (target: AtlasTarget, nextView: AtlasViewId): boolean => {
+    const nextGeometry = model.geometry.views[nextView];
+    const ids = new Set(
+      sitesInView(nextView, nextGeometry, model.data.sites).map((site) => site.id),
+    );
+    if (target.kind === 'cluster') return ATLAS_CLUSTER_IDS.every((id) => ids.has(id));
+    if (target.kind === 'site') return ids.has(target.id);
+    return model.data.links.some(
+      (link) => link.id === target.id && ids.has(link.from) && ids.has(link.to),
+    );
+  };
+
+  const announceFor = (target: AtlasTarget): string => {
+    if (target.kind === 'cluster') return 'Selected 6 sites in Virginia and Maryland.';
+    if (target.kind === 'site') {
+      const site = model.siteById.get(target.id);
+      if (!site) return '';
+      const place = placeOf(site);
+      return `Selected ${site.label}${place ? `, ${place}` : ''}.`;
+    }
+    const link = model.linkById.get(target.id);
+    if (!link) return '';
+    const from = model.siteById.get(link.from);
+    const to = model.siteById.get(link.to);
+    const ends = from && to ? `${endpointName(from)} to ${endpointName(to)}` : 'the selected link';
+    return link.kind === 'reported-trial'
+      ? `Selected reported trial, ${ends}.`
+      : `Selected measurement, ${ends}.`;
+  };
+
+  const select = (target: AtlasTarget) => {
+    setSelection(target);
+    setAnnounce(announceFor(target));
+  };
+
+  const chooseView = (next: AtlasViewId) => {
+    if (next === view) return;
+    setView(next);
+    setHover(null);
+    setSelection((current) => (current && keepSelection(current, next) ? current : null));
+  };
+
+  const detail = (() => {
+    if (!selection) return <EmptyDetail />;
+    if (selection.kind === 'cluster') {
+      return <ClusterDetail onPick={(id) => select({ kind: 'site', id })} />;
+    }
+    if (selection.kind === 'site') {
+      const site = model.siteById.get(selection.id);
+      return site ? <SiteDetail site={site} /> : <EmptyDetail />;
+    }
+    const link = model.linkById.get(selection.id);
+    return link ? <LinkDetail link={link} /> : <EmptyDetail />;
+  })();
+
+  const isSiteSelected = (id: string) =>
+    selection?.kind === 'site' && selection.id === id;
+  const isLinkSelected = (id: string) =>
+    selection?.kind === 'link' && selection.id === id;
+
+  return (
+    <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
+      <div className="atlas-inner">
+        <header className="atlas-head">
+          <p className="atlas-chapter">04 / ATLAS</p>
+          <div className="atlas-mast">
+            <h2 id="atlas-title" tabIndex={-1}>
+              Where the light lands.
+            </h2>
+            <p className="atlas-deck">
+              Public addresses and cloud regions from sourced data. Markers are display points, not
+              data-centre locations.
+            </p>
+          </div>
+        </header>
+
+        <div className="atlas-controls" role="group" aria-label="Map view">
+          {VIEWS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="atlas-switch"
+              aria-pressed={view === item.id}
+              onClick={() => chooseView(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="atlas-stage">
+          <figure className="atlas-figure">
+            <div className="atlas-map">
+              <AtlasMap
+                view={view}
+                model={model}
+                selection={selection}
+                hover={hover}
+                onSelect={select}
+                onHover={setHover}
+              />
+            </div>
+            <figcaption className="atlas-credit">
+              Made with{' '}
+              <a
+                href="https://www.naturalearthdata.com/about/terms-of-use/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Natural Earth
+              </a>
+              .
+            </figcaption>
+          </figure>
+
+          <aside className="atlas-panel">
+            <div className="atlas-detail">{detail}</div>
+
+            <details className="atlas-list" open>
+              <summary>{`Locations in this view (${visibleSites.length})`}</summary>
+
+              <div className="atlas-list-body">
+                {officeSites.length > 0 && (
+                  <div className="atlas-group">
+                    <p className="atlas-group-title">Offices and headquarters</p>
+                    {officeSites.map((site) => (
+                      <SiteRow
+                        key={site.id}
+                        site={site}
+                        active={isSiteSelected(site.id)}
+                        onSelect={() => select({ kind: 'site', id: site.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {regionSites.length > 0 && (
+                  <div className="atlas-group">
+                    <p className="atlas-group-title">Cloud regions</p>
+                    {regionSites.map((site) => (
+                      <SiteRow
+                        key={site.id}
+                        site={site}
+                        active={isSiteSelected(site.id)}
+                        onSelect={() => select({ kind: 'site', id: site.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {modelSites.length > 0 && (
+                  <div className="atlas-group">
+                    <p className="atlas-group-title">Model and measurement</p>
+                    {modelSites.map((site) => (
+                      <SiteRow
+                        key={site.id}
+                        site={site}
+                        active={isSiteSelected(site.id)}
+                        onSelect={() => select({ kind: 'site', id: site.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {measurementLinks.length > 0 && (
+                  <div className="atlas-group">
+                    <p className="atlas-group-title">Measurements</p>
+                    {measurementLinks.map((link) => (
+                      <LinkRow
+                        key={link.id}
+                        link={link}
+                        active={isLinkSelected(link.id)}
+                        onSelect={() => select({ kind: 'link', id: link.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {trialLinks.length > 0 && (
+                  <div className="atlas-group">
+                    <p className="atlas-group-title">Trial</p>
+                    {trialLinks.map((link) => (
+                      <LinkRow
+                        key={link.id}
+                        link={link}
+                        active={isLinkSelected(link.id)}
+                        onSelect={() => select({ kind: 'link', id: link.id })}
+                      />
+                    ))}
+                    {trialSites.map((site) => (
+                      <SiteRow
+                        key={site.id}
+                        site={site}
+                        active={isSiteSelected(site.id)}
+                        onSelect={() => select({ kind: 'site', id: site.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {outside > 0 && (
+                  <p className="atlas-outside">{`${outside} sites outside this view.`}</p>
+                )}
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        <p className="atlas-live" role="status" aria-live="polite">
+          {announce}
+        </p>
+      </div>
+    </section>
+  );
+}

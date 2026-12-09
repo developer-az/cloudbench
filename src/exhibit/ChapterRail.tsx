@@ -5,7 +5,8 @@ const STOPS = [
   { id: 'exhibit-light', n: '01', label: 'Light' },
   { id: 'exhibit-cost', n: '02', label: 'Cost' },
   { id: 'exhibit-model', n: '03', label: 'Model' },
-  { id: 'exhibit-story', n: '04', label: 'Story' },
+  { id: 'exhibit-atlas', n: '04', label: 'Atlas' },
+  { id: 'exhibit-story', n: '05', label: 'Story' },
 ];
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

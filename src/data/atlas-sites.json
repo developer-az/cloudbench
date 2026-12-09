@@ -1,0 +1,545 @@
+{
+  "retrievedAt": "2026-12-09",
+  "sources": [
+    {
+      "id": "ciena-hq-page",
+      "label": "Ciena corporate headquarters directory",
+      "url": "https://www.ciena.com/contact-us/worldwide/Corporate-Headquarters.html",
+      "accessedOn": "2026-12-09",
+      "supports": "Page titled \"Ciena Corporate Headquarters\" lists 8150 Maple Lawn Boulevard, Suite 300, Fulton, Maryland 20759."
+    },
+    {
+      "id": "ciena-10k-fy2025",
+      "label": "Ciena Form 10-K, fiscal year ended 1 Nov 2025 (accession 0001628280-25-056698)",
+      "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/R1.htm",
+      "accessedOn": "2026-12-09",
+      "supports": "Cover page (XBRL R1) gives the principal executive office as 7035 Ridge Road, Hanover, MD 21076."
+    },
+    {
+      "id": "ciena-8k-2026-11-16",
+      "label": "Ciena Form 8-K, 16 Nov 2026 (accession 0001628280-26-074023)",
+      "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026074023/R1.htm",
+      "accessedOn": "2026-12-09",
+      "supports": "Cover page (XBRL R1) gives the principal executive office as 8150 Maple Lawn Boulevard, Suite 300, Fulton, MD (cover ZIP reads 21076; the directory page reads 20759). Supports the current-HQ statement."
+    },
+    {
+      "id": "aws-marketing-entities",
+      "label": "AWS marketing entities contact info",
+      "url": "https://aws.amazon.com/legal/marketingentities",
+      "accessedOn": "2026-12-09",
+      "supports": "Lists the United States entity Amazon Web Services, Inc. at 410 Terry Ave. N., Seattle, WA 98109-5210. It is a marketing-entity address; the page does not call it a headquarters."
+    },
+    {
+      "id": "microsoft-10k-fy2025",
+      "label": "Microsoft Form 10-K, fiscal year ended 30 Jun 2025 (accession 0000950170-25-100235)",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/R1.htm",
+      "accessedOn": "2026-12-09",
+      "supports": "Cover page (XBRL R1) gives the principal executive office as One Microsoft Way, Redmond, WA."
+    },
+    {
+      "id": "microsoft-campus-address",
+      "label": "Microsoft Visitor Center page (Internet Archive capture, 2018-05-05)",
+      "url": "https://web.archive.org/web/20180505223144/https://microsoft.com/en-us/visitorcenter",
+      "accessedOn": "2026-12-09",
+      "supports": "Contact block reads 15010 NE 36th Street, Microsoft Campus, Building 92, Redmond, WA 98052. Used only to place a campus-level point because the Census Geocoder has no match for One Microsoft Way."
+    },
+    {
+      "id": "alphabet-10k-fy2025",
+      "label": "Alphabet Form 10-K, fiscal year ended 31 Dec 2025 (accession 0001652044-26-000018)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/R1.htm",
+      "accessedOn": "2026-12-09",
+      "supports": "Cover page (XBRL R1) gives the principal executive office as 1600 Amphitheatre Parkway, Mountain View, CA."
+    },
+    {
+      "id": "aws-regions-docs",
+      "label": "AWS Regions (documentation)",
+      "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html",
+      "accessedOn": "2026-12-09",
+      "supports": "Region table lists us-east-1 US East (N. Virginia), us-west-2 US West (Oregon), eu-west-1 Europe (Ireland), ap-southeast-1 Asia Pacific (Singapore), sa-east-1 South America (Sao Paulo). It gives no data-centre addresses."
+    },
+    {
+      "id": "azure-regions-list",
+      "label": "Azure regions list",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-list",
+      "accessedOn": "2026-12-09",
+      "supports": "Row \"East US\" shows physical location Virginia, United States, region name eastus. No data-centre address."
+    },
+    {
+      "id": "gcp-regions-zones",
+      "label": "Google Cloud regions and zones",
+      "url": "https://cloud.google.com/compute/docs/regions-zones",
+      "accessedOn": "2026-12-09",
+      "supports": "us-central1 is located in Council Bluffs, Iowa; us-east1 in Moncks Corner, South Carolina. The about/locations page is script-rendered and could not be read directly."
+    },
+    {
+      "id": "google-iowa",
+      "label": "Google data centers: Iowa",
+      "url": "https://datacenters.google/locations/council-bluffs-iowa/",
+      "accessedOn": "2026-12-09",
+      "supports": "Says Google has operated in Iowa since 2007, beginning with a hub in Council Bluffs. Context only; no facility address."
+    },
+    {
+      "id": "google-south-carolina",
+      "label": "Google data centers: South Carolina",
+      "url": "https://datacenters.google/locations/berkeley-county-south-carolina/",
+      "accessedOn": "2026-12-09",
+      "supports": "Lists South Carolina locations in Moncks Corner, Summerville and St. George; the Berkeley County data center was built in 2007. Context only; no facility address."
+    },
+    {
+      "id": "census-geocoder",
+      "label": "US Census Geocoder (Public_AR_Current benchmark)",
+      "url": "https://geocoding.geo.census.gov/geocoder/",
+      "accessedOn": "2026-12-09",
+      "supports": "One-line address lookups on 2026-12-09: 8150 Maple Lawn Blvd, Fulton MD -> 39.1488, -76.9055; 7035 Ridge Rd, Hanover MD -> 39.1926, -76.7022; 410 Terry Ave N, Seattle WA -> 47.6222, -122.3371; 1600 Amphitheatre Pkwy, Mountain View CA -> 37.4231, -122.0835; 15010 NE 36th St, Redmond WA -> 47.6410, -122.1390. One Microsoft Way / 1 Microsoft Way returned no match."
+    },
+    {
+      "id": "census-gazetteer-2025",
+      "label": "2025 US Census Gazetteer files (place and state)",
+      "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
+      "accessedOn": "2026-12-09",
+      "supports": "INTPTLAT/INTPTLONG: Fairfax city VA 38.853183, -77.299025; Virginia 37.522251, -78.668194; Council Bluffs city IA 41.236585, -95.852805; Moncks Corner town SC 33.199763, -79.986603; Oregon 43.971712, -120.622958; California 37.155177, -119.543418; Columbia CDP MD 39.201146, -76.85905."
+    },
+    {
+      "id": "natural-earth-places",
+      "label": "Natural Earth 110m populated places, v5.1.2",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_populated_places.geojson",
+      "accessedOn": "2026-12-09",
+      "supports": "Layer ne_110m_populated_places, features by NAME: Dublin (NE_ID 1159151309) 53.346731, -6.25698; Singapore (NE_ID 1159151627) 1.294979, 103.853875; São Paulo (NE_ID 1159151621) -23.556734, -46.626966. NGA GNS fallback not needed."
+    },
+    {
+      "id": "ciena-meta-trial",
+      "label": "Ciena and Meta: 800 Gb/s across 16,608 km on a transpacific submarine cable",
+      "url": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable",
+      "accessedOn": "2026-12-09",
+      "supports": "Verified directly on the page, published 18 March 2026: \"achieving unregenerated single carrier 800 Gb/s across a transpacific submarine cable spanning 16,608 kilometers from Singapore to California\", on \"a Meta fiber pair of the Bifrost cable system\", powered by WaveLogic 6 Extreme."
+    },
+    {
+      "id": "bench-cities",
+      "label": "Fibre model city list (checked in)",
+      "url": "src/lib/bench.ts",
+      "accessedOn": "2026-12-09",
+      "supports": "BENCH_CITIES entry ashburn: lat 39.04, lon -77.49. Model-derived origin, not geocoded."
+    },
+    {
+      "id": "latency-snapshot",
+      "label": "TLS latency snapshot (checked in)",
+      "url": "src/data/latency.json",
+      "accessedOn": "2026-12-09",
+      "supports": "measuredAt 2026-11-29T03:51:18.464Z; vantage \"Columbia, Maryland - one workstation\"; 15 TLS handshakes per endpoint for five AWS regions."
+    },
+    {
+      "id": "natural-earth-terms",
+      "label": "Natural Earth terms of use",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "accessedOn": "2026-12-09",
+      "supports": "Map data is public domain; suggested credit \"Made with Natural Earth.\""
+    }
+  ],
+  "sites": [
+    {
+      "id": "ciena-fulton",
+      "label": "Ciena headquarters",
+      "operator": "Ciena",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 39.1488,
+      "lon": -76.9055,
+      "precision": "address",
+      "claimSourceIds": [
+        "ciena-hq-page",
+        "ciena-8k-2026-11-16"
+      ],
+      "coordinateSourceId": "census-geocoder",
+      "publicAddress": "8150 Maple Lawn Blvd, Suite 300, Fulton, MD",
+      "asOf": "2026-11-16",
+      "note": "Address pin (geocoded; rounded)."
+    },
+    {
+      "id": "ciena-hanover",
+      "label": "Ciena principal office (FY2025 filing)",
+      "operator": "Ciena",
+      "kind": "office",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 39.1926,
+      "lon": -76.7022,
+      "precision": "address",
+      "claimSourceIds": [
+        "ciena-10k-fy2025"
+      ],
+      "coordinateSourceId": "census-geocoder",
+      "publicAddress": "7035 Ridge Rd, Hanover, MD",
+      "asOf": "2025-11-01",
+      "note": "Principal office in the FY2025 10-K, historical. Address pin (geocoded; rounded)."
+    },
+    {
+      "id": "aws-seattle",
+      "label": "AWS corporate office",
+      "operator": "AWS",
+      "kind": "office",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 47.6222,
+      "lon": -122.3371,
+      "precision": "address",
+      "claimSourceIds": [
+        "aws-marketing-entities"
+      ],
+      "coordinateSourceId": "census-geocoder",
+      "publicAddress": "410 Terry Ave N, Seattle, WA",
+      "note": "AWS US marketing-entity address, not described by the source as a headquarters. Address pin (geocoded; rounded)."
+    },
+    {
+      "id": "microsoft-redmond",
+      "label": "Microsoft headquarters",
+      "operator": "Microsoft",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 47.641,
+      "lon": -122.139,
+      "precision": "campus",
+      "claimSourceIds": [
+        "microsoft-10k-fy2025",
+        "microsoft-campus-address"
+      ],
+      "coordinateSourceId": "census-geocoder",
+      "publicAddress": "One Microsoft Way, Redmond, WA",
+      "asOf": "2025-06-30",
+      "note": "Campus point: the Census Geocoder has no match for One Microsoft Way, so the pin is the geocoded Building 92 address (15010 NE 36th St) on the same campus."
+    },
+    {
+      "id": "google-mountain-view",
+      "label": "Google headquarters",
+      "operator": "Google",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 37.4231,
+      "lon": -122.0835,
+      "precision": "campus",
+      "claimSourceIds": [
+        "alphabet-10k-fy2025"
+      ],
+      "coordinateSourceId": "census-geocoder",
+      "publicAddress": "1600 Amphitheatre Pkwy, Mountain View, CA",
+      "asOf": "2025-12-31",
+      "note": "Campus point (geocoded; rounded)."
+    },
+    {
+      "id": "aws-us-east-1",
+      "label": "AWS US East (N. Virginia)",
+      "operator": "AWS",
+      "kind": "cloud-region",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 38.85,
+      "lon": -77.3,
+      "precision": "regional-display-point",
+      "claimSourceIds": [
+        "aws-regions-docs"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "datasetProvider": "AWS",
+      "regionKey": "us-east-1",
+      "priceDatasets": [
+        "market",
+        "calculator"
+      ],
+      "note": "Display proxy, not a data-centre location. Point is the 2025 Census Gazetteer internal point for Fairfax city, VA."
+    },
+    {
+      "id": "azure-eastus",
+      "label": "Azure East US",
+      "operator": "Microsoft",
+      "kind": "cloud-region",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 37.52,
+      "lon": -78.67,
+      "precision": "regional-display-point",
+      "claimSourceIds": [
+        "azure-regions-list"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "datasetProvider": "Azure",
+      "regionKey": "eastus",
+      "priceDatasets": [
+        "market",
+        "calculator"
+      ],
+      "note": "Display proxy, not a data-centre location. Point is the 2025 Census Gazetteer internal point for Virginia."
+    },
+    {
+      "id": "gcp-us-central1",
+      "label": "GCP us-central1",
+      "operator": "Google",
+      "kind": "cloud-region",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 41.24,
+      "lon": -95.85,
+      "precision": "city",
+      "claimSourceIds": [
+        "gcp-regions-zones",
+        "google-iowa"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "datasetProvider": "GCP",
+      "regionKey": "us-central1",
+      "priceDatasets": [
+        "market"
+      ],
+      "note": "City proxy (Council Bluffs, Iowa), not a data-centre location."
+    },
+    {
+      "id": "gcp-us-east1",
+      "label": "GCP us-east1",
+      "operator": "Google",
+      "kind": "cloud-region",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 33.2,
+      "lon": -79.99,
+      "precision": "city",
+      "claimSourceIds": [
+        "gcp-regions-zones",
+        "google-south-carolina"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "datasetProvider": "GCP",
+      "regionKey": "us-east1",
+      "priceDatasets": [
+        "market",
+        "calculator"
+      ],
+      "note": "City proxy (Moncks Corner, South Carolina), not a data-centre location."
+    },
+    {
+      "id": "aws-us-west-2",
+      "label": "AWS US West (Oregon)",
+      "operator": "AWS",
+      "kind": "cloud-region",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 43.97,
+      "lon": -120.62,
+      "precision": "state",
+      "claimSourceIds": [
+        "aws-regions-docs"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "datasetProvider": "AWS",
+      "regionKey": "us-west-2",
+      "note": "State proxy (Oregon), not a data-centre location."
+    },
+    {
+      "id": "aws-eu-west-1",
+      "label": "AWS Europe (Ireland)",
+      "operator": "AWS",
+      "kind": "cloud-region",
+      "views": [
+        "world"
+      ],
+      "lat": 53.35,
+      "lon": -6.26,
+      "precision": "city",
+      "claimSourceIds": [
+        "aws-regions-docs"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "datasetProvider": "AWS",
+      "regionKey": "eu-west-1",
+      "note": "City proxy (Dublin), not a data-centre location."
+    },
+    {
+      "id": "aws-ap-southeast-1",
+      "label": "AWS Asia Pacific (Singapore)",
+      "operator": "AWS",
+      "kind": "cloud-region",
+      "views": [
+        "world"
+      ],
+      "lat": 1.29,
+      "lon": 103.85,
+      "precision": "country",
+      "claimSourceIds": [
+        "aws-regions-docs"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "datasetProvider": "AWS",
+      "regionKey": "ap-southeast-1",
+      "note": "Country-level proxy (Singapore), not a data-centre location."
+    },
+    {
+      "id": "aws-sa-east-1",
+      "label": "AWS South America (São Paulo)",
+      "operator": "AWS",
+      "kind": "cloud-region",
+      "views": [
+        "world"
+      ],
+      "lat": -23.56,
+      "lon": -46.63,
+      "precision": "city",
+      "claimSourceIds": [
+        "aws-regions-docs"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "datasetProvider": "AWS",
+      "regionKey": "sa-east-1",
+      "note": "City proxy (São Paulo), not a data-centre location."
+    },
+    {
+      "id": "trial-singapore",
+      "label": "Singapore (geographic proxy)",
+      "operator": "trial proxy",
+      "kind": "trial-proxy",
+      "views": [
+        "pacific"
+      ],
+      "lat": 1.29,
+      "lon": 103.85,
+      "precision": "city",
+      "claimSourceIds": [
+        "ciena-meta-trial"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "Geographic proxy for the Singapore end of the reported trial; not an AWS marker."
+    },
+    {
+      "id": "us-california",
+      "label": "California",
+      "operator": "trial proxy",
+      "kind": "trial-proxy",
+      "views": [
+        "pacific"
+      ],
+      "lat": 37.16,
+      "lon": -119.54,
+      "precision": "state",
+      "claimSourceIds": [
+        "ciena-meta-trial"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "note": "State proxy for the California end of the reported trial; the source names no landing site."
+    },
+    {
+      "id": "ashburn",
+      "label": "Ashburn, Virginia",
+      "operator": "fibre model origin",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 39.04,
+      "lon": -77.49,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "bench-cities",
+      "note": "Model origin from the checked-in fibre model."
+    },
+    {
+      "id": "columbia",
+      "label": "Columbia, Maryland",
+      "operator": "measurement vantage",
+      "kind": "measurement-vantage",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 39.2,
+      "lon": -76.86,
+      "precision": "city",
+      "claimSourceIds": [
+        "latency-snapshot"
+      ],
+      "coordinateSourceId": "census-gazetteer-2025",
+      "note": "Vantage of the TLS latency snapshot, one workstation; city point, not the workstation location."
+    }
+  ],
+  "links": [
+    {
+      "id": "measure-us-east-1",
+      "kind": "measurement",
+      "from": "columbia",
+      "to": "aws-us-east-1",
+      "endpointKey": "AWS:us-east-1"
+    },
+    {
+      "id": "measure-us-west-2",
+      "kind": "measurement",
+      "from": "columbia",
+      "to": "aws-us-west-2",
+      "endpointKey": "AWS:us-west-2"
+    },
+    {
+      "id": "measure-eu-west-1",
+      "kind": "measurement",
+      "from": "columbia",
+      "to": "aws-eu-west-1",
+      "endpointKey": "AWS:eu-west-1"
+    },
+    {
+      "id": "measure-ap-southeast-1",
+      "kind": "measurement",
+      "from": "columbia",
+      "to": "aws-ap-southeast-1",
+      "endpointKey": "AWS:ap-southeast-1"
+    },
+    {
+      "id": "measure-sa-east-1",
+      "kind": "measurement",
+      "from": "columbia",
+      "to": "aws-sa-east-1",
+      "endpointKey": "AWS:sa-east-1"
+    },
+    {
+      "id": "trial-bifrost",
+      "kind": "reported-trial",
+      "from": "trial-singapore",
+      "to": "us-california",
+      "capacityGbps": 800,
+      "reportedDistanceKm": 16608,
+      "sourceIds": [
+        "ciena-meta-trial"
+      ]
+    }
+  ]
+}

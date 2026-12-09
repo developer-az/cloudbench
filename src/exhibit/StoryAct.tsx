@@ -434,7 +434,7 @@ export function StoryAct() {
     <section id="exhibit-story" className="story-act" aria-labelledby="story-title">
       <div className="story-inner">
         <header className="story-head">
-          <p className="story-chapter">04 / Story</p>
+          <p className="story-chapter">05 / Story</p>
           <div className="story-mast">
             <h2 id="story-title">The story behind the numbers.</h2>
             <p className="story-deck">
