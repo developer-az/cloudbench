@@ -267,15 +267,39 @@ describe('atlas seam', () => {
     expect(Math.abs(second![0]!.lat - expected)).toBeLessThan(1e-9);
   });
 
-  it('returns one finite part from +180 to -180', () => {
-    const parts = splitAtlasLonLat(world, { lon: 180, lat: 10 }, { lon: -180, lat: 20 });
-    expect(parts).toHaveLength(1);
-    const part = parts[0]!;
-    for (const p of part) {
-      expect(Number.isFinite(p.lon) && Number.isFinite(p.lat)).toBe(true);
-      expect(Math.abs(p.lon)).toBeLessThanOrEqual(180);
+  it('keeps both projected endpoints for coincident seam longitudes', () => {
+    const cases = [
+      [{ lon: 180, lat: 10 }, { lon: -180, lat: 20 }],
+      [{ lon: -180, lat: 10 }, { lon: 180, lat: 20 }],
+    ] as const;
+    for (const [a, b] of cases) {
+      const parts = splitAtlasLonLat(world, a, b);
+      expect(parts).toHaveLength(2);
+      for (const p of parts.flat()) {
+        expect(Number.isFinite(p.lon) && Number.isFinite(p.lat)).toBe(true);
+        expect(Math.abs(p.lon)).toBeLessThanOrEqual(180);
+      }
+      const connector = splitAtlasConnector(world, a, b);
+      expect(connector).toHaveLength(2);
+      const first = connector[0]!;
+      const second = connector[1]!;
+      for (const [got, want] of [
+        [first.points[0]!, projectAtlasPoint(world, a.lon, a.lat)],
+        [second.points.at(-1)!, projectAtlasPoint(world, b.lon, b.lat)],
+      ] as const) {
+        expect(Math.abs(got.x - want.x)).toBeLessThan(1e-9);
+        expect(Math.abs(got.y - want.y)).toBeLessThan(1e-9);
+      }
+      for (const part of connector) {
+        expect(part.lonLat[0]!.lon).toBe(part.lonLat.at(-1)!.lon);
+        expect(Math.abs(part.lonLat[0]!.lon)).toBe(180);
+        expect(part.points).toEqual(
+          part.lonLat.map((p) => projectAtlasPoint(world, p.lon, p.lat)),
+        );
+        expect(part.lonLat[0]!.lat).toBe(10);
+        expect(part.lonLat.at(-1)!.lat).toBe(20);
+      }
     }
-    expect(part.map((p) => p.lat)).toEqual([10, 20]);
   });
 
   it('projects the two parts to opposite edges and keeps the original endpoints', () => {
