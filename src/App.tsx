@@ -1753,12 +1753,16 @@ function Mark() {
   );
 }
 
-// The exhibit is a separate room: only an `#exhibit` hash enters it, every other hash keeps the tool views.
+// The exhibit is the site's front door: an empty or bare hash opens it, and `#exhibit` is an alias.
+// Every other hash still selects a reference view.
 const ExhibitApp = lazy(() =>
   import('./exhibit/ExhibitApp').then(({ ExhibitApp: Exhibit }) => ({ default: Exhibit })),
 );
 
-const isExhibitHash = () => window.location.hash.startsWith('#exhibit');
+const isExhibitHash = () => {
+  const { hash } = window.location;
+  return hash === '' || hash === '#' || hash === '#exhibit';
+};
 
 export function App() {
   const [exhibit, setExhibit] = useState(isExhibitHash);

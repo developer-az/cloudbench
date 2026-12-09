@@ -8,6 +8,7 @@ import joinsRaw from '../data/learn-joins.json';
 import lightRaw from '../data/learn-light.json';
 import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
+import { CienaWall } from './CienaWall';
 import './story-act.css';
 
 interface SourceRef {
@@ -516,7 +517,12 @@ export function StoryAct() {
                     </a>
                   ))}
                 </div>
-                <a className="story-read" href={`#learn-${chapter.slug}`}>
+                <a
+                  className="story-read"
+                  href={`#learn-${chapter.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Read the full chapter<span aria-hidden="true"> →</span>
                 </a>
               </div>
@@ -524,7 +530,14 @@ export function StoryAct() {
           </article>
         </div>
 
-        <p className="story-close">All eight chapters, with every source, sit in the Learn view.</p>
+        <CienaWall />
+
+        <p className="story-close">
+          The full chapters and sources open in the Learn reference, in a new tab.{' '}
+          <a href="#learn" target="_blank" rel="noreferrer">
+            Open the Learn reference ↗
+          </a>
+        </p>
       </div>
     </section>
   );

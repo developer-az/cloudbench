@@ -1,0 +1,430 @@
+/* 04 / Story — the closing wall: how Ciena got here. One instrument, no cards. */
+
+.cw-wall {
+  /* The active era's accent reaches the stage; each era cell overrides it for its own marks. */
+  --cw-accent: #b8782c;
+
+  margin-top: clamp(46px, 4.6vw, 62px);
+  padding-top: clamp(26px, 2.8vw, 34px);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.cw-kicker {
+  margin: 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: end;
+  gap: 12px 48px;
+  margin-top: 12px;
+}
+
+.cw-heading {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.cw-deck {
+  max-width: 44ch;
+  margin: 0 0 3px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4a443a;
+  text-wrap: pretty;
+}
+
+/* ── Era rail ───────────────────────────────────────────────────────────── */
+
+.cw-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2.4vw, 40px);
+  margin-top: clamp(24px, 2.6vw, 34px);
+}
+
+.cw-era {
+  position: relative;
+  min-width: 0;
+  padding: 14px 0 12px;
+}
+
+/* The era's rule carries its accent; an unselected era keeps it soft. */
+.cw-era::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--cw-accent);
+  opacity: 0.34;
+  transition: opacity 0.16s;
+}
+
+.cw-era.is-active::before {
+  opacity: 1;
+}
+
+.cw-era-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.16s;
+}
+
+.cw-era-btn:hover,
+.cw-era.is-active .cw-era-btn {
+  color: var(--ink);
+}
+
+.cw-era-range {
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-era-name {
+  font-family: var(--story-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cw-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+
+.cw-year {
+  padding: 2px 0 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--story-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.cw-year:hover {
+  color: var(--ink);
+}
+
+.cw-year.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--cw-accent);
+}
+
+/* ── Milestone stage and the size block ─────────────────────────────────── */
+
+.cw-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: 0 clamp(36px, 4.6vw, 64px);
+  align-items: start;
+  margin-top: clamp(24px, 2.6vw, 32px);
+}
+
+.cw-stage {
+  min-width: 0;
+}
+
+.cw-stage-inner {
+  transition: opacity 0.17s ease, transform 0.17s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cw-stage-inner.is-fresh {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.cw-stage-era {
+  margin: 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-stage-year {
+  margin: 14px 0 0;
+  font-size: clamp(6.9rem, 8.2vw, 8.4rem);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-stage-title {
+  margin: 18px 0 0;
+  font-size: clamp(1.5rem, 2.1vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.cw-stage-text {
+  max-width: 58ch;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #4a443a;
+  text-wrap: pretty;
+}
+
+.cw-stage-change {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--cw-accent);
+}
+
+.cw-change-label {
+  margin: 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-change-text {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.cw-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  margin: 22px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+}
+
+.cw-source {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 40ch;
+  text-decoration: none;
+}
+
+.cw-source-label {
+  align-self: flex-start;
+  padding-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid rgba(20, 17, 13, 0.24);
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.cw-source:hover .cw-source-label {
+  color: var(--story-amber);
+  border-color: rgba(184, 120, 44, 0.5);
+}
+
+.cw-source-meta {
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.cw-size {
+  min-width: 0;
+}
+
+.cw-size-kicker {
+  margin: 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-size-total {
+  margin: 12px 0 0;
+  font-size: clamp(2.4rem, 3.4vw, 3.1rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+.cw-size-note {
+  margin: 8px 0 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.cw-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-top: 18px;
+}
+
+.cw-bar span {
+  display: block;
+  height: 100%;
+}
+
+.cw-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-legend li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.cw-legend i {
+  width: 12px;
+  height: 3px;
+  align-self: center;
+}
+
+.cw-legend b {
+  font-family: var(--story-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cw-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 24px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+}
+
+.cw-stat-value {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.9vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.cw-stat-label {
+  margin: 6px 0 0;
+  font-family: var(--story-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-stat-note {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #4a443a;
+  text-wrap: pretty;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .cw-mast {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .cw-deck {
+    max-width: 56ch;
+  }
+
+  .cw-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 38px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Four stacked era rows beat a scrolling strip: every year mark stays a real target. */
+  .cw-rail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .cw-era {
+    padding: 12px 0 14px;
+  }
+
+  .cw-years {
+    gap: 2px 18px;
+  }
+
+  .cw-year {
+    padding: 9px 0 7px;
+    font-size: 13px;
+  }
+
+  .cw-stage-year {
+    font-size: 7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-stage-inner,
+  .cw-era::before,
+  .cw-era-btn,
+  .cw-year,
+  .cw-source-label {
+    transition: none;
+  }
+}

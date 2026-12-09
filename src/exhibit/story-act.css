@@ -281,6 +281,17 @@
   color: var(--muted);
 }
 
+.story-close a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 17, 13, 0.28);
+  transition: color 0.16s;
+}
+
+.story-close a:hover {
+  color: var(--story-amber);
+}
+
 /* ── Figures ────────────────────────────────────────────────────────────── */
 
 .story-fig {
@@ -859,6 +870,7 @@
   .story-index-row,
   .story-index-row::before,
   .story-source-label,
+  .story-close a,
   .story-read {
     transition: none;
   }
