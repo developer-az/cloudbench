@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor } from '../types';
 import { ChapterRail } from './ChapterRail';
+import { CostAct } from './CostAct';
 import { LightAct } from './LightAct';
 import { Prologue } from './Prologue';
 import './exhibit.css';
@@ -9,14 +10,6 @@ import './exhibit.css';
 const vendors = vendorsRaw as OpticalVendor[];
 
 const NEXT_ROOMS = [
-  {
-    id: 'exhibit-cost',
-    n: '02',
-    label: 'Cost',
-    line: 'The glass, the equipment, and the cloud bill that waits at the other end.',
-    href: '#compare',
-    cta: 'Continue to the cloud bill',
-  },
   {
     id: 'exhibit-model',
     n: '03',
@@ -46,6 +39,7 @@ export function ExhibitApp() {
     <div className="exhibit">
       <Prologue onContents={() => setContentsOpen(true)} />
       <LightAct vendors={vendors} />
+      <CostAct />
 
       <section className="next" aria-labelledby="next-title">
         <div className="next-inner">

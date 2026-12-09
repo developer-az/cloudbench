@@ -1230,7 +1230,7 @@
 
 .next-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 48px);
   margin-top: 22px;
   border-top: 1px solid var(--hairline);
@@ -1322,6 +1322,18 @@
   --rail-rule: rgba(230, 238, 241, 0.24);
   color: #e6eef1;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+}
+
+/* Downward scroll tucks the HUD under the viewport edge; the fixed progress line stays put. */
+.rail-hud {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.14s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rail-hud.is-hidden {
+  transform: translateY(calc(100% + 18px));
+  pointer-events: none;
 }
 
 .rail-menu {
@@ -1437,6 +1449,12 @@
 
 .rail-pill {
   display: none;
+  transition: transform 0.14s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rail-pill.is-hidden {
+  transform: translateY(calc(100% + 24px));
+  pointer-events: none;
 }
 
 /* ── Contents sheet ───────────────────────────────────────────────────── */
@@ -1986,6 +2004,8 @@
 
   .pro-cue-line,
   .rail-progress-fill,
+  .rail-hud,
+  .rail-pill,
   .rail-menu-mark,
   .lx-node::before,
   .lx-node::after,

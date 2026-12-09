@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { FocusEvent as ReactFocusEvent } from 'react';
 
 const STOPS = [
   { id: 'exhibit-light', n: '01', label: 'Light' },
@@ -16,9 +17,14 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
   const [menuOpen, setMenuOpen] = useState(false);
   const [onDark, setOnDark] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [hotzone, setHotzone] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const currentRef = useRef<HTMLButtonElement>(null);
   const firstRowRef = useRef<HTMLButtonElement>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const lastYRef = useRef(0);
   // A click pins its chapter briefly so the scroll that follows cannot re-label the control mid-flight.
   const pinRef = useRef<{ index: number; until: number } | null>(null);
 
@@ -26,8 +32,19 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     let raf = 0;
     const update = () => {
       raf = 0;
+      const y = window.scrollY;
+      // Downward motion tucks the nav away; any upward move brings it back. Small moves are jitter.
+      const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      const delta = y - lastYRef.current;
+      if (y < 80 || atBottom) {
+        lastYRef.current = y;
+        setHidden(false);
+      } else if (Math.abs(delta) >= 6) {
+        lastYRef.current = y;
+        setHidden(delta > 0);
+      }
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
 
       const line = window.innerHeight * 0.42;
       let current = 0;
@@ -41,7 +58,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
       else pinRef.current = null;
       setActive(current);
       // The last three chapters share one band, so the end of the page reads as a range.
-      setAtEnd(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4);
+      setAtEnd(atBottom);
 
       const light = document.getElementById('exhibit-light');
       if (light) {
@@ -53,6 +70,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    lastYRef.current = window.scrollY;
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
@@ -60,6 +78,30 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Desktop only: approaching the bottom edge of the window brings the rail back.
+  useEffect(() => {
+    let inside = false;
+    const onMove = (event: PointerEvent) => {
+      const engaged = event.pointerType !== 'touch' && window.innerWidth > 760;
+      const next = engaged && window.innerHeight - event.clientY <= 90;
+      if (next !== inside) {
+        inside = next;
+        setHotzone(next);
+      }
+    };
+    const onLeave = () => {
+      if (!inside) return;
+      inside = false;
+      setHotzone(false);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
     };
   }, []);
 
@@ -143,6 +185,15 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
   };
 
   const shown = preview !== null ? STOPS[preview] : atEnd ? null : (STOPS[active] ?? STOPS[0]!);
+  // Open menu, open sheet, keyboard focus or a pointer near the bottom edge all keep the nav on screen.
+  const conceal = hidden && !menuOpen && !open && !focusWithin && !hotzone;
+
+  const onNavFocus = () => setFocusWithin(true);
+  const onNavBlur = (event: ReactFocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget as Node | null;
+    closeIfBlurred(event.relatedTarget);
+    if (!navRef.current?.contains(next) && !pillRef.current?.contains(next)) setFocusWithin(false);
+  };
 
   return (
     <>
@@ -155,55 +206,65 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
         onMouseLeave={() => {
           if (!navRef.current?.contains(document.activeElement)) setMenuOpen(false);
         }}
-        onBlur={(event) => closeIfBlurred(event.relatedTarget)}
+        onFocus={onNavFocus}
+        onBlur={onNavBlur}
       >
-        {menuOpen && (
-          <div className="rail-menu" id="rail-menu">
-            {STOPS.map((stop, index) => (
-              <button
-                key={stop.id}
-                ref={index === 0 ? firstRowRef : undefined}
-                type="button"
-                className={`rail-menu-row${index === active ? ' is-active' : ''}`}
-                aria-current={index === active ? 'true' : undefined}
-                onMouseEnter={() => setPreview(index)}
-                onMouseLeave={() => setPreview(null)}
-                onFocus={() => setPreview(index)}
-                onBlur={() => setPreview(null)}
-                onClick={() => go(stop.id, index)}
-              >
-                <span className="rail-menu-n">{stop.n}</span>
-                <span className="rail-menu-label">{stop.label}</span>
-                <span className="rail-menu-mark" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        )}
+        <div className={`rail-hud${conceal ? ' is-hidden' : ''}`}>
+          {menuOpen && (
+            <div className="rail-menu" id="rail-menu">
+              {STOPS.map((stop, index) => (
+                <button
+                  key={stop.id}
+                  ref={index === 0 ? firstRowRef : undefined}
+                  type="button"
+                  className={`rail-menu-row${index === active ? ' is-active' : ''}`}
+                  aria-current={index === active ? 'true' : undefined}
+                  onMouseEnter={() => setPreview(index)}
+                  onMouseLeave={() => setPreview(null)}
+                  onFocus={() => setPreview(index)}
+                  onBlur={() => setPreview(null)}
+                  onClick={() => go(stop.id, index)}
+                >
+                  <span className="rail-menu-n">{stop.n}</span>
+                  <span className="rail-menu-label">{stop.label}</span>
+                  <span className="rail-menu-mark" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
 
-        <button
-          ref={currentRef}
-          type="button"
-          className="rail-current"
-          aria-expanded={menuOpen}
-          aria-controls="rail-menu"
-          onFocus={() => setMenuOpen(true)}
-          onClick={() => setMenuOpen((value) => !value)}
-        >
-          <span className="rail-live" aria-hidden="true" />
-          <span className="rail-current-text">
-            {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '02–04 / NEXT ROOMS'}
-          </span>
-          <span className="rail-hint" aria-hidden="true">
-            {menuOpen ? '−' : '+'}
-          </span>
-        </button>
+          <button
+            ref={currentRef}
+            type="button"
+            className="rail-current"
+            aria-expanded={menuOpen}
+            aria-controls="rail-menu"
+            onFocus={() => setMenuOpen(true)}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <span className="rail-live" aria-hidden="true" />
+            <span className="rail-current-text">
+              {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '03–04 / NEXT ROOMS'}
+            </span>
+            <span className="rail-hint" aria-hidden="true">
+              {menuOpen ? '−' : '+'}
+            </span>
+          </button>
+        </div>
 
         <span className="rail-progress" aria-hidden="true">
           <span className="rail-progress-fill" style={{ width: `${progress * 100}%` }} />
         </span>
       </nav>
 
-      <button type="button" className="rail-pill" onClick={() => onOpenChange(true)}>
+      <button
+        ref={pillRef}
+        type="button"
+        className={`rail-pill${conceal ? ' is-hidden' : ''}`}
+        onClick={() => onOpenChange(true)}
+        onFocus={onNavFocus}
+        onBlur={onNavBlur}
+      >
         <span aria-hidden="true">≡</span> Contents
       </button>
 
