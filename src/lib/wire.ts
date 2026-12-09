@@ -49,8 +49,7 @@ export function compareWire(vendors: OpticalVendor[], route: WireRoute): WireOff
       monthlyCapexCents,
       monthlyFiberCents,
       monthlyCents: monthlyCapexCents + monthlyFiberCents,
-      // Light in fibre: about 5 microseconds per kilometre, one way.
-      latencyMs: route.distanceKm * 0.005,
+      latencyMs: route.distanceKm * FIBRE_MS_PER_KM,
     });
   }
 
@@ -61,6 +60,12 @@ export interface CurvePoint {
   km: number;
   cents: number;
 }
+
+/**
+ * Light in fibre: about 5 microseconds per kilometre, one way. The exhibit and the wire model both
+ * read this constant, so the headline time and the priced latency cannot drift apart.
+ */
+export const FIBRE_MS_PER_KM = 0.005;
 
 /** The calculator's defaults, shared with the scenarios so both price the same route. */
 export const DEFAULT_TRANSPONDER_COST_CENTS = 1_800_000;

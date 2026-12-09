@@ -10,7 +10,7 @@ import {
   thinCurveSamples,
 } from '../lib/method-curve';
 import { formatCents, formatPercent } from '../lib/money';
-import { compareWire } from '../lib/wire';
+import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS } from '../lib/wire';
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
 import './model-act.css';
@@ -90,8 +90,8 @@ const whatWords = (text: string) =>
   text.replace(/(^|[^0-9])1 transponders\b/g, (_match, prefix: string) => `${prefix}1 transponder`);
 
 export function ModelAct() {
-  const [transponderCents, setTransponderCents] = useState(1_800_000);
-  const [fiberCents, setFiberCents] = useState(250);
+  const [transponderCents, setTransponderCents] = useState(DEFAULT_TRANSPONDER_COST_CENTS);
+  const [fiberCents, setFiberCents] = useState(DEFAULT_FIBER_PER_KM_CENTS);
   const [term, setTerm] = useState<Term>(3);
   const [km, setKm] = useState(500);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
@@ -263,7 +263,7 @@ export function ModelAct() {
         <header className="model-head">
           <p className="model-chapter">03 / Model</p>
           <div className="model-mast">
-            <h2 id="model-title">Every kilometre, priced.</h2>
+            <h2 id="model-title" tabIndex={-1}>Every kilometre, priced.</h2>
             <p className="model-deck">
               One curve of line-side equipment and fibre, from 100 to 6,000 km. Move the distance and
               the bill answers.

@@ -2,11 +2,16 @@ import { useMemo, useState } from 'react';
 import { BENCH_CITIES, BENCH_ORIGIN_ID, benchRoutes } from '../lib/bench';
 import type { BenchCity } from '../lib/bench';
 import { formatCents } from '../lib/money';
+import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
 const CAPACITY_GBPS = 3200;
 const FIBER = `${import.meta.env.BASE_URL}story/fiber.jpg`;
+
+// With nothing loaded, the long-haul stage shows this example distance, not a claim about a city.
+const EXAMPLE_KM = 500;
+const EXAMPLE_MS = EXAMPLE_KM * FIBRE_MS_PER_KM;
 
 const fmtMs = (value: number) => value.toFixed(1);
 
@@ -20,13 +25,19 @@ const position = (city: BenchCity) => ({
 const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] as const;
 
 export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
-  const [distanceKm, setDistanceKm] = useState(500);
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
   const [previewStation, setPreviewStation] = useState<string | null>(null);
-  const [pinnedCity, setPinnedCity] = useState('denver');
+  const [pinnedCity, setPinnedCity] = useState<string | null>(null);
   const [hoverCity, setHoverCity] = useState<string | null>(null);
   const [focusCity, setFocusCity] = useState<string | null>(null);
 
+  const routes = useMemo(() => benchRoutes(vendors, CAPACITY_GBPS, 50), [vendors]);
+  const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
+  const loadedRoute = pinnedCity ? routes.find((route) => route.city.id === pinnedCity) ?? null : null;
+  const longHaulMs = loadedRoute ? loadedRoute.latencyMs : EXAMPLE_MS;
+  const longHaulKm = loadedRoute ? loadedRoute.distanceKm : EXAMPLE_KM;
+
+  // Only the glass has a modelled propagation time; the other stages are described, not timed.
   const stations = useMemo(
     () => [
       {
@@ -40,50 +51,48 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
         id: 'radio',
         name: 'Radio',
         owner: 'Carrier',
-        ms: 5,
-        detail: 'The bits ride radio waves to the nearest tower. About 5 ms.',
+        ms: null as number | null,
+        detail: 'The bits ride radio waves to the nearest tower.',
       },
       {
         id: 'metro',
         name: 'Metro fiber',
         owner: 'Carrier',
-        ms: 0.2,
+        ms: null as number | null,
         detail: 'A short run of glass carries them across town.',
       },
       {
         id: 'long-haul',
         name: 'Long haul',
         owner: 'Ciena + carrier',
-        ms: distanceKm * 0.005,
-        detail: `One laser, one colour, ${distanceKm.toLocaleString('en-US')} km of glass. Light in fiber takes about 5 microseconds a kilometre.`,
+        ms: longHaulMs,
+        detail: loadedRoute
+          ? `One laser, one colour, ${longHaulKm.toLocaleString('en-US')} km of glass. Light in fibre takes about 5 microseconds a kilometre.`
+          : 'The 500 km example. Light in fibre takes about 5 microseconds a kilometre.',
       },
       {
         id: 'edge',
         name: 'Cloud edge',
         owner: 'Cloud',
-        ms: 0.5,
+        ms: null as number | null,
         detail: 'The cloud’s front door reads the address and picks a server.',
       },
       {
         id: 'server',
         name: 'Server',
         owner: 'Cloud',
-        ms: 0.2,
+        ms: null as number | null,
         detail: 'The photo is stored on a server your friend’s phone can fetch.',
       },
     ],
-    [distanceKm],
+    [longHaulMs, longHaulKm, loadedRoute],
   );
 
-  const totalMs = stations.reduce((sum, station) => sum + (station.ms ?? 0), 0);
   const activeStationId = previewStation ?? pinnedStation;
   const activeStation = stations.find((station) => station.id === activeStationId) ?? stations[0]!;
   const activeIndex = stationKeys.indexOf(activeStationId as (typeof stationKeys)[number]);
 
-  const routes = useMemo(() => benchRoutes(vendors, CAPACITY_GBPS, 50), [vendors]);
-  const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
-
-  const activeCityId = hoverCity ?? focusCity ?? pinnedCity;
+  const activeCityId = hoverCity ?? focusCity ?? pinnedCity ?? routes[0]!.city.id;
   const activeRoute = routes.find((route) => route.city.id === activeCityId) ?? routes[0]!;
 
   const onStationsKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -105,7 +114,6 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
 
   const pickCity = (route: (typeof routes)[number]) => {
     setPinnedCity(route.city.id);
-    setDistanceKm(route.distanceKm);
   };
 
   return (
@@ -114,11 +122,11 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
         <header className="lx-head">
           <div className="lx-mast">
             <p className="lx-chapter">01 / Light</p>
-            <h2 id="lx-title">The path</h2>
+            <h2 id="lx-title" tabIndex={-1}>The path</h2>
           </div>
           <p className="lx-deck">
-            Six pieces carry one photo. Each adds a little time; the numbers are a model, not a
-            measurement.
+            Six pieces carry one photo. Only the glass carries a modelled time; the rest are
+            described, not timed.
           </p>
         </header>
 
@@ -140,6 +148,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                   station.id === activeStationId ? ' is-active' : ''
                 }${index === activeIndex ? ' is-lit' : ''}`}
                 aria-pressed={station.id === pinnedStation}
+                tabIndex={station.id === pinnedStation ? 0 : -1}
                 onMouseEnter={() => setPreviewStation(station.id)}
                 onMouseLeave={() => setPreviewStation(null)}
                 onFocus={() => setPreviewStation(station.id)}
@@ -150,7 +159,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                 <span className="lx-name">{station.name}</span>
                 <span className="lx-owner">{station.owner}</span>
                 <span className={`lx-ms${station.ms == null ? ' is-untimed' : ''}`}>
-                  {station.ms == null ? 'untimed' : `${fmtMs(station.ms)} ms`}
+                  {station.ms == null ? 'not modelled' : `${fmtMs(station.ms)} ms`}
                 </span>
               </button>
             ))}
@@ -158,18 +167,21 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
 
           <div className="lx-meter">
             <div className="lx-total">
-              <span className="lx-kicker">One-way total</span>
+              <span className="lx-kicker">Light in fibre, one way</span>
               <span className="lx-figure">
-                {fmtMs(totalMs)}
+                {fmtMs(longHaulMs)}
                 <i>ms</i>
               </span>
-              <span className="lx-note">Five timed stages · return trip not included</span>
+              <span className="lx-note">
+                Propagation only: 5 microseconds a kilometre. Radio, metro, edge and server are
+                not modelled.
+              </span>
             </div>
             <div className="lx-focus" aria-live="polite">
               <span className="lx-kicker">{activeStation.name}</span>
               <span className="lx-figure lx-figure--focus">
                 {activeStation.ms == null ? '—' : fmtMs(activeStation.ms)}
-                <i>{activeStation.ms == null ? 'untimed' : 'ms'}</i>
+                <i>{activeStation.ms == null ? 'not modelled' : 'ms'}</i>
               </span>
               <p className="lx-detail">{activeStation.detail}</p>
             </div>

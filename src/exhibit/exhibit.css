@@ -43,6 +43,11 @@
   border-radius: 2px;
 }
 
+/* A chapter heading reached by the rail takes focus to hand the reader in, not to draw a ring. */
+.exhibit h2[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* A unit inside an all-caps label keeps the case the data was written in: TB/s is not TB/S.
    Two classes so a rule like `.model-dial-value i` cannot outrank it. */
 .exhibit .unit-case {
@@ -1887,5 +1892,16 @@
   .lx-city-name,
   .sheet-arrow {
     transition: none;
+  }
+
+  /* Under reduce the lit state is colour and glow only; nothing changes size. */
+  .lx-station:hover .lx-node::before,
+  .lx-station:focus-visible .lx-node::before,
+  .lx-station.is-active .lx-node::before,
+  .lx-station.is-active .lx-node::after,
+  .lx-city:hover .lx-city-dot,
+  .lx-city:focus-visible .lx-city-dot,
+  .lx-city.is-active .lx-city-dot {
+    transform: none;
   }
 }

@@ -607,6 +607,11 @@
   stroke: var(--cost-gcp);
 }
 
+/* A mark that holds more than one price takes a neutral ink, not the first provider's colour. */
+.cost-mark--shared {
+  stroke: var(--muted);
+}
+
 .cost-leader {
   stroke: rgba(20, 17, 13, 0.34);
   stroke-width: 1;
@@ -640,6 +645,11 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.cost-readout-group {
+  font-weight: 400;
+  color: #4a443a;
 }
 
 .cost-readout-name {
@@ -717,6 +727,21 @@
   justify-content: space-between;
   gap: 24px;
   margin-top: 6px;
+}
+
+.cost-foot-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cost-shared-note {
+  margin: 0;
+  font-family: var(--cost-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 
 .cost-legend {

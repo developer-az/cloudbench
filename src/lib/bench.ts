@@ -33,6 +33,7 @@ export interface CityRoute {
   city: BenchCity;
   distanceKm: number;
   monthlyCents: number;
+  latencyMs: number;
   vendorId: string;
   vendorName: string;
   platform: string;
@@ -66,6 +67,7 @@ export function benchRoutes(vendors: OpticalVendor[], capacityGbps: number, step
       city,
       distanceKm: km,
       monthlyCents: offer.monthlyCents,
+      latencyMs: offer.latencyMs,
       vendorId: offer.vendor.id,
       vendorName: offer.vendor.name,
       platform: offer.vendor.platform,

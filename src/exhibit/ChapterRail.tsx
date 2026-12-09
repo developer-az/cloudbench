@@ -22,6 +22,9 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
   const navRef = useRef<HTMLElement>(null);
   const currentRef = useRef<HTMLButtonElement>(null);
   const firstRowRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetFirstRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const lastYRef = useRef(0);
   // A click pins its chapter briefly so the scroll that follows cannot re-label the control mid-flight.
@@ -116,16 +119,39 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
 
   useEffect(() => {
     if (!open) return;
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : pillRef.current;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    firstRowRef.current?.focus();
+    sheetFirstRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onOpenChange(false);
+      if (event.key === 'Escape') {
+        onOpenChange(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !sheetRef.current) return;
+      // A modal sheet keeps Tab inside itself: the last stop wraps to Close, and back again.
+      const focusables = Array.from(
+        sheetRef.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const inside = sheetRef.current.contains(document.activeElement);
+      if (event.shiftKey && (!inside || document.activeElement === first)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
+      openerRef.current?.focus({ preventScroll: true });
+      openerRef.current = null;
     };
   }, [open, onOpenChange]);
 
@@ -137,10 +163,16 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     onOpenChange(false);
     // The sheet locks body scroll, so wait for its cleanup before moving the page.
     window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({
+      const target = document.getElementById(id);
+      target?.scrollIntoView({
         behavior: reduced() ? 'auto' : 'smooth',
         block: 'start',
       });
+      // The act heading takes focus so the keyboard reader lands in the chapter, not on <body>.
+      const heading = target?.querySelector<HTMLElement>('h2');
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
     }, 80);
   };
 
@@ -159,6 +191,12 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     const rows = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('button.rail-menu-row'),
     );
+
+    if (menuOpen && (event.key === 'Home' || event.key === 'End')) {
+      event.preventDefault();
+      rows[event.key === 'Home' ? 0 : rows.length - 1]?.focus();
+      return;
+    }
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -216,6 +254,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
                   type="button"
                   className={`rail-menu-row${index === active ? ' is-active' : ''}`}
                   aria-current={index === active ? 'true' : undefined}
+                  tabIndex={index === active ? 0 : -1}
                   onMouseEnter={() => setPreview(index)}
                   onMouseLeave={() => setPreview(null)}
                   onFocus={() => setPreview(index)}
@@ -266,6 +305,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
       {open && (
         <div className="sheet-layer" onClick={() => onOpenChange(false)}>
           <div
+            ref={sheetRef}
             className="sheet"
             role="dialog"
             aria-modal="true"
@@ -284,7 +324,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
               {STOPS.map((stop, index) => (
                 <button
                   key={stop.id}
-                  ref={index === 0 ? firstRowRef : undefined}
+                  ref={index === 0 ? sheetFirstRef : undefined}
                   type="button"
                   className="sheet-row"
                   onClick={() => go(stop.id, index)}

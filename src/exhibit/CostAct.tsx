@@ -317,6 +317,7 @@ export function CostAct() {
     const yAt = logMap(yDomain, pad.t + plotH, pad.t);
 
     const buckets = new Map<string, Mark>();
+    const markByKey = new Map<string, Mark>();
     for (const entry of entries) {
       const cx = xAt(entry.vcpu);
       const cy = yAt(mode === 'monthly' ? monthlyUsd(entry) : rateUsd(entry));
@@ -327,7 +328,10 @@ export function CostAct() {
       else buckets.set(cell, { key: cell, cx, cy, entries: [entry] });
     }
     const marks = [...buckets.values()];
-    for (const mark of marks) mark.entries.sort((a, b) => perVcpu(a) - perVcpu(b));
+    for (const mark of marks) {
+      mark.entries.sort((a, b) => perVcpu(a) - perVcpu(b));
+      for (const entry of mark.entries) markByKey.set(keyOf(entry), mark);
+    }
 
     const xTicks = X_TICKS.filter((tick) => tick < domains.x[1]);
     const yTicks = (mode === 'monthly' ? MONTHLY_TICKS : RATE_TICKS).filter(
@@ -338,6 +342,7 @@ export function CostAct() {
       h,
       pad,
       marks,
+      markByKey,
       xAt,
       yAt,
       xTicks: w < 560 ? xTicks.filter((tick) => [1, 4, 16, 64].includes(tick)) : xTicks,
@@ -357,15 +362,26 @@ export function CostAct() {
     cx: layout.xAt(panelEntry.vcpu),
     cy: layout.yAt(mode === 'monthly' ? monthlyUsd(panelEntry) : rateUsd(panelEntry)),
   };
+  // A mark can hold several prices; the readout says which one of them is showing.
+  const panelMark = layout.markByKey.get(panelKey) ?? null;
+  const panelGroup = panelMark ? panelMark.entries.length : 1;
+  const panelGroupIndex = panelMark
+    ? Math.max(
+        0,
+        panelMark.entries.findIndex((entry) => keyOf(entry) === panelKey),
+      )
+    : 0;
 
   const readoutBox = compact
     ? { left: 10, top: 10, width: 210 }
     : { left: 18, top: 16, width: 292, height: 158 };
 
   const marksPath = useMemo(() => {
-    const paths: Record<Provider, string> = { AWS: '', Azure: '', GCP: '' };
+    // Single-price marks keep their provider colour; a mark holding several prices is neutral.
+    const paths: Record<string, string> = { aws: '', azure: '', gcp: '', shared: '' };
     for (const mark of layout.marks) {
-      paths[mark.entries[0]!.provider] += `M${mark.cx.toFixed(1)} ${mark.cy.toFixed(1)}h0.01`;
+      const group = mark.entries.length > 1 ? 'shared' : mark.entries[0]!.provider.toLowerCase();
+      paths[group] += `M${mark.cx.toFixed(1)} ${mark.cy.toFixed(1)}h0.01`;
     }
     return paths;
   }, [layout]);
@@ -386,6 +402,19 @@ export function CostAct() {
     return best;
   };
 
+  // One press pins the group's first price; pressing the same mark again walks to the next price.
+  const pinMark = (mark: Mark) => {
+    const pinnedMark = pinKey ? layout.markByKey.get(pinKey) : null;
+    const advancing = pinnedMark === mark && mark.entries.length > 1;
+    const index = advancing
+      ? (mark.entries.findIndex((entry) => keyOf(entry) === pinKey) + 1) % mark.entries.length
+      : 0;
+    const entry = mark.entries[index]!;
+    setFocusKey(keyOf(entry));
+    setPinKey(keyOf(entry));
+    setKeyMode(false);
+  };
+
   const onFieldMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch') return;
     setKeyMode(false);
@@ -396,14 +425,9 @@ export function CostAct() {
 
   // A finger has no hover, so a tap picks and pins the nearest price in one gesture.
   const onFieldDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'touch') return;
     const rect = event.currentTarget.getBoundingClientRect();
     const mark = pickNearest(event.clientX - rect.left, event.clientY - rect.top);
-    if (!mark) return;
-    const key = keyOf(mark.entries[0]!);
-    setFocusKey(key);
-    setPinKey(key);
-    setKeyMode(false);
+    if (mark) pinMark(mark);
   };
 
   const onFieldKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -463,7 +487,7 @@ export function CostAct() {
         <header className="cost-head">
           <p className="cost-chapter">02 / Cost</p>
           <div className="cost-mast">
-            <h2 id="cost-title">What it costs.</h2>
+            <h2 id="cost-title" tabIndex={-1}>What it costs.</h2>
             <p className="cost-deck">
               Four numbers price the cloud. The glass to the other region takes the rest.
             </p>
@@ -661,15 +685,12 @@ export function CostAct() {
             role="group"
             aria-label={`Price field, ${entries.length.toLocaleString(
               'en-US',
-            )} on-demand Linux prices. Use the arrow keys to inspect a price and Enter to pin it.`}
+            )} on-demand Linux prices. Some marks hold more than one price. Use the arrow keys to inspect a price, Enter to pin it, and press the same mark again to cycle its prices.`}
             onPointerMove={onFieldMove}
             onPointerDown={onFieldDown}
             onPointerLeave={() => {
               setFocusKey(null);
               setKeyMode(false);
-            }}
-            onClick={() => {
-              if (focusKey) setPinKey(focusKey);
             }}
             onKeyDown={onFieldKey}
           >
@@ -701,11 +722,11 @@ export function CostAct() {
                   y2={layout.yAt(tick)}
                 />
               ))}
-              {PROVIDERS.map((provider) => (
+              {(['aws', 'azure', 'gcp', 'shared'] as const).map((group) => (
                 <path
-                  key={provider}
-                  className={`cost-mark cost-mark--${provider.toLowerCase()}`}
-                  d={marksPath[provider]}
+                  key={group}
+                  className={`cost-mark cost-mark--${group}`}
+                  d={marksPath[group]}
                 />
               ))}
               {leader && (
@@ -742,6 +763,12 @@ export function CostAct() {
                     Cheapest per <span className="unit-case">vCPU</span>
                   </>
                 )}
+                {panelGroup > 1 && (
+                  <span className="cost-readout-group">
+                    {' · '}
+                    {panelGroupIndex + 1} of {panelGroup} prices here
+                  </span>
+                )}
               </p>
               <p className="cost-readout-name">
                 {panelEntry.provider} {panelEntry.instance}
@@ -751,7 +778,7 @@ export function CostAct() {
                 {mode === 'monthly'
                   ? formatMonthly(monthlyNano(panelEntry))
                   : formatHourly(perVcpu(panelEntry))}
-                <i>{mode === 'monthly' ? '/mo' : '/vCPU-hr'}</i>
+                <i className="unit-case">{mode === 'monthly' ? '/mo' : '/vCPU-hr'}</i>
               </p>
               <p className="cost-readout-meta">
                 {panelEntry.vcpu} vCPU ·{' '}
@@ -791,15 +818,20 @@ export function CostAct() {
           </div>
 
           <div className="cost-market-foot">
-            <p className="cost-legend">
-              <span className="cost-legend-total">{entries.length.toLocaleString('en-US')} prices</span>
-              {PROVIDERS.map((provider) => (
-                <span key={provider} className={`cost-legend-item cost-legend--${provider.toLowerCase()}`}>
-                  <i aria-hidden="true" />
-                  {provider} {counts[provider].toLocaleString('en-US')}
-                </span>
-              ))}
-            </p>
+            <div className="cost-foot-text">
+              <p className="cost-legend">
+                <span className="cost-legend-total">{entries.length.toLocaleString('en-US')} prices</span>
+                {PROVIDERS.map((provider) => (
+                  <span key={provider} className={`cost-legend-item cost-legend--${provider.toLowerCase()}`}>
+                    <i aria-hidden="true" />
+                    {provider} {counts[provider].toLocaleString('en-US')}
+                  </span>
+                ))}
+              </p>
+              <p className="cost-shared-note">
+                A shared mark holds more than one price — click it again to cycle.
+              </p>
+            </div>
             <p className="cost-caption">
               Built {builtOn}. {index.coverage}
             </p>

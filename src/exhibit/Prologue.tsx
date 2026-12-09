@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { FIBRE_MS_PER_KM } from '../lib/wire';
 
 const PHOTO = `${import.meta.env.BASE_URL}story/photo.jpg`;
+
+// The same 500 km example the Light act opens on, timed with the shared fibre constant.
+const EXAMPLE_KM = 500;
+const EXAMPLE_MS = (EXAMPLE_KM * FIBRE_MS_PER_KM).toFixed(1);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -179,8 +184,8 @@ export function Prologue({ onContents }: { onContents: () => void }) {
               <div className="pro-spec">
                 <span className="pro-spec-dot" aria-hidden="true" />
                 <span>
-                  One photo · 500 <span className="unit-case">km</span> · 8.4{' '}
-                  <span className="unit-case">ms</span>
+                  One photo · {EXAMPLE_KM} <span className="unit-case">km</span> · {EXAMPLE_MS}{' '}
+                  <span className="unit-case">ms</span> in glass
                 </span>
               </div>
             </div>
