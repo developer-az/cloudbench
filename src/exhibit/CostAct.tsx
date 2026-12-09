@@ -409,14 +409,12 @@ export function CostAct() {
   // Activation pins the record under inspection; activating the same mark again walks its prices.
   // Pointer and keyboard both come through here, so the two paths cannot drift apart.
   const pinMark = (mark: Mark, inspectedKey: string) => {
-    const pinnedMark = pinKey ? layout.markByKey.get(pinKey) : null;
-    const advancing = pinnedMark === mark && mark.entries.length > 1;
-    const index = advancing
-      ? (mark.entries.findIndex((entry) => keyOf(entry) === pinKey) + 1) % mark.entries.length
-      : Math.max(
-          0,
-          mark.entries.findIndex((entry) => keyOf(entry) === inspectedKey),
-        );
+    // Only a repeat activation of the already-pinned record advances; inspecting another record pins it.
+    const current = Math.max(
+      0,
+      mark.entries.findIndex((entry) => keyOf(entry) === inspectedKey),
+    );
+    const index = inspectedKey === pinKey ? (current + 1) % mark.entries.length : current;
     const entry = mark.entries[index]!;
     setFocusKey(keyOf(entry));
     setPinKey(keyOf(entry));
@@ -444,7 +442,9 @@ export function CostAct() {
     const rect = event.currentTarget.getBoundingClientRect();
     const mark = pickNearest(event.clientX - rect.left, event.clientY - rect.top);
     if (!mark) return;
-    pinMark(mark, keyOf(mark.entries[0]!));
+    // Same rule as hover: a pinned mark presents its pinned record, otherwise its first.
+    const pinnedHere = pinKey !== null && mark.entries.some((entry) => keyOf(entry) === pinKey);
+    pinMark(mark, pinnedHere ? pinKey : keyOf(mark.entries[0]!));
   };
 
   const onFieldKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {

@@ -114,6 +114,13 @@ export function ChapterRail({
     };
   }, []);
 
+  // A fresh open starts the tab stop on the current chapter; scrolling while open leaves it alone.
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  useEffect(() => {
+    if (menuOpen) setMenuCursor(activeRef.current);
+  }, [menuOpen]);
+
   useEffect(() => {
     if (!menuOpen) return;
     // Hovering opens the menu without moving focus, so Escape has to be caught at the window.
@@ -261,10 +268,7 @@ export function ChapterRail({
             aria-expanded={menuOpen}
             aria-controls="rail-menu"
             onFocus={() => setMenuOpen(true)}
-            onClick={() => {
-              if (!menuOpen) setMenuCursor(active);
-              setMenuOpen(!menuOpen);
-            }}
+            onClick={() => setMenuOpen(!menuOpen)}
           >
             <span className="rail-live" aria-hidden="true" />
             <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
@@ -290,10 +294,7 @@ export function ChapterRail({
                     setMenuCursor(index);
                   }}
                   onBlur={() => setPreview(null)}
-                  onClick={() => {
-                    setMenuCursor(active);
-                    go(stop.id, index);
-                  }}
+                  onClick={() => go(stop.id, index)}
                 >
                   <span className="rail-menu-n">{stop.n}</span>
                   <span className="rail-menu-label">{stop.label}</span>
