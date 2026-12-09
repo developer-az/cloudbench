@@ -297,7 +297,7 @@ export function ModelAct() {
               <span className="model-label">Fibre</span>
               <span className="model-dial-value">
                 ${(fiberCents / 100).toFixed(2)}
-                <i>/km-mo</i>
+                <i className="unit-case">/km-mo</i>
               </span>
             </label>
             <input

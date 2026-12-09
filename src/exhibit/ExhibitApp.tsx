@@ -6,20 +6,10 @@ import { CostAct } from './CostAct';
 import { LightAct } from './LightAct';
 import { ModelAct } from './ModelAct';
 import { Prologue } from './Prologue';
+import { StoryAct } from './StoryAct';
 import './exhibit.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
-
-const NEXT_ROOMS = [
-  {
-    id: 'exhibit-story',
-    n: '04',
-    label: 'Story',
-    line: 'The long version of the journey, told through the network that carries it.',
-    href: '#learn',
-    cta: 'Read the story',
-  },
-];
 
 export function ExhibitApp() {
   const [contentsOpen, setContentsOpen] = useState(false);
@@ -34,28 +24,7 @@ export function ExhibitApp() {
       <LightAct vendors={vendors} />
       <CostAct />
       <ModelAct />
-
-      <section className="next next--single" aria-labelledby="next-title">
-        <div className="next-inner">
-          <header className="next-head">
-            <p className="next-kicker">Next room</p>
-            <h2 id="next-title">Continue the exhibition.</h2>
-          </header>
-          <div className="next-grid">
-            {NEXT_ROOMS.map((room) => (
-              <a key={room.id} id={room.id} className="next-col" href={room.href}>
-                <span className="next-n">{room.n}</span>
-                <span className="next-label">{room.label}</span>
-                <span className="next-line">{room.line}</span>
-                <span className="next-cta">
-                  {room.cta}
-                  <span aria-hidden="true"> →</span>
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+      <StoryAct />
 
       <ChapterRail open={contentsOpen} onOpenChange={setContentsOpen} />
     </div>

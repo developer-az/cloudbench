@@ -120,7 +120,7 @@ function Knob({
         <span className="cost-label">{label}</span>
         <span className="cost-knob-value">
           {value.toLocaleString('en-US')}
-          <i>{unit}</i>
+          <i className={unit === 'GB' ? 'unit-case' : undefined}>{unit}</i>
         </span>
       </label>
       <input
@@ -649,7 +649,7 @@ export function CostAct() {
                 className={mode === 'rate' ? 'is-on' : ''}
                 onClick={() => setMode('rate')}
               >
-                $ per vCPU-hr
+                $ per <span className="unit-case">vCPU</span>-hr
               </button>
             </div>
           </div>
@@ -731,13 +731,17 @@ export function CostAct() {
               aria-live="polite"
             >
               <p className="cost-readout-tag">
-                {isPinned
-                  ? 'Pinned price'
-                  : keyMode
-                    ? 'Inspecting a mark'
-                    : focusKey
-                      ? 'Hovering a mark'
-                      : 'Cheapest per vCPU'}
+                {isPinned ? (
+                  'Pinned price'
+                ) : keyMode ? (
+                  'Inspecting a mark'
+                ) : focusKey ? (
+                  'Hovering a mark'
+                ) : (
+                  <>
+                    Cheapest per <span className="unit-case">vCPU</span>
+                  </>
+                )}
               </p>
               <p className="cost-readout-name">
                 {panelEntry.provider} {panelEntry.instance}

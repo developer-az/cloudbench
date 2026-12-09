@@ -97,6 +97,11 @@
   color: var(--ink);
 }
 
+/* The one knob whose label is a unit: vCPU keeps its capital V. */
+.cost-knob-head[for='cost-vcpu'] .cost-label {
+  text-transform: none;
+}
+
 .cost-knob-value i {
   margin-left: 7px;
   font-family: var(--cost-mono);

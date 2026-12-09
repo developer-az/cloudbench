@@ -16,7 +16,6 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
   const [preview, setPreview] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [onDark, setOnDark] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [hotzone, setHotzone] = useState(false);
@@ -57,8 +56,6 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
       if (pin && Date.now() < pin.until) current = pin.index;
       else pinRef.current = null;
       setActive(current);
-      // The last three chapters share one band, so the end of the page reads as a range.
-      setAtEnd(atBottom);
 
       const light = document.getElementById('exhibit-light');
       if (light) {
@@ -184,7 +181,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
     }
   };
 
-  const shown = preview !== null ? STOPS[preview] : atEnd ? null : (STOPS[active] ?? STOPS[0]!);
+  const shown = preview !== null ? STOPS[preview] : (STOPS[active] ?? STOPS[0]!);
   // Open menu, open sheet, keyboard focus or a pointer near the bottom edge all keep the nav on screen.
   const conceal = hidden && !menuOpen && !open && !focusWithin && !hotzone;
 
@@ -243,9 +240,7 @@ export function ChapterRail({ open, onOpenChange }: { open: boolean; onOpenChang
             onClick={() => setMenuOpen((value) => !value)}
           >
             <span className="rail-live" aria-hidden="true" />
-            <span className="rail-current-text">
-              {shown ? `${shown.n} / ${shown.label.toUpperCase()}` : '04 / STORY'}
-            </span>
+            <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
             <span className="rail-hint" aria-hidden="true">
               {menuOpen ? '−' : '+'}
             </span>

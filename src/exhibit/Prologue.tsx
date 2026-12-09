@@ -178,7 +178,10 @@ export function Prologue({ onContents }: { onContents: () => void }) {
 
               <div className="pro-spec">
                 <span className="pro-spec-dot" aria-hidden="true" />
-                <span>One photo · 500 km · 8.4 ms</span>
+                <span>
+                  One photo · 500 <span className="unit-case">km</span> · 8.4{' '}
+                  <span className="unit-case">ms</span>
+                </span>
               </div>
             </div>
           </div>
