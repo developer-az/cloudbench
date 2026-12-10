@@ -489,6 +489,5 @@ export interface CienaShowcaseModule {
   hinge: ShowcaseHingeStage[];
   field: { intro: string; note: { text: string; sourceIds: string[] }; position: Record<string, string>; findings: ShowcaseFinding[] };
   limits: string[];
-  recentNews: ShowcaseNewsItem[];
   sources: ShowcaseSource[];
 }

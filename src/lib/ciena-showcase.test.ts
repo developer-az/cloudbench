@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { CienaShowcaseModule } from '../types';
 import atlasRaw from '../data/atlas-sites.json';
 import compareRaw from '../data/learn-compare.json';
+import fieldNewsRaw from '../data/field-news.json';
 import showcaseRaw from '../data/ciena-showcase.json';
+import { resolveFieldNewsAction, validateFieldNews, type FieldNewsModule } from './field-news';
 import vendorsRaw from '../data/vendors.json';
 import { CHAPTER_IDS } from './chapters';
 
 const data = showcaseRaw as CienaShowcaseModule;
+const fieldNews = fieldNewsRaw as FieldNewsModule;
 const compare = compareRaw as unknown as { software: Record<string, unknown[]> };
 const vendorIds = (vendorsRaw as { vendors: { id: string }[] }).vendors.map((vendor) => vendor.id);
 const sourceIds = new Set(data.sources.map((source) => source.id));
@@ -102,51 +105,19 @@ describe('Ciena showcase data', () => {
     expect(data.principles).toHaveLength(5);
   });
 
-  it('keeps five dated, sourced and linkable news items', () => {
-    const news = data.recentNews;
+  it('shares field-news with sourced items and valid atlas links', () => {
     const years = new Set(data.timeline.map((entry) => entry.year));
-    const linkIds = new Set(atlasRaw.links.map((link) => link.id));
-    expect(news).toHaveLength(5);
-    expect(new Set(news.map((item) => item.id)).size).toBe(5);
-    const dates = news.map((item) => item.date);
-    for (const date of dates) expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date);
-    expect(dates).toEqual([...dates].sort());
-    for (const item of news) {
-      expect(item.sourceIds.length, item.id).toBeGreaterThan(0);
-      for (const id of item.sourceIds) expect(sourceIds.has(id), `${item.id}:${id}`).toBe(true);
-      expect(years.has(item.timelineYear), item.id).toBe(true);
-      if (item.atlasLinkId) expect(linkIds.has(item.atlasLinkId), item.id).toBe(true);
+    validateFieldNews(fieldNews, sourceIds);
+    for (const item of fieldNews.items) {
+      for (const id of item.sourceIds) {
+        expect(sourceIds.has(id) || fieldNews.sources.some((s) => s.id === id), `${item.id}:${id}`).toBe(true);
+      }
+      const action = resolveFieldNewsAction(item);
+      if (action.type === 'timeline') expect(years.has(action.year), item.id).toBe(true);
+      if (action.type === 'atlas') {
+        expect(atlasRaw.links.some((link) => link.id === action.linkId), item.id).toBe(true);
+      }
     }
-    expect(news.filter((item) => item.revenueTarget).length).toBeLessThanOrEqual(1);
-  });
-
-  it('points each news item at its action target', () => {
-    const byId = Object.fromEntries(data.recentNews.map((item) => [item.id, item]));
-    expect(byId['nubis-270m']).toMatchObject({ timelineYear: '2025' });
-    expect(byId['fy2025-revenue']).toMatchObject({ revenueTarget: true });
-    expect(byId['meta-bifrost']).toMatchObject({ atlasLinkId: 'trial-bifrost' });
-    expect(byId['gary-25']).toMatchObject({ timelineYear: '2026' });
-    expect(byId['internet2-2104']).toMatchObject({ timelineYear: '2026' });
-  });
-
-  it('resolves each news item to one action, with the component precedence', () => {
-    const resolved = Object.fromEntries(
-      data.recentNews.map((item) => [
-        item.id,
-        item.revenueTarget
-          ? ['revenue']
-          : item.atlasLinkId
-            ? ['atlas', item.atlasLinkId]
-            : ['timeline', item.timelineYear],
-      ]),
-    );
-    expect(resolved).toEqual({
-      'nubis-270m': ['timeline', '2025'],
-      'fy2025-revenue': ['revenue'],
-      'meta-bifrost': ['atlas', 'trial-bifrost'],
-      'gary-25': ['timeline', '2026'],
-      'internet2-2104': ['timeline', '2026'],
-    });
-    expect(data.recentNews.filter((item) => item.revenueTarget && item.atlasLinkId)).toEqual([]);
+    expect(fieldNews.items.filter((item) => item.revenueTarget).length).toBeLessThanOrEqual(1);
   });
 });

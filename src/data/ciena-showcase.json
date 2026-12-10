@@ -202,13 +202,6 @@
     "The cost model prices Ciena, Nokia and Infinera only. Huawei, ZTE and Cisco are compared on claims, not cost.",
     "Ciena's product claims, including 1.6 Tb/s and 1,200+ networks, are the company's own."
   ],
-  "recentNews": [
-    { "id": "nubis-270m", "date": "2025-09-22", "title": "Nubis: $270M for co-packaged optics", "summary": "Ciena announces a $270 million deal for Nubis Communications to expand its inside-the-data-center strategy; completed 7 October 2025.", "sourceIds": ["nubis", "nubis-completion"], "timelineYear": "2025" },
-    { "id": "fy2025-revenue", "date": "2025-12-11", "title": "FY2025: $4.77B in revenue", "summary": "Ciena reports $4.77 billion for fiscal 2025, with optical networking at 68.1% of the mix.", "sourceIds": ["sec-fy2025"], "timelineYear": "2025", "revenueTarget": true },
-    { "id": "meta-bifrost", "date": "2026-03-18", "title": "800 Gb/s over 16,608 km", "summary": "Ciena and Meta report unregenerated single-carrier 800 Gb/s over 16,608 km from Singapore to California on a Meta fibre pair of the Bifrost cable.", "sourceIds": ["meta-800g"], "timelineYear": "2026", "atlasLinkId": "trial-bifrost" },
-    { "id": "gary-25", "date": "2026-05-04", "title": "Gary Smith: 25 years", "summary": "Ciena's CEO marks 25 years in the role in a dated interview.", "sourceIds": ["gary-25"], "timelineYear": "2026" },
-    { "id": "internet2-2104", "date": "2026-11-17", "title": "800 Gb/s over 2,104 km on land", "summary": "Ciena and Internet2 report an industry record, 800 Gb/s over a 2,104 km live production loop from the SC26 show floor in Chicago to Kansas City and back, using WaveLogic 6 Nano pluggables.", "sourceIds": ["ciena-internet2"], "timelineYear": "2026" }
-  ],
   "sources": [
     { "id": "nubis-completion", "label": "Ciena Form 8-K: completion of the Nubis acquisition", "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025044494/cien-20251007.htm", "published": "7 October 2025", "readOn": "2026-12-09", "supports": "Ciena completed the acquisition of Nubis Communications on 7 October 2025." },
     { "id": "ciena-internet2", "label": "Ciena and Internet2 reach industry record for longest terrestrial 800G coherent pluggable link", "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-and-internet2-reach-industry-record-for-longest-terrestrial-800-gbs-coherent-pluggable-link", "published": "17 November 2026", "readOn": "2026-12-09", "supports": "800 Gb/s over 2,104 km on a live production loop from the SC26 show floor in Chicago to Kansas City and back, using WaveLogic 6 Nano pluggables." },
