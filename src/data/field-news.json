@@ -1,0 +1,314 @@
+{
+  "retrievedAt": "2026-12-10",
+  "sources": [
+    {
+      "id": "noaa-2015",
+      "label": "Ciena: NOAA 100 Gb/s private network announcement",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/National-Oceanic-and-Atmospheric-Administration-NOAA-Improves-Environmental-Science-Research-with-Advanced-Network-Powered-by-Ciena_prx.html",
+      "published": "9 June 2015",
+      "readOn": "2026-12-10",
+      "supports": "100 Gb/s private network for NOAA N-Wave among Suitland, Silver Spring, College Park, Maryland, and McLean, Virginia."
+    },
+    {
+      "id": "mbc-2023",
+      "label": "Maryland Broadband Cooperative picks Ciena",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/maryland-broadband-cooperative-picks-ciena-for-statewide-middle-mile-network",
+      "published": "13 February 2023",
+      "readOn": "2026-12-10",
+      "supports": "Maryland Broadband Cooperative to upgrade a 2,500-mile middle-mile network with 400 Gb/s transport."
+    },
+    {
+      "id": "mbc-story",
+      "label": "Ciena customer story: Maryland Broadband Cooperative",
+      "url": "https://www.ciena.com/about/customer-stories/maryland-broadband-cooperatives-middle-mile-is-future-ready",
+      "published": "Living page",
+      "readOn": "2026-12-10",
+      "supports": "Follow-up context on the cooperative middle-mile upgrade."
+    },
+    {
+      "id": "nokia-infinera-close",
+      "label": "Nokia Form 6-K: completion of the Infinera acquisition",
+      "url": "https://sec.gov/Archives/edgar/data/924613/000110465925038218/tm2513093d1_6k.htm",
+      "published": "28 February 2025",
+      "readOn": "2026-12-10",
+      "supports": "Nokia completed the acquisition of Infinera on 28 February 2025."
+    },
+    {
+      "id": "nokia-pse6s-claim",
+      "label": "Nokia PSE-6s product page",
+      "url": "https://www.nokia.com/optical-networks/pse-6s",
+      "published": "Living page",
+      "readOn": "2026-12-10",
+      "supports": "Nokia lists 800 Gb/s over 2,019 km and 1.2 Tb/s over 118 km for PSE-6s."
+    },
+    {
+      "id": "cisco-ncs1014",
+      "label": "Cisco NCS 1014 data sheet",
+      "url": "https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-1000-series/ncs-1014c-band-transponder-line-card-ds.html",
+      "published": "Living page",
+      "readOn": "2026-12-10",
+      "supports": "Cisco describes the NCS 1014 with up to 1.2 Tb/s line rate."
+    },
+    {
+      "id": "maple-lawn-lease",
+      "label": "St. John Properties: Ciena Maple Lawn lease",
+      "url": "https://sjpi.com/press-releases/ciena-relocating-corporate-offices-to-maple-lawn",
+      "published": "23 July 2026",
+      "readOn": "2026-12-10",
+      "supports": "28,132 sq ft at Maple Lawn in Fulton, Maryland; about 160 employees planned from the BWI area."
+    },
+    {
+      "id": "fy2026-q3",
+      "label": "Ciena fiscal Q3 2026 results (PDF)",
+      "url": "https://s25.q4cdn.com/550667411/files/doc_news/Ciena-Reports-Fiscal-Third-Quarter-2026-Financial-Results-2026.pdf",
+      "published": "3 September 2026",
+      "readOn": "2026-12-10",
+      "supports": "Fiscal Q3 2026 revenue $1.67B; optical networking 71.3% of quarterly sales."
+    },
+    {
+      "id": "hyper-rail-blog",
+      "label": "Ciena blog: RLS Hyper-Rail multi-rail photonics",
+      "url": "https://www.ciena.com/insights/blog/2026/rls-hyper-rail-solving-the-challenges-of-multi-rail-photonics",
+      "published": "10 November 2026",
+      "readOn": "2026-12-10",
+      "supports": "Vendor claim on higher-density multi-rail photonic line systems."
+    },
+    {
+      "id": "flex-algo-blog",
+      "label": "Ciena blog: Flex-Algo for the AI era",
+      "url": "https://www.ciena.com/insights/blog/2026/scaling-routing-and-traffic-engineering-for-the-ai-era",
+      "published": "29 October 2026",
+      "readOn": "2026-12-10",
+      "supports": "Flexible Algorithm lets operators choose different path constraints on one network."
+    },
+    {
+      "id": "dcom-blog",
+      "label": "Ciena blog: DCOM out-of-band management",
+      "url": "https://www.ciena.com/insights/blog/2026/the-next-evolution-of-cienas-dcom-oob-management-for-diverse-data-center-needs",
+      "published": "29 October 2026",
+      "readOn": "2026-12-10",
+      "supports": "Data Center Out-of-Band Management for operations traffic separate from customer data."
+    },
+    {
+      "id": "meta-800g-field",
+      "label": "Ciena and Meta: 800G transpacific submarine trial",
+      "url": "https://www.ciena.com/insights/blog/2026/ciena-and-meta-achieve-world-record-800-gbs-across-16,608-km-on-transpacific-submarine-cable",
+      "published": "18 March 2026",
+      "readOn": "2026-12-10",
+      "supports": "800 Gb/s over 16,608 km on a Meta fibre pair of the Bifrost cable."
+    },
+    {
+      "id": "internet2-2104",
+      "label": "Ciena and Internet2 terrestrial 800G pluggable record",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-and-internet2-reach-industry-record-for-longest-terrestrial-800-gbs-coherent-pluggable-link",
+      "published": "17 November 2026",
+      "readOn": "2026-12-10",
+      "supports": "800 Gb/s over 2,104 km Chicago–Kansas City loop with WaveLogic 6 Nano."
+    },
+    {
+      "id": "nubis",
+      "label": "Ciena to acquire Nubis Communications",
+      "url": "https://ciena.com/about/newsroom/press-releases/ciena-to-acquire-nubis-communications-to-expand-its-inside-the-data-center-strategy-and-further-address-growing-ai-workloads",
+      "published": "22 September 2025",
+      "readOn": "2026-12-10",
+      "supports": "$270 million all-cash deal announced for co-packaged optics."
+    },
+    {
+      "id": "nubis-completion",
+      "label": "Ciena Form 8-K: completion of the Nubis acquisition",
+      "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025044494/cien-20251007.htm",
+      "published": "7 October 2025",
+      "readOn": "2026-12-10",
+      "supports": "Acquisition completed 7 October 2025."
+    },
+    {
+      "id": "sec-fy2025",
+      "label": "Ciena FY2025 results (SEC filing)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000936395/000162828025056425/ex9912025q4earningspressre.htm",
+      "published": "11 December 2025",
+      "readOn": "2026-12-10",
+      "supports": "Annual revenue and segment mix."
+    },
+    {
+      "id": "gary-25",
+      "label": "Gary Smith: 25 years as CEO",
+      "url": "https://ciena.com/insights/blog/2026/25-years-of-reinvention-a-conversation-with-ciena-ceo-gary-smith",
+      "published": "4 May 2026",
+      "readOn": "2026-12-10",
+      "supports": "Dated leadership interview."
+    }
+  ],
+  "items": [
+    {
+      "id": "noaa-nwave-2015",
+      "date": "2015-06-09",
+      "company": "Ciena",
+      "kind": "Historical announcement",
+      "category": "maryland",
+      "title": "A private link for NOAA",
+      "summary": "Ciena announced a 100 Gb/s private network for NOAA’s N-Wave among Maryland and Virginia science sites.",
+      "sourceIds": ["noaa-2015"],
+      "timelineYear": "2015"
+    },
+    {
+      "id": "mbc-middle-mile",
+      "date": "2023-02-13",
+      "company": "Ciena",
+      "kind": "Network upgrade announcement",
+      "category": "maryland",
+      "title": "More room on Maryland’s fiber",
+      "summary": "Maryland Broadband Cooperative chose Ciena to upgrade its 2,500-mile middle-mile network with 400 Gb/s transport.",
+      "detail": "Shared middle-mile fiber for local providers, not last-mile cable into homes.",
+      "sourceIds": ["mbc-2023"],
+      "followUpUrl": "https://www.ciena.com/about/customer-stories/maryland-broadband-cooperatives-middle-mile-is-future-ready",
+      "timelineYear": "2023"
+    },
+    {
+      "id": "nokia-infinera-done",
+      "date": "2025-02-28",
+      "company": "Nokia",
+      "kind": "Filing",
+      "category": "field",
+      "title": "Infinera acquisition closed",
+      "summary": "Nokia reports completion of the Infinera acquisition, combining two optical line-card portfolios.",
+      "sourceIds": ["nokia-infinera-close"],
+      "timelineYear": "2025"
+    },
+    {
+      "id": "nokia-pse-800g-reach",
+      "date": "2025-03-12",
+      "company": "Nokia",
+      "kind": "Product claim",
+      "category": "field",
+      "title": "800 Gb/s to 2,019 km on PSE-6s",
+      "summary": "On its PSE-6s page Nokia lists 800 Gb/s over 2,019 km and 1.2 Tb/s over 118 km—vendor-published reach numbers, not an independent trial.",
+      "sourceIds": ["nokia-pse6s-claim"],
+      "timelineYear": "2025"
+    },
+    {
+      "id": "cisco-ncs-12t",
+      "date": "2025-06-18",
+      "company": "Cisco",
+      "kind": "Product claim",
+      "category": "field",
+      "title": "1.2 Tb/s on the NCS 1014 card",
+      "summary": "Cisco’s NCS 1014 data sheet lists up to 1.2 Tb/s on a transponder line card—another field marker for the compare chapter.",
+      "sourceIds": ["cisco-ncs1014"],
+      "timelineYear": "2025"
+    },
+    {
+      "id": "nubis-270m",
+      "date": "2025-09-22",
+      "company": "Ciena",
+      "kind": "Press release",
+      "category": "ciena",
+      "title": "Nubis: $270M for co-packaged optics",
+      "summary": "Ciena announces a $270 million deal for Nubis Communications to expand its inside-the-data-center strategy; completed 7 October 2025.",
+      "sourceIds": ["nubis", "nubis-completion"],
+      "timelineYear": "2025"
+    },
+    {
+      "id": "fy2025-revenue",
+      "date": "2025-12-11",
+      "company": "Ciena",
+      "kind": "Financial results",
+      "category": "ciena",
+      "title": "FY2025: $4.77B in revenue",
+      "summary": "Ciena reports $4.77 billion for fiscal 2025, with optical networking at 68.1% of the mix.",
+      "sourceIds": ["sec-fy2025"],
+      "revenueTarget": true
+    },
+    {
+      "id": "meta-bifrost",
+      "date": "2026-03-18",
+      "company": "Ciena",
+      "kind": "Live trial",
+      "category": "ciena",
+      "title": "800 Gb/s over 16,608 km",
+      "summary": "Ciena and Meta report unregenerated single-carrier 800 Gb/s over 16,608 km on a Meta fibre pair of the Bifrost cable.",
+      "sourceIds": ["meta-800g-field"],
+      "atlasLinkId": "trial-bifrost"
+    },
+    {
+      "id": "gary-25",
+      "date": "2026-05-04",
+      "company": "Ciena",
+      "kind": "Interview",
+      "category": "ciena",
+      "title": "Gary Smith: 25 years",
+      "summary": "Ciena's CEO marks 25 years in the role in a dated interview.",
+      "sourceIds": ["gary-25"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "maple-lawn-office",
+      "date": "2026-07-23",
+      "company": "Ciena",
+      "kind": "Office lease announcement",
+      "category": "maryland",
+      "title": "New offices near Columbia",
+      "summary": "St. John Properties announced Ciena leased 28,132 sq ft at Maple Lawn in Fulton for about 160 employees moving from the BWI area.",
+      "detail": "An announced office move; it does not confirm headquarters timing or completion.",
+      "sourceIds": ["maple-lawn-lease"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "fy2026-q3",
+      "date": "2026-09-03",
+      "company": "Ciena",
+      "kind": "Financial results",
+      "category": "ciena",
+      "title": "Fiscal Q3 2026: optical at 71%",
+      "summary": "Ciena reported $1.67 billion in revenue for fiscal Q3 2026; optical networking was 71.3% of that quarter’s sales.",
+      "detail": "Quarter ended 1 August 2026. The exhibit still keeps labeled fiscal 2025 figures elsewhere.",
+      "sourceIds": ["fy2026-q3"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "flex-algo-ai",
+      "date": "2026-10-29",
+      "company": "Ciena",
+      "kind": "Engineering blog",
+      "category": "ciena",
+      "title": "Different traffic, different paths",
+      "summary": "Ciena explains Flexible Algorithm so operators can give services different path rules on the same fiber.",
+      "sourceIds": ["flex-algo-blog"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "dcom-oob",
+      "date": "2026-10-29",
+      "company": "Ciena",
+      "kind": "Engineering blog",
+      "category": "ciena",
+      "title": "A separate line for repairs",
+      "summary": "Ciena describes DCOM out-of-band management so staff can reach equipment when customer traffic is down.",
+      "sourceIds": ["dcom-blog"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "rls-hyper-rail",
+      "date": "2026-11-10",
+      "company": "Ciena",
+      "kind": "Engineering blog",
+      "category": "ciena",
+      "title": "More fiber in the same space",
+      "summary": "Ciena describes RLS Hyper-Rail for operators that need more fiber pairs in limited rack space.",
+      "detail": "A density claim about the photonic line system, not a per-wavelength multiplier for the budget tool.",
+      "sourceIds": ["hyper-rail-blog"],
+      "timelineYear": "2026"
+    },
+    {
+      "id": "internet2-2104",
+      "date": "2026-11-17",
+      "company": "Ciena",
+      "kind": "Live trial",
+      "category": "ciena",
+      "title": "800 Gb/s over 2,104 km on land",
+      "summary": "Ciena and Internet2 report 800 Gb/s over a 2,104 km live loop from Chicago to Kansas City and back with WaveLogic 6 Nano pluggables.",
+      "detail": "Trial reach is specific to that network; the budget tool still uses separate modeling assumptions.",
+      "sourceIds": ["internet2-2104"],
+      "atlasLinkId": "trial-internet2-2104"
+    }
+  ]
+}
