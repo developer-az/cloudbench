@@ -969,11 +969,31 @@
 .optical-story.optical-page .story-news-tick {
   position: absolute;
   bottom: 0;
-  width: 2px;
+  width: 6px;
+  margin-left: -2px;
+  padding: 0;
+  border: 0;
   border-radius: 1px;
   background: var(--tick-engineering);
   opacity: .86;
+  cursor: pointer;
   transition: opacity .15s ease;
+}
+
+.optical-story.optical-page .story-news-tick.is-active {
+  box-shadow: 0 0 0 2px var(--ink);
+  opacity: 1;
+}
+
+.optical-story.optical-page .story-news-tick[data-kind='field'],
+.optical-story.optical-page .story-news-tick[data-kind='filing'] {
+  background: #8a6134;
+}
+
+.optical-story.optical-page .story-news-active {
+  margin: 10px 0 0;
+  font-size: .9rem;
+  line-height: 1.45;
 }
 
 .optical-story.optical-page .story-news-tick[data-kind='trial'] {

@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import { initialState } from '../lib/rwa';
+import { Spectrum, SpectrumKey } from '../pages/learn/Spectrum';
 import cienaRaw from '../data/learn-ciena.json';
 import compareRaw from '../data/learn-compare.json';
 import handoffRaw from '../data/learn-handoff.json';
@@ -39,8 +41,8 @@ const joins = joinsRaw as unknown as ChapterModule & {
   wavelengths: unknown[];
 };
 const light = lightRaw as unknown as ChapterModule & {
-  rates: { gbps: number; reachKm: number }[];
-  network: { slotCount: number };
+  rates: { gbps: number; reachKm: number; slots: number }[];
+  network: Parameters<typeof initialState>[0];
 };
 const incident = incidentRaw as unknown as ChapterModule;
 const pipeline = pipelineRaw as unknown as ChapterModule & {
@@ -174,32 +176,31 @@ function TotalsFigure({ boxes, wavelengths }: { boxes: number; wavelengths: numb
   );
 }
 
-function SpectrumFigure({
-  slots,
-  rates,
-}: {
-  slots: number;
-  rates: { gbps: number; reachKm: number }[];
-}) {
+function StoryLightFigure() {
+  const [{ network, lightpaths }] = useState(() => initialState(light.network));
+  const [gbps, setGbps] = useState(800);
+  const rate = light.rates.find((item) => item.gbps === gbps) ?? light.rates[0]!;
+  const path = ['L1'];
+  const place = { start: 4, width: rate.slots };
+
   return (
-    <div className="story-fig story-fig--spectrum">
-      <div className="story-fig-lead">
-        <p className="story-fig-num">{slots}</p>
-        <p className="story-fig-cap">spectrum slots</p>
-        <div className="story-slots" aria-hidden="true">
-          {Array.from({ length: slots }, (_, index) => (
-            <span key={index} />
+    <div className="story-fig story-fig--spectrum story-fig--spectrum-live">
+      <p className="story-madeup-tag">Made-up Chesapeake Wave data</p>
+      <label className="story-spectrum-rate">
+        <span>Rate on Ashburn → Columbia</span>
+        <select value={gbps} onChange={(event) => setGbps(Number(event.target.value))}>
+          {light.rates.map((item) => (
+            <option key={item.gbps} value={item.gbps}>
+              {rateWords(item.gbps)} · {item.reachKm.toLocaleString('en-US')} km reach
+            </option>
           ))}
-        </div>
-      </div>
-      <ul className="story-rates">
-        {rates.map((rate) => (
-          <li key={rate.gbps}>
-            <span>{rateWords(rate.gbps)}</span>
-            <span>{rate.reachKm.toLocaleString('en-US')} km</span>
-          </li>
-        ))}
-      </ul>
+        </select>
+      </label>
+      <Spectrum network={network} path={path} lightpaths={lightpaths} place={place} />
+      <SpectrumKey />
+      <a className="story-read story-read--inline" href="#learn-light" target="_blank" rel="noreferrer">
+        Open this lesson<span aria-hidden="true"> →</span>
+      </a>
     </div>
   );
 }
@@ -358,7 +359,7 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(light.madeUp),
     sources: pickSources(light, ['itu-g694', 'wavelogic-family']),
-    figure: <SpectrumFigure slots={light.network.slotCount} rates={light.rates} />,
+    figure: <StoryLightFigure />,
   },
   {
     slug: incident.slug,
@@ -523,7 +524,7 @@ export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => vo
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Read the full chapter<span aria-hidden="true"> →</span>
+                  Open this lesson<span aria-hidden="true"> →</span>
                 </a>
               </div>
             </div>
