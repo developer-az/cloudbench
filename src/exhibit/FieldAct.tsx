@@ -1,0 +1,636 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
+import showcaseRaw from '../data/ciena-showcase.json';
+import {
+  BASIS_WORDS,
+  FIELD_ORDER,
+  FIELD_POINTS,
+  FIELD_STATUS,
+  MODELED_VENDORS,
+  headToHeadReach,
+  kmLabel,
+  logScale,
+  profileFor,
+  rateLabel,
+  rateShort,
+  recordFor,
+  sourceFor,
+  sourcesFor,
+  stepPath,
+  topRateVerdict,
+  vendorSourceIds,
+} from '../lib/field-act';
+import type { FieldPoint, FieldVendorId } from '../lib/field-act';
+import type { CienaShowcaseModule } from '../types';
+import { hoverOpen } from './hoverIntent';
+import { ExhibitLink } from './nav';
+import './field-act.css';
+
+const showcase = showcaseRaw as CienaShowcaseModule;
+const POSITION = showcase.field.position as Record<FieldVendorId, string>;
+
+const X_MIN = 50;
+const X_MAX = 25_000;
+const Y_MAX = 1_800;
+const Y_TICKS = [400, 800, 1200, 1600];
+const X_MAJOR = [100, 1_000, 10_000];
+const X_MINOR = [200, 500, 2_000, 5_000, 20_000];
+
+// logoRatio is each wordmark's width / height, so every logo gets about the same ink area on the wall.
+// nudge offsets overlapping model steps by a couple of pixels so each trace stays visible.
+const VENDOR_STYLE: Record<FieldVendorId, { color: string; dash?: string; logoRatio: number; nudge: number }> = {
+  ciena: { color: '#0b3558', logoRatio: 3.15, nudge: 0 },
+  nokia: { color: '#b8782c', logoRatio: 4.25, nudge: -2 },
+  infinera: { color: '#6e4a22', dash: '6 4', logoRatio: 4.78, nudge: 2 },
+  cisco: { color: '#2f6f73', logoRatio: 1.89, nudge: 0 },
+  huawei: { color: '#a3402e', logoRatio: 6.17, nudge: 0 },
+  zte: { color: '#5f7a3a', logoRatio: 2.79, nudge: 0 },
+};
+
+const LISTED_COLUMNS: FieldVendorId[] = ['cisco', 'huawei', 'zte'];
+
+const RATE_CAVEAT: Partial<Record<FieldVendorId, string>> = {
+  zte: '1.6T is listed on the ZXONE 9700 page; 1.2T is the rate shown live (Turkcell, 2024).',
+  huawei: 'Huawei also mentions a 2T roadmap; roadmaps are not plotted.',
+  cisco: 'Data sheet: 400G to 1.2T in 100G steps.',
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const readDate = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || !day) return iso;
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+};
+
+const logoUrl = (id: FieldVendorId) => `${import.meta.env.BASE_URL}logos/${id}.svg`;
+
+const TABLE_ROWS = FIELD_ORDER.flatMap((id) =>
+  FIELD_POINTS.filter((point) => point.vendorId === id).sort(
+    (a, b) => b.gbps - a.gbps || (a.km ?? 0) - (b.km ?? 0),
+  ),
+);
+
+const MARKS = FIELD_POINTS.filter((point) => point.basis !== 'model' && point.km !== null);
+const LISTED = FIELD_POINTS.filter((point) => point.basis === 'listed');
+
+export function FieldAct() {
+  const [pinned, setPinned] = useState<FieldVendorId>('nokia');
+  const [preview, setPreview] = useState<FieldVendorId | null>(null);
+  const [size, setSize] = useState({ w: 760, h: 420 });
+  const plotRef = useRef<HTMLDivElement>(null);
+  const tileRefs = useRef<Partial<Record<FieldVendorId, HTMLButtonElement | null>>>({});
+
+  const active = preview ?? pinned;
+  const isPreview = preview !== null && preview !== pinned;
+
+  useEffect(() => {
+    const node = plotRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect && rect.width > 0 && rect.height > 0) {
+        setSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const pin = (id: FieldVendorId) => {
+    setPinned(id);
+    setPreview(null);
+  };
+  const hoverVendor = (id: FieldVendorId) => hoverOpen(() => setPreview(id), () => setPreview(null));
+
+  const onWallKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const index = FIELD_ORDER.indexOf(pinned);
+    const last = FIELD_ORDER.length - 1;
+    let next: number;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    else return;
+    event.preventDefault();
+    const id = FIELD_ORDER[next]!;
+    pin(id);
+    tileRefs.current[id]?.focus();
+  };
+
+  const layout = useMemo(() => {
+    const w = Math.max(300, size.w);
+    const h = Math.max(260, size.h);
+    const compact = w < 560;
+    const pad = compact ? { l: 36, r: 66, t: 34, b: 32 } : { l: 50, r: 104, t: 38, b: 36 };
+    const plotR = w - pad.r;
+    const baseline = h - pad.b;
+    const plotH = baseline - pad.t;
+    const xAt = logScale(X_MIN, X_MAX, pad.l, plotR);
+    const yAt = (gbps: number) => baseline - (gbps / Y_MAX) * plotH;
+    const gutterX = plotR + (compact ? 10 : 16);
+    const gutterW = w - 4 - gutterX;
+    return { w, h, compact, pad, plotR, baseline, xAt, yAt, gutterX, gutterW };
+  }, [size]);
+
+  const traces = useMemo(
+    () =>
+      MODELED_VENDORS.map((vendor) => {
+        const id = vendor.id as FieldVendorId;
+        const nudge = VENDOR_STYLE[id].nudge;
+        return {
+          id,
+          d: stepPath(vendor.rates, layout.xAt, (gbps) => layout.yAt(gbps) + nudge, X_MIN),
+          corners: vendor.rates.map((rate) => ({
+            gbps: rate.gbps,
+            km: rate.reachKm,
+            x: layout.xAt(rate.reachKm),
+            y: layout.yAt(rate.gbps) + nudge,
+          })),
+        };
+      }),
+    [layout],
+  );
+
+  const profile = profileFor(active);
+  const status = FIELD_STATUS[active];
+  const sources = sourcesFor(vendorSourceIds(active));
+  const ciena = profileFor('ciena');
+  const reach = active === 'ciena' ? null : headToHeadReach(FIELD_POINTS, active);
+  const cienaAtTop = FIELD_POINTS.find(
+    (point) => point.vendorId === 'ciena' && point.basis === 'model' && point.gbps === profile.maxGbps,
+  );
+
+  // A label that would run into the gutter flips to the left of its mark and above it, clear of the
+  // labels that hang below marks further left. Narrow charts keep only the distance.
+  const markLabel = (point: FieldPoint, x: number, y: number) => {
+    const km = kmLabel(point.km ?? 0, point.atLeast);
+    const text = !layout.compact && point.short ? `${point.short} · ${km}` : km;
+    const flip = x + 8 + text.length * 6.4 > layout.plotR;
+    return flip
+      ? { text, x: x - 8, y: y - 10, anchor: 'end' as const }
+      : { text, x: x + 8, y: y + 16, anchor: 'start' as const };
+  };
+
+  // The spotlighted vendor paints last so its marks sit on top of the dimmed field.
+  const onTop = <T,>(list: T[], idOf: (item: T) => FieldVendorId) =>
+    [...list].sort((a, b) => Number(idOf(a) === active) - Number(idOf(b) === active));
+  const orderedTraces = onTop(traces, (trace) => trace.id);
+  const orderedMarks = onTop(MARKS, (point) => point.vendorId);
+  const orderedListed = onTop(LISTED, (point) => point.vendorId);
+
+  const gutterRuleX = layout.gutterX - (layout.compact ? 5 : 8);
+
+  return (
+    <section id="exhibit-field" className="fa-act" aria-labelledby="field-title">
+      <div className="fa-inner">
+        <header className="fa-head">
+          <p className="fa-chapter">04 / Field</p>
+          <div className="fa-mast">
+            <h2 id="field-title" tabIndex={-1}>
+              Six vendors, one chart.
+            </h2>
+            <p className="fa-deck">
+              Ask every company the same questions: how fast is one wavelength, how far does it go,
+              what box does it come in, and what software runs it?
+            </p>
+          </div>
+        </header>
+
+        <div
+          className="fa-wall"
+          role="group"
+          aria-label="Optical vendors. Arrow keys move between them."
+          onKeyDown={onWallKey}
+        >
+          {FIELD_ORDER.map((id) => {
+            const vendor = profileFor(id);
+            const style = VENDOR_STYLE[id];
+            return (
+              <button
+                key={id}
+                ref={(node) => {
+                  tileRefs.current[id] = node;
+                }}
+                type="button"
+                className={`fa-tile${id === active ? ' is-active' : ''}${id === pinned ? ' is-pinned' : ''}`}
+                aria-pressed={id === pinned}
+                aria-controls="fa-profile"
+                tabIndex={id === pinned ? 0 : -1}
+                style={
+                  {
+                    '--fa-vendor': style.color,
+                    '--fa-logo-scale': (1 / Math.sqrt(style.logoRatio)).toFixed(3),
+                  } as CSSProperties
+                }
+                onFocus={() => {
+                  if (pinned !== id) pin(id);
+                }}
+                onClick={() => pin(id)}
+                {...hoverVendor(id)}
+              >
+                <span className="fa-tile-logo">
+                  <img src={logoUrl(id)} alt={vendor.name} draggable={false} />
+                </span>
+                <span className="fa-tile-meta">
+                  <span className="fa-tile-rate">{rateLabel(vendor.maxGbps)}</span>
+                  <span className="fa-tile-tag"> top rate</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="fa-marks">
+          Wordmarks are trademarks of their owners, shown only to identify each company. Files from
+          Wikimedia, read {readDate(sourceFor('logo-ciena').readOn)}:{' '}
+          {FIELD_ORDER.map((id, index) => (
+            <span key={id}>
+              <a href={sourceFor(`logo-${id}`).url} target="_blank" rel="noreferrer">
+                {profileFor(id).name}
+              </a>
+              {index < FIELD_ORDER.length - 1 ? ' · ' : ''}
+            </span>
+          ))}
+        </p>
+
+        <div className="fa-stage">
+          <article
+            id="fa-profile"
+            className="fa-profile"
+            aria-labelledby="fa-profile-name"
+            style={{ '--fa-vendor': VENDOR_STYLE[active].color } as CSSProperties}
+          >
+            <p className="fa-kicker">
+              <span className={isPreview ? 'fa-preview' : undefined}>
+                {isPreview ? 'Preview · click to pin' : 'Spotlight'}
+              </span>{' '}
+              · {POSITION[active]}
+            </p>
+            <h3 id="fa-profile-name" className="fa-profile-name">
+              {profile.name}
+            </h3>
+            <p className="fa-profile-platform">{profile.platform}</p>
+
+            <dl className="fa-facts">
+              <div>
+                <dt>Ownership</dt>
+                <dd>{profile.ownership}</dd>
+              </div>
+              <div>
+                <dt>Headquarters</dt>
+                <dd>{profile.hq}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Status and deals</dt>
+                <dd>{status.text}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Portfolio</dt>
+                <dd>{profile.portfolio}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Headline record</dt>
+                <dd>{recordFor(active)}</dd>
+              </div>
+            </dl>
+
+            <ul className="fa-sources" aria-label={`Sources for ${profile.name}`}>
+              {sources.map((source) => (
+                <li key={source.id}>
+                  <a href={source.url} target="_blank" rel="noreferrer">
+                    <span className="fa-source-label">{source.label}</span>
+                    <span className="fa-source-meta">
+                      {source.published} · read {readDate(source.readOn)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <figure className="fa-chart" aria-labelledby="fa-chart-title">
+            <div className="fa-chart-head">
+              <p className="fa-kicker" id="fa-chart-title">
+                Speed against reach
+              </p>
+              <div className="fa-legend" role="group" aria-label="Highlight a vendor on the chart">
+                {FIELD_ORDER.map((id) => {
+                  const style = VENDOR_STYLE[id];
+                  const modeled = MODELED_VENDORS.some((vendor) => vendor.id === id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`fa-key${id === active ? ' is-active' : ''}`}
+                      aria-pressed={id === pinned}
+                      style={{ '--fa-vendor': style.color } as CSSProperties}
+                      onClick={() => pin(id)}
+                      {...hoverVendor(id)}
+                    >
+                      <svg className="fa-key-swatch" width="20" height="10" aria-hidden="true" focusable="false">
+                        {modeled ? (
+                          <line x1="1" y1="5" x2="19" y2="5" strokeDasharray={style.dash} />
+                        ) : (
+                          <circle cx="10" cy="5" r="3.4" />
+                        )}
+                      </svg>
+                      {profileFor(id).name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div ref={plotRef} className="fa-plot">
+              <svg className="fa-art" width={layout.w} height={layout.h} aria-hidden="true" focusable="false">
+                {X_MINOR.map((km) => (
+                  <line
+                    key={`xm-${km}`}
+                    className="fa-grid"
+                    x1={layout.xAt(km)}
+                    x2={layout.xAt(km)}
+                    y1={layout.pad.t}
+                    y2={layout.baseline}
+                  />
+                ))}
+                {X_MAJOR.map((km) => (
+                  <line
+                    key={`xM-${km}`}
+                    className="fa-grid-major"
+                    x1={layout.xAt(km)}
+                    x2={layout.xAt(km)}
+                    y1={layout.pad.t}
+                    y2={layout.baseline}
+                  />
+                ))}
+                {Y_TICKS.map((gbps) => (
+                  <line
+                    key={`y-${gbps}`}
+                    className="fa-grid-major"
+                    x1={layout.pad.l}
+                    x2={layout.w - 4}
+                    y1={layout.yAt(gbps)}
+                    y2={layout.yAt(gbps)}
+                  />
+                ))}
+                <line
+                  className="fa-baseline"
+                  x1={layout.pad.l}
+                  x2={layout.plotR}
+                  y1={layout.baseline}
+                  y2={layout.baseline}
+                />
+                <line
+                  className="fa-gutter-rule"
+                  x1={gutterRuleX}
+                  x2={gutterRuleX}
+                  y1={layout.pad.t - 24}
+                  y2={layout.baseline}
+                />
+                <text className="fa-gutter-head" x={layout.gutterX} y={layout.pad.t - 20}>
+                  Reach not
+                </text>
+                <text className="fa-gutter-head" x={layout.gutterX} y={layout.pad.t - 8}>
+                  published
+                </text>
+
+                {orderedTraces.map((trace) => {
+                  const on = trace.id === active;
+                  const style = VENDOR_STYLE[trace.id];
+                  return (
+                    <g
+                      key={trace.id}
+                      className={`fa-trace${on ? ' is-on' : ' is-off'}`}
+                      style={{ '--fa-vendor': style.color } as CSSProperties}
+                      onClick={() => pin(trace.id)}
+                      {...hoverVendor(trace.id)}
+                    >
+                      <path className="fa-trace-hit" d={trace.d} />
+                      <path className="fa-trace-line" d={trace.d} strokeDasharray={style.dash} />
+                      {trace.corners.map((corner) => (
+                        <g key={corner.gbps}>
+                          <circle className="fa-trace-end" cx={corner.x} cy={corner.y} r={on ? 3 : 2.2} />
+                          {on ? (
+                            <text className="fa-mark-text" x={corner.x + 5} y={corner.y - 7}>
+                              {kmLabel(corner.km)}
+                            </text>
+                          ) : null}
+                        </g>
+                      ))}
+                    </g>
+                  );
+                })}
+
+                {orderedMarks.map((point) => {
+                  const on = point.vendorId === active;
+                  const x = layout.xAt(point.km ?? X_MIN);
+                  const y = layout.yAt(point.gbps);
+                  const label = markLabel(point, x, y);
+                  return (
+                    <g
+                      key={`${point.vendorId}-${point.gbps}-${point.km}`}
+                      className={`fa-mark fa-mark--${point.basis}${on ? ' is-on' : ' is-off'}`}
+                      style={{ '--fa-vendor': VENDOR_STYLE[point.vendorId].color } as CSSProperties}
+                      onClick={() => pin(point.vendorId)}
+                      {...hoverVendor(point.vendorId)}
+                    >
+                      <circle className="fa-mark-hit" cx={x} cy={y} r={11} />
+                      <circle className="fa-mark-dot" cx={x} cy={y} r={4.4} />
+                      {point.atLeast ? (
+                        <path
+                          className="fa-mark-more"
+                          d={`M${x + 7} ${y - 4} L${x + 11} ${y} L${x + 7} ${y + 4}`}
+                        />
+                      ) : null}
+                      {on ? (
+                        <text className="fa-mark-text" x={label.x} y={label.y} textAnchor={label.anchor}>
+                          {label.text}
+                        </text>
+                      ) : null}
+                    </g>
+                  );
+                })}
+
+                {orderedListed.map((point) => {
+                  const on = point.vendorId === active;
+                  const colW = layout.gutterW / LISTED_COLUMNS.length;
+                  const x1 = layout.gutterX + LISTED_COLUMNS.indexOf(point.vendorId) * colW;
+                  const y = layout.yAt(point.gbps);
+                  return (
+                    <g
+                      key={`${point.vendorId}-${point.gbps}-listed`}
+                      className={`fa-listed${on ? ' is-on' : ' is-off'}`}
+                      style={{ '--fa-vendor': VENDOR_STYLE[point.vendorId].color } as CSSProperties}
+                      onClick={() => pin(point.vendorId)}
+                      {...hoverVendor(point.vendorId)}
+                    >
+                      <rect className="fa-mark-hit" x={x1} y={y - 9} width={colW} height={18} />
+                      <line className="fa-listed-tick" x1={x1 + 1} x2={x1 + colW - 3} y1={y} y2={y} />
+                      {on ? (
+                        <text className="fa-mark-text" x={gutterRuleX - 6} y={y - 6} textAnchor="end">
+                          {point.short}
+                        </text>
+                      ) : null}
+                    </g>
+                  );
+                })}
+
+                {X_MAJOR.map((km) => (
+                  <text
+                    key={`tx-${km}`}
+                    className="fa-tick"
+                    x={layout.xAt(km)}
+                    y={layout.h - 12}
+                    textAnchor="middle"
+                  >
+                    {km === 10_000 ? '10,000 km' : km.toLocaleString('en-US')}
+                  </text>
+                ))}
+                {Y_TICKS.map((gbps) => (
+                  <text
+                    key={`ty-${gbps}`}
+                    className="fa-tick"
+                    x={layout.pad.l - 8}
+                    y={layout.yAt(gbps) + 4}
+                    textAnchor="end"
+                  >
+                    {rateShort(gbps)}
+                  </text>
+                ))}
+              </svg>
+              <span className="fa-axis-note" style={{ top: layout.pad.t - 30 }} aria-hidden="true">
+                Rate per wavelength
+              </span>
+            </div>
+
+            <figcaption className="fa-caption">
+              <span className="fa-caption-keys" aria-hidden="true">
+                <span>
+                  <i className="fa-glyph fa-glyph--line" /> cost-model reach table
+                </span>
+                <span>
+                  <i className="fa-glyph fa-glyph--ring" /> field trial
+                </span>
+                <span>
+                  <i className="fa-glyph fa-glyph--dot" /> data sheet
+                </span>
+                <span>
+                  <i className="fa-glyph fa-glyph--tick" /> rate only
+                </span>
+              </span>
+              Reach in km on a log scale. Step lines are the site cost-model reach tables (snapshot{' '}
+              {readDate(sourceFor('model-ciena').readOn)}), the same ones that price routes in{' '}
+              <ExhibitLink hash="#model">03 / Model</ExhibitLink>. Every figure is the vendor’s own claim
+              or the site’s model, not an independent measurement.
+            </figcaption>
+
+            <details className="fa-data">
+              <summary>The chart as a table</summary>
+              <div className="fa-data-scroll">
+                <table>
+                  <caption className="fa-sr">
+                    Line rate and reach by vendor, with the basis and source of each figure
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Vendor</th>
+                      <th scope="col">Rate</th>
+                      <th scope="col">Reach</th>
+                      <th scope="col">Basis</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TABLE_ROWS.map((point) => {
+                      const source = sourceFor(point.sourceIds[0]!);
+                      return (
+                        <tr key={`${point.vendorId}-${point.gbps}-${point.km}-${point.basis}`}>
+                          <th scope="row">{profileFor(point.vendorId).name}</th>
+                          <td>{rateLabel(point.gbps)}</td>
+                          <td>{point.km === null ? 'Not published' : kmLabel(point.km, point.atLeast)}</td>
+                          <td>
+                            {point.basis === 'model' ? BASIS_WORDS.model : point.label}
+                            {point.date ? `, ${point.date}` : ''}
+                          </td>
+                          <td>
+                            <a href={source.url} target="_blank" rel="noreferrer">
+                              {source.label}
+                            </a>{' '}
+                            <span className="fa-data-read">read {readDate(source.readOn)}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </figure>
+        </div>
+
+        <section className="fa-h2h" aria-labelledby="fa-h2h-title">
+          <div className="fa-h2h-head">
+            <p className="fa-kicker">Head to head</p>
+            <h3 id="fa-h2h-title" className="fa-h2h-title">
+              {active === 'ciena' ? 'Ciena, the baseline' : `${profile.name} against Ciena`}
+            </h3>
+            {active === 'ciena' ? (
+              <p className="fa-h2h-hint">Hover, focus or pick another vendor to set it against Ciena.</p>
+            ) : null}
+          </div>
+
+          <div className="fa-h2h-grid">
+            <dl className="fa-h2h-cell">
+              <dt>Top published rate</dt>
+              <dd className="fa-h2h-value">{rateLabel(profile.maxGbps)}</dd>
+              {active !== 'ciena' ? <dd className="fa-h2h-vs">Ciena {rateLabel(ciena.maxGbps)}</dd> : null}
+              <dd className="fa-h2h-note">
+                {active === 'ciena'
+                  ? 'WaveLogic 6 Extreme, one wavelength.'
+                  : topRateVerdict(profile.name, profile.maxGbps, ciena.name, ciena.maxGbps)}
+                {RATE_CAVEAT[active] ? ` ${RATE_CAVEAT[active]}` : ''}
+              </dd>
+            </dl>
+
+            {active === 'ciena' ? (
+              <dl className="fa-h2h-cell">
+                <dt>Reach at {rateLabel(ciena.maxGbps)}</dt>
+                <dd className="fa-h2h-value">{cienaAtTop?.km ? kmLabel(cienaAtTop.km) : 'Not published'}</dd>
+                <dd className="fa-h2h-note">From the {BASIS_WORDS.model}.</dd>
+              </dl>
+            ) : reach ? (
+              <dl className="fa-h2h-cell">
+                <dt>Reach at {rateLabel(reach.gbps)}</dt>
+                <dd className="fa-h2h-value">{kmLabel(reach.rival.km ?? 0, reach.rival.atLeast)}</dd>
+                <dd className="fa-h2h-vs">Ciena {kmLabel(reach.base.km ?? 0)}</dd>
+                <dd className="fa-h2h-note">
+                  {reach.sameBasis
+                    ? `Both from the ${BASIS_WORDS.model}s, at the highest rate both give a reach for.`
+                    : `${profile.name}: ${BASIS_WORDS[reach.rival.basis]}${
+                        reach.rival.date ? `, ${reach.rival.date}` : ''
+                      }. Ciena: ${BASIS_WORDS.model}. Different bases, so not a like-for-like test.`}
+                </dd>
+              </dl>
+            ) : (
+              <dl className="fa-h2h-cell">
+                <dt>Reach at {rateLabel(profile.maxGbps)}</dt>
+                <dd className="fa-h2h-value is-missing">Not published</dd>
+                <dd className="fa-h2h-vs">Ciena {cienaAtTop?.km ? kmLabel(cienaAtTop.km) : 'not published'}</dd>
+                <dd className="fa-h2h-note">
+                  {profile.name} publishes no reach at any rate in these sources, so there is no common
+                  distance to compare.
+                </dd>
+              </dl>
+            )}
+
+            <dl className="fa-h2h-cell">
+              <dt>Ownership and status</dt>
+              <dd className="fa-h2h-value fa-h2h-value--text">{profile.ownership}</dd>
+              {active !== 'ciena' ? <dd className="fa-h2h-vs">Ciena: {ciena.ownership}</dd> : null}
+              <dd className="fa-h2h-note">{status.text}</dd>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}

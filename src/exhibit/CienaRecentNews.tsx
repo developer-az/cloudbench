@@ -1,8 +1,11 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
 import type { FieldNewsFilter, FieldNewsItem } from '../lib/field-news';
 import { filterFieldNews, resolveFieldNewsAction } from '../lib/field-news';
 import type { ShowcaseSource } from '../types';
-import { ExhibitReachChart } from './ReachChart';
+import { hoverOpen } from './hoverIntent';
+import { ExhibitLink } from './nav';
+import { NewsVisual } from './NewsVisual';
 
 interface Props {
   items: FieldNewsItem[];
@@ -19,6 +22,9 @@ const FILTERS: Array<{ id: FieldNewsFilter; label: string }> = [
   { id: 'maryland', label: 'Maryland and D.C.' },
 ];
 
+// A pass across the chips on the way somewhere else should not swap the list.
+const CHIP_INTENT_MS = 140;
+
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -27,21 +33,59 @@ const fmtDate = (iso: string) =>
     timeZone: 'UTC',
   });
 
-const TRIAL_REACH: Record<string, { gbps: number; km: number }> = {
-  'trial-bifrost': { gbps: 800, km: 16608 },
-  'trial-internet2-2104': { gbps: 800, km: 2104 },
-};
+const latestId = (list: FieldNewsItem[]) => list[list.length - 1]?.id ?? '';
 
 export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusRevenue, onOpenAtlas }: Props) {
   const [filter, setFilter] = useState<FieldNewsFilter>('all');
-  const [activeId, setActiveId] = useState(items[items.length - 1]?.id ?? '');
-  const visible = useMemo(() => filterFieldNews(items, filter), [filter, items]);
-  const activeIndex = Math.max(
-    0,
-    visible.findIndex((entry) => entry.id === activeId),
-  );
-  const item = visible[activeIndex] ?? visible[0];
+  const [activeId, setActiveId] = useState(latestId(items));
+  // Mouse hover and keyboard focus preview a row; mouse hover previews a filter. A click or key press pins.
+  const [previewFilter, setPreviewFilter] = useState<FieldNewsFilter | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const chipTimer = useRef<number | null>(null);
+
+  const shownFilter = previewFilter ?? filter;
+  const visible = useMemo(() => filterFieldNews(items, shownFilter), [shownFilter, items]);
+
+  const clearChipTimer = () => {
+    if (chipTimer.current !== null) {
+      window.clearTimeout(chipTimer.current);
+      chipTimer.current = null;
+    }
+  };
+  useEffect(() => clearChipTimer, []);
+
+  const pinned = visible.find((entry) => entry.id === activeId);
+  const item = visible.find((entry) => entry.id === previewId) ?? pinned ?? visible[visible.length - 1];
   if (!item) return null;
+
+  const clearPreview = () => {
+    clearChipTimer();
+    setPreviewFilter(null);
+    setPreviewId(null);
+  };
+
+  const pinFilter = (next: FieldNewsFilter) => {
+    clearPreview();
+    setFilter(next);
+    const list = filterFieldNews(items, next);
+    if (list.length && !list.some((entry) => entry.id === activeId)) setActiveId(latestId(list));
+  };
+
+  // Pinning a row inside a previewed filter pins that filter too, so the row stays in the list.
+  const pinItem = (id: string) => {
+    if (previewFilter) setFilter(previewFilter);
+    clearPreview();
+    setActiveId(id);
+  };
+
+  const previewChip = (next: FieldNewsFilter) => {
+    clearChipTimer();
+    chipTimer.current = window.setTimeout(() => {
+      chipTimer.current = null;
+      setPreviewId(null);
+      setPreviewFilter(next === filter ? null : next);
+    }, CHIP_INTENT_MS);
+  };
 
   const sourceById = new Map(sources.map((source) => [source.id, source]));
   const itemSources = item.sourceIds
@@ -51,16 +95,20 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
   const action = resolveFieldNewsAction(item);
   const actionButton =
     action.type === 'revenue'
-      ? { label: 'Open the revenue mix', run: onFocusRevenue }
+      ? { label: 'Open the revenue mix', run: onFocusRevenue, link: false as const }
       : action.type === 'atlas'
-        ? { label: 'View trial in Atlas', run: () => onOpenAtlas(action.linkId) }
-        : { label: `Open the ${action.year} milestone`, run: () => onSelectTimeline(action.year) };
-
-  const trialReach = action.type === 'atlas' ? TRIAL_REACH[action.linkId] : undefined;
+        ? { label: 'View trial in Atlas', run: () => onOpenAtlas(action.linkId), link: false as const }
+        : action.type === 'field'
+          ? { label: 'Compare vendors in Field', hash: '#field', link: true as const }
+          : {
+              label: `Open the ${action.year} milestone`,
+              run: () => onSelectTimeline(action.year),
+              link: false as const,
+            };
 
   const selectIndex = (index: number) => {
     const next = visible[index];
-    if (next) setActiveId(next.id);
+    if (next) pinItem(next.id);
   };
 
   const onRowKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -73,23 +121,31 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
     }
   };
 
+  const onRootBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPreviewId(null);
+  };
+
+  const previewing = item.id !== pinned?.id;
+
   return (
-    <div className="crn">
+    <div
+      className="crn"
+      id="exhibit-news"
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') clearPreview();
+      }}
+      onBlur={onRootBlur}
+    >
       <p className="crn-kicker">Recent news</p>
       <div className="crn-filters" role="group" aria-label="News filters">
         {FILTERS.map((chip) => (
           <button
             key={chip.id}
             type="button"
-            className="crn-filter"
+            className={`crn-filter${previewFilter === chip.id ? ' is-preview' : ''}`}
             aria-pressed={filter === chip.id}
-            onClick={() => {
-              setFilter(chip.id);
-              const next = filterFieldNews(items, chip.id);
-              if (next.length && !next.some((entry) => entry.id === activeId)) {
-                setActiveId(next[next.length - 1]!.id);
-              }
-            }}
+            onClick={() => pinFilter(chip.id)}
+            {...hoverOpen(() => previewChip(chip.id), clearChipTimer)}
           >
             {chip.label}
           </button>
@@ -101,36 +157,49 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
           <li key={entry.id}>
             <button
               type="button"
-              className="crn-row"
-              aria-pressed={entry.id === item.id}
-              onClick={() => setActiveId(entry.id)}
+              className={`crn-row${entry.id === item.id && previewing ? ' is-preview' : ''}`}
+              aria-pressed={entry.id === pinned?.id}
+              onClick={() => pinItem(entry.id)}
               onKeyDown={(event) => onRowKey(event, index)}
+              onFocus={() => setPreviewId(entry.id)}
+              {...hoverOpen(() => setPreviewId(entry.id))}
             >
               <span className="crn-mark" aria-hidden="true" />
               <span className="crn-date">{fmtDate(entry.date)}</span>
               <span className="crn-company">{entry.company}</span>
               <span className="crn-kind">{entry.kind}</span>
               <span className="crn-row-title">{entry.title}</span>
+              <span className="crn-thumb">
+                <NewsVisual item={entry} compact />
+              </span>
             </button>
           </li>
         ))}
       </ul>
 
-      <div className="crn-detail">
+      <div className={`crn-detail${previewing ? ' is-preview' : ''}`}>
         <div className="crn-detail-main">
           <p className="crn-date crn-detail-date">
             {fmtDate(item.date)} · {item.company} · {item.kind}
+            {previewing && <span className="crn-preview-tag"> · Preview, click to pin</span>}
           </p>
           <h4 className="crn-title">{item.title}</h4>
           <p className="crn-summary">{item.summary}</p>
+          {item.detail && <p className="crn-detail-note">{item.detail}</p>}
           <div className="crn-actions">
-            <button type="button" className="crn-action" onClick={actionButton.run}>
-              {actionButton.label}
-            </button>
-            {(item.kind === 'Live trial' || trialReach) && (
-              <a className="crn-action crn-action--link" href="#learn-light" target="_blank" rel="noreferrer">
+            {actionButton.link ? (
+              <ExhibitLink className="crn-action crn-action--link" hash={actionButton.hash}>
+                {actionButton.label}
+              </ExhibitLink>
+            ) : (
+              <button type="button" className="crn-action" onClick={actionButton.run}>
+                {actionButton.label}
+              </button>
+            )}
+            {(item.kind === 'Live trial' || action.type === 'atlas') && (
+              <ExhibitLink className="crn-action crn-action--link" hash="#learn-light">
                 See how a wavelength is assigned
-              </a>
+              </ExhibitLink>
             )}
           </div>
           <ul className="crn-sources" aria-label="Sources for this item">
@@ -139,18 +208,14 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
                 <a href={source.url} target="_blank" rel="noreferrer">
                   {source.label}
                 </a>
+                <span className="crn-source-date"> · {source.published}</span>
               </li>
             ))}
           </ul>
         </div>
-        {trialReach && (
-          <div className="crn-detail-chart">
-            <ExhibitReachChart trialGbps={trialReach.gbps} trialKm={trialReach.km} />
-            <a className="crn-action crn-action--link" href="#learn-light" target="_blank" rel="noreferrer">
-              See how a wavelength is assigned
-            </a>
-          </div>
-        )}
+        <div className="crn-detail-chart">
+          <NewsVisual item={item} sources={sources} />
+        </div>
       </div>
     </div>
   );

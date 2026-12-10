@@ -27,6 +27,8 @@ export interface AtlasViewGeometry {
   viewBox: [number, number, number, number];
   centralMeridian?: number;
   window?: { lonMin: number; lonMax: number; latMin: number; latMax: number };
+  /** Equirectangular only: x shrink (cos of the standard parallel) so a regional window keeps true shapes. */
+  lonScale?: number;
   scale: number;
   translate: [number, number];
   land: string[];
@@ -68,7 +70,7 @@ export interface AtlasSite {
 
 export interface AtlasLink {
   id: string;
-  kind: 'measurement' | 'reported-trial';
+  kind: 'measurement' | 'reported-trial' | 'middle-mile' | 'subsea-corridor';
   from: string;
   to: string;
   endpointKey?: string;
@@ -176,7 +178,7 @@ export function projectAtlasPoint(view: AtlasViewGeometry, lon: number, lat: num
   if (view.projection === 'equirectangular') {
     const win = view.window!;
     return {
-      x: tx + view.scale * (windowLon(lon, win.lonMin, win.lonMax) - win.lonMin),
+      x: tx + view.scale * (view.lonScale ?? 1) * (windowLon(lon, win.lonMin, win.lonMax) - win.lonMin),
       y: ty + view.scale * (win.latMax - lat),
     };
   }

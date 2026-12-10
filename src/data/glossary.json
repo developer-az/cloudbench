@@ -1,0 +1,13 @@
+[
+  { "term": "vCPU", "group": "cloud", "plain": "A virtual core, billed by the hour. Two vCPU on one provider is the same amount of work as two on another, which is why the comparison matches on it." },
+  { "term": "Egress", "group": "cloud", "plain": "Data leaving the provider for the public internet. Ingress is usually free; egress is where the bill hides." },
+  { "term": "Free allowance", "group": "cloud", "plain": "The monthly egress each provider gives away before per-GB billing: 100 GB at AWS and Azure, 1 GiB at GCP, then each provider steps down through its own tier table." },
+  { "term": "On-ramp", "group": "cloud", "plain": "A dedicated circuit into a cloud — Direct Connect, ExpressRoute or Interconnect — instead of sending the same bytes over the public internet." },
+  { "term": "Break-even", "group": "cloud", "plain": "The monthly volume where a circuit's fixed fee plus its cheaper per-gigabyte rate falls below internet egress for the same bytes." },
+  { "term": "Block storage tier", "group": "cloud", "plain": "Azure bills disks in fixed sizes — a 100 GB volume costs the 128 GB price. AWS and GCP bill the provisioned size." },
+  { "term": "Wavelength", "group": "optical", "plain": "One colour of light on a fibre pair, carrying a fixed line rate. Capacity ÷ rate gives the number of wavelengths." },
+  { "term": "Regenerator", "group": "optical", "plain": "Equipment that reshapes a signal before it fades. Reach ÷ distance decides how many a route needs." },
+  { "term": "Transponder", "group": "optical", "plain": "The line-side box that puts a client signal onto a wavelength. It is the unit the wire cost is built from." },
+  { "term": "1+1 protection", "group": "optical", "plain": "Two paths carrying the same traffic at once, so a cut does not take the service down. It doubles the line side." },
+  { "term": "p95", "group": "measurement", "plain": "The value 95% of samples fall below. A better guide to what users feel than an average." }
+]

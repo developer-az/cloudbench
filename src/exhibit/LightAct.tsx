@@ -4,6 +4,7 @@ import type { BenchCity } from '../lib/bench';
 import { formatCents } from '../lib/money';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
+import { hoverOpen } from './hoverIntent';
 
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
 const CAPACITY_GBPS = 3200;
@@ -157,8 +158,10 @@ export function LightAct({
                 }${index === activeIndex ? ' is-lit' : ''}`}
                 aria-pressed={station.id === pinnedStation}
                 tabIndex={index === stationCursor ? 0 : -1}
-                onMouseEnter={() => setPreviewStation(station.id)}
-                onMouseLeave={() => setPreviewStation(null)}
+                {...hoverOpen(
+                  () => setPreviewStation(station.id),
+                  () => setPreviewStation(null),
+                )}
                 onFocus={() => {
                   setPreviewStation(station.id);
                   setStationCursor(index);
@@ -250,8 +253,10 @@ export function LightAct({
                   }`}
                   style={position(route.city)}
                   aria-label={`${route.city.name}, ${route.city.state}: ${route.distanceKm} kilometres, ${formatCents(route.monthlyCents)} per month. Load this distance.`}
-                  onMouseEnter={() => setHoverCity(route.city.id)}
-                  onMouseLeave={() => setHoverCity(null)}
+                  {...hoverOpen(
+                    () => setHoverCity(route.city.id),
+                    () => setHoverCity(null),
+                  )}
                   onFocus={() => setFocusCity(route.city.id)}
                   onBlur={() => setFocusCity(null)}
                   onClick={() => pickCity(route)}
@@ -294,8 +299,10 @@ export function LightAct({
                 key={route.city.id}
                 type="button"
                 className={`lx-city-col${activeCityId === route.city.id ? ' is-active' : ''}`}
-                onMouseEnter={() => setHoverCity(route.city.id)}
-                onMouseLeave={() => setHoverCity(null)}
+                {...hoverOpen(
+                  () => setHoverCity(route.city.id),
+                  () => setHoverCity(null),
+                )}
                 onFocus={() => setFocusCity(route.city.id)}
                 onBlur={() => setFocusCity(null)}
                 onClick={() => pickCity(route)}

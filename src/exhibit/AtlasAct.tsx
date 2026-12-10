@@ -39,10 +39,11 @@ const VIEWS: Array<{ id: AtlasViewId; label: string }> = [
 ];
 
 const DEFAULT_LAYERS: AtlasLayerState = {
-  offices: true,
   cloud: true,
+  marylandFiber: true,
+  subseaTrials: true,
+  vendorOffices: true,
   measurements: true,
-  trials: true,
 };
 
 const KIND_WORDS: Record<AtlasKind, string> = {
@@ -354,7 +355,14 @@ const REQUEST_VIEWS: Record<string, AtlasViewId> = {
   'trial-internet2-2104': 'us',
 };
 
-export function AtlasAct({ request }: { request?: { target: string; nonce: number } | null }) {
+/** A request from elsewhere in the exhibit: select a link or site, switch view, or both. */
+export interface AtlasRequest {
+  target?: string;
+  view?: AtlasViewId;
+  nonce: number;
+}
+
+export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   const [view, setView] = useState<AtlasViewId>('world');
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
   const [selection, setSelection] = useState<AtlasTarget | null>(null);
@@ -371,11 +379,19 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
   const officeSites = visibleSites.filter((site) => site.kind === 'hq' || site.kind === 'office');
   const regionSites = visibleSites.filter((site) => site.kind === 'cloud-region');
   const modelSites = visibleSites.filter(
-    (site) => site.kind === 'model-origin' || site.kind === 'measurement-vantage',
+    (site) =>
+      site.kind === 'model-origin' ||
+      site.kind === 'measurement-vantage' ||
+      site.id.startsWith('mbc-') ||
+      site.id.startsWith('noaa-') ||
+      site.id === 'dc-corridor' ||
+      site.id === 'baltimore-metro',
   );
   const trialSites = visibleSites.filter((site) => site.kind === 'trial-proxy');
   const measurementLinks = visibleLinks.filter((link) => link.kind === 'measurement');
-  const trialLinks = visibleLinks.filter((link) => link.kind === 'reported-trial');
+  const trialLinks = visibleLinks.filter(
+    (link) => link.kind === 'reported-trial' || link.kind === 'subsea-corridor' || link.kind === 'middle-mile',
+  );
 
   const outside = model.data.sites.length - visibleSites.length;
 
@@ -419,11 +435,19 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
 
   const requestNonce = request?.nonce;
   useEffect(() => {
-    const view = request && REQUEST_VIEWS[request.target];
-    if (!request || !view) return;
-    const target: AtlasTarget = { kind: 'link', id: request.target };
-    setView(view);
+    if (!request) return;
+    const linkView = request.target ? REQUEST_VIEWS[request.target] : undefined;
+    const nextView = request.view ?? linkView;
+    if (nextView) setView(nextView);
     setHover(null);
+    if (!request.target || !linkView) {
+      if (nextView) {
+        setSelection(null);
+        setAnnounce(`View changed to ${VIEWS.find((item) => item.id === nextView)!.label}.`);
+      }
+      return;
+    }
+    const target: AtlasTarget = { kind: 'link', id: request.target };
     setSelection(target);
     setAnnounce(announceFor(target));
     // Keyed on the nonce so a repeat request for the same target re-selects it.
@@ -477,7 +501,7 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
     <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
       <div className="atlas-inner">
         <header className="atlas-head">
-          <p className="atlas-chapter">04 / ATLAS</p>
+          <p className="atlas-chapter">06 / Atlas</p>
           <div className="atlas-mast">
             <h2 id="atlas-title" tabIndex={-1}>
               Where the light lands.
@@ -506,10 +530,11 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
         <div className="atlas-layers" role="group" aria-label="Map layers">
           {(
             [
-              ['offices', 'Offices'],
-              ['cloud', 'Cloud regions'],
-              ['measurements', 'Measurements'],
-              ['trials', 'Trials'],
+              ['cloud', 'Data centers & cloud'],
+              ['marylandFiber', 'Maryland & regional fiber'],
+              ['subseaTrials', 'Subsea & trials'],
+              ['vendorOffices', 'Vendor HQs & R&D'],
+              ['measurements', 'TLS measurements'],
             ] as const
           ).map(([key, label]) => (
             <button

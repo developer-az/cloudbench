@@ -1,5 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
+import { hoverOpen, useHoverPanel } from './hoverIntent';
+import { useExhibitNav } from './nav';
+import { EXHIBIT_ACTS } from './router';
 
 const PHOTO = `${import.meta.env.BASE_URL}story/photo.jpg`;
 
@@ -85,26 +89,117 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
       ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const openContents = () => {
-    if (!window.matchMedia('(max-width: 760px)').matches) {
-      goToLight();
-      return;
-    }
-    // The tapped button is the sheet's way back, so hand it over before opening.
-    const trigger = contentsRef.current;
-    if (trigger) onContents(trigger);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [preview, setPreview] = useState<number | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const firstItemRef = useRef<HTMLButtonElement>(null);
+  const { navigate } = useExhibitNav();
+  const hover = useHoverPanel({ open: menuOpen, onOpenChange: setMenuOpen });
+
+  useEffect(() => {
+    if (!menuOpen) setPreview(null);
+  }, [menuOpen]);
+
+  const closeMenu = (refocus: boolean) => {
+    setMenuOpen(false);
+    if (refocus) contentsRef.current?.focus();
   };
 
+  const openContents = () => {
+    // Phones get the full-screen sheet; the tapped button is its way back, so hand it over first.
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      const trigger = contentsRef.current;
+      if (trigger) onContents(trigger);
+      return;
+    }
+    // A click on a menu the mouse already opened keeps it open instead of toggling it shut.
+    if (hover.pinnedByHover()) {
+      hover.pin();
+      return;
+    }
+    hover.pin();
+    setMenuOpen((current) => !current);
+  };
+
+  const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && menuOpen) {
+      event.preventDefault();
+      closeMenu(true);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (!menuOpen) {
+      hover.pin();
+      setMenuOpen(true);
+      window.setTimeout(() => firstItemRef.current?.focus(), 0);
+      return;
+    }
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('.pro-menu-item'));
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    items[(index + delta + items.length) % items.length]?.focus();
+  };
+
+  const jump = (hash: string) => {
+    setMenuOpen(false);
+    navigate(hash);
+  };
+
+  const shown = preview !== null ? EXHIBIT_ACTS[preview] : null;
+
   return (
-    <section className="pro" aria-labelledby="pro-title">
+    <section id="exhibit-top" className="pro" aria-labelledby="pro-title">
       <header className="pro-head">
         <a className="pro-brand" href="#exhibit">
           <span className="pro-mark" aria-hidden="true" />
           Cloudbench
         </a>
-        <button ref={contentsRef} type="button" className="pro-contents" onClick={openContents}>
-          Contents
-        </button>
+        <div
+          ref={wrapRef}
+          className={`pro-contents-wrap${menuOpen ? ' is-open' : ''}`}
+          onKeyDown={onMenuKey}
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (!(next instanceof Node) || !wrapRef.current?.contains(next)) setMenuOpen(false);
+          }}
+          {...hover.handlers}
+        >
+          <button
+            ref={contentsRef}
+            type="button"
+            className="pro-contents"
+            aria-expanded={menuOpen}
+            aria-controls="pro-menu"
+            onClick={openContents}
+          >
+            Contents
+          </button>
+          {menuOpen && (
+            <div className="pro-menu" id="pro-menu" role="group" aria-label="Jump to an act">
+              <ol className="pro-menu-list">
+                {EXHIBIT_ACTS.map((item, index) => (
+                  <li key={item.id}>
+                    <button
+                      ref={index === 0 ? firstItemRef : undefined}
+                      type="button"
+                      className="pro-menu-item"
+                      onFocus={() => setPreview(index)}
+                      onClick={() => jump(item.hash)}
+                      {...hoverOpen(() => setPreview(index))}
+                    >
+                      <span className="pro-menu-n">{item.n}</span>
+                      <span className="pro-menu-label">{item.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <p className="pro-menu-preview" aria-live="polite">
+                {shown ? shown.blurb : 'Eight acts, one walk through the light.'}
+              </p>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="pro-grid">

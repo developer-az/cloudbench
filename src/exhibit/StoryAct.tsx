@@ -1,7 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { initialState } from '../lib/rwa';
-import { Spectrum, SpectrumKey } from '../pages/learn/Spectrum';
 import cienaRaw from '../data/learn-ciena.json';
 import compareRaw from '../data/learn-compare.json';
 import handoffRaw from '../data/learn-handoff.json';
@@ -11,7 +9,18 @@ import lightRaw from '../data/learn-light.json';
 import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
 import { CienaWall } from './CienaWall';
+import { hoverOpen } from './hoverIntent';
+import type { AtlasViewRequest, StorySlug } from './router';
+import { CienaLab } from './story-labs/CienaLab';
+import { CompareLab } from './story-labs/CompareLab';
+import { HandoffLab } from './story-labs/HandoffLab';
+import { IncidentLab } from './story-labs/IncidentLab';
+import { JoinsLab } from './story-labs/JoinsLab';
+import { LightLab } from './story-labs/LightLab';
+import { PipelineLab } from './story-labs/PipelineLab';
+import { TripLab } from './story-labs/TripLab';
 import './story-act.css';
+import './story-labs/story-labs.css';
 
 interface SourceRef {
   id: string;
@@ -30,35 +39,17 @@ interface ChapterModule {
   sources: SourceRef[];
 }
 
-const ciena = cienaRaw as unknown as ChapterModule & { layers: { label: string }[] };
-const compare = compareRaw as unknown as ChapterModule & { steps: { plain: string }[] };
-const trip = tripRaw as unknown as ChapterModule & {
-  nesting: { name: string }[];
-  photo: { caption: string; alt: string };
-};
-const joins = joinsRaw as unknown as ChapterModule & {
-  equipment: unknown[];
-  wavelengths: unknown[];
-};
-const light = lightRaw as unknown as ChapterModule & {
-  rates: { gbps: number; reachKm: number; slots: number }[];
-  network: Parameters<typeof initialState>[0];
-};
+const ciena = cienaRaw as unknown as ChapterModule;
+const compare = compareRaw as unknown as ChapterModule;
+const trip = tripRaw as unknown as ChapterModule;
+const joins = joinsRaw as unknown as ChapterModule;
+const light = lightRaw as unknown as ChapterModule;
 const incident = incidentRaw as unknown as ChapterModule;
-const pipeline = pipelineRaw as unknown as ChapterModule & {
-  requiredOsnrDb: number;
-  files: { name: string; lines: string[][] }[];
-};
-const handoff = handoffRaw as unknown as ChapterModule & {
-  checks: string[];
-  people: { meera: { name: string; city: string }; noor: { name: string; city: string } };
-};
+const handoff = handoffRaw as unknown as ChapterModule;
+const pipelineModule = pipelineRaw as unknown as ChapterModule;
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const rateWords = (gbps: number) =>
-  gbps >= 1000 ? `${(gbps / 1000).toFixed(1)} Tb/s` : `${gbps} Gb/s`;
 
-// The module's sentence keeps its own wording; the tag above it says whether anything was invented.
 const madeUpWords = (raw: string) =>
   raw.replace(/^Made-up data:\s*(none in this chapter\.\s*)?/, '');
 
@@ -67,229 +58,16 @@ const pickSources = (module: ChapterModule, ids: string[]) =>
     .map((id) => module.sources.find((source) => source.id === id))
     .filter((source): source is SourceRef => Boolean(source));
 
-function LayersFigure({ layers }: { layers: { label: string }[] }) {
-  return (
-    <div className="story-fig story-fig--layers">
-      <div className="story-fig-lead">
-        <p className="story-fig-num">{layers.length}</p>
-        <p className="story-fig-cap">layers</p>
-      </div>
-      <ol className="story-stack">
-        {layers.map((layer, index) => (
-          <li key={layer.label}>
-            <span>{pad(index + 1)}</span>
-            {layer.label}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-// The published per-wavelength speeds; the caption is the module's own sentence about them.
-function BeamFigure({ caption }: { caption: string }) {
-  return (
-    <div className="story-fig story-fig--beams">
-      <div className="story-beams">
-        <div className="story-beam">
-          <p className="story-beam-who">Ciena · ZTE</p>
-          <p className="story-beam-num">
-            1.6<i>Tb/s</i>
-          </p>
-          <span className="story-beam-bar" style={{ width: '100%' }} />
-        </div>
-        <div className="story-beam">
-          <p className="story-beam-who">Nokia · Infinera · Huawei · Cisco</p>
-          <p className="story-beam-num">
-            1.2<i>Tb/s</i>
-          </p>
-          <span className="story-beam-bar" style={{ width: '75%' }} />
-        </div>
-      </div>
-      <p className="story-fig-meta">{caption}</p>
-    </div>
-  );
-}
-
-function RackFigure({
-  photo,
-  nesting,
-}: {
-  photo: { caption: string; alt: string };
-  nesting: { name: string }[];
-}) {
-  return (
-    <figure className="story-fig story-fig--photo">
-      <img
-        className="story-rack-img"
-        src={`${import.meta.env.BASE_URL}learn/waveserver-rack.jpg`}
-        width={900}
-        height={1200}
-        alt={photo.alt}
-        loading="lazy"
-      />
-      <div className="story-envelopes">
-        <div className="story-fig-lead">
-          <p className="story-fig-num">{nesting.length}</p>
-          <p className="story-fig-cap">envelopes</p>
-        </div>
-        <ol className="story-stack">
-          {nesting.map((item) => (
-            <li key={item.name}>{item.name}</li>
-          ))}
-        </ol>
-      </div>
-      <figcaption className="story-photo-cap">
-        {photo.caption}
-        <span className="story-photo-credit">
-          {'"Waveserver rack" by '}
-          <a href="https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg">C0pMer</a>,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia
-          Commons, resized.
-        </span>
-      </figcaption>
-    </figure>
-  );
-}
-
-// 66.4 and 42.4 are the story's own two answers for the same network.
-function TotalsFigure({ boxes, wavelengths }: { boxes: number; wavelengths: number }) {
-  return (
-    <div className="story-fig story-fig--totals">
-      <div className="story-total story-total--wrong">
-        <p className="story-total-num">
-          <span className="story-total-strike">66.4</span>
-          <i>Tb/s</i>
-        </p>
-        <p className="story-fig-cap">the dashboard</p>
-      </div>
-      <div className="story-total">
-        <p className="story-total-num">
-          42.4<i>Tb/s</i>
-        </p>
-        <p className="story-fig-cap">the real answer</p>
-      </div>
-      <p className="story-fig-meta">
-        {boxes} boxes · {wavelengths} lit wavelengths
-      </p>
-    </div>
-  );
-}
-
-function StoryLightFigure() {
-  const [{ network, lightpaths }] = useState(() => initialState(light.network));
-  const [gbps, setGbps] = useState(800);
-  const rate = light.rates.find((item) => item.gbps === gbps) ?? light.rates[0]!;
-  const path = ['L1'];
-  const place = { start: 4, width: rate.slots };
-
-  return (
-    <div className="story-fig story-fig--spectrum story-fig--spectrum-live">
-      <p className="story-madeup-tag">Made-up Chesapeake Wave data</p>
-      <label className="story-spectrum-rate">
-        <span>Rate on Ashburn → Columbia</span>
-        <select value={gbps} onChange={(event) => setGbps(Number(event.target.value))}>
-          {light.rates.map((item) => (
-            <option key={item.gbps} value={item.gbps}>
-              {rateWords(item.gbps)} · {item.reachKm.toLocaleString('en-US')} km reach
-            </option>
-          ))}
-        </select>
-      </label>
-      <Spectrum network={network} path={path} lightpaths={lightpaths} place={place} />
-      <SpectrumKey />
-      <a className="story-read story-read--inline" href="#learn-light" target="_blank" rel="noreferrer">
-        Open this lesson<span aria-hidden="true"> →</span>
-      </a>
-    </div>
-  );
-}
-
-// The story's own tally: a dozen alarms from one cut span.
-function AlarmFigure() {
-  return (
-    <div className="story-fig story-fig--alarms">
-      <div className="story-alarm-row">
-        <div className="story-fig-lead">
-          <p className="story-fig-num">12</p>
-          <p className="story-fig-cap">alarms</p>
-        </div>
-        <span className="story-alarm-arrow" aria-hidden="true">
-          →
-        </span>
-        <div className="story-fig-lead">
-          <p className="story-fig-num">1</p>
-          <p className="story-fig-cap">cause</p>
-        </div>
-      </div>
-      <p className="story-fig-meta">Ashburn-Columbia</p>
-    </div>
-  );
-}
-
-function OsnrFigure({
-  required,
-  file,
-}: {
-  required: number;
-  file: { name: string; lines: string[][] };
-}) {
-  return (
-    <div className="story-fig story-fig--osnr">
-      <div className="story-fig-lead">
-        <p className="story-fig-num">{required}</p>
-        <p className="story-fig-cap">
-          <span className="unit-case">dB</span> required
-        </p>
-      </div>
-      <div className="story-readings">
-        <p className="story-readings-head">{file.name} · id · shelf · rx dBm · OSNR dB</p>
-        <ol>
-          {file.lines.slice(0, 5).map((row, index) => (
-            <li key={`${row[0]}-${index}`}>
-              <span>{row[0]}</span>
-              <span>{row[1]}</span>
-              <span>{row[3]} dBm</span>
-              <span className={row[4] ? undefined : 'is-empty'}>{row[4] || '—'}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
-function ChecksFigure({
-  checks,
-  people,
-}: {
-  checks: string[];
-  people: { meera: { name: string; city: string }; noor: { name: string; city: string } };
-}) {
-  return (
-    <div className="story-fig story-fig--checks">
-      <div className="story-fig-lead">
-        <p className="story-fig-num">{checks.length}</p>
-        <p className="story-fig-cap">checks</p>
-        <ol className="story-checks">
-          {checks.map((check) => (
-            <li key={check}>{check}</li>
-          ))}
-        </ol>
-      </div>
-      <ul className="story-people">
-        <li>
-          <b>{people.meera.name}</b>
-          <span>{people.meera.city}</span>
-        </li>
-        <li>
-          <b>{people.noor.name}</b>
-          <span>{people.noor.city}</span>
-        </li>
-      </ul>
-    </div>
-  );
-}
+const TITLES: Record<string, string> = {
+  [cienaRaw.slug]: ciena.title,
+  [compareRaw.slug]: compare.title,
+  [tripRaw.slug]: trip.title,
+  [joinsRaw.slug]: joins.title,
+  [lightRaw.slug]: light.title,
+  [incidentRaw.slug]: incident.title,
+  [pipelineRaw.slug]: pipelineModule.title,
+  [handoffRaw.slug]: handoff.title,
+};
 
 interface ChapterView {
   slug: string;
@@ -299,7 +77,6 @@ interface ChapterView {
   madeUpTag: string;
   madeUp: string;
   sources: SourceRef[];
-  figure: ReactNode;
 }
 
 // Every excerpt below is a verbatim span of the chapter's own `story`.
@@ -313,7 +90,6 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'No made-up data',
     madeUp: madeUpWords(ciena.madeUp),
     sources: pickSources(ciena, ['sec-fy2025', 'wavelogic-6-extreme']),
-    figure: <LayersFigure layers={ciena.layers} />,
   },
   {
     slug: compare.slug,
@@ -324,7 +100,6 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(compare.madeUp),
     sources: pickSources(compare, ['ciena-wl6', 'nokia-ice7']),
-    figure: <BeamFigure caption={compare.steps[0]?.plain ?? ''} />,
   },
   {
     slug: trip.slug,
@@ -335,7 +110,6 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(trip.madeUp),
     sources: pickSources(trip, ['photo-waveserver', 'rfc-9110']),
-    figure: <RackFigure photo={trip.photo} nesting={trip.nesting} />,
   },
   {
     slug: joins.slug,
@@ -346,9 +120,6 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(joins.madeUp),
     sources: pickSources(joins, ['pg-join', 'waveserver']),
-    figure: (
-      <TotalsFigure boxes={joins.equipment.length} wavelengths={joins.wavelengths.length} />
-    ),
   },
   {
     slug: light.slug,
@@ -359,7 +130,6 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(light.madeUp),
     sources: pickSources(light, ['itu-g694', 'wavelogic-family']),
-    figure: <StoryLightFigure />,
   },
   {
     slug: incident.slug,
@@ -370,18 +140,16 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(incident.madeUp),
     sources: pickSources(incident, ['bp-platform', 'bp-dtw25']),
-    figure: <AlarmFigure />,
   },
   {
-    slug: pipeline.slug,
-    title: pipeline.title,
-    plain: pipeline.plainWords,
+    slug: pipelineModule.slug,
+    title: pipelineModule.title,
+    plain: pipelineModule.plainWords,
     excerpt:
       'Every line port on a Ciena shelf reports how much light it receives and how clean the signal is. A pipeline collects those readings, checks them, and turns them into one number per channel: how much margin is left. A bad row can make a healthy channel look dead, or a dying one look fine.',
     madeUpTag: 'Made-up example',
-    madeUp: madeUpWords(pipeline.madeUp),
-    sources: pickSources(pipeline, ['liquid-spectrum', 'pg-constraints']),
-    figure: <OsnrFigure required={pipeline.requiredOsnrDb} file={pipeline.files[0]!} />,
+    madeUp: madeUpWords(pipelineModule.madeUp),
+    sources: pickSources(pipelineModule, ['liquid-spectrum', 'pg-constraints']),
   },
   {
     slug: handoff.slug,
@@ -392,14 +160,53 @@ const CHAPTER_VIEWS: ChapterView[] = [
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(handoff.madeUp),
     sources: pickSources(handoff, ['fowler-ci', 'ciena-worldwide']),
-    figure: <ChecksFigure checks={handoff.checks} people={handoff.people} />,
   },
 ];
 
 const tabId = (slug: string) => `story-tab-${slug}`;
 
-export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => void }) {
+function labFor(
+  slug: string,
+  onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void,
+): ReactNode {
+  switch (slug) {
+    case ciena.slug:
+      return <CienaLab titles={TITLES} />;
+    case compare.slug:
+      return <CompareLab />;
+    case trip.slug:
+      return <TripLab />;
+    case joins.slug:
+      return <JoinsLab />;
+    case light.slug:
+      return <LightLab onOpenAtlas={onOpenAtlas} />;
+    case incident.slug:
+      return <IncidentLab />;
+    case pipelineModule.slug:
+      return <PipelineLab />;
+    case handoff.slug:
+      return <HandoffLab />;
+    default:
+      return null;
+  }
+}
+
+export function StoryAct({
+  onOpenAtlas,
+  request,
+}: {
+  onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void;
+  /** A `#learn-*` deep link opens its chapter; the nonce re-opens it on a repeat request. */
+  request?: { slug: StorySlug; nonce: number } | null;
+}) {
   const [active, setActive] = useState(0);
+  const requestNonce = request?.nonce;
+  useEffect(() => {
+    if (!request) return;
+    const index = CHAPTER_VIEWS.findIndex((item) => item.slug === request.slug);
+    if (index >= 0) setActive(index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestNonce]);
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -435,7 +242,7 @@ export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => vo
     <section id="exhibit-story" className="story-act" aria-labelledby="story-title">
       <div className="story-inner">
         <header className="story-head">
-          <p className="story-chapter">05 / Story</p>
+          <p className="story-chapter">07 / Story</p>
           <div className="story-mast">
             <h2 id="story-title">The story behind the numbers.</h2>
             <p className="story-deck">
@@ -472,6 +279,7 @@ export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => vo
                   aria-label={`${pad(index + 1)}. ${item.title}`}
                   tabIndex={index === active ? 0 : -1}
                   onClick={() => setActive(index)}
+                  {...hoverOpen(() => setActive(index))}
                 >
                   <span className="story-index-n">{pad(index + 1)}</span>
                   <span className="story-index-title">{item.title}</span>
@@ -493,7 +301,7 @@ export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => vo
               <h3 className="story-title">{chapter.title}</h3>
               <p className="story-plain">{chapter.plain}</p>
 
-              {chapter.figure}
+              {labFor(chapter.slug, onOpenAtlas)}
 
               <p className="story-excerpt">{chapter.excerpt}</p>
               <p className="story-madeup">
@@ -518,27 +326,12 @@ export function StoryAct({ onOpenAtlas }: { onOpenAtlas?: (target: string) => vo
                     </a>
                   ))}
                 </div>
-                <a
-                  className="story-read"
-                  href={`#learn-${chapter.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open this lesson<span aria-hidden="true"> →</span>
-                </a>
               </div>
             </div>
           </article>
         </div>
 
         <CienaWall onOpenAtlas={onOpenAtlas} />
-
-        <p className="story-close">
-          The full chapters and sources open in the Learn reference, in a new tab.{' '}
-          <a href="#learn" target="_blank" rel="noreferrer">
-            Open the Learn reference ↗
-          </a>
-        </p>
       </div>
     </section>
   );

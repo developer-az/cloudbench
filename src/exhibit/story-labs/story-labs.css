@@ -1,0 +1,584 @@
+/* Story labs sit in the chapter column. Same ink, amber, and paper as the room. */
+
+.lab {
+  margin-top: clamp(18px, 2vw, 26px);
+  min-width: 0;
+}
+
+.lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.lab-name,
+.lab-label,
+.lab-kicker,
+.lab-source,
+.lab-note,
+.lab-hint,
+.lab-status,
+.lab-madeup {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.lab-name {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4a443a;
+}
+
+.lab-madeup {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4a443a;
+}
+
+.lab-madeup-tag {
+  margin-right: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a5a1e;
+}
+
+.lab-hint,
+.lab-note,
+.lab-source,
+.lab-status {
+  margin: 12px 0 0;
+  max-width: 70ch;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #3d372e;
+}
+
+.lab-status {
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.lab-title {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.lab-copy {
+  margin: 8px 0 0;
+  max-width: 66ch;
+  color: #2f2a23;
+  line-height: 1.5;
+}
+
+.lab-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4a443a;
+}
+
+.lab-controls,
+.lab-actions,
+.lab-modes,
+.lab-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.lab-field {
+  min-width: 0;
+}
+
+.lab-seg {
+  margin-top: 0;
+  border-top: 1px solid var(--hairline);
+  gap: 0;
+}
+
+.lab-seg-btn,
+.lab-modes button,
+.lab-btn,
+.lab-toggle,
+.lab-span,
+.lab-step {
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: #3d372e;
+}
+
+.lab-seg-btn,
+.lab-modes button {
+  padding: 8px 12px;
+  border-top: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lab-seg-btn[aria-pressed='true'],
+.lab-modes button[aria-pressed='true'],
+.lab-toggle[aria-pressed='true'],
+.lab-span[aria-pressed='true'],
+.lab-step[aria-pressed='true'] {
+  background: #14110d;
+  border-color: #14110d;
+  color: #f3f0e9;
+}
+
+.lab-btn,
+.lab-toggle {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lab-btn:disabled,
+.lab-seg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lab-btn--primary:not(:disabled) {
+  background: #14110d;
+  color: #f3f0e9;
+  border-color: #14110d;
+}
+
+.lab-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  max-width: 62ch;
+  font-size: 14px;
+  color: #2f2a23;
+}
+
+.lab-check input {
+  margin-top: 3px;
+  accent-color: #8a5a1e;
+}
+
+.lab-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px 24px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.lab-split--even {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.lab-art,
+.lab-copy-col,
+.lab-block {
+  min-width: 0;
+}
+
+.lab-select select,
+.lab-range input {
+  width: 100%;
+  max-width: 280px;
+  font: inherit;
+  color: inherit;
+  background: #fbfaf6;
+  border: 1px solid var(--hairline);
+  padding: 6px 8px;
+}
+
+.lab-table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.lab-table caption {
+  caption-side: bottom;
+  padding-top: 8px;
+  text-align: left;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #3d372e;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lab-table tr.is-picked td,
+.lab-table tr.is-bad td {
+  background: #efe4d2;
+}
+
+.lab-cell-btn {
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 17, 13, 0.28);
+  text-underline-offset: 3px;
+}
+
+.lab-code {
+  margin: 14px 0 0;
+  padding: 12px;
+  overflow-x: auto;
+  background: #14110d;
+  color: #f3f0e9;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.lab-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  margin-top: 14px;
+}
+
+.lab-total-num {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.lab-total-num i,
+.lab-total-strike {
+  font-style: normal;
+}
+
+.lab-total.is-wrong .lab-total-strike {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: #8a3a28;
+}
+
+.lab-source a,
+.lab-ext,
+.lab-link,
+.lab-explored a {
+  font-weight: 600;
+}
+
+.lab-ciena {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px 28px;
+  margin-top: 12px;
+}
+
+.lab-layers {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.lab-layer {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 8px;
+  width: 100%;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
+
+.lab-layer-n {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: #4a443a;
+}
+
+.lab-layer-name {
+  font-weight: 600;
+}
+
+.lab-layer-kind {
+  grid-column: 2;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: #4a443a;
+}
+
+.lab-layer.is-shown .lab-layer-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lab-products {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-products li {
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.lab-product-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lab-product-spec,
+.lab-product-plain,
+.lab-vendor-line,
+.lab-gear,
+.lab-explored {
+  margin: 4px 0 0;
+  color: #3d372e;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.lab-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.lab-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding: 8px;
+  text-align: left;
+}
+
+.lab-step-n,
+.lab-step-label {
+  font-size: 12px;
+}
+
+.lab-step-n {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.lab-trip {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: 16px 22px;
+  margin-top: 14px;
+}
+
+.lab-photo {
+  margin: 0;
+}
+
+.lab-photo-frame {
+  position: relative;
+}
+
+.lab-photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-spot {
+  position: absolute;
+  border: 1px solid #b8782c;
+  background: rgba(184, 120, 44, 0.16);
+}
+
+.lab-spot span {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  max-width: 28ch;
+  padding: 2px 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.3;
+  color: #14110d;
+  background: #f3f0e9;
+}
+
+.lab-photo-cap,
+.lab-exchange,
+.lab-ladder,
+.lab-tasks,
+.lab-vendors {
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3d372e;
+}
+
+.lab-exchange,
+.lab-ladder,
+.lab-tasks,
+.lab-vendors {
+  list-style: none;
+}
+
+.lab-exchange li,
+.lab-ladder li,
+.lab-tasks li,
+.lab-vendors li {
+  padding: 6px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.lab-ladder li.is-here {
+  font-weight: 700;
+  color: #14110d;
+}
+
+.lab-envelope {
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--hairline);
+}
+
+.lab-envelope.is-fresh {
+  border-color: #b8782c;
+}
+
+.lab-envelope-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.lab-envelope-label small {
+  color: #4a443a;
+}
+
+.lab-payload {
+  padding: 8px;
+  background: #efe4d2;
+  font-size: 13px;
+}
+
+.lab-swatch,
+.chart-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+
+.lab-vendor-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lab-span-list {
+  display: grid;
+  gap: 6px;
+}
+
+.lab-span {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.lab-span small {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.lab-alarms {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 16px 24px;
+  margin-top: 16px;
+}
+
+.lab-alarms ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-alarms li {
+  padding: 6px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #2f2a23;
+}
+
+.lab-preview {
+  color: #8a5a1e;
+}
+
+@media (max-width: 800px) {
+  .lab-split,
+  .lab-split--even,
+  .lab-ciena,
+  .lab-trip,
+  .lab-alarms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .lab-span {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .lab-span small {
+    grid-column: 2;
+  }
+
+  .lab-spot span {
+    position: static;
+    display: block;
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-envelope.is-fresh {
+    border-color: var(--hairline);
+  }
+}

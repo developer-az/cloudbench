@@ -13,6 +13,7 @@ import { formatCents, formatPercent } from '../lib/money';
 import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS } from '../lib/wire';
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
+import { ExhibitLink } from './nav';
 import './model-act.css';
 
 const vendors = opticalRaw as OpticalVendor[];
@@ -632,7 +633,7 @@ export function ModelAct() {
         <p className="model-caveat">
           Model, not a quote. Equipment specs and published list prices: compute snapshot 28 Nov
           2026, index and on-ramp 29 Nov 2026, optical vendor profiles 29 Nov 2026.{' '}
-          <a href="#method">Read the full method</a>
+          <ExhibitLink hash="#method">Read the full method</ExhibitLink>
         </p>
       </div>
     </section>

@@ -109,6 +109,7 @@ export function CienaWall({ onOpenAtlas }: { onOpenAtlas?: (target: string) => v
 
   return (
     <section
+      id="exhibit-company"
       className="cw-wall"
       aria-labelledby="cw-title"
       style={{ '--cw-accent': era.era.accent } as CSSProperties}

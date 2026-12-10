@@ -149,11 +149,67 @@
       "supports": "Map data is public domain; suggested credit \"Made with Natural Earth.\""
     },
     {
+      "id": "nokia-infinera-close",
+      "label": "Nokia Form 6-K: completion of the Infinera acquisition",
+      "url": "https://sec.gov/Archives/edgar/data/924613/000110465925038218/tm2513093d1_6k.htm",
+      "accessedOn": "2026-12-10",
+      "supports": "Nokia completed the acquisition of Infinera on 28 February 2025."
+    },
+    {
+      "id": "cisco-ncs1014",
+      "label": "Cisco NCS 1014 data sheet",
+      "url": "https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-1000-series/ncs-1014c-band-transponder-line-card-ds.html",
+      "accessedOn": "2026-12-10",
+      "supports": "Cisco NCS 1014 line rate claims."
+    },
+    {
       "id": "ciena-internet2-trial",
       "label": "Ciena and Internet2: longest terrestrial 800G coherent pluggable link",
       "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-and-internet2-reach-industry-record-for-longest-terrestrial-800-gbs-coherent-pluggable-link",
       "accessedOn": "2026-12-10",
       "supports": "17 November 2026: 800 Gb/s over a 2,104 km live production loop from Chicago to Kansas City and back, using WaveLogic 6 Nano pluggables."
+    },
+    {
+      "id": "mbc-network",
+      "label": "Maryland Broadband Cooperative network",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/maryland-broadband-cooperative-picks-ciena-for-statewide-middle-mile-network",
+      "accessedOn": "2026-12-10",
+      "supports": "2,500-mile Maryland middle-mile backbone."
+    },
+    {
+      "id": "noaa-nwave",
+      "label": "Ciena NOAA N-Wave announcement",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/National-Oceanic-and-Atmospheric-Administration-NOAA-Improves-Environmental-Science-Research-with-Advanced-Network-Powered-by-Ciena_prx.html",
+      "accessedOn": "2026-12-10",
+      "supports": "NOAA science sites in Maryland and Virginia on N-Wave."
+    },
+    {
+      "id": "vb-cable-landing",
+      "label": "City of Virginia Beach cable landing overview",
+      "url": "https://www.vbgov.com/government/departments/economic-development/Pages/cable-landing-station.aspx",
+      "accessedOn": "2026-12-10",
+      "supports": "Virginia Beach as a transatlantic cable gateway; no facility street address used."
+    },
+    {
+      "id": "nokia-hq",
+      "label": "Nokia global headquarters",
+      "url": "https://www.nokia.com/about-us/contact/",
+      "accessedOn": "2026-12-10",
+      "supports": "Corporate headquarters in Espoo, Finland."
+    },
+    {
+      "id": "huawei-optical",
+      "label": "Huawei optical transmission",
+      "url": "https://e.huawei.com/en/products/optical-transmission",
+      "accessedOn": "2026-12-10",
+      "supports": "Shenzhen headquarters context for optical portfolio."
+    },
+    {
+      "id": "zte-zxone-9700",
+      "label": "ZTE ZXONE 9700",
+      "url": "https://www.zte.com.cn/global/product_index/optical-network-en/item01-en/zxine-9700-en/zxine-9700-en.html",
+      "accessedOn": "2026-12-10",
+      "supports": "ZTE optical platform listing."
     }
   ],
   "sites": [
@@ -526,8 +582,7 @@
       "operator": "trial proxy",
       "kind": "trial-proxy",
       "views": [
-        "us",
-        "midatlantic"
+        "us"
       ],
       "lat": 41.88,
       "lon": -87.63,
@@ -544,8 +599,7 @@
       "operator": "trial proxy",
       "kind": "trial-proxy",
       "views": [
-        "us",
-        "midatlantic"
+        "us"
       ],
       "lat": 39.1,
       "lon": -94.58,
@@ -555,6 +609,477 @@
       ],
       "coordinateSourceId": "natural-earth-places",
       "note": "City proxy for the Kansas City end of the Internet2 loop trial; not a facility pin."
+    },
+    {
+      "id": "baltimore-metro",
+      "label": "Baltimore metro hub",
+      "operator": "regional IXP proxy",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic",
+        "pacific"
+      ],
+      "lat": 39.29,
+      "lon": -76.61,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Baltimore peering and colocation corridor."
+    },
+    {
+      "id": "mbc-salisbury",
+      "label": "MBC Eastern Shore node",
+      "operator": "Maryland Broadband Cooperative",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.36,
+      "lon": -75.6,
+      "precision": "city",
+      "claimSourceIds": [
+        "mbc-network"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for MBC backbone on the Eastern Shore."
+    },
+    {
+      "id": "mbc-annapolis",
+      "label": "MBC Annapolis node",
+      "operator": "Maryland Broadband Cooperative",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.98,
+      "lon": -76.49,
+      "precision": "city",
+      "claimSourceIds": [
+        "mbc-network"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for MBC middle-mile node."
+    },
+    {
+      "id": "mbc-frederick",
+      "label": "MBC Frederick node",
+      "operator": "Maryland Broadband Cooperative",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 39.41,
+      "lon": -77.41,
+      "precision": "city",
+      "claimSourceIds": [
+        "mbc-network"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for western Maryland middle-mile node."
+    },
+    {
+      "id": "mbc-hagerstown",
+      "label": "MBC Hagerstown node",
+      "operator": "Maryland Broadband Cooperative",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 39.64,
+      "lon": -77.72,
+      "precision": "city",
+      "claimSourceIds": [
+        "mbc-network"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for western Maryland middle-mile node."
+    },
+    {
+      "id": "noaa-suitland",
+      "label": "NOAA Suitland (N-Wave)",
+      "operator": "NOAA",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.85,
+      "lon": -76.93,
+      "precision": "city",
+      "claimSourceIds": [
+        "noaa-nwave"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for NOAA N-Wave science connectivity."
+    },
+    {
+      "id": "noaa-silver-spring",
+      "label": "NOAA Silver Spring (N-Wave)",
+      "operator": "NOAA",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.99,
+      "lon": -77.03,
+      "precision": "city",
+      "claimSourceIds": [
+        "noaa-nwave"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for NOAA N-Wave science connectivity."
+    },
+    {
+      "id": "noaa-college-park",
+      "label": "NOAA College Park (N-Wave)",
+      "operator": "NOAA",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.98,
+      "lon": -76.94,
+      "precision": "city",
+      "claimSourceIds": [
+        "noaa-nwave"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for NOAA N-Wave science connectivity."
+    },
+    {
+      "id": "noaa-mclean",
+      "label": "NOAA McLean VA (N-Wave)",
+      "operator": "NOAA",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic"
+      ],
+      "lat": 38.93,
+      "lon": -77.18,
+      "precision": "city",
+      "claimSourceIds": [
+        "noaa-nwave"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for NOAA N-Wave science connectivity."
+    },
+    {
+      "id": "dc-corridor",
+      "label": "Washington D.C. peering corridor",
+      "operator": "regional fiber",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "midatlantic",
+        "pacific"
+      ],
+      "lat": 38.9,
+      "lon": -77.04,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for the D.C. interconnection corridor."
+    },
+    {
+      "id": "virginia-beach-landing",
+      "label": "Virginia Beach cable landing area",
+      "operator": "subsea gateway",
+      "kind": "trial-proxy",
+      "views": [
+        "world",
+        "us",
+        "midatlantic",
+        "pacific"
+      ],
+      "lat": 36.85,
+      "lon": -75.98,
+      "precision": "regional-display-point",
+      "claimSourceIds": [
+        "vb-cable-landing"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "Regional display point for transatlantic landing stations; not a published facility address."
+    },
+    {
+      "id": "ciena-ottawa",
+      "label": "Ciena Ottawa R&D",
+      "operator": "Ciena",
+      "kind": "office",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 45.42,
+      "lon": -75.69,
+      "precision": "city",
+      "claimSourceIds": [
+        "ciena-hq-page"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Ciena Canada operations."
+    },
+    {
+      "id": "ciena-gurugram",
+      "label": "Ciena Gurugram",
+      "operator": "Ciena",
+      "kind": "office",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 28.46,
+      "lon": 77.03,
+      "precision": "city",
+      "claimSourceIds": [
+        "ciena-hq-page"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Ciena India engineering center."
+    },
+    {
+      "id": "nokia-espoo",
+      "label": "Nokia headquarters",
+      "operator": "Nokia",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 60.17,
+      "lon": 24.81,
+      "precision": "city",
+      "claimSourceIds": [
+        "nokia-hq"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Espoo HQ."
+    },
+    {
+      "id": "nokia-murray-hill",
+      "label": "Nokia Murray Hill NJ",
+      "operator": "Nokia",
+      "kind": "office",
+      "views": [
+        "world",
+        "us",
+        "midatlantic",
+        "pacific"
+      ],
+      "lat": 40.69,
+      "lon": -74.4,
+      "precision": "city",
+      "claimSourceIds": [
+        "nokia-hq"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Nokia Bell Labs area."
+    },
+    {
+      "id": "infinera-sanjose",
+      "label": "Infinera / Nokia San Jose",
+      "operator": "Nokia",
+      "kind": "office",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 37.33,
+      "lon": -121.89,
+      "precision": "city",
+      "claimSourceIds": [
+        "nokia-infinera-close"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for San Jose optical R&D."
+    },
+    {
+      "id": "cisco-sanjose",
+      "label": "Cisco San Jose",
+      "operator": "Cisco",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 37.38,
+      "lon": -121.92,
+      "precision": "city",
+      "claimSourceIds": [
+        "cisco-ncs1014"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Cisco HQ campus."
+    },
+    {
+      "id": "huawei-shenzhen",
+      "label": "Huawei Shenzhen",
+      "operator": "Huawei",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 22.54,
+      "lon": 114.05,
+      "precision": "city",
+      "claimSourceIds": [
+        "huawei-optical"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for Huawei HQ."
+    },
+    {
+      "id": "zte-shenzhen",
+      "label": "ZTE Shenzhen",
+      "operator": "ZTE",
+      "kind": "hq",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 22.54,
+      "lon": 114.06,
+      "precision": "city",
+      "claimSourceIds": [
+        "zte-zxone-9700"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for ZTE HQ."
+    },
+    {
+      "id": "new-york-newark",
+      "label": "New York / Newark hub",
+      "operator": "optical hub",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 40.73,
+      "lon": -74.17,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for US east optical peering."
+    },
+    {
+      "id": "dallas-hub",
+      "label": "Dallas optical hub",
+      "operator": "optical hub",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us",
+        "pacific"
+      ],
+      "lat": 32.78,
+      "lon": -96.8,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for south-central US long-haul node."
+    },
+    {
+      "id": "frankfurt-hub",
+      "label": "Frankfurt hub",
+      "operator": "optical hub",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 50.11,
+      "lon": 8.68,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for European interconnection hub."
+    },
+    {
+      "id": "london-hub",
+      "label": "London hub",
+      "operator": "optical hub",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 51.51,
+      "lon": -0.13,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for UK peering and subsea gateway."
+    },
+    {
+      "id": "tokyo-hub",
+      "label": "Tokyo hub",
+      "operator": "optical hub",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 35.68,
+      "lon": 139.76,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for transpacific optical hub."
+    },
+    {
+      "id": "bilbao-corridor",
+      "label": "Bilbao transatlantic corridor",
+      "operator": "subsea proxy",
+      "kind": "model-origin",
+      "views": [
+        "world",
+        "us"
+      ],
+      "lat": 43.26,
+      "lon": -2.93,
+      "precision": "city",
+      "claimSourceIds": [
+        "bench-cities"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for European subsea corridor references."
     }
   ],
   "links": [
@@ -613,6 +1138,51 @@
       "reportedDistanceKm": 2104,
       "sourceIds": [
         "ciena-internet2-trial"
+      ]
+    },
+    {
+      "id": "mbc-chain-east",
+      "kind": "middle-mile",
+      "from": "mbc-salisbury",
+      "to": "mbc-annapolis",
+      "sourceIds": [
+        "mbc-network"
+      ]
+    },
+    {
+      "id": "mbc-chain-west",
+      "kind": "middle-mile",
+      "from": "mbc-annapolis",
+      "to": "mbc-frederick",
+      "sourceIds": [
+        "mbc-network"
+      ]
+    },
+    {
+      "id": "mbc-chain-hag",
+      "kind": "middle-mile",
+      "from": "mbc-frederick",
+      "to": "mbc-hagerstown",
+      "sourceIds": [
+        "mbc-network"
+      ]
+    },
+    {
+      "id": "noaa-md-loop",
+      "kind": "middle-mile",
+      "from": "noaa-suitland",
+      "to": "noaa-college-park",
+      "sourceIds": [
+        "noaa-nwave"
+      ]
+    },
+    {
+      "id": "subsea-vb-bilbao",
+      "kind": "subsea-corridor",
+      "from": "virginia-beach-landing",
+      "to": "bilbao-corridor",
+      "sourceIds": [
+        "vb-cable-landing"
       ]
     }
   ]

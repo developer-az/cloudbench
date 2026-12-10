@@ -1,0 +1,101 @@
+/* Lab charts: ink and navy on the room's paper. Every chart is an SVG that scales to its column. */
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+}
+
+.chart .chart-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.chart-map {
+  max-width: 560px;
+}
+
+.chart-spectrum {
+  max-width: 640px;
+}
+
+.chart-fanout,
+.chart-margin,
+.chart-zones,
+.chart-bars,
+.chart-reach {
+  max-width: 600px;
+}
+
+/* ── Keys and legends ─────────────────────────────────────────────────── */
+
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted, #6e675c);
+}
+
+.chart-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-key-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.chart-key-hatch {
+  background: repeating-linear-gradient(45deg, #e2dbcd 0 3px, #9a9184 3px 4.5px);
+  border: 1px solid #9a9184;
+}
+
+.chart-key-free {
+  background: #0b3558;
+}
+
+.chart-key-box {
+  border: 2px solid #14110d;
+}
+
+.chart-legend {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #3d372e;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chart-swatch {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 1px;
+  transform: translateY(-2px);
+}
+
+.chart-legend-down {
+  color: #a5432f;
+  font-weight: 600;
+}

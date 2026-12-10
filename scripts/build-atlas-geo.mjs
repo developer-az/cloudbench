@@ -1,10 +1,12 @@
 /**
- * Builds src/data/atlas-geometry.json: land and US state lines for the Atlas map, three views.
+ * Builds src/data/atlas-geometry.json: land and US state lines for the Atlas map, four views.
  *
- *   node scripts/build-atlas-geo.mjs
+ *   node --experimental-strip-types scripts/build-atlas-geo.mjs
  *
- * Source: Natural Earth (public domain); 110m land for world and pacific, 50m land for the US view, pinned to a release tag and a sha256 per file. The source
- * GeoJSON is downloaded each run and never committed. Output is deterministic.
+ * Source: Natural Earth (public domain), pinned to a release tag and a sha256 per file: 110m land for world and
+ * pacific, 50m land and state lines for the US view, 10m land and state lines for the Mid-Atlantic view (the
+ * Chesapeake and Delmarva need the finer coastline). The source GeoJSON is downloaded each run and never
+ * committed. Output is deterministic.
  */
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
@@ -26,21 +28,34 @@ const SOURCES = [
     file: 'ne_110m_populated_places.geojson',
     sha256: 'a86028b083182b68c7620fc6e1a8a47ee547cb9cd2fb62ccbb78bea786440899',
   },
+  { name: 'ne_10m_land', file: 'ne_10m_land.geojson', sha256: '1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416' },
+  {
+    name: 'ne_10m_admin_1_states_provinces_lines',
+    file: 'ne_10m_admin_1_states_provinces_lines.geojson',
+    sha256: '1a1f30ccaaf4cc9c4bde34266f0b8cbb955d3a4cf254b756912255f2ec7c75b6',
+  },
 ];
 
 const US_BOX = { lonMin: -125, lonMax: -66, latMin: 24, latMax: 50 };
-const MIDATLANTIC_BOX = { lonMin: -80, lonMax: -76, latMin: 37, latMax: 40 };
+const MIDATLANTIC_BOX = { lonMin: -79.6, lonMax: -74.8, latMin: 36.5, latMax: 40 };
+// cos(38.25°), the window's middle parallel.
+const MIDATLANTIC_LON_SCALE =
+  Math.round(Math.cos((((MIDATLANTIC_BOX.latMin + MIDATLANTIC_BOX.latMax) / 2) * Math.PI) / 180) * 1e4) / 1e4;
 const PACIFIC_WINDOW = { lonMin: 90, lonMax: 290, latMin: -60, latMax: 65 };
 const WIDTH = 1000;
 const PAD = 10;
-const RAW_MAX = 90 * 1024;
-const GZIP_MAX = 30 * 1024;
+// Raised from 90 / 30 KB when the Mid-Atlantic view moved to the 10m coastline.
+const RAW_MAX = 96 * 1024;
+const GZIP_MAX = 34 * 1024;
 // Tried in order until the output fits the byte budget.
 const TOLERANCES = [
   { world: 0.5, us: 0.5, midatlantic: 0.35, pacific: 1.0 },
-  { world: 0.5, us: 0.5, midatlantic: 0.45, pacific: 2.0 },
-  { world: 0.8, us: 0.8, midatlantic: 0.55, pacific: 2.0 },
+  { world: 0.5, us: 0.5, midatlantic: 0.6, pacific: 2.0 },
+  { world: 0.5, us: 0.5, midatlantic: 0.9, pacific: 2.0 },
+  { world: 0.8, us: 0.8, midatlantic: 0.9, pacific: 2.0 },
 ];
+// 10m islands smaller than this (square view-box units, about 3 x 3 px on a desktop map) are dropped.
+const MIDATLANTIC_MIN_AREA = 9;
 
 function fail(reason) {
   console.error(`build-atlas-geo: ${reason}`);
@@ -157,6 +172,38 @@ function clipSegment(a, b, box) {
   ];
 }
 
+// Joins line pieces that share an endpoint (in either direction) so each border is one path.
+function mergeLines(lines) {
+  const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const pool = lines.map((line) => [...line]);
+  const out = [];
+  while (pool.length) {
+    let line = pool.shift();
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (let i = 0; i < pool.length; i++) {
+        const other = pool[i];
+        const head = line[0];
+        const tail = line[line.length - 1];
+        let joined = null;
+        if (same(tail, other[0])) joined = [...line, ...other.slice(1)];
+        else if (same(tail, other[other.length - 1])) joined = [...line, ...other.slice(0, -1).reverse()];
+        else if (same(head, other[other.length - 1])) joined = [...other, ...line.slice(1)];
+        else if (same(head, other[0])) joined = [...other.slice(1).reverse(), ...line];
+        if (joined) {
+          line = joined;
+          pool.splice(i, 1);
+          grew = true;
+          break;
+        }
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 // Unwrap a ring as a whole: every vertex takes the ±360 copy nearest the previous one.
 function unwrapRing(ring, ref) {
   let prev = ref;
@@ -175,7 +222,7 @@ function polygonsOf(land) {
 
 function linesOf(states) {
   return states.features
-    .filter((f) => f.properties.ADM0_A3 === 'USA')
+    .filter((f) => (f.properties.ADM0_A3 ?? f.properties.adm0_a3) === 'USA')
     .flatMap((f) => {
       const g = f.geometry;
       if (g.type === 'LineString') return [g.coordinates];
@@ -291,6 +338,13 @@ function sample(box, steps = 200) {
   return out;
 }
 
+// Shoelace area of a projected ring.
+function ringArea(points) {
+  let sum = 0;
+  for (let i = 0; i < points.length - 1; i++) sum += points[i][0] * points[i + 1][1] - points[i + 1][0] * points[i][1];
+  return sum / 2;
+}
+
 function projectRing(view, ring) {
   return ring.map(([lon, lat]) => {
     const p = projectAtlasPoint(view, lon, lat);
@@ -305,7 +359,7 @@ function pathsFor(view, polygons, tolerance, label) {
   });
 }
 
-function build(land, landUs, stateLines, tol) {
+function build({ land, landUs, stateLines, landMid, stateLinesMid }, tol) {
   const polygons = polygonsOf(land);
 
   // world: raw rings, Equal Earth, central meridian 0.
@@ -356,18 +410,23 @@ function build(land, landUs, stateLines, tol) {
   ]);
   pacificView.land = pathsFor(pacificView, pacificPolys, tol.pacific, 'pacific land');
 
-  const midPolys = polygonsOf(landUs)
+  // midatlantic: 10m land and state lines, equirectangular with a cos(latitude) x scale.
+  const midPolys = polygonsOf(landMid)
     .map((rings) => rings.map((ring) => clipRing(ring, MIDATLANTIC_BOX)).filter(Boolean))
     .filter((rings) => rings.length && rings[0]);
-  const midLines = linesOf(stateLines).flatMap((line) => clipLine(line, MIDATLANTIC_BOX));
+  const midLines = mergeLines(linesOf(stateLinesMid).flatMap((line) => clipLine(line, MIDATLANTIC_BOX)));
   for (const rings of midPolys) rings.forEach((ring, i) => checkContinuity(ring, `midatlantic ring ${i}`, sameBoundary(MIDATLANTIC_BOX)));
   for (const line of midLines) checkContinuity(line, 'midatlantic state line', sameBoundary(MIDATLANTIC_BOX));
   const midContent = [...midPolys.flatMap((rings) => rings.flat()), ...midLines.flat(), ...sample(MIDATLANTIC_BOX)];
   const midView = fit(
-    { projection: 'equirectangular', window: MIDATLANTIC_BOX },
+    { projection: 'equirectangular', window: MIDATLANTIC_BOX, lonScale: MIDATLANTIC_LON_SCALE },
     midContent,
   );
-  midView.land = pathsFor(midView, midPolys, tol.midatlantic, 'midatlantic land');
+  const bigEnough = (ring) => Math.abs(ringArea(projectRing(midView, ring))) >= MIDATLANTIC_MIN_AREA;
+  const midVisible = midPolys
+    .filter((rings) => bigEnough(rings[0]))
+    .map(([outer, ...holes]) => [outer, ...holes.filter(bigEnough)]);
+  midView.land = pathsFor(midView, midVisible, tol.midatlantic, 'midatlantic land');
   midView.states = midLines.flatMap((line) => {
     const d = toPath(projectRing(midView, line), tol.midatlantic, false, midView.viewBox, 'midatlantic states');
     return d ? [d] : [];
@@ -377,12 +436,13 @@ function build(land, landUs, stateLines, tol) {
 }
 
 function finish(view) {
-  const { projection, viewBox, centralMeridian, window, scale, translate, land, states } = view;
+  const { projection, viewBox, centralMeridian, window, lonScale, scale, translate, land, states } = view;
   return {
     projection,
     viewBox,
     ...(centralMeridian === undefined ? {} : { centralMeridian }),
     ...(window ? { window } : {}),
+    ...(lonScale === undefined ? {} : { lonScale }),
     scale,
     translate,
     land,
@@ -392,11 +452,11 @@ function finish(view) {
 
 const downloaded = [];
 for (const source of SOURCES) downloaded.push(await download(source));
-const [land, landUs, stateLines] = downloaded.map((d) => d.json);
+const [land, landUs, stateLines, , landMid, stateLinesMid] = downloaded.map((d) => d.json);
 
 let out = null;
 for (const tol of TOLERANCES) {
-  const views = build(land, landUs, stateLines, tol);
+  const views = build({ land, landUs, stateLines, landMid, stateLinesMid }, tol);
   if (
     !views.world.land.length ||
     !views.us.land.length ||
@@ -419,7 +479,10 @@ for (const tol of TOLERANCES) {
   });
   const raw = Buffer.byteLength(json) + 1;
   const gz = gzipSync(json).length;
-  console.log(`tolerances ${JSON.stringify(tol)}: raw ${raw} B, gzip ${gz} B`);
+  const perView = Object.entries(views)
+    .map(([id, view]) => `${id} ${gzipSync(JSON.stringify(finish(view))).length}`)
+    .join(', ');
+  console.log(`tolerances ${JSON.stringify(tol)}: raw ${raw} B, gzip ${gz} B (gzip by view: ${perView})`);
   if (raw <= RAW_MAX && gz <= GZIP_MAX) {
     out = json;
     break;

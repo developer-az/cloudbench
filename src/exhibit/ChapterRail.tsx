@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent as ReactFocusEvent } from 'react';
+import { hoverOpen, isMouse, useHoverPanel } from './hoverIntent';
+import { EXHIBIT_ACTS } from './router';
 
-const STOPS = [
-  { id: 'exhibit-light', n: '01', label: 'Light' },
-  { id: 'exhibit-cost', n: '02', label: 'Cost' },
-  { id: 'exhibit-model', n: '03', label: 'Model' },
-  { id: 'exhibit-atlas', n: '04', label: 'Atlas' },
-  { id: 'exhibit-story', n: '05', label: 'Story' },
-];
+const STOPS = EXHIBIT_ACTS;
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -170,7 +166,13 @@ export function ChapterRail({
     };
   }, [open, onOpenChange, openerRef]);
 
+  const hover = useHoverPanel({ open: menuOpen, onOpenChange: setMenuOpen });
+
   const go = (id: string, index: number) => {
+    const hash = STOPS[index]?.hash;
+    if (hash && hash !== window.location.hash) {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+    }
     pinRef.current = { index, until: Date.now() + 1500 };
     setActive(index);
     setMenuOpen(false);
@@ -252,9 +254,10 @@ export function ChapterRail({
         className={`rail${onDark ? ' is-on-dark' : ''}${menuOpen ? ' is-open' : ''}`}
         aria-label="Chapters"
         onKeyDown={onRailKey}
-        onMouseEnter={() => setMenuOpen(true)}
-        onMouseLeave={() => {
-          if (!navRef.current?.contains(document.activeElement)) setMenuOpen(false);
+        onPointerEnter={hover.handlers.onPointerEnter}
+        onPointerLeave={(event) => {
+          if (navRef.current?.contains(document.activeElement) && !hover.pinnedByHover()) return;
+          hover.handlers.onPointerLeave(event);
         }}
         onFocus={onNavFocus}
         onBlur={onNavBlur}
@@ -268,8 +271,19 @@ export function ChapterRail({
             className="rail-current"
             aria-expanded={menuOpen}
             aria-controls="rail-menu"
-            onFocus={() => setMenuOpen(true)}
-            onClick={() => setMenuOpen(!menuOpen)}
+            onFocus={() => {
+              hover.pin();
+              setMenuOpen(true);
+            }}
+            onClick={() => {
+              // The mouse already opened it, so the click keeps it open rather than toggling it shut.
+              if (hover.pinnedByHover()) {
+                hover.pin();
+                return;
+              }
+              hover.pin();
+              setMenuOpen(!menuOpen);
+            }}
           >
             <span className="rail-live" aria-hidden="true" />
             <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
@@ -288,8 +302,10 @@ export function ChapterRail({
                   className={`rail-menu-row${index === active ? ' is-active' : ''}`}
                   aria-current={index === active ? 'true' : undefined}
                   tabIndex={index === menuCursor ? 0 : -1}
-                  onMouseEnter={() => setPreview(index)}
-                  onMouseLeave={() => setPreview(null)}
+                  {...hoverOpen(
+                    () => setPreview(index),
+                    () => setPreview(null),
+                  )}
                   onFocus={() => {
                     setPreview(index);
                     setMenuCursor(index);
@@ -302,6 +318,9 @@ export function ChapterRail({
                   <span className="rail-menu-mark" aria-hidden="true" />
                 </button>
               ))}
+              <p className="rail-menu-blurb" aria-hidden="true">
+                {(preview !== null ? STOPS[preview] : STOPS[active])?.blurb}
+              </p>
             </div>
           )}
         </div>
@@ -315,6 +334,11 @@ export function ChapterRail({
         ref={pillRef}
         type="button"
         className={`rail-pill${conceal ? ' is-hidden' : ''}`}
+        onPointerEnter={(event) => {
+          if (!isMouse(event) || open) return;
+          openerRef.current = pillRef.current;
+          onOpenChange(true);
+        }}
         onClick={() => {
           // A tap does not focus the pill, so record it by hand before the sheet takes over.
           openerRef.current = pillRef.current;
@@ -354,7 +378,10 @@ export function ChapterRail({
                   onClick={() => go(stop.id, index)}
                 >
                   <span className="sheet-n">{stop.n}</span>
-                  <span className="sheet-label">{stop.label}</span>
+                  <span className="sheet-text">
+                    <span className="sheet-label">{stop.label}</span>
+                    <span className="sheet-blurb">{stop.blurb}</span>
+                  </span>
                   <span className="sheet-arrow" aria-hidden="true">
                     →
                   </span>

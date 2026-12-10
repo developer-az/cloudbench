@@ -50,6 +50,22 @@
       "supports": "Cisco describes the NCS 1014 with up to 1.2 Tb/s line rate."
     },
     {
+      "id": "huawei-osn-9800",
+      "label": "Huawei OptiX OSN 9800",
+      "url": "https://e.huawei.com/en/products/optical-transmission/osn-9800",
+      "published": "Living page",
+      "readOn": "2026-12-10",
+      "supports": "Huawei lists 400G–1.2T programmable line rates and 96T per fibre with Super C+L."
+    },
+    {
+      "id": "zte-zxone-9700",
+      "label": "ZTE ZXONE 9700",
+      "url": "https://www.zte.com.cn/global/product_index/optical-network-en/item01-en/zxine-9700-en/zxine-9700-en.html",
+      "published": "Living page",
+      "readOn": "2026-12-10",
+      "supports": "Platform lists 1.6T; 1.2T demonstrated live with Turkcell."
+    },
+    {
       "id": "maple-lawn-lease",
       "label": "St. John Properties: Ciena Maple Lawn lease",
       "url": "https://sjpi.com/press-releases/ciena-relocating-corporate-offices-to-maple-lawn",
@@ -136,6 +152,30 @@
       "published": "4 May 2026",
       "readOn": "2026-12-10",
       "supports": "Dated leadership interview."
+    },
+    {
+      "id": "huawei-lightwave-2024",
+      "label": "Huawei: six awards at the 2024 Lightwave Innovation Reviews",
+      "url": "https://www.huawei.com/en/news/2024/2/huaweiwins-sixawards-lightwave",
+      "published": "23 February 2024",
+      "readOn": "2026-12-10",
+      "supports": "Huawei says the OptiX OSN 9800 M24 supports 400G, 800G and 1.2T per wavelength, Super C+L 12 THz and 96T line capacity per fiber."
+    },
+    {
+      "id": "zte-turkcell-2024",
+      "label": "ZTE: Turkcell and ZTE 1.2 Tb/s single-wavelength live test",
+      "url": "https://www.zte.com.cn/global/about/news/turkcell-and-zte-have-achieved-a-world-first-live-test-of-12-tbps-single-wavelength-transmission-utilizing-800ge-400ge-client-interfaces-simultaneously.html",
+      "published": "8 October 2024",
+      "readOn": "2026-12-10",
+      "supports": "Live test of 1.2 Tb/s on one wavelength on Turkcell's Bursa commercial network, with 800GE and 400GE client interfaces; no distance given."
+    },
+    {
+      "id": "huawei-2t-devtel",
+      "label": "Developing Telecoms: Huawei single-wavelength 2T metro solution",
+      "url": "https://developingtelecoms.com/telecom-business/vendor-news/19929-huawei-launches-industrys-first-single-wavelength-2t-ultra-high-speed-solution-2.html",
+      "published": "11 March 2026",
+      "readOn": "2026-12-10",
+      "supports": "Huawei unveiled a single-wavelength 2T metro solution at MWC 2026, configurable at 800G, 1.2T, 1.6T and 2T, commercially available across OSN 9800; live trials in Spain and Türkiye."
     }
   ],
   "items": [
@@ -164,6 +204,32 @@
       "timelineYear": "2023"
     },
     {
+      "id": "huawei-osn9800-12t",
+      "date": "2024-02-23",
+      "company": "Huawei",
+      "kind": "Product claim",
+      "category": "field",
+      "title": "1.2 Tb/s per wavelength on OSN 9800 M24",
+      "summary": "Huawei says its OptiX OSN 9800 M24 carries 400G, 800G or 1.2T per wavelength, with 12 THz of Super C+L spectrum and 96 Tb/s per fiber.",
+      "detail": "Huawei’s own claims, repeated in its announcement of 2024 Lightwave awards; no reach at 1.2T is given.",
+      "sourceIds": ["huawei-lightwave-2024"],
+      "fieldVendorId": "huawei",
+      "lineRate": { "gbps": 1200, "label": "OSN 9800 M24", "sourceId": "huawei-lightwave-2024" }
+    },
+    {
+      "id": "zte-turkcell-12t",
+      "date": "2024-10-08",
+      "company": "ZTE",
+      "kind": "Live test",
+      "category": "field",
+      "title": "1.2 Tb/s on one wavelength with Turkcell",
+      "summary": "ZTE and Turkcell report a live test of 1.2 Tb/s on a single wavelength over Turkcell’s commercial network in Bursa, carrying 800GE and 400GE client traffic together.",
+      "detail": "ZTE’s release gives no distance for the test, so no reach is shown.",
+      "sourceIds": ["zte-turkcell-2024"],
+      "fieldVendorId": "zte",
+      "lineRate": { "gbps": 1200, "label": "Turkcell live test", "sourceId": "zte-turkcell-2024" }
+    },
+    {
       "id": "nokia-infinera-done",
       "date": "2025-02-28",
       "company": "Nokia",
@@ -172,7 +238,8 @@
       "title": "Infinera acquisition closed",
       "summary": "Nokia reports completion of the Infinera acquisition, combining two optical line-card portfolios.",
       "sourceIds": ["nokia-infinera-close"],
-      "timelineYear": "2025"
+      "fieldVendorId": "nokia",
+      "lineRate": { "gbps": 1200, "label": "PSE-6s", "sourceId": "nokia-pse6s-claim" }
     },
     {
       "id": "nokia-pse-800g-reach",
@@ -183,7 +250,8 @@
       "title": "800 Gb/s to 2,019 km on PSE-6s",
       "summary": "On its PSE-6s page Nokia lists 800 Gb/s over 2,019 km and 1.2 Tb/s over 118 km—vendor-published reach numbers, not an independent trial.",
       "sourceIds": ["nokia-pse6s-claim"],
-      "timelineYear": "2025"
+      "fieldVendorId": "nokia",
+      "reach": { "gbps": 800, "km": 2019 }
     },
     {
       "id": "cisco-ncs-12t",
@@ -194,7 +262,8 @@
       "title": "1.2 Tb/s on the NCS 1014 card",
       "summary": "Cisco’s NCS 1014 data sheet lists up to 1.2 Tb/s on a transponder line card—another field marker for the compare chapter.",
       "sourceIds": ["cisco-ncs1014"],
-      "timelineYear": "2025"
+      "fieldVendorId": "cisco",
+      "lineRate": { "gbps": 1200, "label": "NCS 1014", "sourceId": "cisco-ncs1014" }
     },
     {
       "id": "nubis-270m",
@@ -217,6 +286,19 @@
       "summary": "Ciena reports $4.77 billion for fiscal 2025, with optical networking at 68.1% of the mix.",
       "sourceIds": ["sec-fy2025"],
       "revenueTarget": true
+    },
+    {
+      "id": "huawei-2t-metro",
+      "date": "2026-03-11",
+      "company": "Huawei",
+      "kind": "Product claim",
+      "category": "field",
+      "title": "Huawei claims 2 Tb/s on one wavelength",
+      "summary": "Developing Telecoms reports Huawei unveiled a single-wavelength 2T metro solution at MWC 2026, configurable at 800G, 1.2T, 1.6T or 2T and said to be commercially available across OSN 9800.",
+      "detail": "Huawei says it was validated in live trials in Spain and Türkiye; the report gives no reach at 2T. A trade-press report of a vendor claim, not a measurement.",
+      "sourceIds": ["huawei-2t-devtel"],
+      "fieldVendorId": "huawei",
+      "lineRate": { "gbps": 2000, "label": "2T metro solution", "sourceId": "huawei-2t-devtel" }
     },
     {
       "id": "meta-bifrost",
@@ -262,7 +344,8 @@
       "summary": "Ciena reported $1.67 billion in revenue for fiscal Q3 2026; optical networking was 71.3% of that quarter’s sales.",
       "detail": "Quarter ended 1 August 2026. The exhibit still keeps labeled fiscal 2025 figures elsewhere.",
       "sourceIds": ["fy2026-q3"],
-      "timelineYear": "2026"
+      "timelineYear": "2026",
+      "revenueMix": { "label": "Fiscal Q3 2026", "total": "$1.67B", "opticalPercent": 71.3, "sourceId": "fy2026-q3" }
     },
     {
       "id": "flex-algo-ai",

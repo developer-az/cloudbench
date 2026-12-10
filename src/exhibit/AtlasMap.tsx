@@ -6,7 +6,16 @@ export const ATLAS_CLUSTER_GROUPS = [
   {
     id: 'mid-atlantic',
     label: 'Virginia / Maryland',
-    ids: ['ciena-fulton', 'ciena-hanover', 'ashburn', 'columbia', 'aws-us-east-1', 'azure-eastus'],
+    ids: [
+      'ciena-fulton',
+      'ciena-hanover',
+      'baltimore-metro',
+      'ashburn',
+      'columbia',
+      'aws-us-east-1',
+      'azure-eastus',
+      'virginia-beach-landing',
+    ],
   },
   { id: 'seattle-redmond', label: 'Seattle / Redmond', ids: ['aws-seattle', 'microsoft-redmond'] },
 ];
@@ -14,11 +23,28 @@ export const ATLAS_CLUSTER_GROUPS = [
 export type AtlasTarget = { kind: 'site' | 'link' | 'cluster'; id: string };
 
 export type AtlasLayerState = {
-  offices: boolean;
   cloud: boolean;
+  marylandFiber: boolean;
+  subseaTrials: boolean;
+  vendorOffices: boolean;
   measurements: boolean;
-  trials: boolean;
 };
+
+const MARYLAND_FIBER_IDS = new Set([
+  'baltimore-metro',
+  'virginia-beach-landing',
+  'mbc-salisbury',
+  'mbc-annapolis',
+  'mbc-frederick',
+  'mbc-hagerstown',
+  'noaa-suitland',
+  'noaa-silver-spring',
+  'noaa-college-park',
+  'noaa-mclean',
+  'dc-corridor',
+  'ciena-fulton',
+  'ciena-hanover',
+]);
 
 const VIEW_TITLE: Record<AtlasViewId, string> = {
   world: 'World',
@@ -95,15 +121,22 @@ function markerRadius(kind: AtlasSite['kind']): number {
 }
 
 function siteVisible(site: AtlasSite, layers: AtlasLayerState): boolean {
-  if (site.kind === 'hq' || site.kind === 'office') return layers.offices;
-  if (site.kind === 'cloud-region') return layers.cloud;
-  if (site.kind === 'model-origin' || site.kind === 'measurement-vantage') return layers.measurements;
-  if (site.kind === 'trial-proxy') return layers.trials;
-  return true;
+  const flags: boolean[] = [];
+  if (site.kind === 'hq' || site.kind === 'office') flags.push(layers.vendorOffices);
+  if (site.kind === 'cloud-region') flags.push(layers.cloud);
+  if (site.kind === 'measurement-vantage' || site.kind === 'model-origin' || site.id === 'ashburn') {
+    flags.push(layers.measurements);
+  }
+  if (MARYLAND_FIBER_IDS.has(site.id)) flags.push(layers.marylandFiber);
+  if (site.kind === 'trial-proxy') flags.push(layers.subseaTrials);
+  return flags.length === 0 ? true : flags.some(Boolean);
 }
 
-function linkVisible(kind: 'measurement' | 'reported-trial', layers: AtlasLayerState): boolean {
-  return kind === 'measurement' ? layers.measurements : layers.trials;
+function linkVisible(kind: AtlasSite['kind'] | 'measurement' | 'reported-trial' | 'middle-mile' | 'subsea-corridor', layers: AtlasLayerState): boolean {
+  if (kind === 'measurement') return layers.measurements;
+  if (kind === 'reported-trial' || kind === 'subsea-corridor') return layers.subseaTrials;
+  if (kind === 'middle-mile') return layers.marylandFiber;
+  return true;
 }
 
 function activateTarget(

@@ -21,6 +21,8 @@
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
+  /* The fixed chapter rail sits on the bottom edge. This lets the last lines scroll clear of it. */
+  padding-bottom: 96px;
 }
 
 :where(.exhibit) a {
@@ -117,6 +119,81 @@
   height: 1px;
   background: currentColor;
   opacity: 0.6;
+}
+
+.pro-contents-wrap {
+  position: relative;
+}
+
+.pro-contents-wrap.is-open .pro-contents,
+.pro-contents:hover {
+  color: var(--ink);
+}
+
+/* The flyout hangs from Contents; padding-top bridges the gap so the mouse can cross into it. */
+.pro-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(340px, calc(100vw - 40px));
+  padding-top: 6px;
+  z-index: 8;
+}
+
+.pro-menu-list {
+  margin: 0;
+  padding: 6px 18px;
+  list-style: none;
+  background: var(--room);
+  border: 1px solid var(--hairline);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 24px 48px -28px rgba(20, 17, 13, 0.4);
+}
+
+.pro-menu-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pro-menu-list li:last-child .pro-menu-item {
+  border-bottom: 0;
+}
+
+.pro-menu-n {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.pro-menu-label {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: color 0.15s;
+}
+
+.pro-menu-item:hover .pro-menu-label,
+.pro-menu-item:focus-visible .pro-menu-label {
+  color: #a8692a;
+}
+
+.pro-menu-preview {
+  margin: 0;
+  min-height: 3.2em;
+  padding: 10px 18px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  background: var(--room-deep);
+  border: 1px solid var(--hairline);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
 }
 
 .pro-grid {
@@ -447,11 +524,8 @@
   gap: 9px;
   transform: translateZ(90px);
   padding: 9px 13px 10px;
-  /* A glass label floating in front of the slab, not a card stuck to it. */
-  background: rgba(12, 15, 20, 0.34);
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  border: 1px solid rgba(255, 250, 240, 0.26);
+  background: #14110d;
+  border: 1px solid rgba(255, 250, 240, 0.22);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 9.5px;
   line-height: 1;
@@ -459,10 +533,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: #fdf8ee;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  box-shadow:
-    0 18px 30px -24px rgba(20, 17, 13, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 30px -24px rgba(20, 17, 13, 0.5);
 }
 
 .pro-spec-dot {
@@ -470,7 +541,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 0 3px rgba(143, 233, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(217, 161, 91, 0.35);
 }
 
 .pro-caption {
@@ -1344,6 +1415,28 @@
   outline-offset: 2px;
 }
 
+.rail-menu-blurb {
+  margin: 0;
+  padding: 9px 0 2px;
+  min-height: 2.9em;
+  font-size: 12.5px;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+
+/* Eight rows need a solid backing to stay legible over busy acts. */
+.rail.is-open .rail-hud {
+  margin: 0 -16px;
+  padding: 4px 16px 0;
+  background: color-mix(in srgb, var(--room) 94%, transparent);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -18px 40px -24px rgba(20, 17, 13, 0.35);
+}
+
+.rail.is-open.is-on-dark .rail-hud {
+  background: rgba(8, 12, 16, 0.92);
+}
+
 .rail-current {
   display: flex;
   align-items: center;
@@ -1413,9 +1506,7 @@
   z-index: 100;
   display: flex;
   align-items: flex-end;
-  background: rgba(20, 17, 13, 0.38);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(20, 17, 13, 0.52);
 }
 
 .sheet {
@@ -1491,11 +1582,41 @@
   color: var(--muted);
 }
 
-.sheet-label {
+.sheet-text {
   flex: 1;
-  font-size: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 0;
+}
+
+.sheet-label {
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.sheet-blurb {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
+.exhibit-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+  padding: 28px clamp(20px, 3.4vw, 48px) 72px;
+  border-top: 1px solid var(--hairline);
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .sheet-arrow {
@@ -1628,9 +1749,7 @@
     padding: 0 20px;
     border: 1px solid rgba(20, 17, 13, 0.16);
     border-radius: 999px;
-    background: rgba(243, 240, 233, 0.86);
-    backdrop-filter: blur(16px) saturate(1.2);
-    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    background: var(--room);
     box-shadow: 0 18px 38px -22px rgba(20, 17, 13, 0.4);
     font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 10px;
