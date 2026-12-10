@@ -1,11 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import showcaseRaw from '../data/ciena-showcase.json';
+import fieldNewsRaw from '../data/field-news.json';
+import type { FieldNewsModule } from '../lib/field-news';
 import type { CienaShowcaseModule, ShowcaseSource } from '../types';
 import { CienaRecentNews } from './CienaRecentNews';
 import './ciena-wall.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
+const fieldNews = fieldNewsRaw as FieldNewsModule;
+const newsSources = [...data.sources, ...fieldNews.sources.filter((s) => !data.sources.some((d) => d.id === s.id))];
 
 // Mirrors the four eras the legacy showcase defines (src/pages/CienaShowcase.tsx). The accents step
 // from ink to the room's amber where the old showcase stepped through four blues.
@@ -200,8 +204,8 @@ export function CienaWall({ onOpenAtlas }: { onOpenAtlas?: (target: string) => v
         </article>
 
         <CienaRecentNews
-          items={data.recentNews}
-          sources={data.sources}
+          items={fieldNews.items}
+          sources={newsSources}
           onSelectTimeline={selectTimelineYear}
           onFocusRevenue={focusRevenue}
           onOpenAtlas={(target) => onOpenAtlas?.(target)}
