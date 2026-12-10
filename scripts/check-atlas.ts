@@ -79,7 +79,7 @@ assert(
 assert(model.measurementSnapshot.measuredAt === latency.measuredAt, 'snapshot measuredAt mismatch');
 
 // ---- visible sets ----
-const viewIds: AtlasViewId[] = ['world', 'us', 'pacific'];
+const viewIds: AtlasViewId[] = ['world', 'us', 'midatlantic', 'pacific'];
 const visible = Object.fromEntries(
   viewIds.map((id) => [id, sitesInView(id, geometry.views[id], sitesJson.sites).map((s) => s.id).sort()]),
 ) as Record<AtlasViewId, string[]>;
@@ -89,8 +89,20 @@ const usSites = [
 ];
 const overseas = ['aws-eu-west-1', 'aws-ap-southeast-1', 'aws-sa-east-1'];
 const sameIds = (got: string[], want: string[]) => JSON.stringify(got) === JSON.stringify([...want].sort());
+const trialLand = ['trial-chicago', 'trial-kansas-city'];
 assert(sameIds(visible.world, [...usSites, ...overseas]) && visible.world.length === 15, `world set: ${visible.world}`);
-assert(sameIds(visible.us, usSites) && visible.us.length === 12, `us set: ${visible.us}`);
+assert(sameIds(visible.us, [...usSites, ...trialLand]) && visible.us.length === 14, `us set: ${visible.us}`);
+assert(
+  sameIds(visible.midatlantic, [
+    'ciena-fulton',
+    'ciena-hanover',
+    'ashburn',
+    'columbia',
+    'aws-us-east-1',
+    'azure-eastus',
+  ]) && visible.midatlantic.length === 6,
+  `midatlantic set: ${visible.midatlantic}`,
+);
 assert(
   sameIds(visible.pacific, [...usSites, 'trial-singapore', 'us-california']) && visible.pacific.length === 14,
   `pacific set: ${visible.pacific}`,

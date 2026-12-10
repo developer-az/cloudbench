@@ -29,8 +29,8 @@ const market = indexRaw as unknown as MarketInput;
 const compute = computeRaw as unknown as ComputeInput;
 const model = buildAtlasModel(data, geometry, latency, market, compute);
 
-const viewIds: AtlasViewId[] = ['world', 'us', 'pacific'];
-const { world, us, pacific } = geometry.views;
+const viewIds: AtlasViewId[] = ['world', 'us', 'midatlantic', 'pacific'];
+const { world, us, midatlantic, pacific } = geometry.views;
 const site = (id: string) => model.siteById.get(id)!;
 const RAD = Math.PI / 180;
 
@@ -115,8 +115,8 @@ describe('atlas joins', () => {
 });
 
 describe('atlas geometry', () => {
-  it('has three views with finite view boxes and land', () => {
-    expect(Object.keys(geometry.views).sort()).toEqual(['pacific', 'us', 'world']);
+  it('has four views with finite view boxes and land', () => {
+    expect(Object.keys(geometry.views).sort()).toEqual(['midatlantic', 'pacific', 'us', 'world']);
     for (const id of viewIds) {
       const { viewBox } = geometry.views[id];
       expect(viewBox).toHaveLength(4);
@@ -339,12 +339,38 @@ describe('atlas visible sets', () => {
     'microsoft-redmond',
   ];
 
-  it('shows exactly 15 sites in World, 12 in US and 14 in Pacific', () => {
-    expect(visible('us')).toEqual(usIds);
+  const midIds = ['ashburn', 'aws-us-east-1', 'azure-eastus', 'ciena-fulton', 'ciena-hanover', 'columbia'];
+
+  it('shows world, US, Mid-Atlantic and Pacific visible sets', () => {
+    expect(visible('us')).toEqual([...usIds, 'trial-chicago', 'trial-kansas-city'].sort());
     expect(visible('world')).toEqual([...usIds, 'aws-ap-southeast-1', 'aws-eu-west-1', 'aws-sa-east-1'].sort());
+    expect(visible('midatlantic')).toEqual(midIds);
     expect(visible('pacific')).toEqual([...usIds, 'trial-singapore', 'us-california'].sort());
-    expect([visible('world').length, visible('us').length, visible('pacific').length]).toEqual([15, 12, 14]);
+    expect([visible('world').length, visible('us').length, visible('midatlantic').length, visible('pacific').length]).toEqual([
+      15,
+      14,
+      6,
+      14,
+    ]);
     expect(visible('pacific')).not.toContain('aws-ap-southeast-1');
     expect(visible('world')).not.toContain('trial-singapore');
+  });
+
+  it('draws trial links on a great-circle sample', () => {
+    const chicago = site('trial-chicago');
+    const kc = site('trial-kansas-city');
+    const parts = splitAtlasConnector(us, chicago, kc, { greatCircle: true });
+    expect(parts.length).toBeGreaterThan(0);
+    const verts = parts.reduce((sum, part) => sum + part.lonLat.length, 0);
+    expect(verts).toBeGreaterThan(10);
+    const straight = splitAtlasConnector(us, chicago, kc, { greatCircle: false });
+    const straightVerts = straight.reduce((sum, part) => sum + part.lonLat.length, 0);
+    expect(verts).toBeGreaterThan(straightVerts);
+  });
+
+  it('has a mid-Atlantic equirectangular window', () => {
+    expect(midatlantic.projection).toBe('equirectangular');
+    expect(midatlantic.window).toMatchObject({ lonMin: -80, lonMax: -76, latMin: 37, latMax: 40 });
+    expect(midatlantic.states?.length).toBeGreaterThan(0);
   });
 });

@@ -1,4 +1,4 @@
-export type AtlasViewId = 'world' | 'us' | 'pacific';
+export type AtlasViewId = 'world' | 'us' | 'midatlantic' | 'pacific';
 export type AtlasProjection = 'equal-earth' | 'equirectangular';
 export type AtlasKind =
   | 'hq'
@@ -143,7 +143,7 @@ const RAD = Math.PI / 180;
 
 const KINDS: AtlasKind[] = ['hq', 'office', 'cloud-region', 'model-origin', 'measurement-vantage', 'trial-proxy'];
 const PRECISIONS: AtlasPrecision[] = ['address', 'campus', 'city', 'state', 'country', 'regional-display-point'];
-const VIEW_IDS: AtlasViewId[] = ['world', 'us', 'pacific'];
+const VIEW_IDS: AtlasViewId[] = ['world', 'us', 'midatlantic', 'pacific'];
 
 const EXPECTED_MARKET: Record<string, number> = {
   'AWS:us-east-1': 870,
@@ -198,7 +198,51 @@ export function sitesInView(viewId: AtlasViewId, view: AtlasViewGeometry, sites:
   });
 }
 
-// Connectors are straight lines in lon/lat (a schematic, not a great circle), cut at the seam before projection.
+function sampleGreatCircle(from: LonLat, to: LonLat, segments: number): LonLat[] {
+  const φ1 = from.lat * RAD;
+  const λ1 = from.lon * RAD;
+  const φ2 = to.lat * RAD;
+  const λ2 = to.lon * RAD;
+  const sinΔ =
+    Math.sin((φ2 - φ1) / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin((λ2 - λ1) / 2) ** 2;
+  const Δ = 2 * Math.atan2(Math.sqrt(sinΔ), Math.sqrt(Math.max(0, 1 - sinΔ)));
+  if (Δ < 1e-12) return [from, to];
+  const points: LonLat[] = [];
+  for (let i = 0; i <= segments; i++) {
+    const f = i / segments;
+    const a = Math.sin((1 - f) * Δ) / Math.sin(Δ);
+    const b = Math.sin(f * Δ) / Math.sin(Δ);
+    const x = a * Math.cos(φ1) * Math.cos(λ1) + b * Math.cos(φ2) * Math.cos(λ2);
+    const y = a * Math.cos(φ1) * Math.sin(λ1) + b * Math.cos(φ2) * Math.sin(λ2);
+    const z = a * Math.sin(φ1) + b * Math.sin(φ2);
+    const φ = Math.atan2(z, Math.hypot(x, y));
+    const λ = Math.atan2(y, x);
+    points.push({ lat: φ / RAD, lon: λ / RAD });
+  }
+  return points;
+}
+
+function linkPathLonLat(from: LonLat, to: LonLat, greatCircle: boolean): LonLat[] {
+  return greatCircle ? sampleGreatCircle(from, to, 48) : [from, to];
+}
+
+function mergeLonLatRuns(runs: LonLat[][]): LonLat[][] {
+  const out: LonLat[][] = [];
+  for (const run of runs) {
+    if (run.length < 2) continue;
+    const prev = out[out.length - 1];
+    const last = prev?.at(-1);
+    const first = run[0]!;
+    if (prev && last && Math.abs(last.lon - first.lon) < 1e-9 && Math.abs(last.lat - first.lat) < 1e-9) {
+      prev.push(...run.slice(1));
+    } else {
+      out.push([...run]);
+    }
+  }
+  return out;
+}
+
+// Straight segment in lon/lat, cut at the seam before projection.
 export function splitAtlasLonLat(view: AtlasViewGeometry, from: LonLat, to: LonLat): LonLat[][] {
   if (view.projection === 'equirectangular') {
     const { lonMin, lonMax } = view.window!;
@@ -247,11 +291,49 @@ export function splitAtlasLonLat(view: AtlasViewGeometry, from: LonLat, to: LonL
   ];
 }
 
-export function splitAtlasConnector(view: AtlasViewGeometry, from: LonLat, to: LonLat): AtlasConnectionPart[] {
-  return splitAtlasLonLat(view, from, to).map((lonLat) => ({
+export function splitAtlasConnector(
+  view: AtlasViewGeometry,
+  from: LonLat,
+  to: LonLat,
+  options: { greatCircle?: boolean } = {},
+): AtlasConnectionPart[] {
+  const path = linkPathLonLat(from, to, options.greatCircle === true);
+  const runs: LonLat[][] = [];
+  for (let i = 0; i < path.length - 1; i++) {
+    runs.push(...splitAtlasLonLat(view, path[i]!, path[i + 1]!));
+  }
+  return mergeLonLatRuns(runs).map((lonLat) => ({
     lonLat,
     points: lonLat.map((p) => projectAtlasPoint(view, p.lon, p.lat)),
   }));
+}
+
+export function graticuleLines(
+  view: AtlasViewGeometry,
+  stepDeg = 1,
+): Array<{ axis: 'lon' | 'lat'; lonLat: LonLat[] }> {
+  if (view.projection !== 'equirectangular' || !view.window) return [];
+  const { lonMin, lonMax, latMin, latMax } = view.window;
+  const lines: Array<{ axis: 'lon' | 'lat'; lonLat: LonLat[] }> = [];
+  for (let lon = Math.ceil(lonMin / stepDeg) * stepDeg; lon <= lonMax; lon += stepDeg) {
+    lines.push({
+      axis: 'lon',
+      lonLat: [
+        { lon, lat: latMin },
+        { lon, lat: latMax },
+      ],
+    });
+  }
+  for (let lat = Math.ceil(latMin / stepDeg) * stepDeg; lat <= latMax; lat += stepDeg) {
+    lines.push({
+      axis: 'lat',
+      lonLat: [
+        { lon: lonMin, lat },
+        { lon: lonMax, lat },
+      ],
+    });
+  }
+  return lines;
 }
 
 function unique<T extends { id: string }>(items: T[], what: string): Map<string, T> {

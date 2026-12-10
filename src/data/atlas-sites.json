@@ -147,6 +147,13 @@
       "url": "https://www.naturalearthdata.com/about/terms-of-use/",
       "accessedOn": "2026-12-09",
       "supports": "Map data is public domain; suggested credit \"Made with Natural Earth.\""
+    },
+    {
+      "id": "ciena-internet2-trial",
+      "label": "Ciena and Internet2: longest terrestrial 800G coherent pluggable link",
+      "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-and-internet2-reach-industry-record-for-longest-terrestrial-800-gbs-coherent-pluggable-link",
+      "accessedOn": "2026-12-10",
+      "supports": "17 November 2026: 800 Gb/s over a 2,104 km live production loop from Chicago to Kansas City and back, using WaveLogic 6 Nano pluggables."
     }
   ],
   "sites": [
@@ -158,6 +165,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 39.1488,
@@ -180,6 +188,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 39.1926,
@@ -264,6 +273,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 38.85,
@@ -289,6 +299,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 37.52,
@@ -477,6 +488,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 39.04,
@@ -496,6 +508,7 @@
       "views": [
         "world",
         "us",
+        "midatlantic",
         "pacific"
       ],
       "lat": 39.2,
@@ -506,6 +519,42 @@
       ],
       "coordinateSourceId": "census-gazetteer-2025",
       "note": "Vantage of the TLS latency snapshot, one workstation; city point, not the workstation location."
+    },
+    {
+      "id": "trial-chicago",
+      "label": "Chicago (trial proxy)",
+      "operator": "trial proxy",
+      "kind": "trial-proxy",
+      "views": [
+        "us",
+        "midatlantic"
+      ],
+      "lat": 41.88,
+      "lon": -87.63,
+      "precision": "city",
+      "claimSourceIds": [
+        "ciena-internet2-trial"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for the Chicago end of the Internet2 loop trial; not a facility pin."
+    },
+    {
+      "id": "trial-kansas-city",
+      "label": "Kansas City (trial proxy)",
+      "operator": "trial proxy",
+      "kind": "trial-proxy",
+      "views": [
+        "us",
+        "midatlantic"
+      ],
+      "lat": 39.1,
+      "lon": -94.58,
+      "precision": "city",
+      "claimSourceIds": [
+        "ciena-internet2-trial"
+      ],
+      "coordinateSourceId": "natural-earth-places",
+      "note": "City proxy for the Kansas City end of the Internet2 loop trial; not a facility pin."
     }
   ],
   "links": [
@@ -553,6 +602,17 @@
       "reportedDistanceKm": 16608,
       "sourceIds": [
         "ciena-meta-trial"
+      ]
+    },
+    {
+      "id": "trial-internet2-2104",
+      "kind": "reported-trial",
+      "from": "trial-chicago",
+      "to": "trial-kansas-city",
+      "capacityGbps": 800,
+      "reportedDistanceKm": 2104,
+      "sourceIds": [
+        "ciena-internet2-trial"
       ]
     }
   ]

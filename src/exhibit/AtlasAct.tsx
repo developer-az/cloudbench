@@ -20,7 +20,7 @@ import type {
   MarketInput,
 } from '../lib/atlas';
 import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
-import type { AtlasTarget } from './AtlasMap';
+import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
 import './atlas-act.css';
 
 const model = buildAtlasModel(
@@ -34,8 +34,16 @@ const model = buildAtlasModel(
 const VIEWS: Array<{ id: AtlasViewId; label: string }> = [
   { id: 'world', label: 'World' },
   { id: 'us', label: 'United States' },
+  { id: 'midatlantic', label: 'Mid-Atlantic' },
   { id: 'pacific', label: 'Pacific' },
 ];
+
+const DEFAULT_LAYERS: AtlasLayerState = {
+  offices: true,
+  cloud: true,
+  measurements: true,
+  trials: true,
+};
 
 const KIND_WORDS: Record<AtlasKind, string> = {
   hq: 'Headquarters',
@@ -233,7 +241,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
           {from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Reported trial'}
         </h3>
         <p className="atlas-detail-figure">
-          {capacity} Gb/s single carrier · {distance} km · reported trial, Singapore-California
+          {capacity} Gb/s single carrier · {distance} km · reported trial
         </p>
         <p className="atlas-detail-note">Schematic, not a cable route.</p>
         <SourceLinks ids={link.sourceIds ?? []} />
@@ -343,10 +351,12 @@ function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean;
 const REQUEST_VIEWS: Record<string, AtlasViewId> = {
   'measure-us-east-1': 'world',
   'trial-bifrost': 'pacific',
+  'trial-internet2-2104': 'us',
 };
 
 export function AtlasAct({ request }: { request?: { target: string; nonce: number } | null }) {
   const [view, setView] = useState<AtlasViewId>('world');
+  const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
   const [selection, setSelection] = useState<AtlasTarget | null>(null);
   const [hover, setHover] = useState<AtlasTarget | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -493,11 +503,33 @@ export function AtlasAct({ request }: { request?: { target: string; nonce: numbe
           ))}
         </div>
 
+        <div className="atlas-layers" role="group" aria-label="Map layers">
+          {(
+            [
+              ['offices', 'Offices'],
+              ['cloud', 'Cloud regions'],
+              ['measurements', 'Measurements'],
+              ['trials', 'Trials'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="atlas-layer"
+              aria-pressed={layers[key]}
+              onClick={() => setLayers((current) => ({ ...current, [key]: !current[key] }))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="atlas-stage">
           <figure className="atlas-figure">
             <div className="atlas-map">
               <AtlasMap
                 view={view}
+                layers={layers}
                 model={model}
                 selection={selection}
                 hover={hover}

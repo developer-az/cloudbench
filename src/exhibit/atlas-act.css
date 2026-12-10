@@ -98,6 +98,43 @@
   outline-color: var(--ink);
 }
 
+.atlas-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-top: 8px;
+}
+
+.atlas-layer {
+  padding: 6px 12px;
+  font-family: var(--atlas-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.atlas-layer:hover,
+.atlas-layer[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: rgba(20, 17, 13, 0.35);
+}
+
+.atlas-layer[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--atlas-amber);
+}
+
+.atlas-graticule-line {
+  fill: none;
+  stroke: rgba(20, 17, 13, 0.12);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
 /* ── Stage: map, then the panel ────────────────────────────────────────── */
 
 .atlas-stage {
@@ -130,8 +167,8 @@
 
 .atlas-land path {
   fill: #d8cdb4;
-  stroke: rgba(20, 17, 13, 0.3);
-  stroke-width: 1;
+  stroke: rgba(20, 17, 13, 0.42);
+  stroke-width: 1.15;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
@@ -171,7 +208,12 @@
 }
 
 .atlas-link.is-selected.atlas-link--trial {
+  stroke: var(--atlas-amber);
   stroke-dasharray: 10 4;
+}
+
+.atlas-link-label.is-selected {
+  fill: var(--atlas-amber);
 }
 
 .atlas-link-hit {

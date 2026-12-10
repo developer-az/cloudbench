@@ -29,6 +29,7 @@ const SOURCES = [
 ];
 
 const US_BOX = { lonMin: -125, lonMax: -66, latMin: 24, latMax: 50 };
+const MIDATLANTIC_BOX = { lonMin: -80, lonMax: -76, latMin: 37, latMax: 40 };
 const PACIFIC_WINDOW = { lonMin: 90, lonMax: 290, latMin: -60, latMax: 65 };
 const WIDTH = 1000;
 const PAD = 10;
@@ -36,9 +37,9 @@ const RAW_MAX = 90 * 1024;
 const GZIP_MAX = 30 * 1024;
 // Tried in order until the output fits the byte budget.
 const TOLERANCES = [
-  { world: 0.5, us: 0.5, pacific: 1.0 },
-  { world: 0.5, us: 0.5, pacific: 2.0 },
-  { world: 0.8, us: 0.8, pacific: 2.0 },
+  { world: 0.5, us: 0.5, midatlantic: 0.35, pacific: 1.0 },
+  { world: 0.5, us: 0.5, midatlantic: 0.45, pacific: 2.0 },
+  { world: 0.8, us: 0.8, midatlantic: 0.55, pacific: 2.0 },
 ];
 
 function fail(reason) {
@@ -355,7 +356,24 @@ function build(land, landUs, stateLines, tol) {
   ]);
   pacificView.land = pathsFor(pacificView, pacificPolys, tol.pacific, 'pacific land');
 
-  return { world: worldView, us: usView, pacific: pacificView };
+  const midPolys = polygonsOf(landUs)
+    .map((rings) => rings.map((ring) => clipRing(ring, MIDATLANTIC_BOX)).filter(Boolean))
+    .filter((rings) => rings.length && rings[0]);
+  const midLines = linesOf(stateLines).flatMap((line) => clipLine(line, MIDATLANTIC_BOX));
+  for (const rings of midPolys) rings.forEach((ring, i) => checkContinuity(ring, `midatlantic ring ${i}`, sameBoundary(MIDATLANTIC_BOX)));
+  for (const line of midLines) checkContinuity(line, 'midatlantic state line', sameBoundary(MIDATLANTIC_BOX));
+  const midContent = [...midPolys.flatMap((rings) => rings.flat()), ...midLines.flat(), ...sample(MIDATLANTIC_BOX)];
+  const midView = fit(
+    { projection: 'equirectangular', window: MIDATLANTIC_BOX },
+    midContent,
+  );
+  midView.land = pathsFor(midView, midPolys, tol.midatlantic, 'midatlantic land');
+  midView.states = midLines.flatMap((line) => {
+    const d = toPath(projectRing(midView, line), tol.midatlantic, false, midView.viewBox, 'midatlantic states');
+    return d ? [d] : [];
+  });
+
+  return { world: worldView, us: usView, midatlantic: midView, pacific: pacificView };
 }
 
 function finish(view) {
@@ -379,13 +397,25 @@ const [land, landUs, stateLines] = downloaded.map((d) => d.json);
 let out = null;
 for (const tol of TOLERANCES) {
   const views = build(land, landUs, stateLines, tol);
-  if (!views.world.land.length || !views.us.land.length || !views.us.states.length || !views.pacific.land.length) {
+  if (
+    !views.world.land.length ||
+    !views.us.land.length ||
+    !views.us.states.length ||
+    !views.midatlantic.land.length ||
+    !views.midatlantic.states.length ||
+    !views.pacific.land.length
+  ) {
     fail('empty land or states');
   }
   const json = JSON.stringify({
     projection: 'mixed',
     sources: SOURCES.map((s, i) => ({ name: s.name, url: downloaded[i].url, sha256: s.sha256 })),
-    views: { world: finish(views.world), us: finish(views.us), pacific: finish(views.pacific) },
+    views: {
+      world: finish(views.world),
+      us: finish(views.us),
+      midatlantic: finish(views.midatlantic),
+      pacific: finish(views.pacific),
+    },
   });
   const raw = Buffer.byteLength(json) + 1;
   const gz = gzipSync(json).length;
