@@ -106,7 +106,7 @@
 }
 
 .atlas-layer {
-  padding: 6px 12px;
+  padding: 7px 14px;
   font-family: var(--atlas-mono);
   font-size: 9.5px;
   font-weight: 500;
@@ -114,18 +114,20 @@
   text-transform: uppercase;
   color: var(--muted);
   border: 1px solid var(--hairline);
-  border-radius: 2px;
-  transition: color 0.16s, border-color 0.16s;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
 }
 
-.atlas-layer:hover,
-.atlas-layer[aria-pressed='true'] {
+.atlas-layer:hover {
   color: var(--ink);
   border-color: rgba(20, 17, 13, 0.35);
 }
 
 .atlas-layer[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--atlas-amber);
+  color: var(--room);
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 .atlas-graticule-line {
@@ -585,9 +587,9 @@
   transition: color 0.16s;
 }
 
-/* The chosen row gets a solid edge as well as a heavier label. */
+/* The chosen row gets the same amber edge as every other selection on the site. */
 .atlas-row[aria-pressed='true'] {
-  box-shadow: inset 2px 0 0 var(--ink);
+  box-shadow: inset 2px 0 0 var(--atlas-amber);
 }
 
 .atlas-row:hover,

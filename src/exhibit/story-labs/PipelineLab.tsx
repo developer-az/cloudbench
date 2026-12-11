@@ -28,8 +28,33 @@ export function PipelineLab() {
         <input type="checkbox" checked={rejectRange} onChange={() => setRejectRange((value) => !value)} />
         <span>Reject out-of-range readings</span>
       </label>
-      <MarginChart report={result.report} readings={result.passed} requiredOsnrDb={data.requiredOsnrDb} />
-      <table className="lab-table">
+      <div className="lab-scroll">
+        <MarginChart report={result.report} readings={result.passed} requiredOsnrDb={data.requiredOsnrDb} />
+      </div>
+      <dl className="lab-stats">
+        <div className="lab-stat">
+          <dt>rows kept</dt>
+          <dd>
+            {result.passed.length}
+            <span className="lab-stat-of"> of {result.rows.length}</span>
+          </dd>
+        </div>
+        <div className="lab-stat">
+          <dt>set aside</dt>
+          <dd className={result.rejected.length ? 'is-warn' : undefined}>{result.rejected.length}</dd>
+        </div>
+        <div className="lab-stat">
+          <dt>channels</dt>
+          <dd>{result.report.length}</dd>
+        </div>
+        <div className="lab-stat">
+          <dt>tightest margin</dt>
+          <dd>
+            {result.report.length ? `${Math.min(...result.report.map((line) => line.marginDb))} dB` : '—'}
+          </dd>
+        </div>
+      </dl>
+      <table className="lab-table lab-table--readings">
         <caption>
           {file.name}. Blank OSNR and the repeated id are still rejected. The 45 dBm row is the one this switch lets
           through.
@@ -47,9 +72,15 @@ export function PipelineLab() {
             const rejected = result.rejected.find((row) => row.line === line);
             return (
               <tr key={line} className={rejected ? 'is-bad' : undefined}>
-                <td>{line}</td>
-                <td>{cells.join(', ')}</td>
-                <td>{rejected ? rejected.reason : 'kept'}</td>
+                <td className="lab-num">{line}</td>
+                <td className="lab-num">{cells.join(', ')}</td>
+                <td>
+                  {rejected ? (
+                    <span className="lab-check-reason">{rejected.reason}</span>
+                  ) : (
+                    <span className="lab-badge is-good">kept</span>
+                  )}
+                </td>
               </tr>
             );
           })}

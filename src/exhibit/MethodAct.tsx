@@ -76,39 +76,73 @@ export function MethodAct() {
   return (
     <section id="exhibit-method" className="method-act" aria-labelledby="method-title">
       <div className="method-inner">
-        <header>
-          <p>08 / Method</p>
-          <h2 id="method-title" tabIndex={-1}>
-            How every number was made.
-          </h2>
+        <header className="method-head">
+          <p className="method-chapter">08 / Method</p>
+          <div className="method-mast">
+            <h2 id="method-title" tabIndex={-1}>
+              How every number was made.
+            </h2>
+            <p className="method-deck">
+              Assumptions, exclusions, and the sources behind the calculator, the field chart, and the
+              map.
+            </p>
+          </div>
         </header>
 
-        <section className="method-block" id="method-assumptions" aria-labelledby="assumptions-title">
-          <h3 id="assumptions-title">Model assumptions</h3>
-          <p style={{ color: '#b5aea3', margin: '0 0 16px' }}>
-            The sandbox curve lives in{' '}
-            <ExhibitLink hash="#method-sandbox" style={{ color: 'var(--cyan)' }}>
-              Model
-            </ExhibitLink>
-            ; these are the rules behind it.
-          </p>
-          <dl className="method-list">
-            {ASSUMPTIONS.map(([term, text]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3 id="excluded-title" style={{ marginTop: 28 }}>
-            What is excluded
-          </h3>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: '#b5aea3' }}>
-            {EXCLUDED.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
+        <div className="method-intro">
+          <figure className="method-plate">
+            <picture>
+              <source srcSet={`${import.meta.env.BASE_URL}story/installation.webp`} type="image/webp" />
+              <img
+                src={`${import.meta.env.BASE_URL}story/installation.jpg`}
+                width={1600}
+                height={900}
+                loading="lazy"
+                alt="Workers feed a coil of fiber cable into a manhole on a Manhattan street at night"
+              />
+            </picture>
+            <figcaption>
+              <span>Every figure here starts with someone pulling glass under a street.</span>{' '}
+              <span className="method-credit">
+                <a
+                  href="https://commons.wikimedia.org/wiki/File:Stealth_Fiber_Crew_installing_fiber_cable_underneath_the_streets_of_Manhattan.jpg"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Photo by Stealth Communications
+                </a>{' '}
+                ·{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
+                  CC BY-SA 3.0
+                </a>
+              </span>
+            </figcaption>
+          </figure>
+
+          <section className="method-block" id="method-assumptions" aria-labelledby="assumptions-title">
+            <h3 id="assumptions-title">Model assumptions</h3>
+            <p className="method-lead">
+              The sandbox curve lives in{' '}
+              <ExhibitLink hash="#method-sandbox">Model</ExhibitLink>; these are the rules behind it.
+            </p>
+            <dl className="method-list">
+              {ASSUMPTIONS.map(([term, text]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3 id="excluded-title" className="method-subhead">
+              What is excluded
+            </h3>
+            <ul className="method-excluded">
+              {EXCLUDED.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <section className="method-block" id="method-glossary" aria-labelledby="glossary-title">
           <h3 id="glossary-title">Glossary</h3>

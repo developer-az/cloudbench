@@ -19,39 +19,75 @@ const W = 560;
 export function SpeedBars({ profiles }: { profiles: OpticalVendorProfile[] }) {
   const rows = topRates(profiles);
   const max = Math.max(...rows.map((p) => p.maxGbps));
-  const left = 96;
-  const rowH = 38;
+  const top = Math.ceil(max / 400) * 400;
+  const left = 190;
+  const right = 70;
+  const rowH = 40;
+  const topPad = 26;
+  const ticks = Array.from({ length: top / 400 + 1 }, (_, i) => i * 400);
   return (
     <svg
       className="chart chart-bars"
-      viewBox={`0 0 ${W} ${rows.length * rowH + 10}`}
+      viewBox={`0 0 ${W} ${topPad + rows.length * rowH + 8}`}
       role="img"
       aria-label={`Highest published rate per beam: ${rows.map((p) => `${p.name} ${formatRate(p.maxGbps)}`).join(', ')}.`}
     >
+      {ticks.map((tick) => (
+        <g key={tick}>
+          <line
+            x1={left + ((W - left - right) * tick) / top}
+            x2={left + ((W - left - right) * tick) / top}
+            y1={topPad - 6}
+            y2={topPad + rows.length * rowH - 6}
+            stroke={CHART.grid}
+            strokeWidth="1"
+            strokeOpacity={tick === 0 ? 0.9 : 0.5}
+          />
+          <text
+            className="chart-mono"
+            x={left + ((W - left - right) * tick) / top}
+            y={topPad - 10}
+            textAnchor={tick === 0 ? 'start' : 'middle'}
+            fontSize="9.5"
+            fill={CHART.muted}
+          >
+            {tick === 0 ? '0' : formatRate(tick)}
+          </text>
+        </g>
+      ))}
       {rows.map((profile, i) => {
-        const y = 6 + i * rowH;
-        const w = ((W - left - 96) * profile.maxGbps) / max;
+        const y = topPad + i * rowH;
+        const w = Math.max(((W - left - right) * profile.maxGbps) / top, 2);
+        const lead = profile.id === 'ciena';
         return (
           <g key={profile.id}>
-            <text x="0" y={y + 20} fontSize="15" fontWeight="700" fill={CHART.ink}>
+            {i > 0 ? <line x1="0" x2={W} y1={y - 8} y2={y - 8} stroke={CHART.grid} strokeWidth="1" strokeOpacity="0.55" /> : null}
+            <text x="0" y={y + 10} fontSize="14" fontWeight={lead ? 800 : 700} fill={CHART.ink}>
               {profile.name}
+            </text>
+            <text className="chart-mono" x="0" y={y + 23} fontSize="9.5" fill={CHART.muted}>
+              {profile.platform}
             </text>
             <rect
               x={left}
-              y={y + 4}
+              y={y}
               width={w}
-              height="22"
-              rx="2"
+              height="20"
+              rx="4"
               fill={VENDOR_COLORS[profile.id] ?? CHART.navy}
-              stroke={profile.id === 'ciena' ? CHART.ink : 'none'}
-              strokeWidth="2"
+              stroke={lead ? CHART.ink : 'none'}
+              strokeOpacity={lead ? 0.55 : 1}
+              strokeWidth="1.5"
             />
-            <text className="chart-mono" x={left + w + 10} y={y + 20} fontSize="13" fontWeight="600" fill={CHART.ink}>
+            <text className="chart-mono" x={left + w + 9} y={y + 14} fontSize="12.5" fontWeight="600" fill={CHART.ink}>
               {formatRate(profile.maxGbps)}
             </text>
           </g>
         );
       })}
+      <text className="chart-mono" x="0" y={topPad + rows.length * rowH + 6} fontSize="9.5" fill={CHART.muted}>
+        one beam, published tops
+      </text>
     </svg>
   );
 }
@@ -93,29 +129,72 @@ export function ReachChart({ vendors, km }: { vendors: OpticalVendor[]; km: numb
           </text>
         </g>
       ))}
+      <text className="chart-mono" x={left} y={H - 1} fontSize="9.5" fill={CHART.muted} letterSpacing="0.06em">
+        route length, log scale
+      </text>
       {vendors.map((vendor, i) => {
         const steps = reachSteps(vendor);
         const top = [...vendor.rates].sort((a, b) => b.gbps - a.gbps)[0]!;
         const pts: string[] = [`${x(minKm)},${y(top.gbps)}`];
+        const dots: { cx: number; cy: number }[] = [];
         steps.forEach((step, index) => {
           pts.push(`${x(step.km)},${y(step.gbps)}`);
           const next = steps[index + 1];
           pts.push(`${x(step.km)},${y(next ? next.gbps : 0)}`);
+          dots.push({ cx: x(step.km), cy: y(step.gbps) });
         });
+        const color = VENDOR_COLORS[vendor.id] ?? CHART.ink;
         return (
-          <polyline
-            key={vendor.id}
-            points={pts.join(' ')}
-            fill="none"
-            stroke={VENDOR_COLORS[vendor.id] ?? CHART.ink}
-            strokeWidth={vendor.id === 'ciena' ? 4 : 3}
-            strokeLinejoin="round"
-            strokeDasharray={i === 2 ? '10 5' : i === 1 ? '3 3' : undefined}
-            transform={`translate(0 ${(i - 1) * 3})`}
-          />
+          <g key={vendor.id}>
+            <polyline
+              points={pts.join(' ')}
+              fill="none"
+              stroke={CHART.paper}
+              strokeWidth={i === 0 ? 7 : 5.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              transform={`translate(0 ${(i - 1) * 3})`}
+            />
+            <polyline
+              points={pts.join(' ')}
+              fill="none"
+              stroke={color}
+              strokeWidth={vendor.id === 'ciena' ? 3.5 : 2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={vendor.id === 'infinera' ? '10 5' : vendor.id === 'nokia' ? '3 3' : undefined}
+              transform={`translate(0 ${(i - 1) * 3})`}
+            />
+            {dots.map((dot, index) => (
+              <circle
+                key={index}
+                cx={dot.cx}
+                cy={dot.cy + (i - 1) * 3}
+                r="3"
+                fill={CHART.paper}
+                stroke={color}
+                strokeWidth="2"
+              />
+            ))}
+          </g>
         );
       })}
       <line x1={x(km)} y1="6" x2={x(km)} y2={H - bottom} stroke={CHART.ink} strokeWidth="2" />
+      <text
+        className="chart-mono"
+        x={x(km) + (x(km) > W - 130 ? -6 : 6)}
+        y="14"
+        textAnchor={x(km) > W - 130 ? 'end' : 'start'}
+        fontSize="10.5"
+        fontWeight="600"
+        fill={CHART.ink}
+        paintOrder="stroke"
+        stroke={CHART.paper}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      >
+        {km.toLocaleString('en-US')} km
+      </text>
     </svg>
   );
 }

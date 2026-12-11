@@ -11,6 +11,10 @@
   --cyan: #8fe9ff;
   --amber: #ffb264;
   --warm-light: #d9a15b;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 280ms;
+  --dur-slow: 450ms;
 
   position: relative;
   min-height: 100vh;
@@ -202,9 +206,9 @@
   align-items: center;
   gap: clamp(8px, 2vw, 32px);
   max-width: none;
-  min-height: 100svh;
+  min-height: min(86svh, 860px);
   margin: 0;
-  padding: clamp(88px, 10vh, 104px) 0 clamp(54px, 7vh, 68px);
+  padding: clamp(84px, 9vh, 100px) 0 clamp(50px, 6.5vh, 64px);
 }
 
 .pro-copy {
@@ -309,10 +313,10 @@
   --cam: 0;
   position: relative;
   z-index: 2;
-  width: 56vw;
-  min-width: 680px;
-  min-height: 620px;
-  margin-right: calc(-1 * clamp(0px, 2vw, 28px));
+  width: 54vw;
+  min-width: 640px;
+  min-height: 520px;
+  margin-right: calc(-1 * clamp(0px, 2vw, 24px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -391,6 +395,7 @@
   position: relative;
   width: min(84%, 660px);
   margin: 0 auto;
+  padding-bottom: 56px;
   transform-style: preserve-3d;
 }
 
@@ -425,7 +430,11 @@
   inset: 0;
   overflow: hidden;
   background: #cfc7b9;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+  /* A cream passe-partout keyed inside the plate reads as a print, not a browser image. */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 8px rgba(243, 240, 233, 0.92),
+    inset 0 0 0 9px rgba(20, 17, 13, 0.22);
 }
 
 .pro-image img {
@@ -441,14 +450,21 @@
   inset: 0;
   background: linear-gradient(
     112deg,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(255, 255, 255, 0.12) 24%,
-    transparent 42%,
-    rgba(255, 255, 255, 0.08) 68%,
-    transparent 86%
+    transparent 32%,
+    rgba(255, 255, 255, 0.5) 48%,
+    rgba(255, 255, 255, 0.16) 56%,
+    transparent 70%
   );
+  background-size: 280% 100%;
+  background-position: 115% 0;
   mix-blend-mode: screen;
   pointer-events: none;
+  animation: pro-glare-sweep 1.9s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 0.35s forwards;
+}
+
+@keyframes pro-glare-sweep {
+  from { background-position: 115% 0; }
+  to { background-position: -25% 0; }
 }
 
 .pro-edge {
@@ -502,41 +518,30 @@
   filter: blur(1.4px) saturate(0.55) brightness(0.72);
 }
 
-.pro-path {
-  position: absolute;
-  z-index: 4;
-  left: 92%;
-  top: 42%;
-  width: 26%;
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-  transform: translateZ(64px);
-}
-
 .pro-spec {
   position: absolute;
   z-index: 5;
-  left: 5%;
-  bottom: -30px;
+  left: 0;
+  right: auto;
+  bottom: -24px;
   display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  transform: translateZ(90px);
-  padding: 9px 13px 10px;
+  align-items: stretch;
+  gap: 18px;
+  transform: translate3d(0, 0, 90px);
+  padding: 13px 20px 14px;
   background: #14110d;
   border: 1px solid rgba(255, 250, 240, 0.22);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 9.5px;
   line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
   color: #fdf8ee;
-  box-shadow: 0 18px 30px -24px rgba(20, 17, 13, 0.5);
+  box-shadow:
+    0 24px 40px -28px rgba(20, 17, 13, 0.62),
+    0 0 0 1px rgba(184, 120, 44, 0.1);
 }
 
 .pro-spec-dot {
+  flex: none;
+  align-self: center;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -544,13 +549,49 @@
   box-shadow: 0 0 0 3px rgba(217, 161, 91, 0.35);
 }
 
+.pro-spec-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 1px;
+}
+
+.pro-spec-n {
+  font-size: clamp(24px, 2.5vw, 31px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-spec-n .unit-case {
+  margin-left: 2px;
+  font-size: 0.6em;
+  letter-spacing: 0.08em;
+  color: rgba(253, 248, 238, 0.68);
+}
+
+.pro-spec-k {
+  font-size: 8px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(253, 248, 238, 0.6);
+}
+
+.pro-spec-rule {
+  flex: none;
+  width: 1px;
+  margin: 1px 0;
+  background: rgba(253, 248, 238, 0.22);
+}
+
 .pro-caption {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  width: min(84%, 660px);
-  margin: 58px auto 0;
-  padding-left: 2px;
+  width: min(96%, 760px);
+  margin: 32px auto 0;
+  padding: 13px 0 0 2px;
+  border-top: 1px solid var(--hairline);
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 10px;
   letter-spacing: 0.13em;
@@ -592,9 +633,9 @@
 .lx-inner {
   position: relative;
   z-index: 2;
-  max-width: 1220px;
+  max-width: 1276px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
 .lx-chapter {
@@ -636,7 +677,7 @@
 
 .lx-path {
   position: relative;
-  margin-top: clamp(22px, 2.4vw, 32px);
+  margin-top: clamp(18px, 2vw, 26px);
 }
 
 .lx-path-floor {
@@ -692,8 +733,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 0 6px 18px;
+  gap: 6px;
+  padding: 0 6px 16px;
   text-align: center;
   color: #dbe8ec;
 }
@@ -807,9 +848,26 @@
 
 .lx-ms {
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.02em;
-  color: #9db0b8;
+  font-variant-numeric: tabular-nums;
+  color: #b8cbd2;
+}
+
+.lx-station.is-active .lx-ms {
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(143, 233, 255, 0.32);
+}
+
+.lx-ms .unit-case {
+  letter-spacing: 0.06em;
+  font-weight: 400;
+  color: #6f8893;
+}
+
+.lx-station.is-active .lx-ms .unit-case {
+  color: rgba(143, 233, 255, 0.72);
 }
 
 /* The scope line and the Atlas hand-off continue the station sequence, not a new block. */
@@ -861,10 +919,11 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  gap: clamp(28px, 5vw, 64px);
-  margin-top: 14px;
-  padding-top: 18px;
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 1.54fr);
+  align-items: start;
+  gap: clamp(18px, 3.2vw, 40px);
+  margin-top: 2px;
+  padding-top: 14px;
   border-top: 1px solid rgba(143, 233, 255, 0.16);
 }
 
@@ -874,20 +933,58 @@
   align-items: flex-start;
 }
 
-.lx-focus {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  column-gap: clamp(18px, 2.6vw, 32px);
-  row-gap: 4px;
+.lx-total-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin-top: clamp(16px, 2vw, 22px);
+  padding-top: 0;
 }
 
-.lx-focus .lx-kicker {
-  grid-column: 1 / -1;
+/* The scope line anchors the foot of the fibre cell, level with the station photo opposite. */
+.lx-total .lx-scope {
+  margin: 0;
+  max-width: 48ch;
+}
+
+.lx-total-foot .lx-atlas-link {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lx-focus {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lx-focus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(143, 233, 255, 0.16);
+}
+
+.lx-focus-owner {
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7f99a4;
 }
 
 .lx-focus .lx-detail {
-  margin: 0 0 5px;
+  margin: 14px 0 0;
+  max-width: none;
 }
 
 .lx-kicker {
@@ -900,12 +997,13 @@
 }
 
 .lx-figure {
-  margin-top: 8px;
-  font-size: clamp(4rem, 5.2vw, 5.2rem);
+  margin-top: 4px;
+  font-size: clamp(4.4rem, 5.8vw, 6rem);
   font-weight: 500;
   line-height: 0.84;
   letter-spacing: -0.055em;
   color: #f1f9fa;
+  font-variant-numeric: tabular-nums;
 }
 
 .lx-figure i {
@@ -918,12 +1016,6 @@
   /* ms and km are units; the label around them may be caps, the unit may not. */
   text-transform: none;
   color: #7f99a4;
-}
-
-.lx-figure--focus {
-  font-size: clamp(7rem, 8.6vw, 8.6rem);
-  color: var(--cyan);
-  text-shadow: 0 0 48px rgba(143, 233, 255, 0.2);
 }
 
 .lx-note {
@@ -946,8 +1038,8 @@
 /* Distance map */
 
 .lx-distance {
-  margin-top: clamp(34px, 4vw, 48px);
-  padding-top: 16px;
+  margin-top: clamp(28px, 3.4vw, 40px);
+  padding-top: 14px;
   border-top: 1px solid rgba(143, 233, 255, 0.16);
 }
 
@@ -977,11 +1069,25 @@
 
 .lx-map-case {
   position: relative;
-  margin-top: clamp(16px, 1.8vw, 22px);
+  margin-top: clamp(14px, 1.6vw, 20px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: clamp(24px, 3vw, 40px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 388px);
+  gap: clamp(20px, 2.6vw, 36px);
+  align-items: stretch;
+}
+
+@media (min-width: 1201px) {
+  .lx-map-case {
+    grid-template-columns: minmax(0, 1.16fr) minmax(300px, 404px);
+  }
+
+  .lx-map {
+    height: 540px;
+  }
+
+  .lx-city-readout {
+    min-height: 540px;
+  }
 }
 
 .lx-map {
@@ -1134,7 +1240,16 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: 6px;
+  justify-content: center;
+  min-height: 520px;
+  padding: clamp(16px, 2.2vw, 26px) clamp(16px, 2vw, 22px);
+  background: linear-gradient(
+    155deg,
+    rgba(143, 233, 255, 0.055) 0%,
+    rgba(143, 233, 255, 0.02) 55%,
+    transparent 100%
+  );
+  border-left: 1px solid rgba(143, 233, 255, 0.18);
 }
 
 .lx-figure--city {
@@ -1150,6 +1265,7 @@
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--amber);
+  font-variant-numeric: tabular-nums;
 }
 
 .lx-price i {
@@ -1263,8 +1379,8 @@
   position: relative;
   z-index: 2;
   width: 100vw;
-  height: 300px;
-  margin: clamp(30px, 3.2vw, 42px) 0 0 calc(50% - 50vw);
+  height: clamp(260px, 28vw, 320px);
+  margin: clamp(26px, 2.8vw, 38px) 0 0 calc(50% - 50vw);
   overflow: hidden;
 }
 
@@ -1437,11 +1553,18 @@
   background: rgba(8, 12, 16, 0.92);
 }
 
+/* The current-chapter readout floats over every act, so it carries its own backing at all times. */
 .rail-current {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 0 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--rail-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--room) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px -14px rgba(20, 17, 13, 0.35);
   color: currentColor;
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 11px;
@@ -1449,6 +1572,12 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: left;
+  text-shadow: none;
+}
+
+.rail.is-on-dark .rail-current {
+  background: rgba(8, 12, 16, 0.8);
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.65);
 }
 
 .rail-live {
@@ -1462,6 +1591,11 @@
 
 .rail-current-text {
   white-space: nowrap;
+}
+
+/* Headings take programmatic focus on chapter jumps; a focus box around a title reads as an input field. */
+.exhibit :is(h1, h2, h3, h4)[tabindex]:focus {
+  outline: none;
 }
 
 .rail-hint {
@@ -1640,6 +1774,12 @@
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 
+@media (max-width: 1280px) {
+  .pro h1 {
+    text-wrap: balance;
+  }
+}
+
 @media (max-width: 1160px) {
   .pro {
     padding: 0 clamp(20px, 3.4vw, 48px);
@@ -1658,6 +1798,7 @@
 
   .pro h1 {
     font-size: clamp(3.2rem, 10vw, 6.6rem);
+    text-wrap: balance;
   }
 
   .pro-stage {
@@ -1674,7 +1815,11 @@
   }
 
   .pro-caption {
-    width: min(72%, 620px);
+    width: min(88%, 700px);
+  }
+
+  .pro-grid {
+    align-items: start;
   }
 }
 
@@ -1686,12 +1831,17 @@
 
   .lx-city-readout {
     width: 100%;
-    margin-top: 30px;
-    padding-top: 0;
+    min-height: 0;
+    margin-top: 22px;
+    padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.4vw, 28px);
+    border-left: 0;
+    border-top: 1px solid rgba(143, 233, 255, 0.16);
+    background: linear-gradient(180deg, rgba(143, 233, 255, 0.05) 0%, transparent 72%);
+    justify-content: flex-start;
   }
 
   .lx-city-strip {
-    margin-top: 24px;
+    margin-top: 20px;
   }
 }
 
@@ -1720,9 +1870,6 @@
   .lx-city-col {
     border-bottom: 1px solid rgba(143, 233, 255, 0.1);
   }
-
-
-
 }
 
 
@@ -1811,20 +1958,28 @@
   }
 
   .pro-spec {
-    left: 12%;
-    bottom: -24px;
-    font-size: 8.5px;
-    padding: 8px 10px 9px;
+    left: 50%;
+    right: auto;
+    bottom: 0;
+    gap: 10px;
+    padding: 9px 12px 10px;
+    transform: translate3d(-50%, 0, 48px);
   }
 
-  .pro-path {
-    left: 86%;
-    top: 44%;
-    width: 22%;
+  .pro h1 {
+    text-wrap: pretty;
+  }
+
+  .pro-spec-n {
+    font-size: 15px;
+  }
+
+  .pro-spec-k {
+    font-size: 7.5px;
   }
 
   .pro-caption {
-    margin-top: 44px;
+    margin-top: 34px;
   }
 
   .lx {
@@ -1920,10 +2075,9 @@
     margin-left: auto;
   }
 
-  /* The two follow-on lines sit under the station text, not the rail. */
-  .lx-scope,
-  .lx-atlas-link {
-    margin-left: 64px;
+  .lx-total-foot .lx-scope,
+  .lx-total-foot .lx-atlas-link {
+    margin-left: 0;
   }
 
   .lx-meter {
@@ -1932,20 +2086,17 @@
     margin-top: 18px;
   }
 
-  .lx-focus {
-    grid-template-columns: minmax(0, 1fr);
+  .lx-chip-fig {
+    width: 100%;
+    margin-left: 0;
   }
 
   .lx-focus .lx-detail {
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   .lx-figure {
     font-size: clamp(4.2rem, 18vw, 5.2rem);
-  }
-
-  .lx-figure--focus {
-    font-size: clamp(6rem, 24vw, 8.6rem);
   }
 
   .lx-distance {
@@ -2001,11 +2152,6 @@
     gap: 6px;
     bottom: 22px;
   }
-
-
-
-
-
 }
 
 @media (max-width: 420px) {
@@ -2026,8 +2172,17 @@
   }
 
   .pro-spec {
-    font-size: 8px;
-    letter-spacing: 0.1em;
+    gap: 8px;
+    padding: 8px 10px 9px;
+  }
+
+  .pro-spec-n {
+    font-size: 13px;
+  }
+
+  .pro-spec-k {
+    font-size: 7px;
+    letter-spacing: 0.12em;
   }
 
   .lx-price {
@@ -2047,7 +2202,73 @@
   }
 }
 
+@keyframes lx-chip-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lx-chip-fig {
+  position: relative;
+  width: min(700px, 100%);
+  margin: 0 0 0 auto;
+  margin-top: clamp(8px, 1.2vw, 14px);
+  padding-top: 0;
+  animation: lx-chip-in var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.lx-chip-fig figcaption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background: rgba(8, 12, 16, 0.72);
+  color: #bfeefc;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lx-station-chip {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 26vw, 272px);
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 4px;
+  border: 1px solid rgba(143, 233, 255, 0.28);
+  box-shadow: 0 22px 40px -28px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 760px) {
+  .lx-station-chip {
+    height: 170px;
+  }
+}
+
+@media (max-width: 420px) {
+  .lx-station-chip {
+    height: 140px;
+  }
+}
+
+.exhibit.reveal-on section:not(.pro) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-slow, 450ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--dur-slow, 450ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.exhibit.reveal-on section.is-in {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .exhibit.reveal-on section { opacity: 1; transform: none; transition: none; }
+  .pro-glare { animation: none; background-position: -25% 0; }
+  .lx-chip-fig { animation: none; }
   .pro-stage-inner {
     transform: rotateY(-15deg) rotateX(3.5deg);
   }

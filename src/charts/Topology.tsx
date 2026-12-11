@@ -27,6 +27,19 @@ export function Topology({
 }) {
   const node = (id: string) => network.nodes.find((item) => item.id === id)!;
   const cut = network.spans.filter((span) => !span.up).map((span) => span.id);
+  // Offset a route sideways along each segment's perpendicular, so parallel lightpaths follow the
+  // corners of the route instead of trailing a diagonal shadow.
+  const offsetPoints = (pts: { x: number; y: number }[], d: number) =>
+    pts
+      .map((p, i) => {
+        const prev = pts[Math.max(0, i - 1)]!;
+        const next = pts[Math.min(pts.length - 1, i + 1)]!;
+        const gx = next.x - prev.x;
+        const gy = next.y - prev.y;
+        const len = Math.hypot(gx, gy) || 1;
+        return `${p.x - (gy / len) * d},${p.y + (gx / len) * d}`;
+      })
+      .join(' ');
   return (
     <svg
       className="chart chart-map"
@@ -49,46 +62,71 @@ export function Topology({
               y1={a.y}
               x2={z.x}
               y2={z.y}
-              stroke={!span.up ? CHART.rust : focused ? CHART.ink : '#a39a8c'}
-              strokeWidth={focused ? 4 : 2.5}
+              stroke={!span.up ? CHART.rust : focused ? CHART.ink : '#b3aa9a'}
+              strokeWidth={focused ? 3 : 1.75}
+              strokeLinecap="round"
               strokeDasharray={span.up ? undefined : '7 6'}
             />
             {!span.up && (
               <g>
-                <circle cx={mx} cy={my} r="11" fill={CHART.rustWash} stroke={CHART.rust} strokeWidth="2" />
-                <path d={`M${mx - 5} ${my - 5}l10 10M${mx + 5} ${my - 5}l-10 10`} stroke={CHART.rust} strokeWidth="2" />
+                <circle cx={mx} cy={my} r="10" fill={CHART.rustWash} stroke={CHART.rust} strokeWidth="1.75" />
+                <path d={`M${mx - 4.5} ${my - 4.5}l9 9M${mx + 4.5} ${my - 4.5}l-9 9`} stroke={CHART.rust} strokeWidth="1.75" strokeLinecap="round" />
               </g>
             )}
-            <text
-              className="chart-mono"
-              x={mx}
-              y={my + (span.up ? -8 : 26)}
-              textAnchor="middle"
-              fontSize="12.5"
-              fill={span.up ? CHART.muted : CHART.rust}
-            >
-              {span.id} · {span.km} km{span.up ? '' : ' · cut'}
-            </text>
           </g>
         );
       })}
 
       {lightpaths.map((lp, index) => {
         const nodes = pathNodes(network, lp.from, lp.path).map(node);
-        const offset = (index - (lightpaths.length - 1) / 2) * 5;
-        const points = nodes.map((n) => `${n.x + offset},${n.y + offset}`).join(' ');
+        const points = offsetPoints(nodes, (index - (lightpaths.length - 1) / 2) * 4.5);
+        const color = PATH_COLORS[index % PATH_COLORS.length];
         return (
-          <polyline
-            key={lp.id}
-            points={points}
-            fill="none"
-            stroke={PATH_COLORS[index % PATH_COLORS.length]}
+          <g key={lp.id} opacity={lp.state === 'down' ? 0.7 : 1}>
+            {/* A paper casing keeps a colored route crisp where it crosses the gray fiber. */}
+            <polyline points={points} fill="none" stroke={CHART.paper} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline
+              points={points}
+              fill="none"
+              stroke={color}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={lp.state === 'down' ? '2 8' : undefined}
+            />
+          </g>
+        );
+      })}
+
+      {network.spans.map((span, index) => {
+        const a = node(span.a);
+        const z = node(span.z);
+        const t = LABEL_AT[index % LABEL_AT.length]!;
+        const mx = a.x + (z.x - a.x) * t;
+        const my = a.y + (z.y - a.y) * t;
+        // Labels step off the line at a perpendicular, alternating sides, and sit above the routes.
+        const gx = z.x - a.x;
+        const gy = z.y - a.y;
+        const len = Math.hypot(gx, gy) || 1;
+        const side = index % 2 === 0 ? 1 : -1;
+        const lx = mx + (-gy / len) * 14 * side;
+        const ly = my + (gx / len) * 14 * side;
+        return (
+          <text
+            key={`label-${span.id}`}
+            className="chart-mono"
+            x={span.up ? lx : mx}
+            y={span.up ? ly + 4 : my + 28}
+            textAnchor="middle"
+            fontSize="11.5"
+            fill={span.up ? CHART.muted : CHART.rust}
+            paintOrder="stroke"
+            stroke={CHART.paper}
             strokeWidth="4"
-            strokeLinecap="round"
             strokeLinejoin="round"
-            strokeDasharray={lp.state === 'down' ? '2 8' : undefined}
-            opacity={lp.state === 'down' ? 0.7 : 1}
-          />
+          >
+            {span.id} · {span.km} km{span.up ? '' : ' · cut'}
+          </text>
         );
       })}
 
@@ -99,15 +137,26 @@ export function Topology({
             <circle
               cx={site.x}
               cy={site.y}
-              r="21"
+              r="19"
               fill={CHART.paper}
               stroke={ringed ? CHART.amber : CHART.navy}
-              strokeWidth={ringed ? 5 : 2}
+              strokeWidth={ringed ? 4 : 1.75}
             />
-            <text className="chart-mono" x={site.x} y={site.y + 4.5} textAnchor="middle" fontSize="12" fontWeight="600" fill={CHART.navy}>
+            <text className="chart-mono" x={site.x} y={site.y + 4.5} textAnchor="middle" fontSize="11.5" fontWeight="600" fill={CHART.navy}>
               {site.id}
             </text>
-            <text x={site.x} y={site.y + 40} textAnchor="middle" fontSize="15" fontWeight="600" fill={CHART.ink}>
+            <text
+              x={site.x}
+              y={site.y + 38}
+              textAnchor="middle"
+              fontSize="14.5"
+              fontWeight="600"
+              fill={CHART.ink}
+              paintOrder="stroke"
+              stroke={CHART.paper}
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            >
               {site.name}
             </text>
           </g>

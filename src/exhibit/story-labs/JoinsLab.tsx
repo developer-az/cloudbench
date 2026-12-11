@@ -11,6 +11,7 @@ import {
   type JoinKind,
 } from '../../lib/joins';
 import type { LearnJoinsModule } from '../../types';
+import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, Seg, SourceLine } from './shared';
 
 const data = joinsRaw as unknown as LearnJoinsModule;
@@ -64,31 +65,39 @@ export function JoinsLab() {
       <div className="lab-totals" aria-hidden="true">
         <div className={`lab-total${right ? '' : ' is-wrong'}`}>
           <p className="lab-total-num">
-            <span className="lab-total-strike">{formatRate(result.total).split(' ')[0]}</span>
+            <span className="lab-total-strike">{formatRate(result.total).split(' ')[0]}</span>{' '}
             <i>{formatRate(result.total).split(' ')[1]}</i>
           </p>
           <p className="lab-label">the report</p>
         </div>
         <div className="lab-total">
           <p className="lab-total-num">
-            {formatRate(real).split(' ')[0]}
+            {formatRate(real).split(' ')[0]}{' '}
             <i>{formatRate(real).split(' ')[1]}</i>
           </p>
           <p className="lab-label">the real answer</p>
         </div>
+        <div className="lab-total lab-total--delta">
+          <p className={`lab-total-num${right ? '' : ' is-delta'}`}>
+            {right ? 'match' : `${result.total > real ? '+' : '−'}${formatRate(Math.abs(result.total - real))}`}
+          </p>
+          <p className="lab-label">{right ? 'no gap' : result.total > real ? 'over' : 'short'}</p>
+        </div>
       </div>
 
-      <FanOut equipment={equipment} result={result} picked={picked} />
+      <div className="lab-scroll">
+        <FanOut equipment={equipment} result={result} picked={picked} />
+      </div>
 
       <div className="lab-split lab-split--even">
-        <table className="lab-table">
-          <caption>Boxes. Press one to find it in the bars.</caption>
+        <table className="lab-table lab-table--joins">
+          <caption>Boxes. Hover or press one to find it in the bars.</caption>
           <thead>
             <tr>
               <th scope="col">Box</th>
-              <th scope="col">Can carry</th>
-              <th scope="col">Lit</th>
-              <th scope="col">In report</th>
+              <th scope="col" className="lab-num-col">Capacity</th>
+              <th scope="col" className="lab-num-col">Lit</th>
+              <th scope="col" className="lab-num-col">Counted</th>
             </tr>
           </thead>
           <tbody>
@@ -100,23 +109,30 @@ export function JoinsLab() {
                     className="lab-cell-btn"
                     aria-pressed={picked === box.id}
                     onClick={() => setPicked(picked === box.id ? null : box.id)}
+                    {...hoverOpen(() => setPicked(box.id))}
                   >
                     {box.name}
                   </button>
                 </td>
-                <td>{formatRate(box.capacityG)}</td>
-                <td>{copies[index]!.copies}</td>
-                <td>{appearances(box.id) === 0 ? 'missing' : `${appearances(box.id)}×`}</td>
+                <td className="lab-num">{formatRate(box.capacityG)}</td>
+                <td className="lab-num">{copies[index]!.copies}</td>
+                <td className="lab-num">{appearances(box.id) === 0 ? <span className="lab-badge is-bad">missing</span> : `${appearances(box.id)}×`}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <pre className="lab-code" aria-label="The SQL behind this total">
-          {sql}
-        </pre>
+        <div className="lab-query">
+          <p className="lab-query-head">
+            <span className="lab-query-dot" aria-hidden="true" />
+            The query behind this total
+          </p>
+          <pre className="lab-code" aria-label="The SQL behind this total">
+            {sql}
+          </pre>
+          <p className="lab-note">{data.dialectNote}</p>
+        </div>
       </div>
 
-      <p className="lab-note">{data.dialectNote}</p>
       <SourceLine ids={['pg-join', 'waveserver']} sources={data.sources} />
       <LabStatus>{verdict}</LabStatus>
     </div>

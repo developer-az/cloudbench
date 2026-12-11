@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react';
 import opticalRaw from '../data/optical.json';
 import { BENCH_MAX_KM, BENCH_MIN_KM } from '../lib/bench';
 import {
@@ -14,6 +18,7 @@ import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
 import { ExhibitLink } from './nav';
+import { useAnimatedNumber } from './useAnimatedNumber';
 import './model-act.css';
 
 const vendors = opticalRaw as OpticalVendor[];
@@ -155,11 +160,19 @@ export function ModelAct() {
     [shownKm, term, transponderCents, fiberCents],
   );
 
+  // The probe bill moves with every dial; tweening it keeps term and price changes from snapping.
+  const animatedShownKm = useAnimatedNumber(shownKm, 220);
+  const animatedCents = useAnimatedNumber(probe?.monthlyCents ?? 0, 220);
+  const animatedEquipCents = useAnimatedNumber(probe?.monthlyCapexCents ?? 0, 220);
+  const animatedFibreCents = useAnimatedNumber(probe?.monthlyFiberCents ?? 0, 220);
+  const animatedTransponderCents = useAnimatedNumber(transponderCents, 280);
+  const animatedFiberCents = useAnimatedNumber(fiberCents, 280);
+
   const layout = useMemo(() => {
     const w = Math.max(280, size.w);
     const h = Math.max(180, size.h);
     const compact = w < 560;
-    const pad = compact ? { l: 46, r: 12, t: 28, b: 30 } : { l: 68, r: 20, t: 36, b: 38 };
+    const pad = compact ? { l: 54, r: 14, t: 28, b: 34 } : { l: 80, r: 24, t: 38, b: 42 };
     const plotW = Math.max(40, w - pad.l - pad.r);
     const plotH = Math.max(40, h - pad.t - pad.b);
     const xAt = (value: number) => pad.l + (value / BENCH_MAX_KM) * plotW;
@@ -195,6 +208,17 @@ export function ModelAct() {
         .map((sample) => `${layout.xAt(sample.km).toFixed(1)} ${layout.yAt(sample.cents).toFixed(1)}`)
         .join(' L '),
     [samples, layout],
+  );
+
+  // A faint wash under the line shows that distance only ever adds cost.
+  const areaPath = useMemo(
+    () =>
+      path
+        ? `M${path} L${layout.xAt(BENCH_MAX_KM).toFixed(1)} ${layout.baseline.toFixed(1)} L${layout
+            .xAt(BENCH_MIN_KM)
+            .toFixed(1)} ${layout.baseline.toFixed(1)} Z`
+        : '',
+    [path, layout],
   );
 
   const shownX = layout.xAt(shownKm);
@@ -277,7 +301,7 @@ export function ModelAct() {
             <label className="model-dial-head" htmlFor="model-transponder">
               <span className="model-label">Transponder</span>
               <span className="model-dial-value">
-                {usdWhole(transponderCents)}
+                {usdWhole(Math.round(animatedTransponderCents))}
                 <i>each</i>
               </span>
             </label>
@@ -289,6 +313,7 @@ export function ModelAct() {
               max={MAX_TRANSPONDER_CENTS}
               step={50_000}
               value={transponderCents}
+              style={{ '--fill': `${(transponderCents / MAX_TRANSPONDER_CENTS) * 100}%` } as CSSProperties}
               onChange={(event) => setTransponderCents(Number(event.target.value))}
             />
           </div>
@@ -297,7 +322,7 @@ export function ModelAct() {
             <label className="model-dial-head" htmlFor="model-fiber">
               <span className="model-label">Fibre</span>
               <span className="model-dial-value">
-                ${(fiberCents / 100).toFixed(2)}
+                ${(animatedFiberCents / 100).toFixed(2)}
                 <i className="unit-case">/km-mo</i>
               </span>
             </label>
@@ -309,6 +334,7 @@ export function ModelAct() {
               max={MAX_FIBER_CENTS}
               step={50}
               value={fiberCents}
+              style={{ '--fill': `${(fiberCents / MAX_FIBER_CENTS) * 100}%` } as CSSProperties}
               onChange={(event) => setFiberCents(Number(event.target.value))}
             />
           </div>
@@ -390,6 +416,7 @@ export function ModelAct() {
                     transformOrigin: `0px ${layout.baseline}px`,
                   }}
                 >
+              <path className="model-area" d={areaPath} />
               {layout.minorX.map((value) => (
                 <line
                   key={`mx-${value}`}
@@ -454,6 +481,7 @@ export function ModelAct() {
                     <circle className="model-step-dot" cx={x} cy={layout.yAt(step.after)} r={2.4} />
                     <text className="model-step-text" x={textX} y={y} textAnchor={anchor}>
                       {step.km.toLocaleString('en-US')}
+                      <tspan className="model-step-unit"> km</tspan>
                     </text>
                   </g>
                 );
@@ -489,8 +517,9 @@ export function ModelAct() {
                   key={`ty-${value}`}
                   className="model-tick"
                   x={layout.pad.l - 10}
-                  y={layout.yAt(value) + 4}
+                  y={layout.yAt(value)}
                   textAnchor="end"
+                  dominantBaseline="middle"
                 >
                   {usdShort(value)}
                 </text>
@@ -499,10 +528,17 @@ export function ModelAct() {
 
             <span
               className="model-axis-note"
-              style={{ left: 0, top: layout.pad.t - 24 }}
+              style={{ left: layout.pad.l - 6, top: layout.pad.t - 26 }}
               aria-hidden="true"
             >
               $ / month
+            </span>
+            <span
+              className="model-axis-note model-axis-note--x"
+              style={{ right: layout.pad.r + 2, bottom: 30 }}
+              aria-hidden="true"
+            >
+              distance · km
             </span>
           </div>
 
@@ -521,6 +557,11 @@ export function ModelAct() {
               max={BENCH_MAX_KM}
               step={1}
               value={km}
+              style={{
+                '--fill': `${
+                  ((km - BENCH_MIN_KM) / (BENCH_MAX_KM - BENCH_MIN_KM)) * 100
+                }%`,
+              } as CSSProperties}
               onChange={(event) => {
                 setHoverKm(null);
                 setKm(Number(event.target.value));
@@ -534,7 +575,7 @@ export function ModelAct() {
                 Probe{previewing ? <span className="model-preview"> · preview</span> : null}
               </p>
               <p className="model-km-figure">
-                {shownKm.toLocaleString('en-US')}
+                {Math.round(animatedShownKm).toLocaleString('en-US')}
                 <i>km</i>
               </p>
             </div>
@@ -565,7 +606,7 @@ export function ModelAct() {
             <div className="model-probe-total">
               <p className="model-label">Total / month</p>
               <p className="model-total-figure">
-                {probe ? formatCents(probe.monthlyCents) : '—'}
+                {probe ? formatCents(Math.round(animatedCents)) : '—'}
                 <i>/mo</i>
               </p>
             </div>
@@ -577,11 +618,11 @@ export function ModelAct() {
               </div>
               <div className="model-balance-legend">
                 <span>
-                  Equipment <b>{probe ? formatCents(probe.monthlyCapexCents) : '—'}</b> ·{' '}
+                  Equipment <b>{probe ? formatCents(Math.round(animatedEquipCents)) : '—'}</b> ·{' '}
                   {probe ? formatPercent(equipShare) : '—'}
                 </span>
                 <span>
-                  Fibre <b>{probe ? formatCents(probe.monthlyFiberCents) : '—'}</b> ·{' '}
+                  Fibre <b>{probe ? formatCents(Math.round(animatedFibreCents)) : '—'}</b> ·{' '}
                   {probe ? formatPercent(1 - equipShare) : '—'}
                 </span>
               </div>

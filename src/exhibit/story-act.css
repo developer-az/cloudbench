@@ -54,12 +54,20 @@
 
 .story-layout {
   display: grid;
-  grid-template-columns: 258px minmax(0, 1fr);
-  gap: clamp(32px, 4vw, 64px);
+  grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+  gap: clamp(28px, 3.6vw, 52px);
   align-items: start;
-  margin-top: clamp(28px, 2.8vw, 36px);
-  padding-top: clamp(18px, 1.8vw, 24px);
+  margin-top: clamp(24px, 2.6vw, 32px);
+  padding-top: clamp(16px, 1.6vw, 22px);
   border-top: 1px solid var(--hairline);
+}
+
+/* The chapter index stays in reach while a lab scrolls, so its column is navigation, not void. */
+@media (min-width: 1001px) {
+  .story-index {
+    position: sticky;
+    top: 24px;
+  }
 }
 
 .story-index-label {
@@ -79,11 +87,11 @@
 .story-index-row {
   position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
   align-items: baseline;
   width: 100%;
-  padding: 10px 0 10px 14px;
+  padding: 9px 0 9px 12px;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
   color: var(--muted);
@@ -102,9 +110,17 @@
   transition: background 0.16s, box-shadow 0.16s;
 }
 
-.story-index-row:hover,
+.story-index-row:hover {
+  color: var(--ink);
+}
+
 .story-index-row.is-active {
   color: var(--ink);
+  margin-inline: -6px;
+  padding: 10px 6px 10px 20px;
+  border-radius: 6px;
+  border-left: 2px solid var(--story-amber);
+  background: linear-gradient(90deg, rgba(184, 120, 44, 0.1), transparent 78%);
 }
 
 .story-index-row.is-active::before {
@@ -132,11 +148,17 @@
 .story-index-row.is-active .story-index-title {
   white-space: normal;
   font-size: 16.5px;
+  color: var(--ink);
 }
 
 .story-panel {
   min-width: 0;
-  min-height: 520px;
+  min-height: 0;
+}
+
+.story-panel .cw-wall {
+  margin-top: clamp(28px, 3vw, 40px);
+  padding-top: clamp(22px, 2.4vw, 30px);
 }
 
 /* A chapter change is a short settle, not an entrance loop. */
@@ -734,14 +756,31 @@
 
 @media (max-width: 760px) {
   .story-index-list {
-    display: block;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     border-top: 1px solid var(--hairline);
     margin-top: 8px;
+    padding-bottom: 4px;
+  }
+
+  .story-index-list::-webkit-scrollbar {
+    display: none;
   }
 
   .story-index-row {
-    padding: 10px 0 10px 14px;
+    flex: 0 0 auto;
+    min-width: min(70vw, 210px);
+    padding: 10px 14px;
     min-height: 0;
+    border-bottom: none;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .story-index-row:last-child {
+    border-right: none;
   }
 
   .story-index-title {

@@ -98,34 +98,54 @@ export function IncidentLab() {
 
       {correlation ? (
         <div className="lab-alarms">
-          <section>
+          <div className="lab-cause">
+            <p className="lab-kicker">One cause</p>
             <h4 className="lab-title">{correlation.root.text}</h4>
-            <p className="lab-note">{correlation.explained.length} alarms share that cause.</p>
+            <div className="lab-alarm-stats">
+              <div className="lab-alarm-stat">
+                <span className="lab-alarm-num">{correlation.explained.length}</span>
+                <span className="lab-alarm-cap">alarms explained</span>
+              </div>
+              <div className="lab-alarm-stat is-quiet">
+                <span className="lab-alarm-num">{correlation.unexplained.length}</span>
+                <span className="lab-alarm-cap">left over</span>
+              </div>
+            </div>
             <ul>
               {correlation.explained.map((alarm) => (
                 <li key={alarm.id}>
-                  <b>{alarm.severity}</b> · {nodeName(base.network, alarm.node)}: {alarm.text}
+                  <span className={`lab-sev is-${alarm.severity}`}>{alarm.severity}</span>
+                  <span>
+                    {nodeName(base.network, alarm.node)}: {alarm.text}
+                  </span>
                 </li>
               ))}
             </ul>
-          </section>
-          <section>
-            <h4 className="lab-title">Not this cut</h4>
+          </div>
+          <div>
+            <p className="lab-kicker">Not this cut</p>
+            <h4 className="lab-title">Left alone</h4>
             {correlation.unexplained.length === 0 ? (
               <p className="lab-note">Every alarm on the screen is explained by the span you cut.</p>
             ) : (
               <ul>
                 {correlation.unexplained.map((alarm) => (
                   <li key={alarm.id}>
-                    <b>{alarm.severity}</b> · {nodeName(base.network, alarm.node)}: {alarm.text}
+                    <span className={`lab-sev is-${alarm.severity}`}>{alarm.severity}</span>
+                    <span>
+                      {nodeName(base.network, alarm.node)}: {alarm.text}
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </div>
         </div>
       ) : (
-        <p className="lab-note">No alarms yet. Choose a span.</p>
+        <div className="lab-empty">
+          <span className="lab-empty-mark" aria-hidden="true" />
+          <p>No span is cut. Pick one from the list and the alarms that share it will be explained here.</p>
+        </div>
       )}
 
       {proposal ? (

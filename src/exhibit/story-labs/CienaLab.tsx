@@ -13,24 +13,17 @@ const snapshot = cienaRaw as CienaSnapshot;
 const data = learnRaw as unknown as LearnCienaModule;
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/** Six layers, software on top and the chip at the bottom. Hover previews a layer; a click or Enter keeps it. */
+/** Six layers, software on top and the chip at the bottom. Hover pins a layer and it stays until you point elsewhere. */
 export function CienaLab({ titles }: { titles: Record<string, string> }) {
   const [pinned, setPinned] = useState(0);
-  const [preview, setPreview] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const shown = preview ?? pinned;
-  const layer = data.layers[shown]!;
-  const step = data.steps[shown];
+  const layer = data.layers[pinned]!;
+  const step = data.steps[pinned];
   const items = itemsFor(layer, snapshot.products, snapshot.software);
-  const pinnedLayer = data.layers[pinned]!;
-  const pinnedItems = itemsFor(pinnedLayer, snapshot.products, snapshot.software);
   // Drawn top-down, so the first row on screen is the last layer in the data.
   const order = data.layers.map((_, index) => index).reverse();
 
-  const pin = (index: number) => {
-    setPinned(index);
-    setPreview(null);
-  };
+  const pin = (index: number) => setPinned(index);
 
   return (
     <div className="lab lab--ciena">
@@ -49,7 +42,7 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
                     ref={(node) => {
                       buttons.current[index] = node;
                     }}
-                    className={`lab-layer is-${item.kind}${index === shown ? ' is-shown' : ''}`}
+                    className={`lab-layer is-${item.kind}${index === pinned ? ' is-shown' : ''}`}
                     aria-pressed={index === pinned}
                     tabIndex={index === pinned ? 0 : -1}
                     onClick={() => pin(index)}
@@ -60,12 +53,15 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
                         buttons.current[next]?.focus();
                       }, 'vertical')
                     }
-                    {...hoverOpen(() => setPreview(index), () => setPreview(null))}
+                    {...hoverOpen(() => pin(index))}
                   >
                     <span className="lab-layer-n">{pad(index + 1)}</span>
                     <span className="lab-layer-name">{item.label}</span>
+                    <span className="lab-layer-count" aria-hidden="true">
+                      {count}
+                    </span>
                     <span className="lab-layer-kind">
-                      {item.kind === 'hardware' ? 'Equipment' : 'Software'} · {count}
+                      {item.kind === 'hardware' ? 'Equipment' : 'Software'}
                     </span>
                   </button>
                 </li>
@@ -76,8 +72,7 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
 
         <div className="lab-ciena-detail">
           <p className="lab-kicker">
-            Layer {pad(shown + 1)} of {pad(data.layers.length)} · {layer.kind === 'hardware' ? 'Equipment' : 'Software'}
-            {preview !== null && preview !== pinned ? <span className="lab-preview"> · preview</span> : null}
+            Layer {pad(pinned + 1)} of {pad(data.layers.length)} · {layer.kind === 'hardware' ? 'Equipment' : 'Software'}
           </p>
           <h4 className="lab-title">{step?.title ?? layer.label}</h4>
           {step ? <p className="lab-copy">{step.plain}</p> : null}
@@ -109,7 +104,7 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
         </div>
       </div>
       <LabStatus>
-        {pinnedLayer.label}: {pinnedItems.map((item) => item.name).join(', ')}.
+        {layer.label}: {items.map((item) => item.name).join(', ')}.
       </LabStatus>
     </div>
   );

@@ -92,7 +92,7 @@
   transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.fa-tile.is-pinned::before {
+.fa-tile.is-active::before {
   transform: scaleX(1);
 }
 
@@ -169,34 +169,73 @@
 
 .fa-stage {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.65fr);
+  grid-template-columns: minmax(0, 1.62fr) minmax(280px, 0.78fr);
+  grid-template-areas: 'chart profile';
   align-items: start;
-  gap: clamp(28px, 3.6vw, 56px);
-  margin-top: clamp(30px, 3vw, 40px);
+  gap: clamp(20px, 2.8vw, 42px);
+  margin-top: clamp(22px, 2.4vw, 32px);
 }
 
 .fa-profile {
+  grid-area: profile;
   min-width: 0;
   padding-top: 14px;
   border-top: 2px solid var(--fa-vendor, var(--ink));
   transition: border-color 0.2s ease;
+  animation: fa-profile-in var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.fa-preview {
-  color: var(--fa-amber);
+@media (min-width: 1041px) {
+  .fa-profile {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@keyframes fa-profile-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .fa-profile-name {
   margin: 12px 0 0;
-  font-size: clamp(2.1rem, 3vw, 2.7rem);
+  font-size: clamp(1.85rem, 2.6vw, 2.35rem);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
 
+.fa-profile-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 14px 0 0;
+}
+
+.fa-profile-hero-val {
+  font-size: clamp(2.35rem, 3.8vw, 3.05rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fa-vendor, #0b3558);
+}
+
+.fa-profile-hero-cap {
+  font-family: var(--fa-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .fa-profile-platform {
-  margin: 8px 0 0;
-  font-size: 15px;
+  margin: 10px 0 0;
+  font-size: 14.5px;
   font-weight: 600;
   color: #4a443a;
 }
@@ -204,8 +243,8 @@
 .fa-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-  margin: 18px 0 0;
+  gap: 10px 16px;
+  margin: 16px 0 0;
 }
 
 .fa-facts > div {
@@ -276,8 +315,18 @@
 /* ── Chart ──────────────────────────────────────────────────────────────── */
 
 .fa-chart {
+  grid-area: chart;
   min-width: 0;
   margin: 0;
+}
+
+.fa-chart--lead .fa-plot {
+  height: clamp(420px, 36vw, 492px);
+}
+
+.fa-chart--lead .fa-chart-head {
+  border-top-width: 2px;
+  border-top-color: rgba(20, 17, 13, 0.22);
 }
 
 .fa-chart-head {
@@ -332,7 +381,7 @@
 
 .fa-plot {
   position: relative;
-  height: clamp(380px, 31vw, 440px);
+  height: clamp(412px, 36vw, 480px);
   margin-top: 10px;
   touch-action: pan-y;
 }
@@ -380,7 +429,8 @@
 
 .fa-tick {
   font-family: var(--fa-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   fill: var(--muted);
 }
 
@@ -468,12 +518,13 @@
 
 .fa-mark-text {
   font-family: var(--fa-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
+  font-weight: 600;
   letter-spacing: 0.02em;
   fill: var(--ink);
   paint-order: stroke;
   stroke: var(--room);
-  stroke-width: 3px;
+  stroke-width: 5px;
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -662,10 +713,12 @@
 
 .fa-h2h-value {
   margin-top: 10px !important;
-  font-size: clamp(2rem, 3.4vw, 2.9rem);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
+  font-size: clamp(2.1rem, 3.6vw, 3.05rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: #0b3558;
   white-space: nowrap;
 }
 
@@ -680,6 +733,10 @@
 .fa-h2h-value.is-missing {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   color: var(--muted);
+}
+
+.fa-h2h-value.fa-h2h-value--text {
+  color: var(--ink);
 }
 
 .fa-h2h-vs {
@@ -704,6 +761,9 @@
 @media (max-width: 1040px) {
   .fa-stage {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'chart'
+      'profile';
   }
 
   .fa-facts {
@@ -787,4 +847,5 @@
   .fa-act *::after {
     transition: none !important;
   }
+  .fa-profile { animation: none; }
 }

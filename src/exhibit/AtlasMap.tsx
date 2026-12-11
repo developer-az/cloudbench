@@ -65,40 +65,97 @@ interface LabelBounds {
 }
 
 const LABEL_CHAR = 9.4;
+const LABEL_LINE = 15;
+
+type LabelAnchor = 'start' | 'middle' | 'end';
+
+type LabelPlacement = { x: number; y: number; anchor: LabelAnchor };
+
+type LabelRect = { left: number; right: number; top: number; bottom: number };
+
+function labelRect(placement: LabelPlacement, text: string): LabelRect {
+  const width = text.length * LABEL_CHAR;
+  let left: number;
+  let right: number;
+  if (placement.anchor === 'start') {
+    left = placement.x;
+    right = placement.x + width;
+  } else if (placement.anchor === 'end') {
+    right = placement.x;
+    left = placement.x - width;
+  } else {
+    const half = width / 2;
+    left = placement.x - half;
+    right = placement.x + half;
+  }
+  return {
+    left,
+    right,
+    top: placement.y - LABEL_LINE,
+    bottom: placement.y + 3,
+  };
+}
+
+function rectsOverlap(a: LabelRect, b: LabelRect, gap = 5): boolean {
+  return !(
+    a.right + gap < b.left ||
+    b.right + gap < a.left ||
+    a.bottom + gap < b.top ||
+    b.bottom + gap < a.top
+  );
+}
 
 function labelSpot(
   x: number,
   y: number,
   text: string,
   bounds: LabelBounds,
-): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } {
+  avoid: LabelRect[] = [],
+): LabelPlacement {
   const pad = 10;
-  const width = Math.min(text.length * LABEL_CHAR, bounds.right - bounds.left - pad * 2);
+  const maxWidth = bounds.right - bounds.left - pad * 2;
+  const width = Math.min(text.length * LABEL_CHAR, maxWidth);
   const half = width / 2;
-  let anchor: 'start' | 'middle' | 'end' = 'middle';
-  let lx = x;
 
-  if (x + half > bounds.right - pad) {
-    anchor = 'end';
-    lx = Math.min(x, bounds.right - pad);
-    if (lx - width < bounds.left + pad) {
-      anchor = 'start';
-      lx = bounds.left + pad;
-    }
-  } else if (x - half < bounds.left + pad) {
-    anchor = 'start';
-    lx = Math.max(x, bounds.left + pad);
-    if (lx + width > bounds.right - pad) {
-      anchor = 'end';
-      lx = bounds.right - pad;
+  const horizontal: Array<{ anchor: LabelAnchor; lx: number }> = [];
+  const pushH = (anchor: LabelAnchor, lx: number) => {
+    const clamped =
+      anchor === 'start'
+        ? Math.max(bounds.left + pad, Math.min(lx, bounds.right - pad - width))
+        : anchor === 'end'
+          ? Math.min(bounds.right - pad, Math.max(lx, bounds.left + pad + width))
+          : Math.max(bounds.left + pad + half, Math.min(lx, bounds.right - pad - half));
+    horizontal.push({ anchor, lx: clamped });
+  };
+
+  if (x + half <= bounds.right - pad && x - half >= bounds.left + pad) {
+    pushH('middle', x);
+  } else if (x + width <= bounds.right - pad) {
+    pushH('start', Math.max(x + 6, bounds.left + pad));
+  } else if (x - width >= bounds.left + pad) {
+    pushH('end', Math.min(x - 6, bounds.right - pad));
+  } else {
+    pushH('start', bounds.left + pad);
+    pushH('end', bounds.right - pad);
+  }
+
+  const vertical = [y - 14, y + 22, y - 28, y + 34, y - 42, y - 56, y + 48, y + 60];
+
+  for (const ly of vertical) {
+    if (ly - LABEL_LINE < bounds.top + pad || ly > bounds.bottom - pad) continue;
+    for (const { anchor, lx } of horizontal) {
+      const placement: LabelPlacement = { x: lx, y: ly, anchor };
+      const rect = labelRect(placement, text);
+      if (rect.left < bounds.left + pad || rect.right > bounds.right - pad) continue;
+      if (!avoid.some((other) => rectsOverlap(rect, other))) return placement;
     }
   }
 
+  const fallback = horizontal[0] ?? { anchor: 'middle' as const, lx: x };
   let ly = y - 14;
-  if (y < bounds.top + 24) ly = y + 26;
-  else if (y > bounds.bottom - 18) ly = y - 16;
-
-  return { x: lx, y: ly, anchor };
+  if (y < bounds.top + 28) ly = y + 24;
+  else if (y > bounds.bottom - 22) ly = y - 18;
+  return { x: fallback.lx, y: ly, anchor: fallback.anchor };
 }
 
 function markerRadius(kind: AtlasSite['kind']): number {
@@ -157,6 +214,7 @@ function SiteMarker({
   selected,
   hovered,
   showLabel,
+  labelPlacement,
   tabIndex,
   onEnter,
   onLeave,
@@ -170,6 +228,7 @@ function SiteMarker({
   selected: boolean;
   hovered: boolean;
   showLabel: boolean;
+  labelPlacement?: LabelPlacement;
   tabIndex: number;
   onEnter: () => void;
   onLeave: () => void;
@@ -179,7 +238,9 @@ function SiteMarker({
   const r = markerRadius(site.kind);
   const open = site.kind === 'office' || site.kind === 'model-origin' || site.kind === 'trial-proxy';
   const shapeClass = `atlas-marker-shape${open ? ' atlas-marker-shape--open' : ''}`;
-  const label = labelSpot(x, y, site.label, bounds);
+  const label = showLabel
+    ? (labelPlacement ?? labelSpot(x, y, site.label, bounds, []))
+    : null;
 
   let shape;
   if (site.kind === 'cloud-region') {
@@ -208,11 +269,11 @@ function SiteMarker({
       <title>{site.label}</title>
       {selected && <circle className="atlas-marker-ring" cx={x} cy={y} r={r + 6} />}
       {shape}
-      {showLabel && (
+      {showLabel && label ? (
         <text className="atlas-marker-label" x={label.x} y={label.y} textAnchor={label.anchor}>
           {site.label}
         </text>
-      )}
+      ) : null}
     </g>
   );
 }
@@ -257,6 +318,43 @@ export function AtlasMap({
           };
         });
   const clusteredIds = new Set(clusters.flatMap((cluster) => cluster.ids));
+
+  // Always-on labels reserve screen space greedily; hover, focus and selection still label any site.
+  const placedLabels: LabelRect[] = clusters.map((c) => ({
+    left: c.x - 40,
+    right: c.x + 40,
+    top: c.y - 22,
+    bottom: c.y + 22,
+  }));
+
+  const alwaysLabelSites = sites
+    .filter((site) => ALWAYS_LABEL.includes(site.kind) && !clusteredIds.has(site.id))
+    .map((site) => ({
+      site,
+      point: projectAtlasPoint(geometry, site.lon, site.lat),
+    }))
+    .sort(
+      (a, b) =>
+        (a.site.kind === 'hq' ? 0 : 1) - (b.site.kind === 'hq' ? 0 : 1) ||
+        b.site.label.length - a.site.label.length,
+    );
+
+  const alwaysShowLabel = new Set<string>();
+  const pinnedLabelSpot = new Map<string, LabelPlacement>();
+  for (const { site, point } of alwaysLabelSites) {
+    const spot = labelSpot(point.x, point.y, site.label, bounds, placedLabels);
+    const rect = labelRect(spot, site.label);
+    if (placedLabels.some((other) => rectsOverlap(rect, other, 3))) continue;
+    placedLabels.push(rect);
+    alwaysShowLabel.add(site.id);
+    pinnedLabelSpot.set(site.id, spot);
+  }
+
+  const pinnedLabelRects = Array.from(pinnedLabelSpot.entries()).flatMap(([id, spot]) => {
+    const site = sites.find((entry) => entry.id === id);
+    return site ? [labelRect(spot, site.label)] : [];
+  });
+  const labelAvoidBase = [...placedLabels, ...pinnedLabelRects];
 
   const focusOrder = useMemo(() => {
     const targets: AtlasTarget[] = [];
@@ -372,7 +470,7 @@ export function AtlasMap({
                   selected && link.capacityGbps && link.reportedDistanceKm
                     ? `${link.capacityGbps} Gb/s · ${link.reportedDistanceKm.toLocaleString('en-US')} km`
                     : 'Schematic';
-                const spot = labelSpot((a.x + b.x) / 2, (a.y + b.y) / 2, labelText, bounds);
+                const spot = labelSpot((a.x + b.x) / 2, (a.y + b.y) / 2, labelText, bounds, labelAvoidBase);
                 return (
                   <text
                     className={`atlas-link-label${selected ? ' is-selected' : ''}`}
@@ -392,9 +490,12 @@ export function AtlasMap({
         .filter((site) => !clusteredIds.has(site.id) && !(selection?.kind === 'site' && selection.id === site.id))
         .map((site) => {
           const point = projectAtlasPoint(geometry, site.lon, site.lat);
-          const showLabel =
-            ALWAYS_LABEL.includes(site.kind) ||
-            (hover?.kind === 'site' && hover.id === site.id);
+          const hoveredSite = hover?.kind === 'site' && hover.id === site.id;
+          const showLabel = alwaysShowLabel.has(site.id) || hoveredSite;
+          const hoverOnly = showLabel && !alwaysShowLabel.has(site.id);
+          const placement =
+            pinnedLabelSpot.get(site.id) ??
+            (hoverOnly ? labelSpot(point.x, point.y, site.label, bounds, labelAvoidBase) : undefined);
           const tabIndex = focusOrder.findIndex((t) => t.kind === 'site' && t.id === site.id) + 1;
           return (
             <SiteMarker
@@ -404,8 +505,9 @@ export function AtlasMap({
               y={point.y}
               bounds={bounds}
               selected={false}
-              hovered={hover?.kind === 'site' && hover.id === site.id}
+              hovered={hoveredSite}
               showLabel={showLabel}
+              labelPlacement={placement}
               tabIndex={tabIndex > 0 ? tabIndex : 0}
               onKeyFocus={() => onHover({ kind: 'site', id: site.id })}
               onEnter={() => onHover({ kind: 'site', id: site.id })}
@@ -417,11 +519,16 @@ export function AtlasMap({
 
       {clusters.map((cluster) => {
         const selected = selection?.kind === 'cluster' && selection.id === cluster.id;
+        const hovered = hover?.kind === 'cluster' && hover.id === cluster.id;
+        const showName = selected || hovered;
         const tabIndex = focusOrder.findIndex((t) => t.kind === 'cluster' && t.id === cluster.id) + 1;
+        const nameSpot = showName
+          ? labelSpot(cluster.x, cluster.y, cluster.label, bounds, labelAvoidBase)
+          : null;
         return (
           <g
             key={cluster.id}
-            className={`atlas-cluster${selected ? ' is-selected' : ''}`}
+            className={`atlas-cluster${selected ? ' is-selected' : ''}${hovered ? ' is-hover' : ''}`}
             role="button"
             tabIndex={tabIndex > 0 ? tabIndex : 0}
             onClick={() => onSelect({ kind: 'cluster', id: cluster.id })}
@@ -435,6 +542,16 @@ export function AtlasMap({
             <text className="atlas-cluster-count" x={cluster.x} y={cluster.y + 4.5}>
               {cluster.ids.length}
             </text>
+            {nameSpot ? (
+              <text
+                className="atlas-marker-label atlas-cluster-name"
+                x={nameSpot.x}
+                y={nameSpot.y}
+                textAnchor={nameSpot.anchor}
+              >
+                {cluster.label}
+              </text>
+            ) : null}
           </g>
         );
       })}
@@ -443,7 +560,10 @@ export function AtlasMap({
         .filter((site) => selection?.kind === 'site' && selection.id === site.id)
         .map((site) => {
           const point = projectAtlasPoint(geometry, site.lon, site.lat);
-          const showLabel = ALWAYS_LABEL.includes(site.kind) || true;
+          const showLabel = true;
+          const placement =
+            pinnedLabelSpot.get(site.id) ??
+            labelSpot(point.x, point.y, site.label, bounds, labelAvoidBase);
           const tabIndex = focusOrder.findIndex((t) => t.kind === 'site' && t.id === site.id) + 1;
           return (
             <g key={site.id} pointerEvents={clusteredIds.has(site.id) ? 'none' : undefined}>
@@ -455,6 +575,7 @@ export function AtlasMap({
                 selected
                 hovered={hover?.kind === 'site' && hover.id === site.id}
                 showLabel={showLabel}
+                labelPlacement={placement}
                 tabIndex={tabIndex > 0 ? tabIndex : 0}
                 onKeyFocus={() => onHover({ kind: 'site', id: site.id })}
                 onEnter={() => onHover({ kind: 'site', id: site.id })}

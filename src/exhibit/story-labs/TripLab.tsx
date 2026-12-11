@@ -10,15 +10,17 @@ const layerLabel = Object.fromEntries(data.layers.map((layer) => [layer.id, laye
 const photoSource = data.sources.find((source) => source.id === data.photo.sourceId);
 
 /** Envelopes drawn inside each other, outermost first. */
-function Envelopes({ wrappers, fresh }: { wrappers: Wrapper[]; fresh: string[] }) {
+function Envelopes({ wrappers, fresh, depth = 0 }: { wrappers: Wrapper[]; fresh: string[]; depth?: number }) {
   const [outer, ...rest] = wrappers;
   if (!outer) return <div className="lab-payload">The photo</div>;
   return (
-    <div className={`lab-envelope${fresh.includes(outer.name) ? ' is-fresh' : ''}`}>
+    <div
+      className={`lab-envelope is-depth-${Math.min(depth, 3)}${fresh.includes(outer.name) ? ' is-fresh' : ''}`}
+    >
       <span className="lab-envelope-label">
         {outer.name} <small>{layerLabel[outer.layer]}</small>
       </span>
-      <Envelopes wrappers={rest} fresh={fresh} />
+      <Envelopes wrappers={rest} fresh={fresh} depth={depth + 1} />
     </div>
   );
 }
@@ -68,13 +70,19 @@ export function TripLab() {
       <div className="lab-trip">
         <figure className="lab-photo">
           <div className="lab-photo-frame">
-            <img
-              src={`${import.meta.env.BASE_URL}learn/${photo.src}`}
-              width={photo.width}
-              height={photo.height}
-              alt={photo.alt}
-              loading="lazy"
-            />
+            <picture>
+              <source
+                srcSet={`${import.meta.env.BASE_URL}learn/${photo.src.replace(/\.jpg$/, '.webp')}`}
+                type="image/webp"
+              />
+              <img
+                src={`${import.meta.env.BASE_URL}learn/${photo.src}`}
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt}
+                loading="lazy"
+              />
+            </picture>
             {spot ? (
               <div
                 className="lab-spot"
@@ -136,6 +144,7 @@ export function TripLab() {
               : 'No envelope changes at this step.'}
           </p>
 
+          <p className="lab-label lab-ladder-label">Six layers</p>
           <ol className="lab-ladder" aria-label="The six layers">
             {layers.map((layer) => {
               const here = layer.id === current.layer || layer.id === current.alsoLayer;

@@ -22,8 +22,8 @@ export function MarginChart({
   const left = 104;
   const maxDb = 30;
   const x = (db: number) => left + (Math.max(0, Math.min(db, maxDb)) / maxDb) * (W - left - 10);
-  const rowH = 46;
-  const height = report.length * rowH + 48;
+  const rowH = 40;
+  const height = report.length * rowH + 52;
   return (
     <svg
       className="chart chart-margin"
@@ -35,55 +35,78 @@ export function MarginChart({
     >
       {[0, 10, 20, 30].map((tick) => (
         <g key={tick}>
-          <line x1={x(tick)} y1="18" x2={x(tick)} y2={height - 26} stroke={CHART.grid} strokeWidth="1" />
-          <text className="chart-mono" x={x(tick)} y={height - 10} textAnchor="middle" fontSize="10" fill={CHART.muted}>
-            {tick} dB
+          <line x1={x(tick)} y1="20" x2={x(tick)} y2={height - 30} stroke={CHART.grid} strokeWidth="1" />
+          <text className="chart-mono" x={x(tick)} y={height - 14} textAnchor="middle" fontSize="10" fill={CHART.muted}>
+            {tick}
           </text>
         </g>
       ))}
+      <text className="chart-mono" x={x(maxDb)} y={height - 2} textAnchor="end" fontSize="9.5" fill={CHART.muted} letterSpacing="0.06em">
+        OSNR, dB
+      </text>
+      {/* The zone every channel has to stay out of, drawn before the bars. */}
+      <rect x={left} y="20" width={x(requiredOsnrDb) - left} height={height - 50} fill={CHART.rustWash} fillOpacity="0.45" />
       <line
         x1={x(requiredOsnrDb)}
-        y1="16"
+        y1="18"
         x2={x(requiredOsnrDb)}
-        y2={height - 26}
+        y2={height - 30}
         stroke={CHART.amber}
         strokeWidth="2"
-        strokeDasharray="5 4"
+        strokeDasharray="6 4"
+        strokeLinecap="round"
       />
-      <text className="chart-mono" x={x(requiredOsnrDb) + 5} y="12" fontSize="10" fill={CHART.amber}>
+      <text
+        className="chart-mono"
+        x={x(requiredOsnrDb) + (x(requiredOsnrDb) > W - 140 ? -6 : 6)}
+        y="13"
+        textAnchor={x(requiredOsnrDb) > W - 140 ? 'end' : 'start'}
+        fontSize="10"
+        fontWeight="600"
+        fill={CHART.amber}
+        paintOrder="stroke"
+        stroke={CHART.paper}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      >
         needs {requiredOsnrDb} dB
       </text>
       {report.map((line, row) => {
-        const y = 24 + row * rowH;
+        const y = 26 + row * rowH;
         const ok = line.marginDb >= 0;
         const dots = readings.filter((r) => `${r.ne} ${r.port}` === line.channel);
+        const endX = x(line.minOsnrDb);
+        const maxDotX = dots.reduce((m, d) => Math.max(m, x(d.osnrDb)), left);
+        const inside = ok && endX - left > 130;
         return (
           <g key={line.channel} opacity={traced && traced !== line.channel ? 0.4 : 1}>
-            <text className="chart-mono" x="0" y={y + 16} fontSize="11" fill={CHART.ink} fontWeight="600">
+            {row > 0 ? <line x1="0" x2={W - 10} y1={y - 8} y2={y - 8} stroke={CHART.grid} strokeWidth="1" strokeOpacity="0.7" /> : null}
+            <text className="chart-mono" x="0" y={y + 11.5} fontSize="11" fill={CHART.ink} fontWeight="600">
               {line.channel}
             </text>
+            <rect x={left} y={y} width={x(maxDb) - left} height="15" rx="7.5" fill={CHART.empty} />
             <rect
               x={left}
-              y={y + 4}
-              width={Math.max(x(line.minOsnrDb) - left, 1)}
-              height="16"
-              rx="2"
+              y={y}
+              width={Math.max(endX - left, 15)}
+              height="15"
+              rx="7.5"
               fill={ok ? CHART.navy : CHART.rust}
             />
+            {dots.map((d) => (
+              <circle key={`${d.file}-${d.line}`} cx={x(d.osnrDb)} cy={y + 7.5} r="4.5" fill={CHART.paper} stroke={CHART.ink} strokeWidth="1.5" />
+            ))}
             <text
               className="chart-mono"
-              x={Math.max(x(line.minOsnrDb), left) + 6}
-              y={y + 16.5}
+              x={inside ? left + 10 : Math.max(endX, maxDotX) + 10}
+              y={y + 11.5}
               fontSize="11"
               fontWeight="600"
-              fill={ok ? CHART.ink : CHART.rust}
+              fill={inside ? '#ffffff' : ok ? CHART.ink : CHART.rust}
             >
               {line.marginDb >= 0 ? '+' : ''}
               {line.marginDb} dB {ok ? 'margin' : 'failing'}
             </text>
-            {dots.map((d) => (
-              <circle key={`${d.file}-${d.line}`} cx={x(d.osnrDb)} cy={y + 31} r="4" fill={CHART.paper} stroke={CHART.ink} strokeWidth="1.5" />
-            ))}
           </g>
         );
       })}
@@ -159,27 +182,79 @@ export function TimeZones({
             <text className="chart-mono" x="0" y={y + 25} fontSize="9.5" fill={CHART.muted}>
               {person.city}
             </text>
+            {/* The off-hours trough gives the workday bar something to sit in. */}
+            <rect x={x(0)} y={y} width={x(24) - x(0)} height="22" rx="11" fill={CHART.empty} fillOpacity="0.6" />
             {spans.map(([a, b], i) => (
-              <rect key={i} x={x(a!)} y={y} width={x(b!) - x(a!)} height="22" rx="2" fill={ZONE_COLORS[row % 2]} />
+              <rect key={i} x={x(a!)} y={y} width={x(b!) - x(a!)} height="22" rx="11" fill={ZONE_COLORS[row % 2]} />
             ))}
-            <text className="chart-mono" x={x(spans[0]![0]!) + 6} y={y + 15} fontSize="10" fontWeight="600" fill={ON_ZONE[row % 2]}>
-              at work
-            </text>
           </g>
         );
       })}
       {pins.map((pin, i) => (
         <g key={pin.label}>
           <line x1={x(utcHour(pin.instant))} y1="10" x2={x(utcHour(pin.instant))} y2={base + 18} stroke={CHART.rust} strokeWidth="1.5" />
-          <text className="chart-mono" x={x(utcHour(pin.instant)) + 3} y={base + 50 + (i % 2) * 12} fontSize="10" fill={CHART.rust}>
+          <text
+            className="chart-mono"
+            x={x(utcHour(pin.instant)) + (x(utcHour(pin.instant)) > W - 150 ? -4 : 4)}
+            y={base + 50 + (i % 2) * 12}
+            textAnchor={x(utcHour(pin.instant)) > W - 150 ? 'end' : 'start'}
+            fontSize="10"
+            fill={CHART.rust}
+            paintOrder="stroke"
+            stroke={CHART.paper}
+            strokeWidth="3"
+            strokeLinejoin="round"
+          >
             {pin.label}
           </text>
         </g>
       ))}
       <line x1={x(utcHour(now))} y1="6" x2={x(utcHour(now))} y2={base + 18} stroke={CHART.ink} strokeWidth="2.5" />
-      <text className="chart-mono" x={x(utcHour(now))} y="6" textAnchor="middle" fontSize="10" fill={CHART.ink} fontWeight="600">
+      <text
+        className="chart-mono"
+        x={x(utcHour(now))}
+        y="6"
+        textAnchor={x(utcHour(now)) > W - 40 ? 'end' : x(utcHour(now)) < 40 ? 'start' : 'middle'}
+        fontSize="10"
+        fill={CHART.ink}
+        fontWeight="600"
+        paintOrder="stroke"
+        stroke={CHART.paper}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      >
         now
       </text>
+      {people.map((person, row) => {
+        const w = workdayUtc(now, person.zone);
+        const y = 20 + row * 40;
+        const spans =
+          w.start < 0
+            ? [[w.start + 24, 24], [0, w.end]]
+            : w.end > 24
+              ? [[w.start, 24], [0, w.end - 24]]
+              : [[w.start, w.end]];
+        const widest = spans.reduce((best, s) => (s[1]! - s[0]! > best[1]! - best[0]! ? s : best), spans[0]!);
+        if (widest[1]! - widest[0]! < 3) return null;
+        return (
+          <text
+            key={person.zone}
+            className="chart-mono"
+            x={(x(widest[0]!) + x(widest[1]!)) / 2}
+            y={y + 15}
+            textAnchor="middle"
+            fontSize="10"
+            fontWeight="600"
+            fill={ON_ZONE[row % 2]}
+            paintOrder="stroke"
+            stroke={ZONE_COLORS[row % 2]}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          >
+            at work
+          </text>
+        );
+      })}
     </svg>
   );
 }

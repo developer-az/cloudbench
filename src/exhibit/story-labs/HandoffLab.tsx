@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import handoffRaw from '../../data/learn-handoff.json';
 import { TimeZones, clock } from '../../charts/Charts';
-import { dayOf, dayOfUtcOnly } from '../../lib/handoff';
+import { dayOf, dayOfUtcOnly, localTime, utcOffsetMinutes, weekdayIn } from '../../lib/handoff';
 import type { LearnHandoffModule } from '../../types';
 import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, SourceLine } from './shared';
@@ -22,6 +22,21 @@ export function HandoffLab() {
   const utcDay = dayOfUtcOnly(selected.instant);
   const shown = buggy ? utcDay : dayOf(selected.instant, selected.zone);
   const passes = shown === selected.expected;
+
+  const teams = [people.meera, people.noor];
+  const clocks = teams.map((member) => {
+    const time = clock(selected.instant, member.zone);
+    const [day, hhmm] = time.split(' ');
+    const hour = Number(localTime(selected.instant, member.zone).slice(0, 2));
+    return { ...member, day: day ?? '', time: hhmm ?? time, working: hour >= 9 && hour < 17 };
+  });
+  // Count shared working time on the UTC day in quarter hours, so the gap is a number, not an impression.
+  const shared = Array.from({ length: 24 * 4 }, (_, i) => i / 4).filter((utcHour) =>
+    teams.every((member) => {
+      const local = (utcHour + utcOffsetMinutes(selected.instant, member.zone) / 60 + 24) % 24;
+      return local >= 9 && local < 17;
+    }),
+  ).length / 4;
 
   return (
     <div className="lab lab--handoff">
@@ -51,16 +66,59 @@ export function HandoffLab() {
         <input type="checkbox" checked={buggy} onChange={() => setBuggy((value) => !value)} />
         <span>Use the UTC date, ignoring the office</span>
       </label>
-      <p className="lab-copy">
-        {person.name} in {person.city} has {clock(selected.instant, person.zone)} ({localDay} there). The calendar
-        function returns <b>{shown}</b>. The case expects <b>{selected.expected}</b>.
-      </p>
+
+      <div className="lab-handoff">
+        <div className="lab-clocks">
+          {clocks.map((member) => (
+            <div className={`lab-clock${member.name === person.name ? ' is-focus' : ''}`} key={member.zone}>
+              <p className="lab-clock-who">
+                {member.name} <span>{member.city}</span>
+              </p>
+              <p className="lab-clock-time">
+                {member.time}
+                <span className="lab-clock-day">{member.day}</span>
+              </p>
+              <p className={`lab-clock-state${member.working ? ' is-on' : ''}`}>
+                <span className="lab-dot" aria-hidden="true" />
+                {member.working ? 'at work' : 'off the clock'}
+              </p>
+            </div>
+          ))}
+          <div className="lab-clock lab-clock--gap">
+            <p className="lab-clock-who">Shared workday</p>
+            <p className="lab-clock-time">
+              {shared}
+              <span className="lab-clock-day">hours</span>
+            </p>
+            <p className="lab-clock-state">
+              <span className="lab-dot" aria-hidden="true" />
+              on 09–17 in each office
+            </p>
+          </div>
+        </div>
+
+        <div className="lab-verdict">
+          <p className="lab-verdict-line">
+            <span className="lab-label">The calendar returns</span>
+            <b className={`lab-date${passes ? '' : ' is-wrong'}`}>{shown}</b>
+            <span className={`lab-badge ${passes ? 'is-good' : 'is-bad'}`}>{passes ? 'matches the case' : 'misses the case'}</span>
+          </p>
+          <p className="lab-verdict-line">
+            <span className="lab-label">The case expects</span>
+            <b className="lab-date">{selected.expected}</b>
+            <span className="lab-verdict-note">
+              {clock(selected.instant, person.zone)} in {person.city}, {weekdayIn(selected.instant, person.zone)} ({localDay} there)
+            </span>
+          </p>
+        </div>
+      </div>
+
       <TimeZones
         people={[people.meera, people.noor]}
         now={selected.instant}
         pins={[{ label: selected.name, instant: selected.instant }]}
       />
-      <table className="lab-table">
+      <table className="lab-table lab-table--cases">
         <caption>Three windows. Press a row to read it on the chart.</caption>
         <thead>
           <tr>
@@ -86,9 +144,10 @@ export function HandoffLab() {
                     {item.name}
                   </button>
                 </td>
-                <td>{item.expected}</td>
+                <td className="lab-num">{item.expected}</td>
                 <td>
-                  {got} {ok ? 'passes' : 'fails'}
+                  <span className="lab-num">{got}</span>{' '}
+                  <span className={`lab-badge ${ok ? 'is-good' : 'is-bad'}`}>{ok ? 'passes' : 'fails'}</span>
                 </td>
               </tr>
             );

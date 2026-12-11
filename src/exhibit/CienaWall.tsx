@@ -5,6 +5,7 @@ import fieldNewsRaw from '../data/field-news.json';
 import type { FieldNewsModule } from '../lib/field-news';
 import type { CienaShowcaseModule, ShowcaseSource } from '../types';
 import { CienaRecentNews } from './CienaRecentNews';
+import { hoverOpen } from './hoverIntent';
 import './ciena-wall.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
@@ -141,6 +142,9 @@ export function CienaWall({ onOpenAtlas }: { onOpenAtlas?: (target: string) => v
               aria-label={`Show the ${group.era.name.toLowerCase()} era, ${group.era.range}`}
               tabIndex={groupIndex === eraIndex ? 0 : -1}
               onClick={() => setActive(group.items[0]!.index)}
+              onFocus={() => setActive(group.items[0]!.index)}
+              // Hover sticks: the last era hovered stays selected instead of reverting on leave.
+              {...hoverOpen(() => setActive(group.items[0]!.index))}
             >
               <span className="cw-era-range">{group.era.range}</span>
               <span className="cw-era-name">{group.era.name}</span>
@@ -160,6 +164,8 @@ export function CienaWall({ onOpenAtlas }: { onOpenAtlas?: (target: string) => v
                     yearRefs.current[item.index] = node;
                   }}
                   onClick={() => setActive(item.index)}
+                  onFocus={() => setActive(item.index)}
+                  {...hoverOpen(() => setActive(item.index))}
                 >
                   {item.entry.year}
                 </button>

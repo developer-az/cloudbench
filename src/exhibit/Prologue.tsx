@@ -4,8 +4,10 @@ import { FIBRE_MS_PER_KM } from '../lib/wire';
 import { hoverOpen, useHoverPanel } from './hoverIntent';
 import { useExhibitNav } from './nav';
 import { EXHIBIT_ACTS } from './router';
+import { useAnimatedNumber } from './useAnimatedNumber';
 
 const PHOTO = `${import.meta.env.BASE_URL}story/photo.jpg`;
+const PHOTO_WEBP = `${import.meta.env.BASE_URL}story/photo.webp`;
 
 // The same 500 km example the Light act opens on, timed with the shared fibre constant.
 const EXAMPLE_KM = 500;
@@ -16,6 +18,18 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const contentsRef = useRef<HTMLButtonElement>(null);
+  const [countUp, setCountUp] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    if (countUp) return;
+    const id = requestAnimationFrame(() => setCountUp(true));
+    return () => cancelAnimationFrame(id);
+  }, [countUp]);
+
+  const animatedKm = Math.round(useAnimatedNumber(countUp ? EXAMPLE_KM : 0, 900));
+  const displayMs = useAnimatedNumber(countUp ? Number(EXAMPLE_MS) : 0, 900).toFixed(1);
 
   // Pointer parallax is damped in a rAF loop and only ever runs on movement, never on a timer.
   useEffect(() => {
@@ -208,7 +222,7 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
           <h1 id="pro-title">
             <span>A photo</span>
             <span>becomes</span>
-            <span>light.</span>
+            <span>light</span>
           </h1>
           <p className="pro-lede">
             Follow one picture from a phone to a server, and see what every kilometre of glass
@@ -233,7 +247,10 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
 
               <div className="pro-photo">
                 <div className="pro-image">
-                  <img src={PHOTO} width={720} height={480} alt="A person taking a photograph with a phone" />
+                  <picture>
+                    <source srcSet={PHOTO_WEBP} type="image/webp" />
+                    <img src={PHOTO} width={720} height={480} alt="A person taking a photograph with a phone" fetchPriority="high" />
+                  </picture>
                   <span className="pro-glare" aria-hidden="true" />
                 </div>
                 <span className="pro-edge pro-edge--left" aria-hidden="true" />
@@ -244,49 +261,25 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
                 <img src={PHOTO} alt="" width={720} height={480} />
               </div>
 
-              <svg
-                className="pro-path"
-                viewBox="0 0 300 230"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
+              <div
+                className="pro-spec"
+                aria-label={`One photo · ${animatedKm} kilometres · ${displayMs} milliseconds in glass`}
               >
-                <defs>
-                  <linearGradient
-                    id="pro-path-fade"
-                    gradientUnits="userSpaceOnUse"
-                    x1="4"
-                    y1="34"
-                    x2="296"
-                    y2="216"
-                  >
-                    <stop offset="0" stopColor="#e8bd80" stopOpacity="0.95" />
-                    <stop offset="0.55" stopColor="#d9a15b" stopOpacity="0.9" />
-                    <stop offset="1" stopColor="#f3d7a8" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M4 34 C 68 26, 86 110, 154 132 S 252 176, 296 216"
-                  stroke="#e8bd80"
-                  strokeWidth="9"
-                  strokeOpacity="0.2"
-                  filter="blur(6px)"
-                />
-                <path
-                  d="M4 34 C 68 26, 86 110, 154 132 S 252 176, 296 216"
-                  stroke="url(#pro-path-fade)"
-                  strokeWidth="1.8"
-                />
-                <circle cx="4" cy="34" r="5" fill="#f6e3bd" />
-                <circle cx="4" cy="34" r="11" fill="#e8bd80" fillOpacity="0.18" />
-                <circle cx="214" cy="164" r="2" fill="#f3d7a8" fillOpacity="0.7" />
-              </svg>
-
-              <div className="pro-spec">
                 <span className="pro-spec-dot" aria-hidden="true" />
-                <span>
-                  One photo · {EXAMPLE_KM} <span className="unit-case">km</span> · {EXAMPLE_MS}{' '}
-                  <span className="unit-case">ms</span> in glass
+                <span className="pro-spec-stat">
+                  <span className="pro-spec-n">
+                    {animatedKm}
+                    <i className="unit-case">km</i>
+                  </span>
+                  <span className="pro-spec-k">one photo</span>
+                </span>
+                <span className="pro-spec-rule" aria-hidden="true" />
+                <span className="pro-spec-stat">
+                  <span className="pro-spec-n">
+                    {displayMs}
+                    <i className="unit-case">ms</i>
+                  </span>
+                  <span className="pro-spec-k">in glass</span>
                 </span>
               </div>
             </div>

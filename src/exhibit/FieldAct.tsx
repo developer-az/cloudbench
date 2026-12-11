@@ -75,13 +75,11 @@ const LISTED = FIELD_POINTS.filter((point) => point.basis === 'listed');
 
 export function FieldAct() {
   const [pinned, setPinned] = useState<FieldVendorId>('nokia');
-  const [preview, setPreview] = useState<FieldVendorId | null>(null);
   const [size, setSize] = useState({ w: 760, h: 420 });
   const plotRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<Partial<Record<FieldVendorId, HTMLButtonElement | null>>>({});
 
-  const active = preview ?? pinned;
-  const isPreview = preview !== null && preview !== pinned;
+  const active = pinned;
 
   useEffect(() => {
     const node = plotRef.current;
@@ -96,11 +94,9 @@ export function FieldAct() {
     return () => observer.disconnect();
   }, []);
 
-  const pin = (id: FieldVendorId) => {
-    setPinned(id);
-    setPreview(null);
-  };
-  const hoverVendor = (id: FieldVendorId) => hoverOpen(() => setPreview(id), () => setPreview(null));
+  const pin = (id: FieldVendorId) => setPinned(id);
+  // Hover sticks: the last vendor pointed at stays in the spotlight.
+  const hoverVendor = (id: FieldVendorId) => hoverOpen(() => pin(id));
 
   const onWallKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const index = FIELD_ORDER.indexOf(pinned);
@@ -160,16 +156,87 @@ export function FieldAct() {
     (point) => point.vendorId === 'ciena' && point.basis === 'model' && point.gbps === profile.maxGbps,
   );
 
-  // A label that would run into the gutter flips to the left of its mark and above it, clear of the
-  // labels that hang below marks further left. Narrow charts keep only the distance.
-  const markLabel = (point: FieldPoint, x: number, y: number) => {
+  type FaLabelRect = { left: number; right: number; top: number; bottom: number };
+  type FaLabelAnchor = 'start' | 'middle' | 'end';
+
+  const faLabelRect = (
+    text: string,
+    x: number,
+    y: number,
+    anchor: FaLabelAnchor,
+    charW = 6.6,
+    lineH = 14,
+  ): FaLabelRect => {
+    const width = text.length * charW;
+    let left: number;
+    let right: number;
+    if (anchor === 'start') {
+      left = x;
+      right = x + width;
+    } else if (anchor === 'end') {
+      right = x;
+      left = x - width;
+    } else {
+      const half = width / 2;
+      left = x - half;
+      right = x + half;
+    }
+    return { left, right, top: y - lineH, bottom: y + 4 };
+  };
+
+  const faRectsOverlap = (a: FaLabelRect, b: FaLabelRect, gap = 4) =>
+    !(a.right + gap < b.left || b.right + gap < a.left || a.bottom + gap < b.top || b.bottom + gap < a.top);
+
+  // Greedy placement keeps active-vendor mark labels from stacking on each other or the gutter.
+  const markLabel = (point: FieldPoint, x: number, y: number, avoid: FaLabelRect[] = []) => {
     const km = kmLabel(point.km ?? 0, point.atLeast);
     const text = !layout.compact && point.short ? `${point.short} · ${km}` : km;
-    const flip = x + 8 + text.length * 6.4 > layout.plotR;
-    return flip
-      ? { text, x: x - 8, y: y - 10, anchor: 'end' as const }
-      : { text, x: x + 8, y: y + 16, anchor: 'start' as const };
+    const charW = 6.6;
+    const textW = text.length * charW;
+    const flipX = x + 10 + textW > layout.plotR - 4;
+    const nearTop = y < layout.pad.t + 28;
+    const nearBottom = y > layout.baseline - 22;
+    const anchorDefault: FaLabelAnchor = flipX ? 'end' : 'start';
+    const lxDefault = flipX ? x - 10 : x + 10;
+    const yCandidates = [
+      nearTop ? y + 18 : nearBottom ? y - 12 : flipX ? y - 10 : y + 16,
+      y + 22,
+      y - 16,
+      y + 32,
+      y - 28,
+      y + 8,
+    ];
+
+    for (const ly of yCandidates) {
+      if (ly - 14 < layout.pad.t + 8 || ly > layout.baseline - 6) continue;
+      const candidate = { text, x: lxDefault, y: ly, anchor: anchorDefault };
+      const rect = faLabelRect(text, lxDefault, ly, anchorDefault, charW);
+      if (rect.right > layout.plotR + 2 && anchorDefault === 'start') continue;
+      if (rect.left < layout.pad.l - 2 && anchorDefault === 'end') continue;
+      if (!avoid.some((other) => faRectsOverlap(rect, other))) return candidate;
+    }
+
+    let ly = yCandidates[0]!;
+    if (ly < layout.pad.t + 12) ly = y + 18;
+    return { text, x: lxDefault, y: ly, anchor: anchorDefault };
   };
+
+  const activeMarkLabels = useMemo(() => {
+    const avoid: FaLabelRect[] = [];
+    const map = new Map<string, ReturnType<typeof markLabel>>();
+    const activeMarks = MARKS.filter((point) => point.vendorId === active).sort(
+      (a, b) => layout.yAt(a.gbps) - layout.yAt(b.gbps),
+    );
+    for (const point of activeMarks) {
+      const x = layout.xAt(point.km ?? X_MIN);
+      const y = layout.yAt(point.gbps);
+      const key = `${point.vendorId}-${point.gbps}-${point.km}`;
+      const label = markLabel(point, x, y, avoid);
+      map.set(key, label);
+      avoid.push(faLabelRect(label.text, label.x, label.y, label.anchor));
+    }
+    return map;
+  }, [active, layout]);
 
   // The spotlighted vendor paints last so its marks sit on top of the dimmed field.
   const onTop = <T,>(list: T[], idOf: (item: T) => FieldVendorId) =>
@@ -212,7 +279,7 @@ export function FieldAct() {
                   tileRefs.current[id] = node;
                 }}
                 type="button"
-                className={`fa-tile${id === active ? ' is-active' : ''}${id === pinned ? ' is-pinned' : ''}`}
+                className={`fa-tile${id === active ? ' is-active' : ''}`}
                 aria-pressed={id === pinned}
                 aria-controls="fa-profile"
                 tabIndex={id === pinned ? 0 : -1}
@@ -253,61 +320,7 @@ export function FieldAct() {
         </p>
 
         <div className="fa-stage">
-          <article
-            id="fa-profile"
-            className="fa-profile"
-            aria-labelledby="fa-profile-name"
-            style={{ '--fa-vendor': VENDOR_STYLE[active].color } as CSSProperties}
-          >
-            <p className="fa-kicker">
-              <span className={isPreview ? 'fa-preview' : undefined}>
-                {isPreview ? 'Preview · click to pin' : 'Spotlight'}
-              </span>{' '}
-              · {POSITION[active]}
-            </p>
-            <h3 id="fa-profile-name" className="fa-profile-name">
-              {profile.name}
-            </h3>
-            <p className="fa-profile-platform">{profile.platform}</p>
-
-            <dl className="fa-facts">
-              <div>
-                <dt>Ownership</dt>
-                <dd>{profile.ownership}</dd>
-              </div>
-              <div>
-                <dt>Headquarters</dt>
-                <dd>{profile.hq}</dd>
-              </div>
-              <div className="fa-fact-wide">
-                <dt>Status and deals</dt>
-                <dd>{status.text}</dd>
-              </div>
-              <div className="fa-fact-wide">
-                <dt>Portfolio</dt>
-                <dd>{profile.portfolio}</dd>
-              </div>
-              <div className="fa-fact-wide">
-                <dt>Headline record</dt>
-                <dd>{recordFor(active)}</dd>
-              </div>
-            </dl>
-
-            <ul className="fa-sources" aria-label={`Sources for ${profile.name}`}>
-              {sources.map((source) => (
-                <li key={source.id}>
-                  <a href={source.url} target="_blank" rel="noreferrer">
-                    <span className="fa-source-label">{source.label}</span>
-                    <span className="fa-source-meta">
-                      {source.published} · read {readDate(source.readOn)}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </article>
-
-          <figure className="fa-chart" aria-labelledby="fa-chart-title">
+          <figure className="fa-chart fa-chart--lead" aria-labelledby="fa-chart-title">
             <div className="fa-chart-head">
               <p className="fa-kicker" id="fa-chart-title">
                 Speed against reach
@@ -424,7 +437,8 @@ export function FieldAct() {
                   const on = point.vendorId === active;
                   const x = layout.xAt(point.km ?? X_MIN);
                   const y = layout.yAt(point.gbps);
-                  const label = markLabel(point, x, y);
+                  const key = `${point.vendorId}-${point.gbps}-${point.km}`;
+                  const label = (on ? activeMarkLabels.get(key) : undefined) ?? markLabel(point, x, y);
                   return (
                     <g
                       key={`${point.vendorId}-${point.gbps}-${point.km}`}
@@ -565,6 +579,62 @@ export function FieldAct() {
               </div>
             </details>
           </figure>
+
+          <article
+            key={active}
+            id="fa-profile"
+            className="fa-profile"
+            aria-labelledby="fa-profile-name"
+            style={{ '--fa-vendor': VENDOR_STYLE[active].color } as CSSProperties}
+          >
+            <p className="fa-kicker">
+              Spotlight · {POSITION[active]}
+            </p>
+            <h3 id="fa-profile-name" className="fa-profile-name">
+              {profile.name}
+            </h3>
+            <p className="fa-profile-hero" aria-label={`Top published rate ${rateLabel(profile.maxGbps)}`}>
+              <span className="fa-profile-hero-val">{rateLabel(profile.maxGbps)}</span>
+              <span className="fa-profile-hero-cap">top published rate</span>
+            </p>
+            <p className="fa-profile-platform">{profile.platform}</p>
+
+            <dl className="fa-facts">
+              <div>
+                <dt>Ownership</dt>
+                <dd>{profile.ownership}</dd>
+              </div>
+              <div>
+                <dt>Headquarters</dt>
+                <dd>{profile.hq}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Status and deals</dt>
+                <dd>{status.text}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Portfolio</dt>
+                <dd>{profile.portfolio}</dd>
+              </div>
+              <div className="fa-fact-wide">
+                <dt>Headline record</dt>
+                <dd>{recordFor(active)}</dd>
+              </div>
+            </dl>
+
+            <ul className="fa-sources" aria-label={`Sources for ${profile.name}`}>
+              {sources.map((source) => (
+                <li key={source.id}>
+                  <a href={source.url} target="_blank" rel="noreferrer">
+                    <span className="fa-source-label">{source.label}</span>
+                    <span className="fa-source-meta">
+                      {source.published} · read {readDate(source.readOn)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
         </div>
 
         <section className="fa-h2h" aria-labelledby="fa-h2h-title">

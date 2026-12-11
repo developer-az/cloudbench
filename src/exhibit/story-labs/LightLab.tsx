@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import lightRaw from '../../data/learn-light.json';
-import { Spectrum, SpectrumKey } from '../../charts/Spectrum';
+import { Spectrum, SpectrumKey, SpectrumStats } from '../../charts/Spectrum';
 import { PathLegend, Topology } from '../../charts/Topology';
 import {
   act,
   candidates,
-  commonFree,
   fitsAt,
   initialState,
-  longestRun,
   nodeName,
   workflow,
   type SimState,
 } from '../../lib/rwa';
 import type { LearnLightModule } from '../../types';
 import type { AtlasViewRequest } from '../router';
+import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, rateWords, Seg, SourceLine } from './shared';
 
 const data = lightRaw as unknown as LearnLightModule;
@@ -39,7 +38,6 @@ export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?
       : (firstWorking ?? options[0])?.path.join(',') ?? '';
   const shown = options.find((option) => option.path.join(',') === chosenKey);
   const at = shown ? fitsAt(network, shown.path, rate) : null;
-  const free = shown ? commonFree(network, shown.path) : [];
   const last = lightpaths[lightpaths.length - 1];
   const tasks = last ? workflow(network, last) : [];
   // Right after lighting, the outline stays on what was lit; after any other change it shows where the next one would go.
@@ -115,13 +113,15 @@ export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?
           <PathLegend lightpaths={lightpaths} network={network} />
         </div>
         <div className="lab-copy-col">
-          <table className="lab-table">
-            <caption>Routes, shortest first. Press one to inspect it.</caption>
+          <table className="lab-table lab-table--routes">
+            <caption>
+              Routes, shortest first. At {rateWords(gbps)} one beam reaches {rate.reachKm.toLocaleString('en-US')} km.
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Route</th>
                 <th scope="col">Length</th>
-                <th scope="col">At {rateWords(gbps)}</th>
+                <th scope="col">Fit at {rateWords(gbps)}</th>
               </tr>
             </thead>
             <tbody>
@@ -134,17 +134,25 @@ export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?
                       <button type="button" className="lab-cell-btn" aria-pressed={key === chosenKey} onClick={() => {
                           setPicked(key);
                           touch();
-                        }}>
+                        }}
+                        {...hoverOpen(() => {
+                          setPicked(key);
+                          touch();
+                        })}>
                         {option.path.join(' + ')}
                       </button>
                     </td>
-                    <td>{option.km} km</td>
+                    <td className="lab-num">{option.km} km</td>
                     <td>
-                      {fit !== null
-                        ? `fits at slots ${fit}–${fit + rate.slots - 1}`
-                        : option.km > rate.reachKm
-                          ? `too far (reach ${rate.reachKm.toLocaleString('en-US')} km)`
-                          : 'no shared gap'}
+                      {fit !== null ? (
+                        <span className="lab-fit is-ok">
+                          slots {fit}–{fit + rate.slots - 1}
+                        </span>
+                      ) : option.km > rate.reachKm ? (
+                        <span className="lab-fit is-bad">too far</span>
+                      ) : (
+                        <span className="lab-fit is-bad">no shared gap</span>
+                      )}
                     </td>
                   </tr>
                 );
@@ -168,12 +176,14 @@ export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?
       </div>
 
       {shown ? (
-        <div className="lab-block">
-          <p className="lab-note">
-            Route {shown.path.join(' + ')}: the longest gap free on every span is <b>{longestRun(free)} slots</b>.{' '}
-            {rateWords(gbps)} needs <b>{rate.slots}</b>.
-          </p>
-          <Spectrum network={network} path={shown.path} lightpaths={lightpaths} place={place} />
+        <div className="lab-block lab-spectrum">
+          <div className="lab-block-head">
+            <p className="lab-kicker">Spectrum on {shown.path.join(' + ')}</p>
+            <SpectrumStats network={network} path={shown.path} rateSlots={rate.slots} />
+          </div>
+          <div className="lab-scroll">
+            <Spectrum network={network} path={shown.path} lightpaths={lightpaths} place={place} />
+          </div>
           <SpectrumKey />
         </div>
       ) : null}

@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { BENCH_CITIES, BENCH_ORIGIN_ID, benchRoutes } from '../lib/bench';
 import type { BenchCity } from '../lib/bench';
 import { formatCents } from '../lib/money';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
+import { useAnimatedNumber } from './useAnimatedNumber';
 
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
 const CAPACITY_GBPS = 3200;
 const FIBER = `${import.meta.env.BASE_URL}story/fiber.jpg`;
+const stationPhoto = (name: string) =>
+  `${import.meta.env.BASE_URL}${name.replace(/\.jpg$/, '.webp')}`;
 
 // With nothing loaded, the long-haul stage shows this example distance, not a claim about a city.
 const EXAMPLE_KM = 500;
@@ -34,10 +38,7 @@ export function LightAct({
 }) {
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
   const [stationCursor, setStationCursor] = useState(() => stationKeys.indexOf('long-haul'));
-  const [previewStation, setPreviewStation] = useState<string | null>(null);
   const [pinnedCity, setPinnedCity] = useState<string | null>(null);
-  const [hoverCity, setHoverCity] = useState<string | null>(null);
-  const [focusCity, setFocusCity] = useState<string | null>(null);
 
   const routes = useMemo(() => benchRoutes(vendors, CAPACITY_GBPS, 50), [vendors]);
   const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
@@ -52,27 +53,28 @@ export function LightAct({
         id: 'phone',
         name: 'Phone',
         owner: 'You',
-        ms: null as number | null,
+        img: stationPhoto('story/photo.jpg'),
         detail: 'The photo is a grid of coloured dots. The phone turns it into bits.',
       },
       {
         id: 'radio',
         name: 'Radio',
         owner: 'Carrier',
-        ms: null as number | null,
+        img: stationPhoto('story/installation.jpg'),
         detail: 'The bits ride radio waves to the nearest tower.',
       },
       {
         id: 'metro',
         name: 'Metro fiber',
         owner: 'Carrier',
-        ms: null as number | null,
+        img: stationPhoto('learn/aerial-fibre-pole.jpg'),
         detail: 'A short run of glass carries them across town.',
       },
       {
         id: 'long-haul',
         name: 'Long haul',
         owner: 'Ciena + carrier',
+        img: stationPhoto('story/fiber.jpg'),
         ms: longHaulMs,
         detail: loadedRoute
           ? `One laser, one colour, ${longHaulKm.toLocaleString('en-US')} km of glass. Light in fibre takes about 5 microseconds a kilometre.`
@@ -82,28 +84,31 @@ export function LightAct({
         id: 'edge',
         name: 'Cloud edge',
         owner: 'Cloud',
-        ms: null as number | null,
+        img: stationPhoto('learn/waveserver-rack.jpg'),
         detail: 'The cloud’s front door reads the address and picks a server.',
       },
       {
         id: 'server',
         name: 'Server',
         owner: 'Cloud',
-        ms: null as number | null,
+        img: stationPhoto('learn/ciena-6500-rack.jpg'),
         detail: 'The photo is stored on a server your friend’s phone can fetch.',
       },
     ],
     [longHaulMs, longHaulKm, loadedRoute],
   );
 
-  const activeStationId = previewStation ?? pinnedStation;
+  const activeStationId = pinnedStation;
   const activeStation = stations.find((station) => station.id === activeStationId) ?? stations[0]!;
   const activeIndex = stationKeys.indexOf(activeStationId as (typeof stationKeys)[number]);
 
-  const activeCityId = hoverCity ?? focusCity ?? pinnedCity ?? routes[0]!.city.id;
+  const activeCityId = pinnedCity ?? routes[0]!.city.id;
   const activeRoute = routes.find((route) => route.city.id === activeCityId) ?? routes[0]!;
+  const animatedMs = useAnimatedNumber(longHaulMs);
+  const animatedKm = useAnimatedNumber(activeRoute.distanceKm);
+  const animatedCents = useAnimatedNumber(activeRoute.monthlyCents);
 
-  const onStationsKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onStationsKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     const buttons = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('button.lx-station'),
@@ -148,7 +153,7 @@ export function LightAct({
           >
             <span className="lx-rail-line" aria-hidden="true" />
             <span className="lx-rail-reflection" aria-hidden="true" />
-            {/* The tab stop follows the keyboard cursor, not the pinned station. */}
+            {/* The tab stop follows the last station pointed at or focused. */}
             {stations.map((station, index) => (
               <button
                 key={station.id}
@@ -158,49 +163,66 @@ export function LightAct({
                 }${index === activeIndex ? ' is-lit' : ''}`}
                 aria-pressed={station.id === pinnedStation}
                 tabIndex={index === stationCursor ? 0 : -1}
-                {...hoverOpen(
-                  () => setPreviewStation(station.id),
-                  () => setPreviewStation(null),
-                )}
-                onFocus={() => {
-                  setPreviewStation(station.id);
+                onClick={() => {
+                  setPinnedStation(station.id);
                   setStationCursor(index);
                 }}
-                onBlur={() => setPreviewStation(null)}
-                onClick={() => setPinnedStation(station.id)}
+                onFocus={() => {
+                  setPinnedStation(station.id);
+                  setStationCursor(index);
+                }}
+                // Hover sticks: the last station pointed at stays on stage.
+                {...hoverOpen(() => {
+                  setPinnedStation(station.id);
+                  setStationCursor(index);
+                })}
               >
                 <span className="lx-node" aria-hidden="true" />
                 <span className="lx-name">{station.name}</span>
                 <span className="lx-owner">{station.owner}</span>
-                {station.ms != null && <span className="lx-ms">{fmtMs(station.ms)} ms</span>}
+                {station.id === 'long-haul' ? (
+                  <span className="lx-ms">
+                    {fmtMs(animatedMs)}
+                    <span className="unit-case"> ms</span>
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
-
-          <p className="lx-scope">Only one-way propagation through glass is modelled here.</p>
-          <button type="button" className="lx-atlas-link" onClick={() => onOpenAtlas?.('measure-us-east-1')}>
-            See the measured handshakes in Atlas
-          </button>
 
           <div className="lx-meter">
             <div className="lx-total">
               <span className="lx-kicker">Light in fibre, one way</span>
               <span className="lx-figure">
-                {fmtMs(longHaulMs)}
+                {fmtMs(animatedMs)}
                 <i>ms</i>
               </span>
               <span className="lx-note">
                 Propagation only: 5 microseconds a kilometre.
               </span>
+              <div className="lx-total-foot">
+                <p className="lx-scope">Only one-way propagation through glass is modelled here.</p>
+                <button type="button" className="lx-atlas-link" onClick={() => onOpenAtlas?.('measure-us-east-1')}>
+                  See the measured handshakes in Atlas
+                </button>
+              </div>
             </div>
             <div className="lx-focus" aria-live="polite">
-              <span className="lx-kicker">{activeStation.name}</span>
-              {activeStation.ms != null && (
-                <span className="lx-figure lx-figure--focus">
-                  {fmtMs(activeStation.ms)}
-                  <i>ms</i>
-                </span>
-              )}
+              <div className="lx-focus-head">
+                <span className="lx-kicker">{activeStation.name}</span>
+                <span className="lx-focus-owner">{activeStation.owner}</span>
+              </div>
+              <figure key={activeStation.id} className="lx-chip-fig">
+                <img
+                  className="lx-station-chip"
+                  src={activeStation.img}
+                  alt=""
+                  width={560}
+                  height={245}
+                  loading="lazy"
+                />
+                <figcaption>{activeStation.name}</figcaption>
+              </figure>
               <p className="lx-detail">{activeStation.detail}</p>
             </div>
           </div>
@@ -253,12 +275,8 @@ export function LightAct({
                   }`}
                   style={position(route.city)}
                   aria-label={`${route.city.name}, ${route.city.state}: ${route.distanceKm} kilometres, ${formatCents(route.monthlyCents)} per month. Load this distance.`}
-                  {...hoverOpen(
-                    () => setHoverCity(route.city.id),
-                    () => setHoverCity(null),
-                  )}
-                  onFocus={() => setFocusCity(route.city.id)}
-                  onBlur={() => setFocusCity(null)}
+                  {...hoverOpen(() => pickCity(route))}
+                  onFocus={() => pickCity(route)}
                   onClick={() => pickCity(route)}
                 >
                   <span className="lx-city-dot" aria-hidden="true" />
@@ -274,22 +292,18 @@ export function LightAct({
                 {activeRoute.city.name}, {activeRoute.city.state}
               </span>
               <span className="lx-figure lx-figure--city">
-                {activeRoute.distanceKm.toLocaleString('en-US')}
+                {Math.round(animatedKm).toLocaleString('en-US')}
                 <i>km</i>
               </span>
               <span className="lx-price">
-                {formatCents(activeRoute.monthlyCents)}
+                {formatCents(Math.round(animatedCents))}
                 <i>/mo</i>
               </span>
               <span className="lx-city-meta">
                 {activeRoute.vendorName} · {activeRoute.platform} · {activeRoute.wavelengths}{' '}
                 wavelength{activeRoute.wavelengths === 1 ? '' : 's'}
               </span>
-              <span className="lx-city-note">
-                {activeRoute.city.id === pinnedCity
-                  ? 'Loaded into the path at the long-haul stage.'
-                  : 'Select to load this distance into the long-haul stage.'}
-              </span>
+              <span className="lx-city-note">Loaded into the path at the long-haul stage.</span>
             </div>
           </div>
 
@@ -299,12 +313,8 @@ export function LightAct({
                 key={route.city.id}
                 type="button"
                 className={`lx-city-col${activeCityId === route.city.id ? ' is-active' : ''}`}
-                {...hoverOpen(
-                  () => setHoverCity(route.city.id),
-                  () => setHoverCity(null),
-                )}
-                onFocus={() => setFocusCity(route.city.id)}
-                onBlur={() => setFocusCity(null)}
+                {...hoverOpen(() => pickCity(route))}
+                onFocus={() => pickCity(route)}
                 onClick={() => pickCity(route)}
               >
                 <span className="lx-city-col-name">{route.city.name}</span>
@@ -324,13 +334,16 @@ export function LightAct({
       </div>
 
       <figure className="lx-plate">
-        <img
-          src={FIBER}
-          width={960}
-          height={248}
-          loading="lazy"
-          alt="A cut-open fiber cable with bundles of hair-thin strands inside coloured sleeves"
-        />
+        <picture>
+          <source srcSet={FIBER.replace(/\.jpg$/, '.webp')} type="image/webp" />
+          <img
+            src={FIBER}
+            width={960}
+            height={248}
+            loading="lazy"
+            alt="A cut-open fiber cable with bundles of hair-thin strands inside coloured sleeves"
+          />
+        </picture>
         <figcaption>
           <span>Inside a fiber cable. The coloured sleeves group strands so crews can tell them apart.</span>
           <span className="lx-credit">

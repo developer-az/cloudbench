@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -26,6 +27,7 @@ import type {
   Provider,
   Scenario,
 } from '../types';
+import { useAnimatedNumber } from './useAnimatedNumber';
 import './cost-act.css';
 
 const bill = billRaw as BillExtras;
@@ -92,6 +94,44 @@ const builtOn = new Date(index.builtAt).toLocaleDateString('en-GB', {
 const tickLabel = (tick: number) =>
   tick >= 1 ? `$${tick.toLocaleString('en-US')}` : `$${tick.toString()}`;
 
+function JobTotal({ nanoUsd }: { nanoUsd: number }) {
+  const animated = useAnimatedNumber(nanoUsd);
+  return <p className="cost-job-total">{formatMonthly(Math.round(animated))}</p>;
+}
+
+function JobSplitBar({ cloudShare }: { cloudShare: number }) {
+  const cloudPct = useAnimatedNumber(cloudShare * 100);
+  return (
+    <div className="cost-job-bar" aria-hidden="true">
+      <span className="cost-split-cloud" style={{ width: `${cloudPct}%` }} />
+      <span className="cost-split-glass" style={{ width: `${100 - cloudPct}%` }} />
+    </div>
+  );
+}
+
+function BillKeyAmount({ nanoUsd }: { nanoUsd: number }) {
+  const animated = useAnimatedNumber(nanoUsd);
+  return <span className="cost-key-amount">{formatMonthly(Math.round(animated))}</span>;
+}
+
+function CostBand({
+  hue,
+  grow,
+  active,
+}: {
+  hue: string;
+  grow: number;
+  active: boolean;
+}) {
+  const animatedGrow = useAnimatedNumber(grow);
+  return (
+    <span
+      className={`cost-band ${hue}${active ? ' is-active' : ''}`}
+      style={{ flexGrow: Math.max(animatedGrow, 1) }}
+    />
+  );
+}
+
 interface Mark {
   key: string;
   cx: number;
@@ -118,12 +158,15 @@ function Knob({
   step: number;
   onChange: (value: number) => void;
 }) {
+  const fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  const animated = useAnimatedNumber(value);
+  const shown = step >= 1 ? Math.round(animated) : animated;
   return (
     <div className="cost-knob">
       <label className="cost-knob-head" htmlFor={id}>
         <span className="cost-label">{label}</span>
         <span className="cost-knob-value">
-          {value.toLocaleString('en-US')}
+          {shown.toLocaleString('en-US')}
           <i className={unit === 'GB' ? 'unit-case' : undefined}>{unit}</i>
         </span>
       </label>
@@ -135,6 +178,7 @@ function Knob({
         max={max}
         step={step}
         value={value}
+        style={{ '--fill': `${fill}%` } as CSSProperties}
         onChange={(event) => onChange(Number(event.target.value))}
       />
     </div>
@@ -188,6 +232,9 @@ export function CostAct() {
   const glassNano = wire ? centsToNano(wire.monthlyCents) : 0;
   const totalNano = cloudNano + glassNano;
   const glassShare = totalNano > 0 ? glassNano / totalNano : 0;
+  const animatedCloudNano = useAnimatedNumber(cloudNano);
+  const animatedTotalNano = useAnimatedNumber(totalNano);
+  const animatedGlassPct = useAnimatedNumber(glassShare * 100);
 
   const biggest = BANDS.reduce(
     (best, band) => (values[band.key] > values[best.key] ? band : best),
@@ -554,7 +601,7 @@ export function CostAct() {
               <div>
                 <p className="cost-label">Cloud bill</p>
                 <p className="cost-total">
-                  {formatMonthly(cloudNano)}
+                  {formatMonthly(Math.round(animatedCloudNano))}
                   <i>/mo</i>
                 </p>
               </div>
@@ -568,10 +615,11 @@ export function CostAct() {
             <div className={`cost-bill-visual${activeBand ? ' is-focusing' : ''}`}>
               <div className="cost-stack" aria-hidden="true">
                 {BANDS.map((band) => (
-                  <span
+                  <CostBand
                     key={band.key}
-                    className={`cost-band ${band.hue}${activeBand === band.key ? ' is-active' : ''}`}
-                    style={{ flexGrow: Math.max(values[band.key], 1) }}
+                    hue={band.hue}
+                    grow={values[band.key]}
+                    active={activeBand === band.key}
                   />
                 ))}
               </div>
@@ -591,7 +639,7 @@ export function CostAct() {
                     >
                       <i className={`cost-key-dot ${band.hue}`} aria-hidden="true" />
                       <span className="cost-key-name">{band.label}</span>
-                      <span className="cost-key-amount">{formatMonthly(values[band.key])}</span>
+                      <BillKeyAmount nanoUsd={values[band.key]} />
                     </button>
                   </li>
                 ))}
@@ -605,13 +653,15 @@ export function CostAct() {
         <div className="cost-split">
           <div className="cost-split-head">
             <h3>Where the money actually goes.</h3>
-            <p className="cost-split-lesson">Glass is {formatPercent(glassShare)} of this bill.</p>
+            <p className="cost-split-lesson">
+              Glass is {formatPercent(animatedGlassPct / 100)} of this bill.
+            </p>
           </div>
 
           <div className="cost-split-legend">
             <span>
               <i className="cost-key-dot is-cloud" aria-hidden="true" />
-              Cloud <b>{formatMonthly(cloudNano)}</b> · {formatPercent(1 - glassShare)}
+              Cloud <b>{formatMonthly(Math.round(animatedCloudNano))}</b> · {formatPercent(1 - glassShare)}
             </span>
             <span>
               <i className="cost-key-dot is-glass" aria-hidden="true" />
@@ -627,13 +677,13 @@ export function CostAct() {
               wire ? formatCents(wire.monthlyCents) : 'unavailable'
             }, ${formatPercent(glassShare)}.`}
           >
-            <span className="cost-split-cloud" style={{ width: `${(1 - glassShare) * 100}%` }} />
-            <span className="cost-split-glass" style={{ width: `${glassShare * 100}%` }} />
+            <span className="cost-split-cloud" style={{ width: `${100 - animatedGlassPct}%` }} />
+            <span className="cost-split-glass" style={{ width: `${animatedGlassPct}%` }} />
           </div>
 
           <div className="cost-split-foot">
             <p className="cost-split-total">
-              {formatMonthly(totalNano)}
+              {formatMonthly(Math.round(animatedTotalNano))}
               <i>/mo</i>
             </p>
             <p className="cost-split-route">
@@ -658,11 +708,8 @@ export function CostAct() {
                 {job.name}
               </p>
               <p className="cost-job-who">{job.who}</p>
-              <p className="cost-job-total">{formatMonthly(job.total)}</p>
-              <div className="cost-job-bar" aria-hidden="true">
-                <span className="cost-split-cloud" style={{ width: `${job.cloudShare * 100}%` }} />
-                <span className="cost-split-glass" style={{ width: `${(1 - job.cloudShare) * 100}%` }} />
-              </div>
+              <JobTotal nanoUsd={job.total} />
+              <JobSplitBar cloudShare={job.cloudShare} />
               <p className="cost-job-meta">
                 cloud {formatMonthly(job.cloud)} · glass {formatMonthly(job.glass)}
               </p>

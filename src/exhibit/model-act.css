@@ -56,7 +56,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(22px, 3.6vw, 56px);
-  margin-top: clamp(26px, 2.4vw, 30px);
+  margin-top: clamp(22px, 2.1vw, 28px);
 }
 
 .model-dial {
@@ -93,6 +93,7 @@
   letter-spacing: -0.045em;
   color: var(--ink);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .model-dial-value i {
@@ -121,7 +122,11 @@
 
 .model-range::-webkit-slider-runnable-track {
   height: 1px;
-  background: rgba(20, 17, 13, 0.4);
+  background: linear-gradient(
+    to right,
+    var(--ink) 0 var(--fill, 0%),
+    rgba(20, 17, 13, 0.4) var(--fill, 0%) 100%
+  );
 }
 
 .model-range::-webkit-slider-thumb {
@@ -137,7 +142,11 @@
 
 .model-range::-moz-range-track {
   height: 1px;
-  background: rgba(20, 17, 13, 0.4);
+  background: linear-gradient(
+    to right,
+    var(--ink) 0 var(--fill, 0%),
+    rgba(20, 17, 13, 0.4) var(--fill, 0%) 100%
+  );
 }
 
 .model-range::-moz-range-thumb {
@@ -209,14 +218,41 @@
 /* ── The curve ──────────────────────────────────────────────────────────── */
 
 .model-sheet {
-  margin-top: clamp(26px, 2.6vw, 32px);
+  margin-top: clamp(18px, 2vw, 26px);
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
 }
+
+@media (min-width: 1280px) {
+  .model-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    column-gap: clamp(28px, 3.6vw, 52px);
+    align-items: start;
+  }
+
+  .model-plot {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .model-scrub {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* The probe overrides live after the base probe rules below: at equal specificity the later
+   rule wins, so a wide-room block placed before the base would never apply. */
 
 .model-plot {
   position: relative;
-  height: clamp(440px, 34vw, 500px);
+  height: clamp(420px, 33vw, 500px);
   cursor: crosshair;
   touch-action: pan-y;
+  border: 1px solid rgba(20, 17, 13, 0.08);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.5) 0%, transparent 30%);
 }
 
 .model-plot:focus-visible {
@@ -254,9 +290,15 @@
 .model-line {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 2.2;
+  stroke-width: 2.35;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+/* The wash under the line turns "distance costs money" into a shape, not a sentence. */
+.model-area {
+  fill: rgba(184, 120, 44, 0.08);
+  stroke: none;
 }
 
 /* Re-ranging the y axis is a short vertical zoom, not a redraw; the curve keeps its x. */
@@ -286,12 +328,21 @@
 .model-step-text {
   font-family: var(--model-mono);
   font-size: 11px;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   fill: var(--model-amber);
   paint-order: stroke;
   stroke: var(--room);
-  stroke-width: 3px;
+  stroke-width: 5px;
   stroke-linejoin: round;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-step-unit {
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  fill: #7a6b58;
 }
 
 .model-probe-line {
@@ -312,17 +363,27 @@
 
 .model-tick {
   font-family: var(--model-mono);
-  font-size: 11px;
-  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  fill: #433d36;
+  font-variant-numeric: tabular-nums;
 }
 
 .model-axis-note {
   position: absolute;
   font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
   pointer-events: none;
+}
+
+.model-axis-note--x {
+  text-transform: none;
+  letter-spacing: 0.1em;
 }
 
 /* ── Distance scrubber ──────────────────────────────────────────────────── */
@@ -352,7 +413,11 @@
 
 .model-range--distance::-webkit-slider-runnable-track {
   height: 2px;
-  background: rgba(20, 17, 13, 0.34);
+  background: linear-gradient(
+    to right,
+    var(--ink) 0 var(--fill, 0%),
+    rgba(20, 17, 13, 0.34) var(--fill, 0%) 100%
+  );
 }
 
 .model-range--distance::-webkit-slider-thumb {
@@ -365,7 +430,11 @@
 
 .model-range--distance::-moz-range-track {
   height: 2px;
-  background: rgba(20, 17, 13, 0.34);
+  background: linear-gradient(
+    to right,
+    var(--ink) 0 var(--fill, 0%),
+    rgba(20, 17, 13, 0.34) var(--fill, 0%) 100%
+  );
 }
 
 .model-range--distance::-moz-range-thumb {
@@ -385,10 +454,12 @@
     'meta meta'
     'balance balance';
   align-items: end;
-  gap: 14px clamp(18px, 3vw, 40px);
-  margin-top: clamp(18px, 1.8vw, 24px);
-  padding-top: 16px;
-  border-top: 1px solid var(--hairline);
+  gap: 12px clamp(18px, 3vw, 40px);
+  margin-top: clamp(14px, 1.4vw, 20px);
+  padding: clamp(16px, 1.6vw, 20px) clamp(16px, 2vw, 24px) clamp(16px, 1.6vw, 20px);
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(184, 120, 44, 0.06) 0%, transparent 62%);
 }
 
 .model-probe-km {
@@ -411,6 +482,7 @@
   letter-spacing: -0.06em;
   color: var(--ink);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .model-km-figure i,
@@ -456,7 +528,8 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
 .model-balance {
@@ -476,12 +549,14 @@
   display: block;
   height: 100%;
   background: var(--ink);
+  transition: width var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .model-balance-fibre {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, #c98a3f 0%, var(--amber) 58%, #ffcd97 100%);
+  transition: width var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .model-balance-legend {
@@ -503,6 +578,43 @@
   letter-spacing: -0.01em;
   text-transform: none;
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wide rooms: the probe becomes a stacked side panel next to the chart, not a wide strip below it. */
+@media (min-width: 1280px) {
+  .model-probe {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'km'
+      'total'
+      'meta'
+      'balance';
+    gap: 14px;
+    margin-top: 0;
+    padding: clamp(12px, 1.2vw, 16px) 0 clamp(12px, 1.2vw, 16px) clamp(20px, 2.4vw, 32px);
+    border: 0;
+    border-left: 1px solid var(--hairline);
+    border-radius: 0;
+    background: none;
+    align-self: stretch;
+  }
+
+  .model-probe-total {
+    text-align: left;
+  }
+
+  .model-probe-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+
+  .model-km-figure,
+  .model-total-figure {
+    font-size: clamp(2.2rem, 2.6vw, 3.2rem);
+  }
 }
 
 /* ── Steps ──────────────────────────────────────────────────────────────── */
@@ -616,6 +728,20 @@
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid rgba(20, 17, 13, 0.32);
+}
+
+/* ── Wide rooms ─────────────────────────────────────────────────────────── */
+
+/* Up to 1279px the probe is full-width below the chart and reads in three columns; from 1280px the
+   sheet grid above takes over with a stacked side panel, so this range must stop there. */
+@media (min-width: 1121px) and (max-width: 1279px) {
+  .model-probe {
+    grid-template-columns: minmax(130px, 0.78fr) minmax(0, 1.55fr) minmax(130px, 0.78fr);
+    grid-template-areas:
+      'km meta total'
+      'balance balance balance';
+    column-gap: clamp(28px, 4vw, 56px);
+  }
 }
 
 /* ── Narrow rooms ───────────────────────────────────────────────────────── */

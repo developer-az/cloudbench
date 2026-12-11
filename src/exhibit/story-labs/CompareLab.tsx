@@ -40,7 +40,8 @@ export function CompareLab() {
   const top = Math.max(...profiles.map((profile) => profile.maxGbps));
   const fastest = profiles.filter((profile) => profile.maxGbps === top).map((profile) => profile.name);
   const carry = carryTable(priced, km);
-  const winners = winnersAt(priced, km).map(nameOf);
+  const winningIds = winnersAt(priced, km);
+  const winners = winningIds.map(nameOf);
 
   const status =
     question === 'speed'
@@ -61,26 +62,49 @@ export function CompareLab() {
       />
       <Seg label="Question" value={question} options={QUESTIONS} onChange={setQuestion} />
 
-      <div className="lab-split">
-        <div className="lab-copy-col">
-          <h4 className="lab-title">{step.title}</h4>
-          <p className="lab-copy">{step.plain}</p>
-          <SourceLine ids={step.sourceIds ?? []} sources={data.sources} />
-        </div>
+      <div className="lab-brief">
+        <h4 className="lab-title">{step.title}</h4>
+        <p className="lab-copy">{step.plain}</p>
+        <SourceLine ids={step.sourceIds ?? []} sources={data.sources} />
+      </div>
 
-        <div className="lab-art">
-          {question === 'speed' ? (
-            <>
+      {question === 'speed' ? (
+        <div className="lab-stage">
+          <dl className="lab-stats">
+            <div className="lab-stat">
+              <dt>fastest single beam</dt>
+              <dd>{formatRate(top)}</dd>
+            </div>
+            <div className="lab-stat">
+              <dt>companies at the top</dt>
+              <dd>
+                {fastest.length}
+                <span className="lab-stat-of"> of {profiles.length}</span>
+              </dd>
+            </div>
+            <div className="lab-stat">
+              <dt>slowest top rate</dt>
+              <dd>{formatRate(Math.min(...profiles.map((p) => p.maxGbps)))}</dd>
+            </div>
+          </dl>
+          <figure className="lab-figure">
+            <div className="lab-scroll">
               <SpeedBars profiles={profiles} />
-              <p className="lab-note">
-                Longer bar: more data in one beam. Each company's own figure, read {snapshot.retrievedAt}.
-              </p>
-            </>
-          ) : null}
+            </div>
+            <figcaption className="lab-figcap">
+              Longer bar: more data in one beam. Each company’s own figure, read {snapshot.retrievedAt}.
+            </figcaption>
+          </figure>
+        </div>
+      ) : null}
 
-          {question === 'distance' ? (
-            <>
-              <ReachChart vendors={priced} km={km} />
+      {question === 'distance' ? (
+        <div className="lab-stage">
+          <div className="lab-distance">
+            <div className="lab-distance-chart">
+              <div className="lab-scroll">
+                <ReachChart vendors={priced} km={km} />
+              </div>
               <ul className="chart-legend" aria-label="Chart key">
                 {priced.map((vendor) => (
                   <li key={vendor.id}>
@@ -91,6 +115,8 @@ export function CompareLab() {
                   </li>
                 ))}
               </ul>
+            </div>
+            <aside className="lab-distance-rail">
               <label className="lab-range">
                 <span className="lab-label">
                   Route length <b>{km.toLocaleString('en-US')} km</b>
@@ -104,73 +130,108 @@ export function CompareLab() {
                   onChange={(event) => setKm(Number(event.target.value))}
                 />
               </label>
-              <table className="lab-table">
-                <caption>One beam over {km.toLocaleString('en-US')} km, no regenerator</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Company</th>
-                    <th scope="col">Platform</th>
-                    <th scope="col">Fastest it carries</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {carry.map((row) => (
-                    <tr key={row.vendorId}>
-                      <td>{row.name}</td>
-                      <td>{row.platform}</td>
-                      <td>{row.gbps ? formatRate(row.gbps) : 'too far in this model'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="lab-note">Only Ciena, Nokia and Infinera have a rate-and-reach table in the cost model.</p>
-            </>
-          ) : null}
-
-          {question === 'box' ? (
-            <ul className="lab-vendors">
-              {profiles.map((profile) => (
-                <li key={profile.id}>
-                  <p className="lab-vendor-name">
-                    <Swatch id={profile.id} />
-                    {profile.name} · {profile.platform}
-                  </p>
-                  <p className="lab-vendor-line">{profile.portfolio}</p>
-                  <a className="lab-ext" href={profile.source} target="_blank" rel="noreferrer">
-                    {profile.name}'s page
-                  </a>
-                </li>
+              <div className="lab-distance-verdict">
+                <p className="lab-label">Fastest beam that reaches</p>
+                <p className="lab-distance-rate">
+                  {carry[0]?.gbps ? formatRate(carry[0].gbps) : 'none'}
+                </p>
+                <p className="lab-distance-who">
+                  {winners.length ? `${andList(winners)}'s platform` : 'No priced platform reaches without a regenerator.'}
+                </p>
+              </div>
+            </aside>
+          </div>
+          <table className="lab-table lab-table--carry">
+            <caption>One beam over {km.toLocaleString('en-US')} km, no regenerator</caption>
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Platform</th>
+                <th scope="col">Fastest it carries</th>
+              </tr>
+            </thead>
+            <tbody>
+              {carry.map((row) => (
+                <tr key={row.vendorId} className={winningIds.includes(row.vendorId) ? 'is-picked' : undefined}>
+                  <td>{row.name}</td>
+                  <td>{row.platform}</td>
+                  <td className="lab-num">{row.gbps ? formatRate(row.gbps) : <span className="lab-fit is-bad">too far</span>}</td>
+                </tr>
               ))}
-            </ul>
-          ) : null}
-
-          {question === 'software' ? (
-            <ul className="lab-vendors">
-              {profiles.map((profile) => (
-                <li key={profile.id}>
-                  <p className="lab-vendor-name">
-                    <Swatch id={profile.id} />
-                    {profile.name}
-                  </p>
-                  {(data.software[profile.id] ?? []).map((product) => {
-                    const source = data.sources.find((item) => item.id === product.sourceId);
-                    return (
-                      <p className="lab-vendor-line" key={product.name}>
-                        <b>{product.name}.</b> {product.role}{' '}
-                        {source ? (
-                          <a className="lab-ext" href={source.url} target="_blank" rel="noreferrer">
-                            source
-                          </a>
-                        ) : null}
-                      </p>
-                    );
-                  })}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+            </tbody>
+          </table>
+          <p className="lab-note">Only Ciena, Nokia and Infinera have a rate-and-reach table in the cost model.</p>
         </div>
-      </div>
+      ) : null}
+
+      {question === 'box' ? (
+        <div className="lab-stage">
+          <dl className="lab-stats">
+            <div className="lab-stat">
+              <dt>companies compared</dt>
+              <dd>{profiles.length}</dd>
+            </div>
+            <div className="lab-stat">
+              <dt>control products</dt>
+              <dd>{Object.values(data.software).flat().length}</dd>
+            </div>
+          </dl>
+          <ul className="lab-vendor-grid">
+            {profiles.map((profile) => (
+              <li key={profile.id} className="lab-vendor-card">
+                <p className="lab-vendor-name">
+                  <Swatch id={profile.id} />
+                  {profile.name}
+                </p>
+                <p className="lab-vendor-platform">{profile.platform}</p>
+                <p className="lab-vendor-line">{profile.portfolio}</p>
+                <a className="lab-ext" href={profile.source} target="_blank" rel="noreferrer">
+                  {profile.name}'s page
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {question === 'software' ? (
+        <div className="lab-stage">
+          <dl className="lab-stats">
+            <div className="lab-stat">
+              <dt>control products</dt>
+              <dd>{Object.values(data.software).flat().length}</dd>
+            </div>
+            <div className="lab-stat">
+              <dt>across companies</dt>
+              <dd>{profiles.length}</dd>
+            </div>
+          </dl>
+          <ul className="lab-vendor-grid">
+            {profiles.map((profile) => (
+              <li key={profile.id} className="lab-vendor-card">
+                <p className="lab-vendor-name">
+                  <Swatch id={profile.id} />
+                  {profile.name}
+                </p>
+                {(data.software[profile.id] ?? []).map((product) => {
+                  const source = data.sources.find((item) => item.id === product.sourceId);
+                  return (
+                    <p className="lab-vendor-line" key={product.name}>
+                      <b>{product.name}.</b> {product.role}{' '}
+                      {source ? (
+                        <a className="lab-ext" href={source.url} target="_blank" rel="noreferrer">
+                          source
+                        </a>
+                      ) : null}
+                    </p>
+                  );
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <LabStatus>{status}</LabStatus>
     </div>
   );

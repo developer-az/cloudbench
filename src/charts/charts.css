@@ -13,11 +13,11 @@
 }
 
 .chart-map {
-  max-width: 560px;
+  max-width: 640px;
 }
 
 .chart-spectrum {
-  max-width: 640px;
+  max-width: 840px;
 }
 
 .chart-fanout,
@@ -25,7 +25,7 @@
 .chart-zones,
 .chart-bars,
 .chart-reach {
-  max-width: 600px;
+  max-width: 780px;
 }
 
 /* ── Keys and legends ─────────────────────────────────────────────────── */
@@ -51,12 +51,11 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
-.chart-key-hatch {
-  background: repeating-linear-gradient(45deg, #e2dbcd 0 3px, #9a9184 3px 4.5px);
-  border: 1px solid #9a9184;
+.chart-key-busy {
+  background: #d9d0bd;
 }
 
 .chart-key-free {
@@ -64,7 +63,8 @@
 }
 
 .chart-key-box {
-  border: 2px solid #14110d;
+  background: rgba(184, 120, 44, 0.16);
+  border: 1.5px solid #b8782c;
 }
 
 .chart-legend {
@@ -98,4 +98,46 @@
 .chart-legend-down {
   color: #a5432f;
   font-weight: 600;
+}
+
+/* Three figures set as type, so a chart reads before any sentence does. */
+.chart-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin: 10px 0 0;
+}
+
+.chart-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chart-stat dt {
+  order: 2;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted, #6e675c);
+}
+
+.chart-stat dd {
+  order: 1;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #14110d);
+}
+
+.chart-stat-of {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted, #6e675c);
 }

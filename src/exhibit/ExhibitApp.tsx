@@ -85,6 +85,35 @@ export function ExhibitApp() {
     };
   }, [apply]);
 
+  // Acts rise in as they enter the viewport. The prologue keeps its own arrival motion.
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const root = document.querySelector('.exhibit');
+    const sections = Array.from(root?.querySelectorAll<HTMLElement>('section') ?? []);
+    if (!root || sections.length === 0) return;
+    root.classList.add('reveal-on');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -8% 0px' },
+    );
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        section.classList.add('is-in');
+      } else {
+        io.observe(section);
+      }
+    }
+    return () => io.disconnect();
+  }, []);
+
   const nav = useMemo<ExhibitNav>(
     () => ({
       navigate: (hash: string) => {
