@@ -18,6 +18,7 @@ import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
 import { ExhibitLink } from './nav';
+import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './model-act.css';
 
@@ -286,7 +287,7 @@ export function ModelAct() {
     <section id="exhibit-model" className="model-act" aria-labelledby="model-title">
       <div className="model-inner">
         <header className="model-head">
-          <p className="model-chapter">03 / Model</p>
+          <p className="model-chapter">{actChapterLabel('exhibit-model')}</p>
           <div className="model-mast">
             <h2 id="model-title" tabIndex={-1}>Every kilometre, priced.</h2>
             <p className="model-deck">

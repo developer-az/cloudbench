@@ -6,6 +6,7 @@ import vendorsRaw from '../data/vendors.json';
 import type { CienaSnapshot } from '../types';
 import { ExhibitLink } from './nav';
 import { hoverOpen } from './hoverIntent';
+import { actChapterLabel } from './router';
 import './method-act.css';
 
 const ciena = cienaRaw as CienaSnapshot;
@@ -77,7 +78,7 @@ export function MethodAct() {
     <section id="exhibit-method" className="method-act" aria-labelledby="method-title">
       <div className="method-inner">
         <header className="method-head">
-          <p className="method-chapter">08 / Method</p>
+          <p className="method-chapter">{actChapterLabel('exhibit-method')}</p>
           <div className="method-mast">
             <h2 id="method-title" tabIndex={-1}>
               How every number was made.

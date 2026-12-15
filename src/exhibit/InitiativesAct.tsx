@@ -12,6 +12,7 @@ import {
   weightedEnergy,
 } from '../lib/qam';
 import { hoverOpen } from './hoverIntent';
+import { actChapterLabel } from './router';
 import './initiatives-act.css';
 
 type Pillar = 'nubis' | 'qam' | 'hyper' | 'software';
@@ -426,7 +427,7 @@ export function InitiativesAct() {
     <section id="exhibit-initiatives" className="init-act" aria-labelledby="init-title">
       <div className="init-inner">
         <header className="init-head">
-          <p className="init-chapter">05 / Initiatives</p>
+          <p className="init-chapter">{actChapterLabel('exhibit-initiatives')}</p>
           <div className="init-mast">
             <h2 id="init-title" tabIndex={-1}>
               Where Ciena is pushing next.

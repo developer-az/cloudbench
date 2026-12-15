@@ -3,6 +3,7 @@ import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor } from '../types';
 import { AtlasAct } from './AtlasAct';
 import type { AtlasRequest } from './AtlasAct';
+import { BenchAct } from './BenchAct';
 import { ChapterRail } from './ChapterRail';
 import { CostAct } from './CostAct';
 import { FieldAct } from './FieldAct';
@@ -145,6 +146,7 @@ export function ExhibitApp() {
         />
         <LightAct vendors={vendors} onOpenAtlas={openAtlas} />
         <CostAct />
+        <BenchAct />
         <ModelAct />
         <FieldAct />
         <InitiativesAct />

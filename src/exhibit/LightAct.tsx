@@ -6,6 +6,7 @@ import { formatCents } from '../lib/money';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
+import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
@@ -134,7 +135,7 @@ export function LightAct({
       <div className="lx-inner">
         <header className="lx-head">
           <div className="lx-mast">
-            <p className="lx-chapter">01 / Light</p>
+            <p className="lx-chapter">{actChapterLabel('exhibit-light')}</p>
             <h2 id="lx-title" tabIndex={-1}>The path</h2>
           </div>
           <p className="lx-deck">

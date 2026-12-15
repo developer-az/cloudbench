@@ -27,6 +27,7 @@ import type {
   Provider,
   Scenario,
 } from '../types';
+import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './cost-act.css';
 
@@ -552,7 +553,7 @@ export function CostAct() {
     <section id="exhibit-cost" className="cost" aria-labelledby="cost-title">
       <div className="cost-inner">
         <header className="cost-head">
-          <p className="cost-chapter">02 / Cost</p>
+          <p className="cost-chapter">{actChapterLabel('exhibit-cost')}</p>
           <div className="cost-mast">
             <h2 id="cost-title" tabIndex={-1}>What it costs.</h2>
             <p className="cost-deck">

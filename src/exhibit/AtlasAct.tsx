@@ -20,6 +20,7 @@ import type {
   MarketInput,
 } from '../lib/atlas';
 import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
+import { actChapterLabel } from './router';
 import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
 import './atlas-act.css';
 
@@ -501,7 +502,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
       <div className="atlas-inner">
         <header className="atlas-head">
-          <p className="atlas-chapter">06 / Atlas</p>
+          <p className="atlas-chapter">{actChapterLabel('exhibit-atlas')}</p>
           <div className="atlas-mast">
             <h2 id="atlas-title" tabIndex={-1}>
               Where the light lands.

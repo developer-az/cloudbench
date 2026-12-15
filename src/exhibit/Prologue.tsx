@@ -209,7 +209,7 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
                 ))}
               </ol>
               <p className="pro-menu-preview" aria-live="polite">
-                {shown ? shown.blurb : 'Eight acts, one walk through the light.'}
+                {shown ? shown.blurb : `${EXHIBIT_ACTS.length} acts, one walk through the light.`}
               </p>
             </div>
           )}

@@ -24,6 +24,7 @@ import type { FieldPoint, FieldVendorId } from '../lib/field-act';
 import type { CienaShowcaseModule } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
+import { actChapterLabel } from './router';
 import './field-act.css';
 
 const showcase = showcaseRaw as CienaShowcaseModule;
@@ -251,7 +252,7 @@ export function FieldAct() {
     <section id="exhibit-field" className="fa-act" aria-labelledby="field-title">
       <div className="fa-inner">
         <header className="fa-head">
-          <p className="fa-chapter">04 / Field</p>
+          <p className="fa-chapter">{actChapterLabel('exhibit-field')}</p>
           <div className="fa-mast">
             <h2 id="field-title" tabIndex={-1}>
               Six vendors, one chart.
@@ -533,7 +534,7 @@ export function FieldAct() {
               </span>
               Reach in km on a log scale. Step lines are the site cost-model reach tables (snapshot{' '}
               {readDate(sourceFor('model-ciena').readOn)}), the same ones that price routes in{' '}
-              <ExhibitLink hash="#model">03 / Model</ExhibitLink>. Every figure is the vendor’s own claim
+              <ExhibitLink hash="#model">{actChapterLabel('exhibit-model')}</ExhibitLink>. Every figure is the vendor’s own claim
               or the site’s model, not an independent measurement.
             </figcaption>
 

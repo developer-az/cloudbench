@@ -1,17 +1,38 @@
 import { CHAPTERS } from '../lib/chapters';
 
-export const EXHIBIT_ACTS = [
-  { id: 'exhibit-light', hash: '#light', n: '01', label: 'Light', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
-  { id: 'exhibit-cost', hash: '#cost', n: '02', label: 'Cost', blurb: 'The same app on AWS, Azure and Google Cloud, plus the wire.' },
-  { id: 'exhibit-model', hash: '#model', n: '03', label: 'Model', blurb: 'How the price of a private route steps with every kilometre.' },
-  { id: 'exhibit-field', hash: '#field', n: '04', label: 'Field', blurb: 'Six optical vendors, one speed-versus-reach chart.' },
-  { id: 'exhibit-initiatives', hash: '#initiatives', n: '05', label: 'Initiatives', blurb: 'Co-packaged optics, 1.6T modulation, multi-rail photonics, software.' },
-  { id: 'exhibit-atlas', hash: '#atlas', n: '06', label: 'Atlas', blurb: 'Maryland to the Pacific: sourced sites, corridors and trials.' },
-  { id: 'exhibit-story', hash: '#story', n: '07', label: 'Story', blurb: 'Eight operable labs, the company wall and the news radar.' },
-  { id: 'exhibit-method', hash: '#method', n: '08', label: 'Method', blurb: 'Assumptions, glossary and every dated source.' },
+const ACT_DEFS = [
+  { id: 'exhibit-light', hash: '#light', label: 'Light', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
+  { id: 'exhibit-cost', hash: '#cost', label: 'Cost', blurb: 'The same app on AWS, Azure and Google Cloud, plus the wire.' },
+  { id: 'exhibit-bench', hash: '#bench', label: 'Bench', blurb: 'Real benchmarks and your own latency, turned into answers for use cases.' },
+  { id: 'exhibit-model', hash: '#model', label: 'Model', blurb: 'How the price of a private route steps with every kilometre.' },
+  { id: 'exhibit-field', hash: '#field', label: 'Field', blurb: 'Six optical vendors, one speed-versus-reach chart.' },
+  { id: 'exhibit-initiatives', hash: '#initiatives', label: 'Initiatives', blurb: 'Co-packaged optics, 1.6T modulation, multi-rail photonics, software.' },
+  { id: 'exhibit-atlas', hash: '#atlas', label: 'Atlas', blurb: 'Maryland to the Pacific: sourced sites, corridors and trials.' },
+  { id: 'exhibit-story', hash: '#story', label: 'Story', blurb: 'Eight operable labs, the company wall and the news radar.' },
+  { id: 'exhibit-method', hash: '#method', label: 'Method', blurb: 'Assumptions, glossary and every dated source.' },
 ] as const;
 
-export type ExhibitActId = (typeof EXHIBIT_ACTS)[number]['id'] | 'exhibit-top';
+export type ExhibitActId = (typeof ACT_DEFS)[number]['id'] | 'exhibit-top';
+
+export interface ExhibitAct {
+  id: (typeof ACT_DEFS)[number]['id'];
+  hash: (typeof ACT_DEFS)[number]['hash'];
+  label: string;
+  blurb: string;
+  n: string;
+}
+
+/** The single numbered list of acts; every chapter label derives from it. */
+export const EXHIBIT_ACTS: readonly ExhibitAct[] = ACT_DEFS.map((item, index) => ({
+  ...item,
+  n: String(index + 1).padStart(2, '0'),
+}));
+
+/** The chapter label shown at the head of an act, e.g. "03 / Bench". */
+export function actChapterLabel(id: ExhibitActId): string {
+  const item = EXHIBIT_ACTS.find((entry) => entry.id === id);
+  return item ? `${item.n} / ${item.label}` : '';
+}
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
 
@@ -59,6 +80,12 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#maryland-dc': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'midatlantic' },
   '#atlas-midatlantic': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'midatlantic' },
   '#learn': act('exhibit-story'),
+  '#benchmarks': act('exhibit-bench'),
+  '#benchmark': act('exhibit-bench'),
+  '#cloud-bench': act('exhibit-bench'),
+  '#latency-test': act('exhibit-bench'),
+  '#latency': act('exhibit-bench'),
+  '#measure': act('exhibit-bench'),
 };
 
 /** Every hash resolves inside the exhibit; an unknown one opens the prologue, never a legacy page. */

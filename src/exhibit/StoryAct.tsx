@@ -10,6 +10,7 @@ import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
 import { CienaWall } from './CienaWall';
 import { hoverOpen } from './hoverIntent';
+import { actChapterLabel } from './router';
 import type { AtlasViewRequest, StorySlug } from './router';
 import { CienaLab } from './story-labs/CienaLab';
 import { CompareLab } from './story-labs/CompareLab';
@@ -242,7 +243,7 @@ export function StoryAct({
     <section id="exhibit-story" className="story-act" aria-labelledby="story-title">
       <div className="story-inner">
         <header className="story-head">
-          <p className="story-chapter">07 / Story</p>
+          <p className="story-chapter">{actChapterLabel('exhibit-story')}</p>
           <div className="story-mast">
             <h2 id="story-title">The story behind the numbers.</h2>
             <p className="story-deck">

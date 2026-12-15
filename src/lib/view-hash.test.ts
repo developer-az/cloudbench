@@ -9,6 +9,15 @@ describe('resolveExhibitTarget', () => {
     ['#exhibit', 'exhibit-top', 'exhibit-top'],
     ['#light', 'exhibit-light', 'exhibit-light'],
     ['#cost', 'exhibit-cost', 'exhibit-cost'],
+    ['#bench', 'exhibit-bench', 'exhibit-bench'],
+    ['#exhibit-bench', 'exhibit-bench', 'exhibit-bench'],
+    ['#benchmarks', 'exhibit-bench', 'exhibit-bench'],
+    ['#benchmark', 'exhibit-bench', 'exhibit-bench'],
+    ['#cloud-bench', 'exhibit-bench', 'exhibit-bench'],
+    ['#latency-test', 'exhibit-bench', 'exhibit-bench'],
+    ['#latency', 'exhibit-bench', 'exhibit-bench'],
+    ['#measure', 'exhibit-bench', 'exhibit-bench'],
+    ['#benchmarks-upper', 'exhibit-top', 'exhibit-top'],
     ['#model', 'exhibit-model', 'exhibit-model'],
     ['#field', 'exhibit-field', 'exhibit-field'],
     ['#initiatives', 'exhibit-initiatives', 'exhibit-initiatives'],
@@ -50,8 +59,23 @@ describe('resolveExhibitTarget', () => {
     expect(resolveExhibitTarget('#maryland-dc').atlasView).toBe('midatlantic');
   });
 
-  it('lists eight numbered acts with unique hashes', () => {
-    expect(EXHIBIT_ACTS.map((item) => item.n)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
-    expect(new Set(EXHIBIT_ACTS.map((item) => item.hash)).size).toBe(8);
+  it('lists nine numbered acts in order with unique hashes and ids', () => {
+    expect(EXHIBIT_ACTS.map((item) => item.n)).toEqual([
+      '01', '02', '03', '04', '05', '06', '07', '08', '09',
+    ]);
+    expect(EXHIBIT_ACTS.map((item) => item.id)).toEqual([
+      'exhibit-light',
+      'exhibit-cost',
+      'exhibit-bench',
+      'exhibit-model',
+      'exhibit-field',
+      'exhibit-initiatives',
+      'exhibit-atlas',
+      'exhibit-story',
+      'exhibit-method',
+    ]);
+    expect(new Set(EXHIBIT_ACTS.map((item) => item.hash)).size).toBe(9);
+    expect(new Set(EXHIBIT_ACTS.map((item) => item.id)).size).toBe(9);
+    expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.hash).toBe('#bench');
   });
 });

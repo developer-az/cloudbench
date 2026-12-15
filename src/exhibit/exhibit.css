@@ -1540,7 +1540,7 @@
   opacity: 0.72;
 }
 
-/* Eight rows need a solid backing to stay legible over busy acts. */
+/* The menu needs a solid backing to stay legible over busy acts. */
 .rail.is-open .rail-hud {
   margin: 0 -16px;
   padding: 4px 16px 0;
