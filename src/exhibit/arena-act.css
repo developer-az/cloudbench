@@ -1,0 +1,555 @@
+/* The Arena: leaderboard + pick-two comparator. Unnumbered on purpose — it is the
+   top-of-showroom benchmark moment, and the numbered acts below it stay the depth. */
+
+.arena {
+  --arena-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --arena-ink-panel: #14110d;
+  padding: clamp(48px, 4.6vw, 64px) 0 clamp(44px, 4vw, 56px);
+  scroll-margin-top: 24px;
+}
+
+.arena-inner {
+  max-width: 1276px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3.4vw, 48px);
+}
+
+.arena-kicker {
+  margin: 0 0 10px;
+  font-family: var(--arena-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.arena-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+  align-items: end;
+  gap: 16px 48px;
+}
+
+.arena-mast h2 {
+  margin: 0;
+  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.arena-deck {
+  max-width: 46ch;
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #4a443a;
+  text-wrap: pretty;
+}
+
+.arena-toggle {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: clamp(20px, 2.2vw, 28px);
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.arena-toggle button {
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--arena-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4a443a;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.arena-toggle button.is-on {
+  background: var(--arena-ink-panel);
+  color: #fdf8ee;
+}
+
+.arena-toggle button:focus-visible {
+  outline: 1px solid var(--arena-ink-panel);
+  outline-offset: 2px;
+}
+
+.arena-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(16px, 2vw, 24px);
+  margin-top: clamp(16px, 2vw, 22px);
+  align-items: start;
+}
+
+.arena-panel {
+  padding: clamp(18px, 2vw, 24px);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.arena-panel-head h3 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.arena-panel-head p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5c564d;
+  text-wrap: pretty;
+}
+
+.arena-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) minmax(120px, 170px);
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  padding: 11px 14px 11px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.arena-row:hover,
+.arena-row:focus-visible {
+  border-color: rgba(20, 17, 13, 0.36);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.arena-row:focus-visible {
+  outline: 1px solid var(--arena-ink-panel);
+  outline-offset: 2px;
+}
+
+.arena-row.is-a {
+  border-color: var(--arena-ink-panel);
+  box-shadow: inset 3px 0 0 var(--arena-ink-panel);
+}
+
+.arena-row.is-b {
+  border-color: #b8782c;
+  box-shadow: inset 3px 0 0 #b8782c;
+}
+
+.arena-rank {
+  font-family: var(--arena-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.arena-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.arena-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.arena-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.arena-crown {
+  padding: 2px 7px 1px;
+  border-radius: 999px;
+  background: rgba(217, 161, 91, 0.28);
+  color: #7a4c17;
+  font-family: var(--arena-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.arena-sub {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #6e675c;
+  overflow-wrap: anywhere;
+}
+
+.arena-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  text-align: right;
+}
+
+.arena-score-n {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arena-bar {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(20, 17, 13, 0.1);
+  overflow: hidden;
+}
+
+.arena-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--arena-ink-panel);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arena-row.is-a .arena-bar > span {
+  background: var(--arena-ink-panel);
+}
+
+.arena-row.is-b .arena-bar > span {
+  background: #b8782c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-bar > span {
+    transition: none;
+  }
+}
+
+.arena-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6e675c;
+  text-wrap: pretty;
+}
+
+/* Head-to-head */
+
+.arena-vs {
+  background: var(--arena-ink-panel);
+  border-color: var(--arena-ink-panel);
+  color: #f3efe4;
+}
+
+.arena-vs .arena-panel-head p {
+  color: rgba(243, 239, 228, 0.72);
+}
+
+.arena-vs .arena-note {
+  color: rgba(243, 239, 228, 0.62);
+}
+
+.arena-vs .arena-note a {
+  color: #e8c88f;
+}
+
+.arena-picks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.arena-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.arena-pick span {
+  font-family: var(--arena-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 228, 0.55);
+}
+
+.arena-pick select {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fdf8ee;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.arena-pick select:focus-visible {
+  outline: 1px solid #e8c88f;
+  outline-offset: 2px;
+}
+
+.arena-swap {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  color: #fdf8ee;
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.arena-swap:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: rotate(180deg);
+}
+
+.arena-swap:focus-visible {
+  outline: 1px solid #e8c88f;
+  outline-offset: 2px;
+}
+
+.arena-table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.arena-table-wrap:focus-visible {
+  outline: 1px solid #e8c88f;
+  outline-offset: 4px;
+}
+
+.arena-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.arena-table th,
+.arena-table td {
+  padding: 9px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  vertical-align: baseline;
+}
+
+.arena-table thead th {
+  border-top: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+
+.arena-table tbody th {
+  font-family: var(--arena-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 228, 0.6);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.arena-table td {
+  color: rgba(243, 239, 228, 0.78);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.arena-table td.is-win {
+  color: #fdf8ee;
+  font-weight: 700;
+}
+
+.arena-win {
+  color: #e8c88f;
+  font-size: 10px;
+}
+
+/* Ciena watch */
+
+.arena-watch {
+  margin-top: clamp(20px, 2.4vw, 28px);
+  padding-top: clamp(16px, 1.8vw, 22px);
+  border-top: 1px solid var(--hairline);
+}
+
+.arena-watch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+
+.arena-watch-head h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.arena-watch-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #5c564d;
+}
+
+.arena-watch-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-watch-date {
+  margin: 0;
+  font-family: var(--arena-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a5a22;
+}
+
+.arena-watch-title {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.arena-watch-summary {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5c564d;
+  text-wrap: pretty;
+}
+
+@media (max-width: 980px) {
+  .arena-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .arena-mast {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .arena-watch-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .arena-row {
+    grid-template-columns: 26px minmax(0, 1fr) minmax(96px, 118px);
+    padding: 10px 11px 10px 8px;
+  }
+
+  .arena-name {
+    font-size: 14px;
+  }
+
+  .arena-score-n {
+    font-size: 16px;
+  }
+
+  .arena-picks {
+    gap: 8px;
+  }
+
+  .arena-pick select {
+    font-size: 12.5px;
+    padding-left: 9px;
+  }
+
+  /* Fixed columns so the whole comparison fits the phone; labels wrap instead of pushing B off-screen. */
+  .arena-table {
+    table-layout: fixed;
+    font-size: 12.5px;
+  }
+
+  .arena-table th:nth-child(1),
+  .arena-table td:nth-child(1) {
+    width: 33%;
+  }
+
+  .arena-table th:nth-child(2),
+  .arena-table td:nth-child(2) {
+    width: 34%;
+  }
+
+  .arena-table th:nth-child(3),
+  .arena-table td:nth-child(3) {
+    width: 33%;
+  }
+
+  .arena-table th,
+  .arena-table td {
+    padding: 8px 6px;
+  }
+
+  .arena-table thead th {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .arena-table tbody th {
+    white-space: normal;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Provider } from '../types';
 import {
   DEFAULT_SAMPLES,
   LATENCY_ENDPOINTS,
   probeLatency,
+  rankResults,
 } from '../lib/latency-probe';
 import type {
   LatencyEndpoint,
   LatencyReport,
+  LatencyResult,
   ProbeFailure,
 } from '../lib/latency-probe';
 import './BenchLatency.css';
@@ -55,6 +58,8 @@ export function BenchLatency({
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState({ completed: 0, total: endpoints.length });
   const [report, setReport] = useState<LatencyReport | null>(null);
+  // Results stream in one region at a time so the test reads as a race, not a spinner.
+  const [stream, setStream] = useState<LatencyResult[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const runTokenRef = useRef(0);
 
@@ -80,6 +85,7 @@ export function BenchLatency({
     abortRef.current = controller;
     setPhase('running');
     setProgress({ completed: 0, total });
+    setStream([]);
 
     void probeLatency({
       endpoints,
@@ -87,9 +93,12 @@ export function BenchLatency({
       concurrency,
       timeoutMs,
       signal: controller.signal,
-      onProgress: ({ completed, total: doneTotal }) => {
+      onProgress: ({ completed, total: doneTotal, result }) => {
         if (controller.signal.aborted || runTokenRef.current !== token) return;
         setProgress({ completed, total: doneTotal });
+        setStream((prior) =>
+          rankResults([...prior.filter((row) => row.id !== result.id), result]),
+        );
       },
     })
       .then((next) => {
@@ -145,6 +154,22 @@ export function BenchLatency({
   const shownReport = report && !report.offline && report.results.length > 0 ? report : null;
   const sampleCount = samples ?? DEFAULT_SAMPLES;
   const buttonLabel = running ? 'Cancel test' : report ? 'Test again' : 'Test from this browser';
+  const displayResults = running ? stream : (shownReport?.results ?? []);
+  const nearestShownId = running
+    ? (stream.find((row) => row.status === 'ok' && row.stats)?.id ?? null)
+    : (shownReport?.nearestId ?? null);
+  const answered = displayResults.filter((row) => row.status === 'ok' && row.stats);
+  const fastestMedian = answered[0]?.stats?.medianMs ?? null;
+  const slowestMedian = answered[answered.length - 1]?.stats?.medianMs ?? null;
+  const tally =
+    !running && shownReport && answered.length > 0 && fastestMedian !== null && slowestMedian !== null
+      ? {
+          nearest: shownReport.results.find((row) => row.id === shownReport.nearestId) ?? answered[0]!,
+          slowest: answered[answered.length - 1]!,
+          spread: slowestMedian - fastestMedian,
+          answered: answered.length,
+        }
+      : null;
 
   return (
     <section className="bench-latency" aria-labelledby="bench-latency-title">
@@ -183,13 +208,39 @@ export function BenchLatency({
           {statusText}
         </p>
 
-        {shownReport ? (
+        {tally && (
+          <dl className="bl-tally" aria-label="Latency summary">
+            <div>
+              <dt>Nearest</dt>
+              <dd>
+                {tally.nearest.provider} {tally.nearest.region}
+              </dd>
+              <span>{formatMs(tally.nearest.stats?.medianMs ?? 0)} ms</span>
+            </div>
+            <div>
+              <dt>Slowest answered</dt>
+              <dd>
+                {tally.slowest.provider} {tally.slowest.region}
+              </dd>
+              <span>{formatMs(tally.slowest.stats?.medianMs ?? 0)} ms</span>
+            </div>
+            <div>
+              <dt>Spread</dt>
+              <dd>{formatMs(tally.spread)} ms</dd>
+              <span>
+                {tally.answered} of {shownReport?.results.length} answered
+              </span>
+            </div>
+          </dl>
+        )}
+
+        {displayResults.length > 0 ? (
           <div className="bl-table-wrap">
             <table className="bl-table">
               <caption className="bl-sr">
-                Latency by cloud region, ranked by median round-trip time in milliseconds. One
-                untimed warm-up request per region, then {sampleCount} timed requests. Jitter is
-                the mean change between successive requests.
+                {running
+                  ? 'Cloud regions as they answer, ranked by median round-trip time in milliseconds.'
+                  : `Latency by cloud region, ranked by median round-trip time in milliseconds. One untimed warm-up request per region, then ${sampleCount} timed requests. Jitter is the mean change between successive requests.`}
               </caption>
               <thead>
                 <tr>
@@ -213,14 +264,20 @@ export function BenchLatency({
                 </tr>
               </thead>
               <tbody>
-                {shownReport.results.map((result, index) => {
+                {displayResults.map((result, index) => {
                   const ok = result.status === 'ok' && result.stats !== null;
                   const stats = result.stats;
-                  const nearest = ok && result.id === shownReport.nearestId;
+                  const nearest = ok && result.id === nearestShownId;
+                  const share =
+                    ok && stats && fastestMedian !== null && stats.medianMs > 0
+                      ? Math.max(0.06, Math.min(1, fastestMedian / stats.medianMs))
+                      : 0;
                   return (
                     <tr
                       key={result.id}
-                      className={`bl-row${nearest ? ' is-nearest' : ''}${ok ? '' : ' is-failed'}`}
+                      className={`bl-row bl-row--${result.provider.toLowerCase()}${
+                        nearest ? ' is-nearest' : ''
+                      }${ok ? '' : ' is-failed'}`}
                     >
                       <td className="bl-rank">{String(index + 1).padStart(2, '0')}</td>
                       <th scope="row" className="bl-endpoint">
@@ -232,7 +289,16 @@ export function BenchLatency({
                       </th>
                       {ok && stats ? (
                         <>
-                          <td className="bl-num bl-median">{formatMs(stats.medianMs)}</td>
+                          <td className="bl-num bl-median">
+                            <span className="bl-median-cell">
+                              <span
+                                className="bl-median-fill"
+                                style={{ '--share': share } as CSSProperties}
+                                aria-hidden="true"
+                              />
+                              {formatMs(stats.medianMs)}
+                            </span>
+                          </td>
                           <td className="bl-num bl-jitter">{formatMs(stats.jitterMs)}</td>
                           <td className="bl-num bl-p95">{formatMs(stats.p95Ms)}</td>
                         </>

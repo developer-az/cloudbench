@@ -36,6 +36,9 @@ describe('resolveExhibitTarget', () => {
     ['#method-sandbox', 'exhibit-model', 'exhibit-model'],
     ['#sources-title', 'exhibit-method', 'method-sources'],
     ['#exhibit-atlas', 'exhibit-atlas', 'exhibit-atlas'],
+    ['#arena', 'exhibit-light', 'arena'],
+    ['#leaderboard', 'exhibit-light', 'arena'],
+    ['#head-to-head', 'exhibit-light', 'arena'],
     ['#not-a-view', 'exhibit-top', 'exhibit-top'],
   ])('routes "%s" to %s (%s)', (hash, act, scrollId) => {
     const target = resolveExhibitTarget(hash);

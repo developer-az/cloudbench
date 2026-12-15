@@ -75,7 +75,7 @@ const MARKS = FIELD_POINTS.filter((point) => point.basis !== 'model' && point.km
 const LISTED = FIELD_POINTS.filter((point) => point.basis === 'listed');
 
 export function FieldAct() {
-  const [pinned, setPinned] = useState<FieldVendorId>('nokia');
+  const [pinned, setPinned] = useState<FieldVendorId>('ciena');
   const [size, setSize] = useState({ w: 760, h: 420 });
   const plotRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<Partial<Record<FieldVendorId, HTMLButtonElement | null>>>({});

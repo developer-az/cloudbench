@@ -48,6 +48,17 @@ site includes a section on Ciena in Maryland and the D.C. area.
 
 ## What it does
 
+### Puts contenders in an arena
+
+Right under the opening photo, an unnumbered arena runs the same sourced tests for every
+contender: a Geekbench 6 multi-core leaderboard for the benchmarked cloud instances (with
+points-per-dollar and list price on each row), a top-rate leaderboard for the six optical
+platforms, and a pick-two head-to-head that scores each row — multi-core, single-core,
+points per dollar, price, published network for cloud; top rate and reach for optical.
+Unpublished reaches score no win, and instances without a sourced benchmark are priced
+elsewhere but never given an invented score. Tapping leaderboard rows sets contender A
+then B. A Ciena watch strip closes the arena with the newest dated Ciena items.
+
 ### Follows a photo through the network
 
 Four stops show the trip in an interactive 3D scene: send, turn into light, cross the distance, and
@@ -277,6 +288,7 @@ method pages load only when opened.
 
 | Path | What is there |
 |---|---|
+| `src/exhibit/ArenaAct.tsx`, `src/lib/arena.ts` | The arena: leaderboards, head-to-head comparator, Ciena watch |
 | `src/pages/OpticalStory.tsx` | The photo journey |
 | `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
 | `src/pages/CienaDeepDive.tsx` | Engineering lab |

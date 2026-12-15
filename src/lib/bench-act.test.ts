@@ -3,9 +3,11 @@ import { CLOUD_BENCH, USE_CASE_IDS } from './cloud-bench';
 import { actChapterLabel, EXHIBIT_ACTS } from '../exhibit/router';
 import {
   BENCH_DEFAULTS,
+  HIGHER_IS_BETTER,
   USE_CASE_LABELS,
   cityOptions,
   collectNotes,
+  leaderboardRows,
   normalizeEgressGb,
   optionFigure,
   optionSources,
@@ -124,6 +126,41 @@ describe('bench-act helpers', () => {
     expect(notes.gaps.length).toBeGreaterThan(0);
     expect(new Set(notes.gaps).size).toBe(notes.gaps.length);
     expect(new Set(notes.caveats).size).toBe(notes.caveats.length);
+  });
+
+  it('turns ranked options into leaderboard rows with comparable bars and signed gaps', () => {
+    const web = runRecommendation(BENCH_DEFAULTS);
+    const rows = leaderboardRows('web-app', web.options);
+    expect(rows).toHaveLength(web.options.length);
+    expect(rows[0].share).toBe(1);
+    expect(rows[0].delta).toBe('leader');
+    expect(rows[0].isLeader).toBe(true);
+    expect(rows.every((row) => row.share >= 0.18 && row.share <= 1)).toBe(true);
+    expect(rows[rows.length - 1].delta.startsWith('+')).toBe(true);
+    expect(rows[rows.length - 1].delta).toContain('km');
+
+    // Throughput per dollar ranks high, so a trailing option is shown as a minus.
+    const batch = runRecommendation({ ...BENCH_DEFAULTS, useCase: 'cpu-batch' });
+    const batchRows = leaderboardRows('cpu-batch', batch.options);
+    expect(HIGHER_IS_BETTER['cpu-batch']).toBe(true);
+    expect(batchRows[0].share).toBe(1);
+    expect(batchRows[batchRows.length - 1].delta.startsWith('−')).toBe(true);
+    expect(batchRows[batchRows.length - 1].delta).toContain('pts');
+
+    // Cost gaps read as money.
+    const egress = runRecommendation({ ...BENCH_DEFAULTS, useCase: 'egress-video' });
+    const egressRows = leaderboardRows('egress-video', egress.options);
+    expect(egressRows[1].delta).toMatch(/^\+\$/);
+
+    expect(leaderboardRows('web-app', [])).toEqual([]);
+  });
+
+  it('keeps a tie with the leader visible without a fake gap', () => {
+    const base = runRecommendation(BENCH_DEFAULTS).options[0];
+    const tie = { ...base, rank: 2 };
+    const rows = leaderboardRows('web-app', [base, tie]);
+    expect(rows[1].share).toBe(1);
+    expect(rows[1].delta).toBe('±0');
   });
 
   it('derives chapter numbers from the act list', () => {

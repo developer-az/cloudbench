@@ -86,6 +86,11 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#latency-test': act('exhibit-bench'),
   '#latency': act('exhibit-bench'),
   '#measure': act('exhibit-bench'),
+  // The Arena is an unnumbered showcase between the prologue and Light; it scrolls
+  // to its own element while the chapter machinery still belongs to the first act.
+  '#arena': { act: 'exhibit-light', scrollId: 'arena' },
+  '#leaderboard': { act: 'exhibit-light', scrollId: 'arena' },
+  '#head-to-head': { act: 'exhibit-light', scrollId: 'arena' },
 };
 
 /** Every hash resolves inside the exhibit; an unknown one opens the prologue, never a legacy page. */

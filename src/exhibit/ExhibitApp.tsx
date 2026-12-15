@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
 import type { OpticalVendor } from '../types';
+import { ArenaAct } from './ArenaAct';
 import { AtlasAct } from './AtlasAct';
 import type { AtlasRequest } from './AtlasAct';
 import { BenchAct } from './BenchAct';
@@ -144,6 +145,7 @@ export function ExhibitApp() {
             setContentsOpen(true);
           }}
         />
+        <ArenaAct />
         <LightAct vendors={vendors} onOpenAtlas={openAtlas} />
         <CostAct />
         <BenchAct />

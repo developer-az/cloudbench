@@ -103,6 +103,13 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
       ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
 
+  const goToArena = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('arena')
+      ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [preview, setPreview] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -169,6 +176,20 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
           <span className="pro-mark" aria-hidden="true" />
           Cloudbench
         </a>
+        <nav className="pro-nav" aria-label="Benchmarks">
+          <button type="button" onClick={goToArena}>
+            Leaderboard
+          </button>
+          <button type="button" onClick={() => navigate('#bench')}>
+            Bench
+          </button>
+          <button type="button" onClick={() => navigate('#field')}>
+            Compare
+          </button>
+          <button type="button" onClick={() => navigate('#story')}>
+            Ciena story
+          </button>
+        </nav>
         <div
           ref={wrapRef}
           className={`pro-contents-wrap${menuOpen ? ' is-open' : ''}`}
@@ -218,16 +239,24 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
 
       <div className="pro-grid">
         <div className="pro-copy">
-          <p className="pro-eyebrow">Optical economics · a working showroom</p>
+          <p className="pro-eyebrow">Cloud &amp; optical benchmarks · head to head</p>
           <h1 id="pro-title">
             <span>A photo</span>
             <span>becomes</span>
             <span>light</span>
           </h1>
           <p className="pro-lede">
-            Follow one picture from a phone to a server, and see what every kilometre of glass
-            costs.
+            Benchmark the glass and the cloud behind it: Geekbench leaderboards, six optical
+            platforms on one chart, and what every kilometre costs.
           </p>
+          <div className="pro-actions">
+            <button type="button" className="pro-action pro-action--primary" onClick={goToArena}>
+              Open the leaderboard
+            </button>
+            <button type="button" className="pro-action" onClick={() => navigate('#bench')}>
+              Run your latency
+            </button>
+          </div>
           <button type="button" className="pro-cue" onClick={goToLight}>
             <span className="pro-cue-line" aria-hidden="true" />
             Scroll to follow the light

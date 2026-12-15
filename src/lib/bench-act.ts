@@ -252,3 +252,64 @@ export function collectNotes(result: Recommendation): { gaps: string[]; caveats:
   ];
   return { gaps: [...new Set(result.gaps)], caveats };
 }
+
+/** Whether a use case ranks a higher score as better. Distance, latency and cost rank low; throughput per dollar ranks high. */
+export const HIGHER_IS_BETTER: Record<UseCase, boolean> = {
+  'web-app': false,
+  'game-server': false,
+  'postgres-replica': false,
+  'cpu-batch': true,
+  'ai-parallel': true,
+  'egress-video': false,
+};
+
+export interface BenchLeaderRow {
+  key: string;
+  option: RecommendationOption;
+  /** 0..1 relative standing, the leader at 1 and the last option at 0.18 so every bar stays visible. */
+  share: number;
+  /** The gap to the leader in the use case's own unit, or "leader". */
+  delta: string;
+  isLeader: boolean;
+}
+
+function gapText(useCase: UseCase, gap: number): string {
+  if (useCase === 'egress-video') return formatMonthly(gap);
+  if (useCase === 'postgres-replica') return `${numberText(gap, 1)} ms`;
+  if (useCase === 'web-app' || useCase === 'game-server') return `${numberText(gap, 1)} km`;
+  return `${numberText(gap, 1)} pts`;
+}
+
+/**
+ * Turns the ranked options into leaderboard rows: one comparable bar per option, scaled between the
+ * leader and the last option, plus the signed gap to the leader. Ties with the leader read as "±0".
+ */
+export function leaderboardRows(useCase: UseCase, options: RecommendationOption[]): BenchLeaderRow[] {
+  if (options.length === 0) return [];
+  const higher = HIGHER_IS_BETTER[useCase];
+  const scores = options.map((option) => option.score).filter((score) => Number.isFinite(score));
+  if (scores.length === 0) return [];
+  const leader = higher ? Math.max(...scores) : Math.min(...scores);
+  const last = higher ? Math.min(...scores) : Math.max(...scores);
+  const span = Math.abs(last - leader);
+
+  return options.map((option) => {
+    // Distance from the leader (0 at the top, 1 at the last), then inverted so the leader fills the bar.
+    const standing = span > 0 ? Math.abs(option.score - leader) / span : 0;
+    const share = 0.18 + Math.min(1, Math.max(0, 1 - standing)) * 0.82;
+    const gap = Math.abs(option.score - leader);
+    const delta =
+      gap === 0
+        ? option.rank === 1
+          ? 'leader'
+          : '±0'
+        : `${higher ? '−' : '+'}${gapText(useCase, gap)}`;
+    return {
+      key: `${option.provider}-${option.regionId ?? option.instanceId ?? option.rank}`,
+      option,
+      share,
+      delta,
+      isLeader: option.rank === 1,
+    };
+  });
+}

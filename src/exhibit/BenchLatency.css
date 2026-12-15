@@ -411,6 +411,111 @@
   }
 }
 
+/* ── Summary tally ──────────────────────────────────────────────────────── */
+
+.bl-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: clamp(14px, 1.8vw, 20px) 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bl-hairline);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.bl-tally > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 120px;
+}
+
+.bl-tally dt {
+  font-family: var(--bl-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bl-muted);
+}
+
+.bl-tally dd {
+  margin: 0;
+  font-family: var(--bl-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bl-ink);
+  white-space: nowrap;
+}
+
+.bl-tally span {
+  font-family: var(--bl-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--bl-muted);
+}
+
+/* ── Median standing bars ───────────────────────────────────────────────── */
+
+.bl-row--aws {
+  --bl-provider: var(--bl-aws);
+}
+
+.bl-row--azure {
+  --bl-provider: var(--bl-azure);
+}
+
+.bl-row--gcp {
+  --bl-provider: var(--bl-gcp);
+}
+
+.bl-median-cell {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 56px;
+  padding-bottom: 4px;
+}
+
+.bl-median-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(20, 17, 13, 0.08);
+}
+
+.bl-median-fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--share, 0) * 100%);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bl-provider, var(--bl-amber));
+  opacity: 0.8;
+  transition: width 0.4s var(--bl-ease);
+}
+
+@keyframes bl-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bl-row {
+  animation: bl-arrive 0.28s var(--bl-ease) both;
+}
+
 /* ── Caveat ─────────────────────────────────────────────────────────────── */
 
 .bl-caveat {
