@@ -1,4 +1,5 @@
 import { CHAPTERS } from '../lib/chapters';
+import { OPTICAL_HASH, OPTICAL_ID } from '../lib/optical-restoration';
 
 const ACT_DEFS = [
   { id: 'exhibit-light', hash: '#light', label: 'Light', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
@@ -45,6 +46,8 @@ export interface ExhibitTarget {
   storySlug?: StorySlug;
   /** Switches the Atlas to this view when present. */
   atlasView?: AtlasViewRequest;
+  /** Kept verbatim for versioned replay validation in the optical exercise. */
+  opticalHash?: string;
 }
 
 const TOP: ExhibitTarget = { act: 'exhibit-top', scrollId: 'exhibit-top' };
@@ -95,7 +98,17 @@ const ALIASES: Record<string, ExhibitTarget> = {
 
 /** Every hash resolves inside the exhibit; an unknown one opens the prologue, never a legacy page. */
 export function resolveExhibitTarget(rawHash: string): ExhibitTarget {
-  const hash = decodeURIComponent(rawHash.trim()).toLowerCase();
+  const trimmed = rawHash.trim();
+  const opticalAnchor = trimmed.split('?', 1)[0]?.toLowerCase();
+  if (opticalAnchor === OPTICAL_HASH) {
+    return { ...act('exhibit-story', OPTICAL_ID), opticalHash: OPTICAL_HASH + trimmed.slice(OPTICAL_HASH.length) };
+  }
+  let hash: string;
+  try {
+    hash = decodeURIComponent(trimmed).toLowerCase();
+  } catch {
+    return TOP;
+  }
   if (hash === '' || hash === '#') return TOP;
 
   const known = EXHIBIT_ACTS.find((item) => item.hash === hash || `#${item.id}` === hash);

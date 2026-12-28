@@ -8,8 +8,10 @@ import joinsRaw from '../data/learn-joins.json';
 import lightRaw from '../data/learn-light.json';
 import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
+import { OPTICAL_HASH } from '../lib/optical-restoration';
 import { CienaWall } from './CienaWall';
 import { hoverOpen } from './hoverIntent';
+import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import type { AtlasViewRequest, StorySlug } from './router';
 import { CienaLab } from './story-labs/CienaLab';
@@ -18,6 +20,7 @@ import { HandoffLab } from './story-labs/HandoffLab';
 import { IncidentLab } from './story-labs/IncidentLab';
 import { JoinsLab } from './story-labs/JoinsLab';
 import { LightLab } from './story-labs/LightLab';
+import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import { PipelineLab } from './story-labs/PipelineLab';
 import { TripLab } from './story-labs/TripLab';
 import './story-act.css';
@@ -195,10 +198,12 @@ function labFor(
 export function StoryAct({
   onOpenAtlas,
   request,
+  opticalRequest,
 }: {
   onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void;
   /** A `#learn-*` deep link opens its chapter; the nonce re-opens it on a repeat request. */
   request?: { slug: StorySlug; nonce: number } | null;
+  opticalRequest?: { hash: string; nonce: number } | null;
 }) {
   const [active, setActive] = useState(0);
   const requestNonce = request?.nonce;
@@ -251,6 +256,9 @@ export function StoryAct({
               cut that tests it, and the people who keep it running.
             </p>
           </div>
+          <ExhibitLink hash={OPTICAL_HASH} className="optical-feature-link">
+            <span>Featured optical lab</span> Run the Chesapeake restoration drill <span aria-hidden="true">↘</span>
+          </ExhibitLink>
         </header>
 
         <div className="story-layout">
@@ -332,6 +340,7 @@ export function StoryAct({
           </article>
         </div>
 
+        <OpticalRestoration request={opticalRequest} />
         <CienaWall onOpenAtlas={onOpenAtlas} />
       </div>
     </section>

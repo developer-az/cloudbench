@@ -42,6 +42,7 @@ export function ExhibitApp() {
   const contentsOpener = useRef<HTMLElement | null>(null);
   const [atlasRequest, setAtlasRequest] = useState<AtlasRequest | null>(null);
   const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
+  const [opticalRequest, setOpticalRequest] = useState<{ hash: string; nonce: number } | null>(null);
   const scrollToken = useRef(0);
 
   const scrollTo = useCallback((target: ExhibitTarget, smooth: boolean) => {
@@ -66,9 +67,10 @@ export function ExhibitApp() {
 
   const apply = useCallback(
     (target: ExhibitTarget, smooth: boolean) => {
-      const { storySlug, atlasView } = target;
+      const { storySlug, atlasView, opticalHash } = target;
       if (storySlug) setStoryRequest((current) => ({ slug: storySlug, nonce: (current?.nonce ?? 0) + 1 }));
       if (atlasView) setAtlasRequest((current) => ({ view: atlasView, nonce: (current?.nonce ?? 0) + 1 }));
+      if (opticalHash) setOpticalRequest((current) => ({ hash: opticalHash, nonce: (current?.nonce ?? 0) + 1 }));
       scrollTo(target, smooth);
     },
     [scrollTo],
@@ -153,7 +155,7 @@ export function ExhibitApp() {
         <FieldAct />
         <InitiativesAct />
         <AtlasAct request={atlasRequest} />
-        <StoryAct onOpenAtlas={openAtlas} request={storyRequest} />
+        <StoryAct onOpenAtlas={openAtlas} request={storyRequest} opticalRequest={opticalRequest} />
         <MethodAct />
 
         <footer className="exhibit-foot">

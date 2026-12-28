@@ -40,6 +40,7 @@ describe('resolveExhibitTarget', () => {
     ['#leaderboard', 'exhibit-light', 'arena'],
     ['#head-to-head', 'exhibit-light', 'arena'],
     ['#not-a-view', 'exhibit-top', 'exhibit-top'],
+    ['#%', 'exhibit-top', 'exhibit-top'],
   ])('routes "%s" to %s (%s)', (hash, act, scrollId) => {
     const target = resolveExhibitTarget(hash);
     expect(target.act).toBe(act);
@@ -55,6 +56,18 @@ describe('resolveExhibitTarget', () => {
       });
     }
     for (const hash of LEARN_HASHES) expect(resolveExhibitTarget(hash).act).toBe('exhibit-story');
+  });
+
+  it.each([
+    '#optical-restoration',
+    '#optical-restoration?%',
+    '#optical-restoration?v=1&rate=800&load=clear&steps=provision.cut.restore',
+  ])('routes %s to the drill and preserves the replay record', (hash) => {
+    expect(resolveExhibitTarget(hash)).toEqual({
+      act: 'exhibit-story',
+      scrollId: 'optical-restoration',
+      opticalHash: hash,
+    });
   });
 
   it('switches the Atlas to the Mid-Atlantic view for regional deep links', () => {

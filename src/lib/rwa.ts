@@ -329,17 +329,29 @@ export function impacted(lightpaths: readonly Lightpath[], network: Network): Li
 
 const rateWords = (gbps: number) => (gbps >= 1000 ? `${Number((gbps / 1000).toFixed(2))} Tb/s` : `${gbps} Gb/s`);
 
+/** Test routes after releasing only this circuit's reservation, including when none fits. */
+export function assessRestoration(
+  network: Network,
+  lightpath: Lightpath,
+  rates: readonly RateOption[],
+) {
+  // The lightpath's own spectrum is released first, so spans it already uses can be reused.
+  const released = occupy(network, lightpath.path, slotRange(lightpath.start, lightpath.width), false);
+  // Restoration never offers more than the lightpath had.
+  const allowed = rates.filter((rate) => rate.gbps <= lightpath.gbps);
+  return {
+    network: released,
+    options: rankCandidates(candidates(released, lightpath.from, lightpath.to, allowed, lightpath.gbps)),
+  };
+}
+
 /** A way to restore a down lightpath, possibly at a lower rate, or null. Nothing is changed. */
 export function proposeRestoration(
   network: Network,
   lightpath: Lightpath,
   rates: readonly RateOption[],
 ): Proposal | null {
-  // The lightpath's own spectrum is released first, so spans it already uses can be reused.
-  const released = occupy(network, lightpath.path, slotRange(lightpath.start, lightpath.width), false);
-  // Restoration never offers more than the lightpath had.
-  const allowed = rates.filter((rate) => rate.gbps <= lightpath.gbps);
-  const options = rankCandidates(candidates(released, lightpath.from, lightpath.to, allowed, lightpath.gbps));
+  const { options } = assessRestoration(network, lightpath, rates);
   const chosen = options.find((option) => option.fit !== null) as Proposal['chosen'] | undefined;
   if (!chosen) return null;
   const warnings: string[] = [];
