@@ -32,6 +32,7 @@ export interface FieldPoint {
   /** The source states the reach as a floor ("beyond 18,000 km"). */
   atLeast?: boolean;
   basis: ReachBasis;
+  medium?: 'terrestrial' | 'subsea';
   label: string;
   /** Short mark label for the chart. */
   short: string;
@@ -124,6 +125,7 @@ const publishedPoints: FieldPoint[] = [
     gbps: 800,
     km: 16_608,
     basis: 'trial',
+    medium: 'subsea',
     label: 'Meta Bifrost submarine trial, WaveLogic 6 Extreme',
     short: 'Bifrost',
     date: '18 Mar 2026',
@@ -134,6 +136,7 @@ const publishedPoints: FieldPoint[] = [
     gbps: 800,
     km: 2_104,
     basis: 'trial',
+    medium: 'terrestrial',
     label: 'Internet2 terrestrial trial, WaveLogic 6 Nano pluggable',
     short: 'Internet2',
     date: '17 Nov 2026',
@@ -144,6 +147,7 @@ const publishedPoints: FieldPoint[] = [
     gbps: 1000,
     km: 1_100,
     basis: 'trial',
+    medium: 'terrestrial',
     label: 'Windstream trial, NCS 1014 with Acacia CIM 8',
     short: 'Windstream',
     date: '17 Jan 2024',
@@ -154,6 +158,7 @@ const publishedPoints: FieldPoint[] = [
     gbps: 800,
     km: 1_387,
     basis: 'trial',
+    medium: 'terrestrial',
     label: 'Windstream trial, NCS 1014 with Acacia CIM 8',
     short: '',
     date: '17 Jan 2024',
@@ -164,6 +169,7 @@ const publishedPoints: FieldPoint[] = [
     gbps: 600,
     km: 2_774,
     basis: 'trial',
+    medium: 'terrestrial',
     label: 'Windstream trial, NCS 1014 with Acacia CIM 8',
     short: '',
     date: '17 Jan 2024',

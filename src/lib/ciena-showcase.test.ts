@@ -26,6 +26,10 @@ describe('Ciena showcase data', () => {
       expect(entry.title && entry.text && entry.change).toBeTruthy();
       expect(entry.sourceIds.length).toBeGreaterThan(0);
     }
+    expect(new Set(data.timeline.map((entry) => entry.stage))).toEqual(
+      new Set(['client', 'coherent', 'line', 'control', null]),
+    );
+    expect(data.timeline.find((entry) => entry.stage === null)?.year).toBe('1997');
   });
 
   it('has unique source ids', () => {

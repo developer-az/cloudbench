@@ -9,7 +9,7 @@ const ACT_DEFS = [
   { id: 'exhibit-field', hash: '#field', label: 'Field', blurb: 'Six optical vendors, one speed-versus-reach chart.' },
   { id: 'exhibit-initiatives', hash: '#initiatives', label: 'Initiatives', blurb: 'Co-packaged optics, 1.6T modulation, multi-rail photonics, software.' },
   { id: 'exhibit-atlas', hash: '#atlas', label: 'Atlas', blurb: 'Maryland to the Pacific: sourced sites, corridors and trials.' },
-  { id: 'exhibit-story', hash: '#story', label: 'Story', blurb: 'Eight operable labs, the company wall and the news radar.' },
+  { id: 'exhibit-story', hash: '#story', label: 'Learn', blurb: 'Work the optical labs, then follow the signal through Ciena’s equipment.' },
   { id: 'exhibit-method', hash: '#method', label: 'Method', blurb: 'Assumptions, glossary and every dated source.' },
 ] as const;
 
@@ -36,6 +36,18 @@ export function actChapterLabel(id: ExhibitActId): string {
 }
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
+export type ArenaMode = 'optical' | 'cloud';
+
+export const ATLAS_LINK_VIEWS: Readonly<Record<string, AtlasViewRequest>> = {
+  'measure-us-east-1': 'world',
+  'trial-bifrost': 'pacific',
+  'trial-internet2-2104': 'us',
+  'mbc-chain-east': 'midatlantic',
+  'mbc-chain-west': 'midatlantic',
+  'mbc-chain-hag': 'midatlantic',
+  'noaa-md-loop': 'midatlantic',
+  'subsea-vb-bilbao': 'world',
+};
 
 export interface ExhibitTarget {
   /** The act section that owns the target. */
@@ -46,6 +58,8 @@ export interface ExhibitTarget {
   storySlug?: StorySlug;
   /** Switches the Atlas to this view when present. */
   atlasView?: AtlasViewRequest;
+  atlasLink?: string;
+  arenaMode?: ArenaMode;
   /** Kept verbatim for versioned replay validation in the optical exercise. */
   opticalHash?: string;
 }
@@ -71,6 +85,7 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#news': act('exhibit-story', 'exhibit-news'),
   '#developments': act('exhibit-story', 'exhibit-news'),
   '#showcase': act('exhibit-story', 'exhibit-company'),
+  '#exhibit-company': act('exhibit-story', 'exhibit-company'),
   '#ciena': act('exhibit-story', 'exhibit-company'),
   '#scenarios': act('exhibit-method', 'method-glossary'),
   '#glossary-title': act('exhibit-method', 'method-glossary'),
@@ -82,7 +97,10 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#measure-title': act('exhibit-atlas'),
   '#maryland-dc': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'midatlantic' },
   '#atlas-midatlantic': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'midatlantic' },
+  '#atlas-us': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'us' },
+  '#atlas-pacific': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'pacific' },
   '#learn': act('exhibit-story'),
+  '#learn-chapters': act('exhibit-story', 'story-panel'),
   '#benchmarks': act('exhibit-bench'),
   '#benchmark': act('exhibit-bench'),
   '#cloud-bench': act('exhibit-bench'),
@@ -91,9 +109,11 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#measure': act('exhibit-bench'),
   // The Arena is an unnumbered showcase between the prologue and Light; it scrolls
   // to its own element while the chapter machinery still belongs to the first act.
-  '#arena': { act: 'exhibit-light', scrollId: 'arena' },
-  '#leaderboard': { act: 'exhibit-light', scrollId: 'arena' },
-  '#head-to-head': { act: 'exhibit-light', scrollId: 'arena' },
+  '#arena': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
+  '#arena-optical': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
+  '#arena-cloud': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
+  '#leaderboard': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
+  '#head-to-head': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
 };
 
 /** Every hash resolves inside the exhibit; an unknown one opens the prologue, never a legacy page. */
@@ -125,7 +145,13 @@ export function resolveExhibitTarget(rawHash: string): ExhibitTarget {
   }
   if (hash.startsWith('#showcase')) return act('exhibit-story', 'exhibit-company');
   if (hash.startsWith('#method')) return act('exhibit-method');
-  if (hash.startsWith('#atlas')) return act('exhibit-atlas');
+  if (hash.startsWith('#atlas')) {
+    const atlasLink = hash.slice('#atlas-'.length);
+    if (Object.hasOwn(ATLAS_LINK_VIEWS, atlasLink)) {
+      return { ...act('exhibit-atlas'), atlasLink, atlasView: ATLAS_LINK_VIEWS[atlasLink] };
+    }
+    return act('exhibit-atlas');
+  }
 
   return TOP;
 }

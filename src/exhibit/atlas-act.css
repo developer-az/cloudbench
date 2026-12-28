@@ -86,11 +86,11 @@
 }
 
 .atlas-switch:hover,
-.atlas-switch[aria-pressed='true'] {
+.atlas-switch:is([aria-pressed='true'], [aria-current='true']) {
   color: var(--ink);
 }
 
-.atlas-switch[aria-pressed='true']::after {
+.atlas-switch:is([aria-pressed='true'], [aria-current='true'])::after {
   opacity: 1;
 }
 
@@ -119,6 +119,18 @@
   transition: color 0.16s, border-color 0.16s, background 0.16s;
 }
 
+.atlas-layer-settings {
+  margin: 6px 0 14px;
+}
+
+.atlas-layer-settings summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .atlas-layer:hover {
   color: var(--ink);
   border-color: rgba(20, 17, 13, 0.35);
@@ -195,6 +207,15 @@
 
 .atlas-link--measure {
   stroke-dasharray: 4 3;
+}
+
+.atlas-link--corridor {
+  stroke: #326b67;
+  stroke-width: 2.2;
+}
+
+.atlas-link {
+  vector-effect: non-scaling-stroke;
 }
 
 .atlas-link--trial {
@@ -329,6 +350,28 @@
   text-decoration: underline;
   text-decoration-color: rgba(20, 17, 13, 0.28);
 }
+
+.atlas-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 12px 4px 0;
+}
+
+.atlas-map-selection {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.atlas-key i {
+  width: 20px;
+  border-top: 2px solid #326b67;
+}
+
+.atlas-key .atlas-key-trial { border-top: 2px dashed #775323; }
+.atlas-key .atlas-key-measure { border-top: 2px dotted var(--ink); }
 
 .atlas-panel {
   display: flex;
@@ -588,12 +631,12 @@
 }
 
 /* The chosen row gets the same amber edge as every other selection on the site. */
-.atlas-row[aria-pressed='true'] {
+.atlas-row:is([aria-pressed='true'], [aria-current='true']) {
   box-shadow: inset 2px 0 0 var(--atlas-amber);
 }
 
 .atlas-row:hover,
-.atlas-row[aria-pressed='true'] {
+.atlas-row:is([aria-pressed='true'], [aria-current='true']) {
   color: var(--ink);
 }
 
@@ -610,7 +653,7 @@
   justify-self: center;
 }
 
-.atlas-row[aria-pressed='true'] .atlas-row-mark {
+.atlas-row:is([aria-pressed='true'], [aria-current='true']) .atlas-row-mark {
   background: var(--atlas-amber);
   border-color: var(--atlas-amber);
   box-shadow: 0 0 0 3px rgba(184, 120, 44, 0.16);
@@ -622,7 +665,7 @@
   overflow-wrap: anywhere;
 }
 
-.atlas-row[aria-pressed='true'] .atlas-row-label {
+.atlas-row:is([aria-pressed='true'], [aria-current='true']) .atlas-row-label {
   font-weight: 600;
 }
 

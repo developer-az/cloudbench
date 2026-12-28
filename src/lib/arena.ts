@@ -2,14 +2,13 @@
  * The Arena: one leaderboard and one head-to-head comparator built only from data the
  * site already sources. Cloud rows come from the Geekbench 6 snapshot in
  * cloud-benchmarks.json (the same pick-the-best-run rule the Bench act uses);
- * optical rows come from the vendor profiles and model reach tables. Nothing here
- * invents a score: a missing reach stays "Not published" and scores no win.
+ * optical rows compare the same rate under one evidence basis at a time.
  */
 import fieldNewsRaw from '../data/field-news.json';
 import { CLOUD_BENCH, formatUsdNano } from './cloud-bench';
 import type { FieldNewsItem, FieldNewsModule } from './field-news';
-import { FIELD_POINTS, FIELD_ORDER, kmLabel, profileFor, rateLabel } from './field-act';
-import type { FieldVendorId } from './field-act';
+import { FIELD_POINTS, FIELD_ORDER, kmLabel, profileFor, rateLabel, recordFor } from './field-act';
+import type { FieldPoint, FieldVendorId } from './field-act';
 import { formatMonthly } from './money';
 
 export const ARENA_HOURS = 730;
@@ -80,20 +79,18 @@ export interface OpticalContender {
   name: string;
   platform: string;
   maxGbps: number;
-  /** Reach published at the top rate, or null when the vendor publishes none. */
-  maxReachKm: number | null;
-  reachAt800Km: number | null;
   ownership: string;
   hq: string;
   record: string;
 }
 
-function reachAt(id: FieldVendorId, gbps: number): number | null {
-  const rank = { model: 0, datasheet: 1, trial: 2, listed: 3 } as const;
-  const point = FIELD_POINTS.filter((p) => p.vendorId === id && p.gbps === gbps && p.km !== null).sort(
-    (a, b) => rank[a.basis] - rank[b.basis] || (b.km ?? 0) - (a.km ?? 0),
-  )[0];
-  return point?.km ?? null;
+export type OpticalBasis = 'model' | 'terrestrial';
+type KnownReach = FieldPoint & { km: number };
+
+export function opticalReach(basis: OpticalBasis): KnownReach[] {
+  return FIELD_POINTS.filter((point): point is KnownReach => point.km !== null && (
+    basis === 'model' ? point.basis === 'model' : point.basis === 'trial' && point.medium === 'terrestrial'
+  ));
 }
 
 export function opticalContenders(): OpticalContender[] {
@@ -104,16 +101,11 @@ export function opticalContenders(): OpticalContender[] {
       name: profile.name,
       platform: profile.platform,
       maxGbps: profile.maxGbps,
-      maxReachKm: profile.maxReachKm,
-      reachAt800Km: reachAt(id, 800),
       ownership: profile.ownership,
       hq: profile.hq,
-      record: profile.record,
+      record: recordFor(id),
     };
-  }).sort(
-    (a, b) =>
-      b.maxGbps - a.maxGbps || (b.maxReachKm ?? -1) - (a.maxReachKm ?? -1) || a.name.localeCompare(b.name),
-  );
+  }).sort((a, b) => b.maxGbps - a.maxGbps || a.name.localeCompare(b.name));
 }
 
 // ── Head-to-head ─────────────────────────────────────────────────────────────
@@ -148,19 +140,27 @@ export function compareCloud(a: CloudContender, b: CloudContender): CompareRow[]
   ];
 }
 
-export function compareOptical(a: OpticalContender, b: OpticalContender): CompareRow[] {
-  const reachRow = (label: string, av: number | null, bv: number | null): CompareRow =>
-    av !== null && bv !== null
-      ? scored(label, av, bv, true, kmLabel(av), kmLabel(bv))
-      : { label, a: av !== null ? kmLabel(av) : 'Not published', b: bv !== null ? kmLabel(bv) : 'Not published', winner: null };
+export function compareOptical(a: OpticalContender, b: OpticalContender, basis: OpticalBasis): CompareRow[] {
+  const points = opticalReach(basis);
+  const rates = [...new Set(points.map((point) => point.gbps))].sort((a, b) => b - a);
+  const reach = (id: FieldVendorId, rate: number) =>
+    points.filter((point) => point.vendorId === id && point.gbps === rate).map((point) => point.km);
+  const missing = basis === 'model' ? 'Not modeled' : 'Not reported here';
   return [
-    scored('Top published rate', a.maxGbps, b.maxGbps, true, rateLabel(a.maxGbps), rateLabel(b.maxGbps)),
-    reachRow(`Reach at ${rateLabel(a.maxGbps)}`, a.maxReachKm, b.maxReachKm),
-    reachRow('Reach at 800G', a.reachAt800Km, b.reachAt800Km),
+    ...rates.map((rate): CompareRow => {
+      const av = reach(a.id, rate);
+      const bv = reach(b.id, rate);
+      const label = `Reach at ${rateLabel(rate)}`;
+      if (basis === 'model' && av.length === 1 && bv.length === 1) {
+        return scored(label, av[0]!, bv[0]!, true, kmLabel(av[0]!), kmLabel(bv[0]!));
+      }
+      return { label, a: av.map((km) => kmLabel(km)).join(' / ') || missing, b: bv.map((km) => kmLabel(km)).join(' / ') || missing, winner: null };
+    }),
+    { label: 'Top listed rate', a: rateLabel(a.maxGbps), b: rateLabel(b.maxGbps), winner: null },
     { label: 'Platform', a: a.platform, b: b.platform, winner: null },
     { label: 'Ownership', a: a.ownership, b: b.ownership, winner: null },
     { label: 'Headquarters', a: a.hq, b: b.hq, winner: null },
-    { label: 'Headline record', a: a.record, b: b.record, winner: null },
+    { label: 'Reported record or claim', a: a.record, b: b.record, winner: null },
   ];
 }
 

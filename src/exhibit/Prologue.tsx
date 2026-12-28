@@ -1,114 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { FIBRE_MS_PER_KM } from '../lib/wire';
+import { OPTICAL_DEFAULT } from '../lib/optical-restoration';
 import { hoverOpen, useHoverPanel } from './hoverIntent';
-import { useExhibitNav } from './nav';
+import { ExhibitLink, useExhibitNav } from './nav';
 import { EXHIBIT_ACTS } from './router';
-import { useAnimatedNumber } from './useAnimatedNumber';
-
-const PHOTO = `${import.meta.env.BASE_URL}story/photo.jpg`;
-const PHOTO_WEBP = `${import.meta.env.BASE_URL}story/photo.webp`;
-
-// The same 500 km example the Light act opens on, timed with the shared fibre constant.
-const EXAMPLE_KM = 500;
-const EXAMPLE_MS = (EXAMPLE_KM * FIBRE_MS_PER_KM).toFixed(1);
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) => void }) {
-  const stageRef = useRef<HTMLDivElement>(null);
   const contentsRef = useRef<HTMLButtonElement>(null);
-  const [countUp, setCountUp] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-
-  useEffect(() => {
-    if (countUp) return;
-    const id = requestAnimationFrame(() => setCountUp(true));
-    return () => cancelAnimationFrame(id);
-  }, [countUp]);
-
-  const animatedKm = Math.round(useAnimatedNumber(countUp ? EXAMPLE_KM : 0, 900));
-  const displayMs = useAnimatedNumber(countUp ? Number(EXAMPLE_MS) : 0, 900).toFixed(1);
-
-  // Pointer parallax is damped in a rAF loop and only ever runs on movement, never on a timer.
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let raf = 0;
-    let running = false;
-
-    const paint = () => {
-      currentX += (targetX - currentX) * 0.12;
-      currentY += (targetY - currentY) * 0.12;
-      stage.style.setProperty('--tilt-x', `${currentX.toFixed(3)}deg`);
-      stage.style.setProperty('--tilt-y', `${currentY.toFixed(3)}deg`);
-      if (Math.abs(targetX - currentX) > 0.005 || Math.abs(targetY - currentY) > 0.005) {
-        raf = requestAnimationFrame(paint);
-        return;
-      }
-      running = false;
-    };
-
-    const kick = () => {
-      if (running) return;
-      running = true;
-      raf = requestAnimationFrame(paint);
-    };
-
-    const move = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      const rect = stage.getBoundingClientRect();
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      targetY = clamp(nx * 8, -4, 4);
-      targetX = clamp(-ny * 8, -4, 4);
-      kick();
-    };
-
-    const leave = () => {
-      targetX = 0;
-      targetY = 0;
-      kick();
-    };
-
-    const onScroll = () => {
-      const camera = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-      stage.style.setProperty('--cam', camera.toFixed(3));
-    };
-
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerleave', leave);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      stage.removeEventListener('pointermove', move);
-      stage.removeEventListener('pointerleave', leave);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  const goToLight = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document
-      .getElementById('exhibit-light')
-      ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  };
-
-  const goToArena = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document
-      .getElementById('arena')
-      ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  };
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [preview, setPreview] = useState<number | null>(null);
@@ -176,19 +74,11 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
           <span className="pro-mark" aria-hidden="true" />
           Cloudbench
         </a>
-        <nav className="pro-nav" aria-label="Benchmarks">
-          <button type="button" onClick={goToArena}>
-            Leaderboard
-          </button>
-          <button type="button" onClick={() => navigate('#bench')}>
-            Bench
-          </button>
-          <button type="button" onClick={() => navigate('#field')}>
-            Compare
-          </button>
-          <button type="button" onClick={() => navigate('#story')}>
-            Ciena story
-          </button>
+        <nav className="pro-nav" aria-label="Exhibit shortcuts">
+          <ExhibitLink hash="#atlas">Atlas</ExhibitLink>
+          <ExhibitLink hash="#arena-optical">Arena</ExhibitLink>
+          <ExhibitLink hash="#learn">Learn</ExhibitLink>
+          <ExhibitLink hash="#cost">Cost</ExhibitLink>
         </nav>
         <div
           ref={wrapRef}
@@ -237,92 +127,42 @@ export function Prologue({ onContents }: { onContents: (trigger: HTMLElement) =>
         </div>
       </header>
 
-      <div className="pro-grid">
+      <div className="pro-grid pro-story-grid">
         <div className="pro-copy">
-          <p className="pro-eyebrow">Cloud &amp; optical benchmarks · head to head</p>
+          <p className="pro-eyebrow">The CloudBench optical exhibit</p>
           <h1 id="pro-title">
-            <span>A photo</span>
-            <span>becomes</span>
-            <span>light</span>
+            <span>Keep the</span>{' '}
+            <span>light on</span>
           </h1>
           <p className="pro-lede">
-            Benchmark the glass and the cloud behind it: Geekbench leaderboards, six optical
-            platforms on one chart, and what every kilometre costs.
+            A service needs to move {OPTICAL_DEFAULT.rate} Gb/s between Virginia and Maryland. Follow the light through the network, then take over when the fiber breaks.
           </p>
           <div className="pro-actions">
-            <button type="button" className="pro-action pro-action--primary" onClick={goToArena}>
-              Open the leaderboard
-            </button>
-            <button type="button" className="pro-action" onClick={() => navigate('#bench')}>
-              Run your latency
-            </button>
+            <ExhibitLink className="pro-action pro-action--primary" hash="#showcase">
+              Start with the signal <span aria-hidden="true">→</span>
+            </ExhibitLink>
           </div>
-          <button type="button" className="pro-cue" onClick={goToLight}>
-            <span className="pro-cue-line" aria-hidden="true" />
-            Scroll to follow the light
-          </button>
+          <ExhibitLink className="pro-skip" hash="#optical-restoration">Go straight to the operator drill</ExhibitLink>
         </div>
 
-        <div className="pro-stage" ref={stageRef}>
-          <div className="pro-stage-inner">
-            <span className="pro-spotlight" aria-hidden="true" />
-            <span className="pro-horizon" aria-hidden="true" />
-            <span className="pro-floor" aria-hidden="true" />
-
-            <div className="pro-frame">
-              <div className="pro-back-plane" aria-hidden="true">
-                <img src={PHOTO} alt="" width={720} height={480} />
-              </div>
-
-              <div className="pro-photo">
-                <div className="pro-image">
-                  <picture>
-                    <source srcSet={PHOTO_WEBP} type="image/webp" />
-                    <img src={PHOTO} width={720} height={480} alt="A person taking a photograph with a phone" fetchPriority="high" />
-                  </picture>
-                  <span className="pro-glare" aria-hidden="true" />
-                </div>
-                <span className="pro-edge pro-edge--left" aria-hidden="true" />
-                <span className="pro-edge pro-edge--bottom" aria-hidden="true" />
-              </div>
-
-              <div className="pro-reflection" aria-hidden="true">
-                <img src={PHOTO} alt="" width={720} height={480} />
-              </div>
-
-              <div
-                className="pro-spec"
-                aria-label={`One photo · ${animatedKm} kilometres · ${displayMs} milliseconds in glass`}
-              >
-                <span className="pro-spec-dot" aria-hidden="true" />
-                <span className="pro-spec-stat">
-                  <span className="pro-spec-n">
-                    {animatedKm}
-                    <i className="unit-case">km</i>
-                  </span>
-                  <span className="pro-spec-k">one photo</span>
-                </span>
-                <span className="pro-spec-rule" aria-hidden="true" />
-                <span className="pro-spec-stat">
-                  <span className="pro-spec-n">
-                    {displayMs}
-                    <i className="unit-case">ms</i>
-                  </span>
-                  <span className="pro-spec-k">in glass</span>
-                </span>
-              </div>
-            </div>
+        <figure className="pro-mission">
+          <figcaption>
+            <span>Service brief · modeled</span>
+            <strong>{OPTICAL_DEFAULT.rate} <small>Gb/s</small></strong>
+          </figcaption>
+          <svg viewBox="0 0 530 180" aria-hidden="true" focusable="false">
+            <path className="pro-mission-fiber" d="M40 56 H490 M40 67 H490 M40 78 H490" />
+            <path className="pro-mission-detour" d="M40 67 C180 67 155 150 265 150 S350 67 490 67" />
+            <path className="pro-mission-signal" d="M40 67 H185 L204 56 L221 78 L244 50 L265 82 L284 60 L299 67 H490" />
+            <circle cx="40" cy="67" r="16" /><circle cx="490" cy="67" r="16" />
+            <circle className="pro-mission-relay" cx="265" cy="150" r="7" />
+          </svg>
+          <div className="pro-mission-endpoints">
+            <div><strong>Ashburn</strong><span>Virginia</span></div>
+            <div><strong>Columbia</strong><span>Maryland</span></div>
           </div>
-
-          <p className="pro-caption">
-            <span>A photo, before it becomes light.</span>
-            <span className="pro-credit">
-              <a href="https://unsplash.com/photos/X0OoHrPvgXE" target="_blank" rel="noreferrer">
-                Luca Zanon / Unsplash
-              </a>
-            </span>
-          </p>
-        </div>
+          <p>One working path. Is there room on the detour?</p>
+        </figure>
       </div>
     </section>
   );

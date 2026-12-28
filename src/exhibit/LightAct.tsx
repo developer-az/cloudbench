@@ -6,6 +6,7 @@ import { formatCents } from '../lib/money';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
+import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
@@ -30,13 +31,7 @@ const position = (city: BenchCity) => ({
 
 const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] as const;
 
-export function LightAct({
-  vendors,
-  onOpenAtlas,
-}: {
-  vendors: OpticalVendor[];
-  onOpenAtlas?: (target: string) => void;
-}) {
+export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
   const [stationCursor, setStationCursor] = useState(() => stationKeys.indexOf('long-haul'));
   const [pinnedCity, setPinnedCity] = useState<string | null>(null);
@@ -203,9 +198,9 @@ export function LightAct({
               </span>
               <div className="lx-total-foot">
                 <p className="lx-scope">Only one-way propagation through glass is modelled here.</p>
-                <button type="button" className="lx-atlas-link" onClick={() => onOpenAtlas?.('measure-us-east-1')}>
+                <ExhibitLink className="lx-atlas-link" hash="#atlas-measure-us-east-1">
                   See the measured handshakes in Atlas
-                </button>
+                </ExhibitLink>
               </div>
             </div>
             <div className="lx-focus" aria-live="polite">

@@ -12,7 +12,7 @@ import {
   type SimState,
 } from '../../lib/rwa';
 import type { LearnLightModule } from '../../types';
-import type { AtlasViewRequest } from '../router';
+import { ExhibitLink } from '../nav';
 import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, rateWords, Seg, SourceLine } from './shared';
 
@@ -21,7 +21,7 @@ const start = data.network;
 const rates = data.rates;
 
 /** Pick two sites, a rate and a route, then light it and watch the shared spectrum fill. */
-export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void }) {
+export function LightLab() {
   const [state, setState] = useState<SimState>(() => initialState(start));
   const [from, setFrom] = useState('ASH');
   const [to, setTo] = useState('COL');
@@ -203,11 +203,9 @@ export function LightLab({ onOpenAtlas }: { onOpenAtlas?: (target: string, view?
 
       <div className="lab-foot">
         <SourceLine ids={['itu-g694', 'wavelogic-family']} sources={data.sources} />
-        {onOpenAtlas ? (
-          <button type="button" className="lab-link" onClick={() => onOpenAtlas('', 'midatlantic')}>
-            See the real Ashburn and Columbia sites in the Atlas
-          </button>
-        ) : null}
+        <ExhibitLink className="lab-link" hash="#atlas-midatlantic">
+          See the real Ashburn and Columbia sites in the Atlas
+        </ExhibitLink>
       </div>
       <LabStatus>{status}</LabStatus>
     </div>

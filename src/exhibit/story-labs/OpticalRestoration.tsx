@@ -9,15 +9,11 @@ import {
 } from '../../lib/optical-restoration';
 import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes, type Network } from '../../lib/rwa';
 import { ExhibitLink } from '../nav';
-import { LabStatus, rateWords, SourceLine } from './shared';
+import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
 
 const STAGE_LABEL: Record<OpticalStage, string> = {
-  start: 'Request', provision: 'Provisioned', cut: 'Cut & assessed', restore: 'Restored',
-};
-const ACTION_LABEL: Record<OpticalStage, string> = {
-  start: 'Provision service', provision: `Cut ${OPTICAL_CUT} · Ashburn–Columbia`,
-  cut: 'Apply recommended route', restore: 'Restoration applied',
+  start: 'Brief', provision: 'On air', cut: 'Fiber cut', restore: 'Recovery',
 };
 const slotLabel = (start: number, width: number) => `${start}–${start + width - 1}`;
 const slotCount = (count: number) => `${count} ${count === 1 ? 'slot' : 'slots'}`;
@@ -28,9 +24,9 @@ export function OpticalRestoration({ request }: { request?: { hash: string; nonc
   return (
     <div className="optical-drill lab" id={OPTICAL_ID} role="region" aria-labelledby="optical-drill-title">
       <header className="optical-drill-head">
-        <p className="lab-kicker">Operations drill / Chesapeake Wave</p>
-        <h3 id="optical-drill-title">One wavelength. One span cut.</h3>
-        <p>Light a service from Ashburn, Virginia, to Columbia, Maryland. Cut its working fiber, then see what the surviving mesh can carry.</p>
+        <p className="lab-kicker">04 / Take the operator seat · Modeled drill</p>
+        <h3 id="optical-drill-title">Keep Chesapeake Wave online.</h3>
+        <p>You’re on shift. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
       </header>
       <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} />
     </div>
@@ -46,6 +42,10 @@ function OpticalConsole({ hash }: { hash: string }) {
   const [shareMessage, setShareMessage] = useState('');
   const [showNotice, setShowNotice] = useState(hash !== OPTICAL_HASH);
   const shareInput = useRef<HTMLInputElement>(null);
+  const sharePanel = useRef<HTMLDetailsElement>(null);
+  const settings = useRef<HTMLDetailsElement>(null);
+  const diagnostics = useRef<HTMLDetailsElement>(null);
+  const mainAction = useRef<HTMLButtonElement>(null);
   const frames = useMemo(() => runOptical(inputs, completed), [inputs, completed]);
   const frame = frames[view]!;
   const { network } = frame;
@@ -67,20 +67,29 @@ function OpticalConsole({ hash }: { hash: string }) {
   const replayHash = opticalReplayHash(inputs, completed);
   const shareUrl = new URL(replayHash, window.location.href).href;
   const requested = OPTICAL_RATES.find((rate) => rate.gbps === inputs.rate)!;
-  const status = view === 'start' ? 'Ready to provision'
-    : view === 'provision' ? 'In service'
-      : view === 'cut' ? proposal ? 'Service down · restoration available' : 'Service down · no feasible restoration'
-        : active?.gbps === inputs.rate ? 'Restored at full rate' : 'Restored at reduced rate';
-  const liveStatus = view === 'start' ? `The request is for ${rateWords(inputs.rate)}.`
-    : view === 'cut' && proposal
-      ? `Recommended: ${rateWords(proposal.chosen.fit.rate.gbps)} via ${pathLabel(network, proposal.chosen.path)}.`
-      : view === 'cut' ? 'No surviving route has both the modeled reach and a wide enough shared slot block.'
-        : `Carrying ${rateWords(active!.gbps)} on ${active!.path.join(' + ')}.`;
+  const recovery = proposal?.chosen.fit.rate;
+  const blocked = view === 'cut' && !recovery;
+  const action = historic ? 'Return to latest step'
+    : view === 'start' ? `Light ${rateWords(inputs.rate)}`
+      : view === 'provision' ? `Cut the working fiber (${OPTICAL_CUT})`
+        : view === 'restore' ? 'Copy replay link'
+          : recovery ? `Restore at ${rateWords(recovery.gbps)}` : 'Try a different traffic load';
+  const title = view === 'start' ? 'A customer needs a link.'
+    : view === 'provision' ? 'The service is on air.'
+      : view === 'cut' ? 'The working fiber is cut.'
+        : active?.gbps === inputs.rate ? 'Service restored at full rate.' : 'Service restored at a reduced rate.';
+  const summary = view === 'start' ? `${rateWords(inputs.rate)} requested between Ashburn and Columbia.`
+    : view === 'provision' ? 'Traffic is flowing on the direct route. See what happens when that span fails.'
+      : blocked ? 'No feasible restoration. Every surviving route is out of reach or lacks a wide enough shared spectrum block.'
+        : view === 'cut' && proposal
+          ? `The controller found a ${proposal.chosen.km} km detour: ${pathLabel(network, proposal.chosen.path)}. It can carry ${rateWords(proposal.chosen.fit.rate.gbps)}.`
+          : `${rateWords(active!.gbps)} is flowing again. The cut span is still down.`;
 
   function selectStage(next: OpticalStage) {
     setView(next);
     setPicked(undefined);
     setShareMessage('');
+    if (diagnostics.current) diagnostics.current.open = false;
   }
 
   function advance() {
@@ -88,8 +97,16 @@ function OpticalConsole({ hash }: { hash: string }) {
       selectStage(completed);
       return;
     }
+    if (view === 'restore') {
+      void copyReplay();
+      return;
+    }
+    if (blocked) {
+      reset();
+      return;
+    }
     const next = OPTICAL_STAGES[phase + 1];
-    if (!next || (view === 'cut' && !proposal)) return;
+    if (!next) return;
     setShowNotice(false);
     setCompleted(next);
     selectStage(next);
@@ -99,6 +116,10 @@ function OpticalConsole({ hash }: { hash: string }) {
     setCompleted('start');
     selectStage('start');
     setShowNotice(false);
+    requestAnimationFrame(() => {
+      if (settings.current) settings.current.open = true;
+      mainAction.current?.focus();
+    });
   }
 
   async function copyReplay() {
@@ -106,6 +127,7 @@ function OpticalConsole({ hash }: { hash: string }) {
       await navigator.clipboard.writeText(shareUrl);
       setShareMessage('Replay link copied.');
     } catch {
+      if (sharePanel.current) sharePanel.current.open = true;
       shareInput.current?.focus();
       shareInput.current?.select();
       setShareMessage('Copy the selected replay address.');
@@ -132,53 +154,53 @@ function OpticalConsole({ hash }: { hash: string }) {
       </ol>
 
       <div className="optical-workspace">
-        <div className="optical-map">
-          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
-          <Topology network={network} lightpaths={frame.lightpaths} focus={inspected?.path}
-            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" />
-          <p className="optical-note">Amber rings mark service endpoints. Dark spans show the route under review; × marks cut fiber.</p>
-        </div>
         <div className="optical-controls">
-          <p className="lab-kicker">Service {OPTICAL_SERVICE.id}</p>
-          <h4>Ashburn → Columbia</h4>
-          <div className="optical-inputs">
-            <label className="lab-select">
-              <span className="lab-label">Requested rate</span>
-              <select value={inputs.rate} disabled={phase > 0}
-                onChange={(event) => setInputs({ ...inputs, rate: event.target.value === '400' ? 400 : 800 })}>
-                {OPTICAL_RATES.map((rate) => <option key={rate.gbps} value={rate.gbps}>{rateWords(rate.gbps)}</option>)}
-              </select>
-            </label>
-            <label className="lab-select">
-              <span className="lab-label">Background spectrum</span>
-              <select value={inputs.load} disabled={phase > 0}
-                onChange={(event) => setInputs({ ...inputs, load: event.target.value as OpticalInputs['load'] })}>
-                {Object.entries(OPTICAL_LOADS).map(([load, label]) => <option key={load} value={load}>{label}</option>)}
-              </select>
-            </label>
-          </div>
-          <div className={`optical-readout${view === 'cut' ? ' is-down' : ''}`} role="status" aria-atomic="true">
-            <p className="lab-kicker">{status}</p>
-            {active ? <>
+          <p className="lab-kicker">Step {OPTICAL_STAGES.indexOf(view) + 1} / 4 · Service {OPTICAL_SERVICE.id}</p>
+          <div className="optical-beat" role="status" aria-atomic="true">
+            <h4>{title}</h4>
+            <p>{summary}</p>
+            {active && <div className={`optical-readout${active.state === 'down' ? ' is-down' : ''}`}>
               <strong>{active.state === 'up' ? rateWords(active.gbps) : '0 Gb/s carrying traffic'}</strong>
               <p>{pathLabel(network, active.path)} · {active.path.join(' + ')} · {pathKm(network, active.path)} km</p>
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
-            </> : <p>Needs {requested.slots} adjacent slots on every span. Modeled reach: {requested.reachKm} km.</p>}
+            </div>}
           </div>
           <div className="lab-actions">
-            <button type="button" className="lab-btn lab-btn--primary"
-              aria-disabled={!historic && (view === 'restore' || (view === 'cut' && !proposal))}
-              onClick={advance}>
-              {historic ? 'Return to latest step' : view === 'cut' && !proposal
-                ? 'No restoration to apply' : ACTION_LABEL[view]}
-            </button>
-            <button type="button" className="lab-btn" onClick={reset}>Reset run</button>
+            <button type="button" className="lab-btn lab-btn--primary" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
-          <LabStatus>{liveStatus}</LabStatus>
+          {phase === 0 && <details className="optical-setup" ref={settings}>
+            <summary>Change rate or background traffic</summary>
+            <p className="optical-note">Heavier traffic can force a slower recovery or leave the service down.</p>
+            <div className="optical-inputs">
+              <label className="lab-select">
+                <span className="lab-label">Requested rate</span>
+                <select value={inputs.rate} onChange={(event) => setInputs({ ...inputs, rate: event.target.value === '400' ? 400 : 800 })}>
+                  {OPTICAL_RATES.map((rate) => <option key={rate.gbps} value={rate.gbps}>{rateWords(rate.gbps)}</option>)}
+                </select>
+              </label>
+              <label className="lab-select">
+                <span className="lab-label">Background traffic</span>
+                <select value={inputs.load} onChange={(event) => setInputs({ ...inputs, load: event.target.value as OpticalInputs['load'] })}>
+                  {Object.entries(OPTICAL_LOADS).map(([load, label]) => <option key={load} value={load}>{label}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="optical-note">{requested.slots} adjacent slots required · modeled reach {requested.reachKm} km.</p>
+          </details>}
+          {completed === 'restore' && <p className="optical-note" role="status">{shareMessage}</p>}
+        </div>
+        <div className="optical-map">
+          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
+          <Topology network={network} lightpaths={frame.lightpaths} focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : [])}
+            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" />
+          <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
+            : view === 'cut' ? '× marks the cut fiber. Dark spans highlight the detour under review.' : 'The solid blue line carries the service.'}</p>
         </div>
       </div>
 
       {spectrumPath && (
+        <details className="optical-disclosure" ref={diagnostics}>
+          <summary>{assessment ? 'Why this route? Explore alternatives and spectrum' : 'See the allocated spectrum'}</summary>
         <div className={`optical-inspection${assessment ? ' has-options' : ''}`}>
           {assessment && (
             <div>
@@ -228,23 +250,25 @@ function OpticalConsole({ hash }: { hash: string }) {
             <SpectrumKey />
           </div>
         </div>
+        </details>
       )}
 
       <div className="optical-evidence">
         {phase > 0 && (
-          <div className="optical-share">
-            <h4>Share this run</h4>
+          <details className="optical-share" ref={sharePanel}>
+            <summary>Replay or reset this run</summary>
             <p className="optical-note">The link records the inputs and completed actions. It reruns the same model and opens at the final recorded step.</p>
             <label>
               <span className="lab-label">Replay address</span>
               <input ref={shareInput} readOnly value={shareUrl} onFocus={(event) => event.target.select()} />
             </label>
             <div className="lab-actions">
-              <button type="button" className="lab-btn" onClick={copyReplay}>Copy replay link</button>
+              {view !== 'restore' && <button type="button" className="lab-btn" onClick={copyReplay}>Copy replay link</button>}
               <ExhibitLink hash={replayHash} className="lab-link">Open replay</ExhibitLink>
+              <button type="button" className="lab-btn" onClick={reset}>Reset run</button>
             </div>
-            <p className="optical-note" role="status">{shareMessage}</p>
-          </div>
+            {completed !== 'restore' && <p className="optical-note" role="status">{shareMessage}</p>}
+          </details>
         )}
         <details>
           <summary>Model assumptions and published context</summary>
@@ -264,6 +288,11 @@ function OpticalConsole({ hash }: { hash: string }) {
           </details>
         )}
       </div>
+      {(view === 'restore' || blocked) && (
+        <ExhibitLink className="exhibit-beat-link" hash="#cost">
+          <span>05 / Cost</span> Price the link and the cloud <span aria-hidden="true">→</span>
+        </ExhibitLink>
+      )}
     </>
   );
 }

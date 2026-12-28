@@ -13,7 +13,6 @@ interface Props {
   sources: ShowcaseSource[];
   onSelectTimeline: (year: string) => void;
   onFocusRevenue: () => void;
-  onOpenAtlas: (target: string) => void;
 }
 
 const FILTERS: Array<{ id: FieldNewsFilter; label: string }> = [
@@ -80,7 +79,7 @@ function NewsStat({ item }: { item: FieldNewsItem }) {
   );
 }
 
-export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusRevenue, onOpenAtlas }: Props) {
+export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusRevenue }: Props) {
   const [filter, setFilter] = useState<FieldNewsFilter>('all');
   const [activeId, setActiveId] = useState(latestId(items));
   // Hover sticks: the last row or chip hovered stays selected instead of reverting on leave.
@@ -125,9 +124,9 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
     action.type === 'revenue'
       ? { label: 'Open the revenue mix', run: onFocusRevenue, link: false as const }
       : action.type === 'atlas'
-        ? { label: 'View trial in Atlas', run: () => onOpenAtlas(action.linkId), link: false as const }
+        ? { label: 'View trial in Atlas', hash: `#atlas-${action.linkId}`, link: true as const }
         : action.type === 'field'
-          ? { label: 'Compare vendors in Field', hash: '#field', link: true as const }
+          ? { label: 'Compare optical platforms in Arena', hash: '#arena-optical', link: true as const }
           : {
               label: `Open the ${action.year} milestone`,
               run: () => onSelectTimeline(action.year),
