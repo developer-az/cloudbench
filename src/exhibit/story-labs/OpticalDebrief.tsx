@@ -30,7 +30,7 @@ export function OpticalDebrief({
           ? `Holding ${reservedCells} extra slot-spans kept a full-rate path available when the working fiber failed. Waiting used less spectrum before the cut, but the controller had to find and allocate a detour afterward.`
           : 'Neither design could set aside full-rate protection under this traffic load. The reserve attempt held nothing, so both designs had to search for capacity after the cut.'}
       </p>
-      <figure className="optical-tradeoff">
+      <figure className="optical-tradeoff signal-instrument">
         <figcaption>Same service, same background traffic, same cut. Each square is one spectrum slot held on one span.</figcaption>
         <div className="optical-tradeoff-rows">
           {rows.map((row) => (
@@ -54,7 +54,15 @@ export function OpticalDebrief({
                 </div>
                 <div>
                   <dt>Service at the cut → end of run</dt>
-                  <dd><strong>{rateWords(row.atCut)} → {rateWords(row.after)}</strong><small>{row.outcome}</small></dd>
+                  <dd>
+                    <svg className="optical-tradeoff-signal" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true">
+                      {row.atCut > 0 ? <path className="signal-line" d="M2 7 H218" /> : <>
+                        <path className="signal-line is-cut" d="M2 7 H90" />
+                        <path className={`signal-line${row.after === 0 ? ' is-cut' : ''}`} d="M112 7 H218" />
+                      </>}
+                    </svg>
+                    <strong>{rateWords(row.atCut)} → {rateWords(row.after)}</strong><small>{row.outcome}</small>
+                  </dd>
                 </div>
               </dl>
             </div>

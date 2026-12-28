@@ -529,29 +529,23 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           </div>
         </header>
 
-        <nav className="atlas-controls choice-strip" aria-label="Featured routes">
+        <nav className="atlas-controls atlas-routes" aria-label="Featured routes">
+          <span>Featured routes</span>
           {FEATURED_ROUTES.map((route) => (
             <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`}
               aria-current={isLinkSelected(route.id) || undefined}>{route.label}</ExhibitLink>
           ))}
         </nav>
 
-        <div className="atlas-controls choice-strip" role="group" aria-label="Map view">
-          {VIEWS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="atlas-switch"
-              aria-pressed={view === item.id}
-              onClick={() => chooseView(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="atlas-stage">
+        <div className="atlas-stage" data-view={view}>
           <figure className="atlas-figure">
+            <div className="atlas-controls atlas-views" role="group" aria-label="Map view">
+              <span>Map view</span>
+              {VIEWS.map((item) => (
+                <button key={item.id} type="button" className="atlas-switch" aria-pressed={view === item.id}
+                  onClick={() => chooseView(item.id)}>{item.label}</button>
+              ))}
+            </div>
             <details className="atlas-layer-settings">
               <summary>Filter the map layers</summary>
               <div className="atlas-layers" role="group" aria-label="Map layers">

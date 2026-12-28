@@ -21,6 +21,11 @@ const slotCount = (count: number) => `${count} ${count === 1 ? 'slot' : 'slots'}
 const pathLabel = (network: Network, path: string[]) =>
   pathNodes(network, OPTICAL_SERVICE.from, path).map((id) => nodeName(network, id)).join(' → ');
 
+const SIGNAL_LABELS = {
+  spans: { L1: [151, 85], L2: [403, 75], L3: [130, 251], L4: [396, 232], L5: [207, 146], L6: [330, 182] },
+  nodeLabelAbove: 'COL',
+} as const;
+
 export function OpticalRestoration({ request, debriefRequested }: {
   request?: { hash: string; nonce: number } | null;
   debriefRequested: boolean;
@@ -182,16 +187,16 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
             <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
         </div>
-        <div className="optical-map">
+        <div className="optical-map signal-instrument">
           <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
           <Topology network={network} lightpaths={active ? [active] : []}
             focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
-            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" />
+            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" signalLabels={SIGNAL_LABELS} />
           <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
-            : switched ? '× marks the cut fiber. The blue line is the reserved path now carrying the service.'
-              : view === 'cut' ? '× marks the cut fiber. Dark spans highlight the detour under review.'
-                : backup ? 'Blue carries the service. Dark spans mark the idle backup.'
-                  : 'The solid blue line carries the service.'}</p>
+            : switched ? '× marks the cut fiber. The amber line is the reserved path now carrying the service.'
+              : view === 'cut' ? '× marks the cut fiber. The highlighted spans show the detour under review.'
+                : backup ? 'Amber carries the service. The other highlighted spans mark the idle backup.'
+                  : 'The solid amber line carries the service.'}</p>
         </div>
       </div>
       {phase === 0 && (

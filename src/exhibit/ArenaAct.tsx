@@ -52,8 +52,8 @@ const acquisitionSource = sourceFor('nokia-infinera');
 
 function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContender; basis: OpticalBasis }) {
   const points = opticalReach(basis);
-  const x = (km: number) => 51 + 324 * km / maxKm;
-  const y = (rate: number) => 180 - 138 * rate / maxRate;
+  const x = (km: number) => 55 + 420 * km / maxKm;
+  const y = (rate: number) => 169 - 134 * rate / maxRate;
   const maxKm = Math.ceil(Math.max(5000, ...points.map(({ km }) => km)) / 1000) * 1000;
   const maxRate = Math.max(1600, ...points.map(({ gbps }) => gbps));
   const aPoints = points.filter((p) => p.vendorId === a.id);
@@ -63,74 +63,69 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
   const same = a.id === b.id;
   return (
     <figure className="arena-optical-chart">
-      <svg viewBox="0 0 398 222" role="img" aria-labelledby="arena-chart-title arena-chart-description">
+      <div className="arena-plot signal-instrument">
+        <div className="arena-plot-key">
+          <span><i className="arena-key-a" aria-hidden="true" />{opticalName(a)}</span>
+          <span><i className="arena-key-b" aria-hidden="true" />{opticalName(b)}</span>
+        </div>
+      <svg viewBox="0 0 510 224" role="img" aria-labelledby="arena-chart-title arena-chart-description">
         <title id="arena-chart-title">Rate per wavelength versus reach</title>
-        <desc id="arena-chart-description">A is {opticalName(a)}, shown with circles; B is {opticalName(b)}, shown with diamonds. In the planning model, badges mark the farther platform or a tie at the same rate. The text below explains the results.</desc>
-        <text x="51" y="15">Rate per wavelength</text>
+        <desc id="arena-chart-description">{opticalName(a)} uses circles; {opticalName(b)} uses diamonds. Exact reaches and the comparison are in the text beside the plot.</desc>
+        <text x="55" y="15">Rate per wavelength</text>
         {comparisons.map(({ rate }) => (
           <g key={rate}>
-            <line x1="51" x2="375" y1={y(rate)} y2={y(rate)} />
-            <text x="43" y={y(rate) + 4} textAnchor="end">{rateShort(rate)}</text>
+            <line x1="55" x2="475" y1={y(rate)} y2={y(rate)} />
+            <text x="45" y={y(rate) + 4} textAnchor="end">{rateShort(rate)}</text>
           </g>
         ))}
-        <path d="M51 24 V180 H375" />
+        <path d="M55 24 V169 H475" />
         {[0, 1, 2, 3, 4, 5].map((step) => {
           const km = Math.round(step * maxKm / 5);
           return <text key={step} className={step === 1 || step === 3 ? 'arena-tick-extra' : undefined}
-            x={step === 5 ? 392 : x(km)} y="199" textAnchor={step === 5 ? 'end' : 'middle'}>{km.toLocaleString('en-US')}</text>;
+            x={step === 5 ? 496 : x(km)} y="190" textAnchor={step === 5 ? 'end' : 'middle'}>{km.toLocaleString('en-US')}</text>;
         })}
-        <text x="213" y="219" textAnchor="middle">Reach (km)</text>
+        <text x="265" y="210" textAnchor="middle">Reach (km)</text>
         {bPoints.map((p) => (
-          <rect key={`${p.gbps}-${p.km}`} className="arena-mark-b" x={x(p.km) - 6} y={y(p.gbps) - 6}
-            width="12" height="12" transform={`rotate(45 ${x(p.km)} ${y(p.gbps)})`} />
+          <rect key={`${p.gbps}-${p.km}`} className="arena-mark-b" x={x(p.km) - 8} y={y(p.gbps) - 8}
+            width="16" height="16" transform={`rotate(45 ${x(p.km)} ${y(p.gbps)})`} />
         ))}
-        {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps)} r="5.5" />)}
-        {visible.map(({ rate, av, bv, winner }) => {
-          if (!winner) return null;
-          const [point] = winner === 'b' ? bv : av;
-          const mark = winner === 'tie' ? 'Tie' : `${winner.toUpperCase()} farther`;
-          const px = x(point!.km);
-          const badgeOffset = Math.min(360, Math.max(38, px)) - px;
-          return (
-            <g key={rate} className="arena-reach-mark" transform={`translate(${px} ${y(rate) - 17})`}>
-              <line y1="6" y2="10" />
-              <rect x={badgeOffset - 36} y="-7" width="72" height="14" rx="3" />
-              <text x={badgeOffset} y="3.5" textAnchor="middle">{mark}</text>
-            </g>
-          );
-        })}
+        {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps)} r="6" />)}
       </svg>
+      </div>
       <figcaption>
         <div className="arena-reach-verdict" aria-live="polite">
-          {same ? <p><strong>Same platform selected.</strong> Pick a different platform to compare reach.</p>
-            : basis === 'terrestrial' ? <p><strong>No controlled winner.</strong> These trial outcomes were reported on different networks and equipment. Missing trials do not count against a platform.</p>
-              : visible.length === 0 ? <p><strong>No comparable reach.</strong> Neither platform has a reach figure in this model.</p>
-                : <ul aria-label="Modeled reach by rate">
-                  {visible.map(({ rate, av, bv, winner }) => {
-                    const leader = winner === 'a' ? a : b;
-                    const difference = winner ? Math.abs(av[0]!.km - bv[0]!.km) : 0;
-                    return (
-                      <li key={rate}>
-                        <strong>{rateLabel(rate)}</strong>
-                        <span>{winner === 'tie' ? `Tie at ${kmLabel(av[0]!.km)}.`
-                          : winner ? `${opticalName(leader)} reaches ${kmLabel(difference)} farther.`
-                            : av.length && bv.length ? 'No single comparable reach for both platforms.'
-                              : `No comparison: ${opticalName(av.length ? b : a)} has no modeled reach at this rate.`}</span>
-                      </li>
-                    );
-                  })}
-                </ul>}
+          <h4>{basis === 'model' ? 'Modeled reach by rate' : 'Reported terrestrial trials'}</h4>
+          {same && <p><strong>Same platform selected.</strong> Pick a different platform to compare reach.</p>}
+          {basis === 'terrestrial' && <p><strong>No controlled winner.</strong> These trial outcomes were reported on different networks and equipment. Missing trials do not count against a platform.</p>}
+          {visible.length === 0 && <p><strong>No comparable reach.</strong> Neither platform has a reach figure in this evidence.</p>}
+          <ul>
+            {visible.map(({ rate, av, bv, winner }) => (
+              <li key={rate}>
+                <strong>{rateLabel(rate)}</strong>
+                <div>
+                  {winner === 'tie' ? <p>Tie at {kmLabel(av[0]!.km)}.</p> : <>
+                    {winner && <p>{opticalName(winner === 'a' ? a : b)} reaches {kmLabel(Math.abs(av[0]!.km - bv[0]!.km))} farther.</p>}
+                    <small>{opticalName(a)}: {av.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
+                    <small>{opticalName(b)}: {bv.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
+                  </>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-        {[{ contender: a, points: aPoints, side: 'A' }, { contender: b, points: bPoints, side: 'B' }].map((entry) => (
-          <p key={entry.side}>
-            <strong>{entry.side === 'A' ? '●' : '◆'} {entry.side} · {opticalName(entry.contender)}</strong>{' '}
+        <details className="arena-plot-sources">
+          <summary>Reach sources</summary>
+          {[{ contender: a, points: aPoints, side: 'A' }, { contender: b, points: bPoints, side: 'B' }].map((entry) => (
+            <p key={entry.side}>
+            <strong>{opticalName(entry.contender)}</strong>{' '}
             {entry.points.length
               ? sourcesFor([...new Set(entry.points.flatMap((p) => p.sourceIds))]).map((source) => (
                 <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{basis === 'model' ? 'Model reference' : source.label}</a>
               ))
               : basis === 'model' ? 'No modeled reach' : 'No matching trial in these sources'}
-          </p>
-        ))}
+            </p>
+          ))}
+        </details>
       </figcaption>
     </figure>
   );
@@ -199,7 +194,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
           </ExhibitLink>
         </nav>
 
-        <div className="arena-grid">
+        <div className={`arena-grid${kind === 'optical' ? ' arena-grid--optical' : ''}`}>
           {kind === 'cloud' ? (
             <article className="arena-panel" aria-labelledby="arena-board-title">
               <div className="arena-panel-head">
@@ -252,7 +247,6 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
             <article className="arena-panel" id={ARENA_REACH_ID} aria-labelledby="arena-board-title">
               <div className="arena-panel-head">
                 <h3 id="arena-board-title">How far at a given rate?</h3>
-                <p>In the planning model, look for a farther or tie badge on each rate that both platforms share.</p>
               </div>
               <div className="arena-picks arena-picks--optical">
                 <label className="arena-pick">
@@ -275,14 +269,28 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
               </div>
               <OpticalChart a={aOpt} b={bOpt} basis={basis} />
-              <p className="arena-note">
-                {basis === 'model'
+               <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
+                 Take the operator seat <span aria-hidden="true">→</span>
+               </ExhibitLink>
+               <p className="arena-note">
+                 {basis === 'model'
                   ? 'Modeled reach uses CloudBench’s pricing inputs, not field measurements. Only this lens marks a farther reach at a matching rate.'
                   : 'Terrestrial trial figures are participant-reported. Equipment, fiber and conditions vary, so these rows award no wins. The Ciena point uses a Nano pluggable; the Cisco points use CIM 8.'}
               </p>
-              <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
-                Take the operator seat <span aria-hidden="true">→</span>
-              </ExhibitLink>
+               <details className="arena-optical-roster">
+                 <summary>Platform specifications and reported claims</summary>
+                 <div className="arena-vs arena-optical-facts signal-instrument">
+                   <table className="arena-table">
+                     <thead><tr><th scope="col">Specification</th><th scope="col">{nameA}</th><th scope="col">{nameB}</th></tr></thead>
+                     <tbody>
+                       {rows.filter(row => !row.label.startsWith('Reach at ')).map(row => (
+                         <tr key={row.label}><th scope="row">{row.label}</th><td>{row.a}</td><td>{row.b}</td></tr>
+                       ))}
+                     </tbody>
+                   </table>
+                   <p className="arena-note">Top listed rates and reported records are context only. Find platform sources in <ExhibitLink hash="#field">Field</ExhibitLink>.</p>
+                 </div>
+               </details>
               <details className="arena-optical-roster arena-ownership">
                 <summary>Why are Nokia and Infinera listed separately?</summary>
                 <p className="arena-note">
@@ -309,14 +317,12 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
             </article>
           )}
 
-          <article className="arena-panel arena-vs" aria-labelledby="arena-vs-title">
+          {kind === 'cloud' && <article className="arena-panel arena-vs signal-instrument" aria-labelledby="arena-vs-title">
             <div className="arena-panel-head">
               <h3 id="arena-vs-title">Head to head</h3>
-              <p aria-live="polite">{kind === 'cloud' ? verdict(nameA, nameB, rows)
-                : `${nameA} and ${nameB} · ${basis === 'model' ? 'modeled reach' : 'reported terrestrial trials'}`}</p>
+              <p aria-live="polite">{verdict(nameA, nameB, rows)}</p>
             </div>
 
-            {kind === 'cloud' && (
               <div className="arena-picks">
                   <label className="arena-pick">
                     <span>Contender A</span>
@@ -350,7 +356,6 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                     </select>
                   </label>
               </div>
-            )}
 
             <div className="arena-table-wrap" role="region" aria-label="Head-to-head specification compared" tabIndex={0}>
               <table className="arena-table">
@@ -366,11 +371,11 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                     <tr key={row.label}>
                       <td className={row.winner === 'a' ? 'is-win' : undefined}>
                         {row.a}
-                        {row.winner === 'a' && <span className="arena-win" aria-label={kind === 'optical' ? '(farther modeled reach)' : '(wins this row)'}> ●</span>}
+                        {row.winner === 'a' && <span className="arena-win" aria-label="(wins this row)"> ●</span>}
                       </td>
                       <th scope="row">{row.label}</th>
                       <td className={row.winner === 'b' ? 'is-win' : undefined}>
-                        {row.winner === 'b' && <span className="arena-win" aria-label={kind === 'optical' ? '(farther modeled reach)' : '(wins this row)'}>● </span>}
+                        {row.winner === 'b' && <span className="arena-win" aria-label="(wins this row)">● </span>}
                         {row.b}
                       </td>
                     </tr>
@@ -380,15 +385,9 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
             </div>
 
             <p className="arena-note">
-              {kind === 'cloud'
-                ? 'List prices are one-region US on-demand; network figures are published maximums. The full answer machine — use-case rankings and your own latency — is in '
-                 : 'Top listed rates and reported records are context only. Platform sources and a broader evidence inventory are in '}
-              <ExhibitLink hash={kind === 'cloud' ? '#bench' : '#field'}>
-                {kind === 'cloud' ? 'Bench' : 'Field'}
-              </ExhibitLink>
-              .
+              List prices are one-region US on-demand; network figures are published maximums. Find use-case rankings and your own latency in <ExhibitLink hash="#bench">Bench</ExhibitLink>.
             </p>
-          </article>
+          </article>}
         </div>
 
         {kind === 'optical' && (

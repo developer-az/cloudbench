@@ -657,7 +657,7 @@ export function CostAct() {
               </div>
               <p className="cost-provider">
                 {cloud
-                  ? `Lowest modeled offer: ${cloud.provider} ${cloud.instance}, ${cloud.region}.`
+                  ? <>Lowest modeled offer: <span>{cloud.provider} {cloud.instance}</span>, {cloud.region}.</>
                   : 'No modeled offer fits this shape.'}
               </p>
             </div>

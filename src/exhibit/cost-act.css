@@ -70,6 +70,7 @@
   display: flex;
   flex-direction: column;
 }
+.cost .cost-knobs h3 { margin-bottom: var(--space-2); }
 
 .cost-knob {
   padding: 8px 0 7px;
@@ -227,6 +228,7 @@
   text-align: right;
   text-wrap: pretty;
 }
+.cost-provider span { white-space: nowrap; }
 
 .cost-bill-visual {
   display: grid;
@@ -459,7 +461,7 @@
   font-size: 11px;
   line-height: 1.6;
   color: var(--muted);
-  text-align: right;
+  text-align: left;
   text-wrap: pretty;
 }
 

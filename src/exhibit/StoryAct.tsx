@@ -254,7 +254,7 @@ export function StoryAct({
               Chapters
             </p>
             <div
-              className="story-index-list choice-strip"
+              className="story-index-list quiet-tabs choice-strip"
               role="tablist"
               aria-orientation="vertical"
               aria-labelledby="story-index-label"

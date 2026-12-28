@@ -441,7 +441,7 @@ export function InitiativesAct() {
 
         <div className="init-layout">
           <div
-            className="init-rail choice-strip"
+            className="init-rail quiet-tabs choice-strip"
             role="tablist"
             aria-orientation="vertical"
             aria-label="Initiative pillars"
