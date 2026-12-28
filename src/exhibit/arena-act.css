@@ -355,20 +355,18 @@
 .arena-swap {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: var(--target);
+  height: var(--target);
   margin-bottom: 2px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 50%;
   color: #fdf8ee;
   font-size: 16px;
   cursor: pointer;
-  transition: border-color 0.16s ease, transform 0.16s ease;
 }
 
 .arena-swap:hover {
   border-color: rgba(255, 255, 255, 0.55);
-  transform: rotate(180deg);
 }
 
 .arena-swap:focus-visible {
@@ -377,14 +375,13 @@
 }
 
 .arena-picks--optical :is(.arena-pick span, .arena-pick select, .arena-swap) { color: #342b1f; }
-.arena-picks--optical :is(.arena-pick select, .arena-swap) { border-color: #bdb39f; background: #fffaf0; }
-.arena-picks--optical .arena-pick select { appearance: auto; min-height: 44px; padding-right: 8px; }
-.arena-picks--optical .arena-swap { min-height: 42px; min-width: 42px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .arena-swap { transition: none; }
-  .arena-swap:hover { transform: none; }
+.arena-picks--optical :is(.arena-pick select, .arena-swap) {
+  border-color: var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
 }
+.arena-picks--optical .arena-pick select { appearance: auto; min-height: var(--target); padding-right: 8px; }
+.arena-picks--optical .arena-swap:hover { background: var(--signal-pale); }
 
 .arena-table-wrap {
   margin-top: 14px;
