@@ -44,6 +44,7 @@ describe('resolveExhibitTarget', () => {
     ['#leaderboard', 'exhibit-light', 'arena'],
     ['#head-to-head', 'exhibit-light', 'arena'],
     ['#arena-optical', 'exhibit-light', 'arena'],
+    ['#arena-reach', 'exhibit-light', 'arena-reach'],
     ['#arena-cloud', 'exhibit-light', 'arena'],
     ['#not-a-view', 'exhibit-top', 'exhibit-top'],
     ['#%', 'exhibit-top', 'exhibit-top'],
@@ -84,6 +85,7 @@ describe('resolveExhibitTarget', () => {
 
   it('selects the right Arena mode, including the prior cloud bookmarks', () => {
     expect(resolveExhibitTarget('#arena-optical').arenaMode).toBe('optical');
+    expect(resolveExhibitTarget('#arena-reach').arenaMode).toBe('optical');
     for (const hash of ['#arena-cloud', '#leaderboard', '#head-to-head']) {
       expect(resolveExhibitTarget(hash).arenaMode).toBe('cloud');
     }

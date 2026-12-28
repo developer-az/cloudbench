@@ -37,6 +37,7 @@ export function actChapterLabel(id: ExhibitActId): string {
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
 export type ArenaMode = 'optical' | 'cloud';
+export const ARENA_REACH_ID = 'arena-reach';
 
 export const ATLAS_LINK_VIEWS: Readonly<Record<string, AtlasViewRequest>> = {
   'measure-us-east-1': 'world',
@@ -112,6 +113,7 @@ const ALIASES: Record<string, ExhibitTarget> = {
   // to its own element while the chapter machinery still belongs to the first act.
   '#arena': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
   '#arena-optical': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
+  [`#${ARENA_REACH_ID}`]: { act: 'exhibit-light', scrollId: ARENA_REACH_ID, arenaMode: 'optical' },
   '#arena-cloud': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
   '#leaderboard': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
   '#head-to-head': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'cloud' },
