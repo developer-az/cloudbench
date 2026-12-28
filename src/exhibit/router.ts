@@ -1,5 +1,5 @@
 import { CHAPTERS } from '../lib/chapters';
-import { OPTICAL_HASH, OPTICAL_ID } from '../lib/optical-restoration';
+import { OPTICAL_DEBRIEF_HASH, OPTICAL_DEBRIEF_ID, OPTICAL_HASH, OPTICAL_ID } from '../lib/optical-restoration';
 
 const ACT_DEFS = [
   { id: 'exhibit-light', hash: '#light', label: 'Light', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
@@ -101,6 +101,7 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#atlas-pacific': { act: 'exhibit-atlas', scrollId: 'exhibit-atlas', atlasView: 'pacific' },
   '#learn': act('exhibit-story'),
   '#learn-chapters': act('exhibit-story', 'story-panel'),
+  [OPTICAL_DEBRIEF_HASH]: act('exhibit-story', OPTICAL_DEBRIEF_ID),
   '#benchmarks': act('exhibit-bench'),
   '#benchmark': act('exhibit-bench'),
   '#cloud-bench': act('exhibit-bench'),

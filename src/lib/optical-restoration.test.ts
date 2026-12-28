@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  OPTICAL_DEFAULT, OPTICAL_RATES, opticalReplayHash, parseOpticalReplay, runOptical,
+  OPTICAL_DEFAULT, OPTICAL_RATES, opticalBackup, opticalOutcome, opticalReplayHash, parseOpticalReplay, runOptical,
   type OpticalInputs, type OpticalStage,
 } from './optical-restoration';
-import { assessRestoration, commonFree, longestRun, spanById } from './rwa';
+import { assessRestoration, commonFree, fitsAt, longestRun, spanById } from './rwa';
 
 describe('Chesapeake optical restoration drill', () => {
   it('provisions 800G, flags the line cut, and moves the reservation to slots 10–12 on both restoration spans', () => {
@@ -48,6 +48,40 @@ describe('Chesapeake optical restoration drill', () => {
     expect(options.map((option) => [option.km, option.fit])).toEqual([[130, null], [390, null], [440, null], [560, null]]);
   });
 
+  it('holds full-rate slots on disjoint spans and switches after the cut without adding capacity', () => {
+    const inputs = { ...OPTICAL_DEFAULT, strategy: 'reserve' } as const;
+    const frames = runOptical(inputs, 'restore');
+    const held = opticalBackup(frames.provision)!;
+    expect(held).toMatchObject({ path: ['L3', 'L6'], start: 10, width: 3, gbps: 800 });
+    expect(held.path.some((id) => frames.provision!.lightpaths[0]!.path.includes(id))).toBe(false);
+    expect(fitsAt(frames.start!.network, held.path, OPTICAL_RATES[0]!)).toBe(10);
+    expect(fitsAt(frames.provision!.network, held.path, OPTICAL_RATES[0]!)).toBeNull();
+    for (const id of held.path) {
+      expect(spanById(frames.provision!.network, id).occupied)
+        .toEqual([...spanById(frames.start!.network, id).occupied, 10, 11, 12].sort((a, b) => a - b));
+      expect(spanById(frames.cut!.network, id)).toEqual(spanById(frames.provision!.network, id));
+    }
+    expect(frames.cut?.lightpaths[0]?.state).toBe('down');
+    expect(opticalBackup(frames.cut)?.state).toBe('up');
+    expect(frames.cut?.proposals).toEqual([]);
+    expect(frames.restore).toBeUndefined();
+    expect(opticalOutcome(frames)).toMatchObject({ atCut: 800, after: 800, outcome: 'Switched to reserved path' });
+    expect(opticalOutcome(runOptical(OPTICAL_DEFAULT, 'restore'))).toMatchObject({ atCut: 0, after: 800 });
+  });
+
+  it.each([
+    ['fragmented', 2, 400],
+    ['saturated', 1, 0],
+  ] as const)('holds nothing under %s load and uses the same best-effort outcome', (load, gap, after) => {
+    const frames = runOptical({ rate: 800, load, strategy: 'reserve' }, 'restore');
+    const unprotected = runOptical({ rate: 800, load }, 'restore');
+    expect(opticalBackup(frames.provision)).toBeUndefined();
+    expect(frames.provision?.message).toContain(`${gap} of the 3 required slots`);
+    expect(frames.provision?.network).toEqual(unprotected.provision?.network);
+    expect(frames.cut?.proposals).toEqual(unprotected.cut?.proposals);
+    expect(opticalOutcome(frames)).toMatchObject({ atCut: 0, after });
+  });
+
   const samples: [OpticalInputs, OpticalStage][] = [
     [OPTICAL_DEFAULT, 'start'],
     [OPTICAL_DEFAULT, 'provision'],
@@ -55,6 +89,9 @@ describe('Chesapeake optical restoration drill', () => {
     [{ load: 'fragmented', rate: 400 }, 'restore'],
     [{ load: 'fragmented', rate: 800 }, 'restore'],
     [{ load: 'saturated', rate: 800 }, 'cut'],
+    [{ load: 'clear', rate: 800, strategy: 'reserve' }, 'cut'],
+    [{ load: 'fragmented', rate: 800, strategy: 'reserve' }, 'restore'],
+    [{ load: 'fragmented', rate: 400, strategy: 'reserve' }, 'cut'],
   ];
 
   it.each(samples)('reconstructs the same topology, service, proposals and log for %j at %s', (inputs, stage) => {
@@ -77,5 +114,12 @@ describe('Chesapeake optical restoration drill', () => {
     '#optical-restoration?v=1&rate=800&load=saturated&steps=provision.cut.restore',
   ])('rejects a bad or impossible replay: %s', (hash) => {
     expect(parseOpticalReplay(hash)).toBeNull();
+  });
+
+  it('keeps the v1 address byte-for-byte and rejects v2 actions that did not occur', () => {
+    expect(opticalReplayHash(OPTICAL_DEFAULT, 'restore'))
+      .toBe('#optical-restoration?v=1&rate=800&load=clear&steps=provision.cut.restore');
+    expect(parseOpticalReplay('#optical-restoration?v=2&strategy=reserve&rate=800&load=clear&steps=provision.cut.restore')).toBeNull();
+    expect(parseOpticalReplay('#optical-restoration?v=2&rate=800&load=clear&steps=provision.cut')).toBeNull();
   });
 });
