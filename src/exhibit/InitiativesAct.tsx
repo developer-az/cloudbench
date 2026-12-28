@@ -441,7 +441,7 @@ export function InitiativesAct() {
 
         <div className="init-layout">
           <div
-            className="init-rail"
+            className="init-rail choice-strip"
             role="tablist"
             aria-orientation="vertical"
             aria-label="Initiative pillars"
@@ -455,7 +455,6 @@ export function InitiativesAct() {
                 ref={(node) => {
                   pillarRefs.current[index] = node;
                 }}
-                className={`init-pillar${pillar === item.id ? ' is-active' : ''}`}
                 aria-selected={pillar === item.id}
                 tabIndex={pillar === item.id ? 0 : -1}
                 onClick={() => setPillar(item.id)}
@@ -463,7 +462,6 @@ export function InitiativesAct() {
                 // Hover sticks: the last pillar hovered stays selected instead of reverting on leave.
                 {...hoverOpen(() => setPillar(item.id))}
               >
-                <span>{String(index + 1).padStart(2, '0')}</span>
                 {item.title}
               </button>
             ))}

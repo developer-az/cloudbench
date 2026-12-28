@@ -27,6 +27,7 @@ import type {
   Provider,
   Scenario,
 } from '../types';
+import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './cost-act.css';
@@ -555,15 +556,63 @@ export function CostAct() {
         <header className="cost-head">
           <p className="cost-chapter">{actChapterLabel('exhibit-cost')}</p>
           <div className="cost-mast">
-            <h2 id="cost-title" tabIndex={-1}>What it costs.</h2>
+            <h2 id="cost-title" tabIndex={-1}>Price the cloud and the fiber.</h2>
             <p className="cost-deck">
-              Four numbers price the cloud. The glass to the other region takes the rest.
+              Adjust the workload to compare its cloud bill with the modeled private fiber bill.
             </p>
           </div>
         </header>
 
+        <div className="cost-split">
+          <div className="cost-split-head">
+            <div>
+              <h3>Modeled monthly total</h3>
+              <p className="cost-split-total">
+                {formatMonthly(Math.round(animatedTotalNano))}
+                <i>/mo</i>
+              </p>
+            </div>
+            <p className="cost-split-lesson">
+              Fiber is {formatPercent(animatedGlassPct / 100)} of this bill.
+            </p>
+          </div>
+
+          <div
+            className="cost-split-bar"
+            role="img"
+            aria-label={`Cloud ${formatMonthly(cloudNano)}, ${formatPercent(1 - glassShare)}. Fiber ${
+              wire ? formatCents(wire.monthlyCents) : 'unavailable'
+            }, ${formatPercent(glassShare)}.`}
+          >
+            <span className="cost-split-cloud" style={{ width: `${100 - animatedGlassPct}%` }} />
+            <span className="cost-split-glass" style={{ width: `${animatedGlassPct}%` }} />
+          </div>
+          <div className="cost-split-legend">
+            <span>
+              <i className="cost-key-dot is-cloud" aria-hidden="true" />
+              Cloud <b>{formatMonthly(Math.round(animatedCloudNano))}</b> · {formatPercent(1 - glassShare)}
+            </span>
+            <span>
+              <i className="cost-key-dot is-glass" aria-hidden="true" />
+              Private fiber <b>{wire ? formatCents(wire.monthlyCents) : '—'}</b> ·{' '}
+              {formatPercent(glassShare)}
+            </span>
+          </div>
+          <p className="cost-split-route">
+            {wire ? (
+              <>
+                {wire.vendor.name} {wire.vendor.platform}
+                {' · '}500 km · 3,200 Gb/s · 3 years · unprotected · {wire.rate.gbps}G × {wire.wavelengths}
+              </>
+            ) : (
+              'No modeled fiber offer for this route.'
+            )}
+          </p>
+        </div>
+
         <div className="cost-work">
           <div className="cost-knobs">
+            <h3>Adjust the workload</h3>
             <Knob id="cost-vcpu" label="vCPU" value={vcpu} unit="cores" min={1} max={8} step={1} onChange={setVcpu} />
             <Knob
               id="cost-storage"
@@ -647,65 +696,18 @@ export function CostAct() {
               </ul>
             </div>
 
-            <p className="cost-explain">{explain}</p>
+            <p className="cost-explain" aria-live="polite">{explain}</p>
           </div>
         </div>
 
-        <div className="cost-split">
-          <div className="cost-split-head">
-            <h3>Where the money actually goes.</h3>
-            <p className="cost-split-lesson">
-              Glass is {formatPercent(animatedGlassPct / 100)} of this bill.
-            </p>
-          </div>
-
-          <div className="cost-split-legend">
-            <span>
-              <i className="cost-key-dot is-cloud" aria-hidden="true" />
-              Cloud <b>{formatMonthly(Math.round(animatedCloudNano))}</b> · {formatPercent(1 - glassShare)}
-            </span>
-            <span>
-              <i className="cost-key-dot is-glass" aria-hidden="true" />
-              Private fiber <b>{wire ? formatCents(wire.monthlyCents) : '—'}</b> ·{' '}
-              {formatPercent(glassShare)}
-            </span>
-          </div>
-
-          <div
-            className="cost-split-bar"
-            role="img"
-            aria-label={`Cloud ${formatMonthly(cloudNano)}, ${formatPercent(1 - glassShare)}. Fiber ${
-              wire ? formatCents(wire.monthlyCents) : 'unavailable'
-            }, ${formatPercent(glassShare)}.`}
-          >
-            <span className="cost-split-cloud" style={{ width: `${100 - animatedGlassPct}%` }} />
-            <span className="cost-split-glass" style={{ width: `${animatedGlassPct}%` }} />
-          </div>
-
-          <div className="cost-split-foot">
-            <p className="cost-split-total">
-              {formatMonthly(Math.round(animatedTotalNano))}
-              <i>/mo</i>
-            </p>
-            <p className="cost-split-route">
-              {wire ? (
-                <>
-                  {wire.vendor.name} {wire.vendor.platform}
-                  <br />
-                  500 km · 3,200 Gb/s · 3 years · unprotected · {wire.rate.gbps}G × {wire.wavelengths}
-                </>
-              ) : (
-                'No modeled fiber offer for this route.'
-              )}
-            </p>
-          </div>
-        </div>
+        <ExhibitLink className="exhibit-beat-link" hash="#model">
+          See how fiber is priced <span aria-hidden="true">→</span>
+        </ExhibitLink>
 
         <div className="cost-jobs" role="list" aria-label="Three jobs, priced with the same models">
-          {jobs.map((job, jobIndex) => (
+          {jobs.map((job) => (
             <article key={job.id} className="cost-job" role="listitem">
               <p className="cost-job-head">
-                <span className="cost-job-n">{String(jobIndex + 1).padStart(2, '0')}</span>
                 {job.name}
               </p>
               <p className="cost-job-who">{job.who}</p>
@@ -726,7 +728,7 @@ export function CostAct() {
                 Every on-demand Linux price in the index, by size and by bill. Both axes are logarithmic.
               </p>
             </div>
-            <div className="cost-mode" role="group" aria-label="Price basis">
+            <div className="cost-mode choice-strip" role="group" aria-label="Price basis">
               <button
                 type="button"
                 aria-pressed={mode === 'monthly'}

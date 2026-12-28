@@ -23,7 +23,7 @@ export function OpticalDebrief({
 
   return (
     <div className="optical-debrief" id={OPTICAL_DEBRIEF_ID} role="region" aria-labelledby="optical-debrief-title">
-      <p className="lab-kicker">05 / Design debrief · {example ? 'Worked example' : 'Your run'}</p>
+      <p className="lab-kicker">Design debrief · {example ? 'Worked example' : 'Your run'}</p>
       <h3 id="optical-debrief-title">What would you hold in reserve?</h3>
       <p>
         {reservedCells > 0
@@ -63,7 +63,7 @@ export function OpticalDebrief({
       </figure>
       <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate timing, packet loss, or hitless protection. Held slots cannot be allocated to another service in this model.</p>
       <ExhibitLink className="exhibit-beat-link" hash="#cost">
-        <span>06 / Cost</span> Compare fiber and cloud costs <span aria-hidden="true">→</span>
+        Compare fiber and cloud costs <span aria-hidden="true">→</span>
       </ExhibitLink>
       <p className="optical-note">The cost exhibit uses a separate single-link example; it does not price this backup.</p>
       {example && <p><ExhibitLink hash={OPTICAL_HASH}>Run the drill with your own strategy</ExhibitLink></p>}

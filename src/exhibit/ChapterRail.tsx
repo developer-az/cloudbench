@@ -1,384 +1,100 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FocusEvent as ReactFocusEvent } from 'react';
-import { hoverOpen, isMouse, useHoverPanel } from './hoverIntent';
-import { useExhibitNav } from './nav';
+import { ExhibitLink } from './nav';
 import { EXHIBIT_ACTS } from './router';
 
-const STOPS = EXHIBIT_ACTS;
+const story = [
+  { id: 'exhibit-company', hash: '#showcase', label: 'The signal' },
+  { id: 'exhibit-atlas', hash: '#atlas-mbc-chain-east', label: 'The route' },
+  { id: 'arena', hash: '#arena-optical', label: 'Rate & reach' },
+  { id: 'optical-restoration', hash: '#optical-restoration', label: 'Restoration drill' },
+  { id: 'optical-debrief', hash: '#optical-debrief', label: 'Design debrief' },
+  { id: 'exhibit-cost', hash: '#cost', label: 'The cost' },
+];
+const reference = EXHIBIT_ACTS.filter((act) => act.id !== 'exhibit-atlas' && act.id !== 'exhibit-cost');
+const stops = [{ id: 'exhibit-top', label: 'Opening' }, ...story, ...reference];
 
-export function ChapterRail({
-  open,
-  onOpenChange,
-  openerRef,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** The control that opened the sheet, so closing can put focus back on it. */
-  openerRef: { current: HTMLElement | null };
-}) {
-  const { navigate } = useExhibitNav();
-  const [progress, setProgress] = useState(0);
-  const [active, setActive] = useState(0);
-  const [preview, setPreview] = useState<number | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuCursor, setMenuCursor] = useState(0);
-  const [onDark, setOnDark] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [focusWithin, setFocusWithin] = useState(false);
-  const [hotzone, setHotzone] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-  const currentRef = useRef<HTMLButtonElement>(null);
-  const firstRowRef = useRef<HTMLButtonElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const sheetFirstRef = useRef<HTMLButtonElement>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
-  const lastYRef = useRef(0);
-  // A click pins its chapter briefly so the scroll that follows cannot re-label the control mid-flight.
-  const pinRef = useRef<{ index: number; until: number } | null>(null);
+export function ChapterRail() {
+  const [active, setActive] = useState(stops[0]!);
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const step = story.findIndex((stop) => stop.id === active.id);
 
   useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY;
-      // Downward motion tucks the nav away; any upward move brings it back. Small moves are jitter.
-      const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      const delta = y - lastYRef.current;
-      if (y < 80 || atBottom) {
-        lastYRef.current = y;
-        setHidden(false);
-      } else if (Math.abs(delta) >= 6) {
-        lastYRef.current = y;
-        setHidden(delta > 0);
+    let frame = 0;
+    const track = () => {
+      frame = 0;
+      const line = (header.current?.offsetHeight ?? 0) + 32;
+      let current = stops[0]!;
+      for (const stop of stops) {
+        const { id } = stop;
+        const target = document.getElementById(id);
+        if (target && target.getBoundingClientRect().top <= line) current = stop;
       }
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
-
-      const line = window.innerHeight * 0.42;
-      let current = 0;
-      STOPS.forEach((stop, index) => {
-        const el = document.getElementById(stop.id);
-        if (el && el.getBoundingClientRect().top <= line) current = index;
-      });
-
-      const pin = pinRef.current;
-      if (pin && Date.now() < pin.until) current = pin.index;
-      else pinRef.current = null;
       setActive(current);
-
-      const light = document.getElementById('exhibit-light');
-      if (light) {
-        const rect = light.getBoundingClientRect();
-        const railLine = window.innerHeight - 34;
-        setOnDark(rect.top <= railLine && rect.bottom >= railLine);
-      }
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    lastYRef.current = window.scrollY;
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const queue = () => { if (!frame) frame = requestAnimationFrame(track); };
+    const layout = new ResizeObserver(queue);
+    const main = document.querySelector('.exhibit main');
+    if (main) layout.observe(main);
+    track();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+      layout.disconnect();
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
     };
   }, []);
 
-  // Desktop only: approaching the bottom edge of the window brings the rail back.
-  useEffect(() => {
-    let inside = false;
-    const onMove = (event: PointerEvent) => {
-      const engaged = event.pointerType !== 'touch' && window.innerWidth > 760;
-      const next = engaged && window.innerHeight - event.clientY <= 90;
-      if (next !== inside) {
-        inside = next;
-        setHotzone(next);
-      }
-    };
-    const onLeave = () => {
-      if (!inside) return;
-      inside = false;
-      setHotzone(false);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    document.documentElement.addEventListener('mouseleave', onLeave);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      document.documentElement.removeEventListener('mouseleave', onLeave);
-    };
-  }, []);
-
-  // A fresh open starts the tab stop on the current chapter; scrolling while open leaves it alone.
-  const activeRef = useRef(active);
-  activeRef.current = active;
-  useEffect(() => {
-    if (menuOpen) setMenuCursor(activeRef.current);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    // Hovering opens the menu without moving focus, so Escape has to be caught at the window.
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      setPreview(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    sheetFirstRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onOpenChange(false);
-        return;
-      }
-      if (event.key !== 'Tab' || !sheetRef.current) return;
-      // A modal sheet keeps Tab inside itself: the last stop wraps to Close, and back again.
-      const focusables = Array.from(
-        sheetRef.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'),
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0]!;
-      const last = focusables[focusables.length - 1]!;
-      const inside = sheetRef.current.contains(document.activeElement);
-      if (event.shiftKey && (!inside || document.activeElement === first)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', onKey);
-      // Keep the trigger on record: StrictMode re-runs this effect and must not lose it.
-      openerRef.current?.focus({ preventScroll: true });
-    };
-  }, [open, onOpenChange, openerRef]);
-
-  const hover = useHoverPanel({ open: menuOpen, onOpenChange: setMenuOpen });
-
-  const go = (index: number) => {
-    const hash = STOPS[index]?.hash;
-    if (!hash) return;
-    pinRef.current = { index, until: Date.now() + 1500 };
-    setActive(index);
-    setMenuOpen(false);
-    setPreview(null);
-    onOpenChange(false);
-    // The sheet locks body scroll, so wait for its cleanup before moving the page.
-    window.setTimeout(() => navigate(hash), 80);
-  };
-
-  const closeIfBlurred = (related: EventTarget | null) => {
-    if (!(related instanceof Node) || !navRef.current?.contains(related)) setMenuOpen(false);
-  };
-
-  const onRailKey = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      setMenuOpen(false);
-      currentRef.current?.focus();
-      return;
-    }
-
-    const rows = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>('button.rail-menu-row'),
-    );
-
-    if (menuOpen && (event.key === 'Home' || event.key === 'End')) {
-      event.preventDefault();
-      rows[event.key === 'Home' ? 0 : rows.length - 1]?.focus();
-      return;
-    }
-
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!menuOpen) {
-        setMenuOpen(true);
-        window.setTimeout(() => firstRowRef.current?.focus(), 0);
-        return;
-      }
-      const index = rows.indexOf(document.activeElement as HTMLButtonElement);
-      const start = index === -1 ? (event.key === 'ArrowDown' ? -1 : rows.length) : index;
-      const next = (start + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
-      rows[next]?.focus();
-      return;
-    }
-
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      const next = (active + (event.key === 'ArrowRight' ? 1 : -1) + STOPS.length) % STOPS.length;
-      go(next);
-    }
-  };
-
-  const shown = preview !== null ? STOPS[preview] : (STOPS[active] ?? STOPS[0]!);
-  // Open menu, open sheet, keyboard focus or a pointer near the bottom edge all keep the nav on screen.
-  const conceal = hidden && !menuOpen && !open && !focusWithin && !hotzone;
-
-  const onNavFocus = () => setFocusWithin(true);
-  const onNavBlur = (event: ReactFocusEvent<HTMLElement>) => {
-    const next = event.relatedTarget as Node | null;
-    closeIfBlurred(event.relatedTarget);
-    if (!navRef.current?.contains(next) && !pillRef.current?.contains(next)) setFocusWithin(false);
-  };
+  const close = () => dialog.current?.close();
 
   return (
     <>
-      <nav
-        ref={navRef}
-        className={`rail${onDark ? ' is-on-dark' : ''}${menuOpen ? ' is-open' : ''}`}
-        aria-label="Chapters"
-        onKeyDown={onRailKey}
-        onPointerEnter={hover.handlers.onPointerEnter}
-        onPointerLeave={(event) => {
-          if (navRef.current?.contains(document.activeElement) && !hover.pinnedByHover()) return;
-          hover.handlers.onPointerLeave(event);
-        }}
-        onFocus={onNavFocus}
-        onBlur={onNavBlur}
-      >
-        <div className={`rail-hud${conceal ? ' is-hidden' : ''}`}>
-          {/* DOM order puts the current row before the menu so Tab reaches the menu and Shift+Tab leaves it;
-              CSS `order` keeps the menu above it on screen. */}
-          <button
-            ref={currentRef}
-            type="button"
-            className="rail-current"
-            aria-expanded={menuOpen}
-            aria-controls="rail-menu"
-            onFocus={() => {
-              hover.pin();
-              setMenuOpen(true);
-            }}
-            onClick={() => {
-              // The mouse already opened it, so the click keeps it open rather than toggling it shut.
-              if (hover.pinnedByHover()) {
-                hover.pin();
-                return;
-              }
-              hover.pin();
-              setMenuOpen(!menuOpen);
-            }}
-          >
-            <span className="rail-live" aria-hidden="true" />
-            <span className="rail-current-text">{`${shown.n} / ${shown.label.toUpperCase()}`}</span>
-            <span className="rail-hint" aria-hidden="true">
-              {menuOpen ? '−' : '+'}
-            </span>
-          </button>
-
-          {menuOpen && (
-            <div className="rail-menu" id="rail-menu">
-              {STOPS.map((stop, index) => (
-                <button
-                  key={stop.id}
-                  ref={index === 0 ? firstRowRef : undefined}
-                  type="button"
-                  className={`rail-menu-row${index === active ? ' is-active' : ''}`}
-                  aria-current={index === active ? 'true' : undefined}
-                  tabIndex={index === menuCursor ? 0 : -1}
-                  {...hoverOpen(
-                    () => setPreview(index),
-                    () => setPreview(null),
-                  )}
-                  onFocus={() => {
-                    setPreview(index);
-                    setMenuCursor(index);
-                  }}
-                  onBlur={() => setPreview(null)}
-                   onClick={() => go(index)}
-                >
-                  <span className="rail-menu-n">{stop.n}</span>
-                  <span className="rail-menu-label">{stop.label}</span>
-                  <span className="rail-menu-mark" aria-hidden="true" />
-                </button>
-              ))}
-              <p className="rail-menu-blurb" aria-hidden="true">
-                {(preview !== null ? STOPS[preview] : STOPS[active])?.blurb}
-              </p>
-            </div>
-          )}
+      <header className="chapter-bar" ref={header}>
+        <ExhibitLink className="exhibit-brand" hash="#exhibit"><i aria-hidden="true" />CloudBench</ExhibitLink>
+        <div className="chapter-place">
+          {step >= 0 && <span className="chapter-steps" aria-label={`Story stop ${step + 1} of ${story.length}`}>
+            {story.map(({ id }, index) => <i key={id} data-reached={index <= step} aria-hidden="true" />)}
+          </span>}
+          <span>{active.label}</span>
         </div>
-
-        <span className="rail-progress" aria-hidden="true">
-          <span className="rail-progress-fill" style={{ width: `${progress * 100}%` }} />
-        </span>
-      </nav>
-
-      <button
-        ref={pillRef}
-        type="button"
-        className={`rail-pill${conceal ? ' is-hidden' : ''}`}
-        onPointerEnter={(event) => {
-          if (!isMouse(event) || open) return;
-          openerRef.current = pillRef.current;
-          onOpenChange(true);
-        }}
-        onClick={() => {
-          // A tap does not focus the pill, so record it by hand before the sheet takes over.
-          openerRef.current = pillRef.current;
-          onOpenChange(true);
-        }}
-        onFocus={onNavFocus}
-        onBlur={onNavBlur}
-      >
-        <span aria-hidden="true">≡</span> Contents
-      </button>
-
-      {open && (
-        <div className="sheet-layer" onClick={() => onOpenChange(false)}>
-          <div
-            ref={sheetRef}
-            className="sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sheet-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header className="sheet-head">
-              <p id="sheet-title" className="sheet-title">
-                Contents
-              </p>
-              <button type="button" className="sheet-close" onClick={() => onOpenChange(false)}>
-                Close
-              </button>
-            </header>
-            <div className="sheet-rows">
-              {STOPS.map((stop, index) => (
-                <button
-                  key={stop.id}
-                  ref={index === 0 ? sheetFirstRef : undefined}
-                  type="button"
-                  className="sheet-row"
-                   onClick={() => go(index)}
-                >
-                  <span className="sheet-n">{stop.n}</span>
-                  <span className="sheet-text">
-                    <span className="sheet-label">{stop.label}</span>
-                    <span className="sheet-blurb">{stop.blurb}</span>
-                  </span>
-                  <span className="sheet-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </button>
-              ))}
+        <button type="button" className="chapter-toggle" aria-haspopup="dialog" aria-expanded={open}
+          aria-controls="exhibit-contents" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
+          <span aria-hidden="true">☰</span> Contents
+        </button>
+      </header>
+      <dialog id="exhibit-contents" className="chapter-dialog" ref={dialog} aria-labelledby="contents-title"
+        onClose={() => setOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+        <div className="chapter-sheet">
+          <header>
+            <h2 id="contents-title">Explore CloudBench</h2>
+            <button className="chapter-toggle" type="button" autoFocus onClick={close}>Close</button>
+          </header>
+          <nav aria-label="Exhibit contents">
+            <div>
+              <h3>Follow the signal</h3>
+              <ol>
+                {story.map((stop) => <li key={stop.id}>
+                  <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
+                    onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
+                </li>)}
+              </ol>
             </div>
-            <p className="sheet-foot">Cloudbench · optical economics</p>
-          </div>
+            <div>
+              <h3>Explore on your own</h3>
+              <ul>
+                {reference.map((stop) => <li key={stop.id}>
+                  <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
+                    onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
+                </li>)}
+              </ul>
+            </div>
+          </nav>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

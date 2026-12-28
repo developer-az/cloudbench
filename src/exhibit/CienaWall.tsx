@@ -48,9 +48,8 @@ function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
   return (
     <figure className="cw-cutaway">
       <figcaption>
-        <p className="cw-kicker">Schematic · today’s equipment</p>
-        <h4>Follow the bits into the fiber</h4>
-        <p>The highlighted stage relates to the selected year. Choose any stage to see the products and their roles.</p>
+        <h3>Today’s equipment</h3>
+        <p>Schematic · The selected year highlights a stage.</p>
       </figcaption>
       <svg viewBox="0 0 400 112" aria-hidden="true" focusable="false" className="cw-cutaway-svg">
         <path className="cw-signal-control" d="M65 53 V29 H337 V53 M197 29 V53" />
@@ -64,7 +63,7 @@ function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
         <rect className={picked === 'line' ? 'is-active' : ''} x="285" y="53" width="104" height="36" rx="18" />
         <path className="cw-signal-chip" d="M295 64 H378 M295 71 H378 M295 78 H378" />
       </svg>
-      <div className="cw-signal-stages" role="group" aria-label="Signal path stages">
+      <div className="cw-signal-stages choice-strip" role="group" aria-label="Signal path stages">
         {SIGNAL_STAGES.map((item) => (
           <button key={item.id} type="button" aria-pressed={picked === item.id}
             onClick={() => setPicked(item.id)}>{item.label}</button>
@@ -167,106 +166,87 @@ export function CienaWall() {
       style={{ '--cw-accent': era.era.accent } as CSSProperties}
     >
       <header className="cw-head">
-        <p className="cw-kicker">01 / Follow the signal · Ciena company wall</p>
+        <p className="cw-kicker">The signal · Ciena</p>
         <div className="cw-mast">
-          <h3 className="cw-heading" id="cw-title">
-              See what changed in the network.
-          </h3>
+          <h2 className="cw-heading" id="cw-title">Follow the signal into the fiber.</h2>
           <p className="cw-deck">
-            Pick a year to see what changed at the client handoff, in the optics and fiber, or in the software above them.
+            Pick a stage to see what the equipment does, or choose a year to see how it changed.
           </p>
         </div>
       </header>
 
-      <div className="cw-rail" onKeyDown={onRailKey}>
-        {ERA_GROUPS.map((group, groupIndex) => (
-          <div
-            key={group.era.range}
-            className={`cw-era${groupIndex === eraIndex ? ' is-active' : ''}`}
-            style={{ '--cw-accent': group.era.accent } as CSSProperties}
-          >
-            <button
-              type="button"
-              className="cw-era-btn"
-              aria-current={groupIndex === eraIndex ? 'true' : undefined}
-              aria-label={`Show the ${group.era.name.toLowerCase()} era, ${group.era.range}`}
-              tabIndex={groupIndex === eraIndex ? 0 : -1}
-              onClick={() => setActive(group.items[0]!.index)}
-              onFocus={() => setActive(group.items[0]!.index)}
-              // Hover sticks: the last era hovered stays selected instead of reverting on leave.
-              {...hoverOpen(() => setActive(group.items[0]!.index))}
-            >
-              <span className="cw-era-range">{group.era.range}</span>
-              <span className="cw-era-name">{group.era.name}</span>
-            </button>
-            <div className="cw-years" role="tablist" aria-label={`${group.era.range} milestones`}>
-              {group.items.map((item) => (
-                <button
-                  key={item.entry.year}
-                  type="button"
-                  role="tab"
-                  id={`cw-year-${item.index}`}
-                  className={`cw-year${item.index === active ? ' is-active' : ''}`}
-                  aria-selected={item.index === active}
-                  aria-controls="cw-stage"
-                  tabIndex={item.index === active ? 0 : -1}
-                  ref={(node) => {
-                    yearRefs.current[item.index] = node;
-                  }}
-                  onClick={() => setActive(item.index)}
-                  onFocus={() => setActive(item.index)}
-                  {...hoverOpen(() => setActive(item.index))}
-                >
-                  {item.entry.year}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
       <div className="cw-body">
-        <article
-          id="cw-stage"
-          className="cw-stage"
-          role="tabpanel"
-          aria-labelledby={`cw-year-${active}`}
-        >
-          <div className={`cw-stage-inner${fresh ? ' is-fresh' : ''}`}>
-            <p className="cw-stage-era">
-              {era.era.range} · {era.era.name}
-            </p>
-            <p className="cw-stage-year">{milestone.year}</p>
-            <h4 className="cw-stage-title">{milestone.title}</h4>
-            <p className="cw-stage-text">{milestone.text}</p>
-
-            <div className="cw-stage-change">
-              <p className="cw-change-label">What changed in the network</p>
-              <p className="cw-change-text">{milestone.change}</p>
-            </div>
-
-            <ul className="cw-sources" aria-label="Sources for this milestone">
-              {sources.map((source) => (
-                <li key={source.id}>
-                  <a className="cw-source" href={source.url} target="_blank" rel="noreferrer">
-                    <span className="cw-source-label">{source.label}</span>
-                    <span className="cw-source-meta">
-                      {source.published} · read {source.readOn}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </article>
-
         <div className="cw-cutaway-column">
           <SignalCutaway key={milestone.year} stage={milestone.stage} />
           <ExhibitLink className="exhibit-beat-link" hash="#atlas-mbc-chain-east">
-            <span>02 / Atlas</span> Follow a real fiber network <span aria-hidden="true">→</span>
+            Follow a real fiber network <span aria-hidden="true">→</span>
           </ExhibitLink>
         </div>
+        <div className="cw-history">
+          <div className="cw-rail" onKeyDown={onRailKey}>
+            {ERA_GROUPS.map((group, groupIndex) => (
+              <div
+                key={group.era.range}
+                className={`cw-era${groupIndex === eraIndex ? ' is-active' : ''}`}
+                style={{ '--cw-accent': group.era.accent } as CSSProperties}
+              >
+                <button type="button" className="cw-era-btn"
+                  aria-current={groupIndex === eraIndex ? 'true' : undefined}
+                  aria-label={`Show the ${group.era.name.toLowerCase()} era, ${group.era.range}`}
+                  tabIndex={groupIndex === eraIndex ? 0 : -1}
+                  onClick={() => setActive(group.items[0]!.index)}
+                  onFocus={() => setActive(group.items[0]!.index)}
+                  {...hoverOpen(() => setActive(group.items[0]!.index))}
+                >
+                  <span className="cw-era-range">{group.era.range}</span>
+                  <span className="cw-era-name">{group.era.name}</span>
+                </button>
+                <div className="cw-years" role="tablist" aria-label={`${group.era.range} milestones`}>
+                  {group.items.map((item) => (
+                    <button key={item.entry.year} type="button" role="tab" id={`cw-year-${item.index}`}
+                      className={`cw-year${item.index === active ? ' is-active' : ''}`}
+                      aria-selected={item.index === active}
+                      aria-controls="cw-stage"
+                      tabIndex={item.index === active ? 0 : -1}
+                      ref={(node) => { yearRefs.current[item.index] = node; }}
+                      onClick={() => setActive(item.index)}
+                      onFocus={() => setActive(item.index)}
+                      {...hoverOpen(() => setActive(item.index))}
+                    >
+                      {item.entry.year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <article id="cw-stage" className="cw-stage" role="tabpanel" aria-labelledby={`cw-year-${active}`}>
+            <div className={`cw-stage-inner${fresh ? ' is-fresh' : ''}`}>
+              <h3 className="cw-stage-title"><span>{milestone.year}</span> {milestone.title}</h3>
+              <p className="cw-stage-text">{milestone.text}</p>
+              <div className="cw-stage-change">
+                <p className="cw-change-label">What changed in the network</p>
+                <p className="cw-change-text">{milestone.change}</p>
+              </div>
+              <ul className="cw-sources" aria-label="Sources for this milestone">
+                {sources.map((source) => (
+                  <li key={source.id}>
+                    <a className="cw-source" href={source.url} target="_blank" rel="noreferrer">
+                      <span className="cw-source-label">{source.label}</span>
+                      <span className="cw-source-meta">
+                        {source.published} · read {source.readOn}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
 
+      <details className="cw-reference">
+        <summary>Recent news and reported company figures</summary>
         <CienaRecentNews
           items={fieldNews.items}
           sources={newsSources}
@@ -314,7 +294,7 @@ export function CienaWall() {
             ))}
           </ul>
         </aside>
-      </div>
+      </details>
     </section>
   );
 }

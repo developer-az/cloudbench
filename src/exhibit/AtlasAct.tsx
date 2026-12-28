@@ -21,7 +21,7 @@ import type {
 } from '../lib/atlas';
 import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
 import { ExhibitLink } from './nav';
-import { actChapterLabel, ATLAS_LINK_VIEWS } from './router';
+import { ATLAS_LINK_VIEWS } from './router';
 import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
 import './atlas-act.css';
 
@@ -56,9 +56,9 @@ const LINK_KIND: Record<AtlasLink['kind'], string> = {
 };
 
 const FEATURED_ROUTES = [
-  { id: 'mbc-chain-east', label: 'Maryland middle mile' },
-  { id: 'trial-internet2-2104', label: 'Internet2 terrestrial loop' },
-  { id: 'trial-bifrost', label: 'Bifrost subsea trial' },
+  { id: 'mbc-chain-east', label: 'Maryland fiber' },
+  { id: 'trial-internet2-2104', label: 'Internet2 trial' },
+  { id: 'trial-bifrost', label: 'Bifrost trial' },
 ];
 
 const KIND_WORDS: Record<AtlasKind, string> = {
@@ -518,25 +518,25 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
       <div className="atlas-inner">
         <header className="atlas-head">
-          <p className="atlas-chapter">02 / Find the route · {actChapterLabel('exhibit-atlas')}</p>
+          <p className="atlas-chapter">The route · Atlas</p>
           <div className="atlas-mast">
             <h2 id="atlas-title" tabIndex={-1}>
               Follow a route on the map.
             </h2>
             <p className="atlas-deck">
-              Explore Maryland fiber, reported long-haul trials, and measured cloud latency. Select a line to see who reported it, what was measured, and where the map uses proxies.
+              Select a line to see what was reported or measured. The map also shows where a route uses proxy locations.
             </p>
           </div>
         </header>
 
-        <nav className="atlas-controls" aria-label="Featured routes">
+        <nav className="atlas-controls choice-strip" aria-label="Featured routes">
           {FEATURED_ROUTES.map((route) => (
             <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`}
               aria-current={isLinkSelected(route.id) || undefined}>{route.label}</ExhibitLink>
           ))}
         </nav>
 
-        <div className="atlas-controls" role="group" aria-label="Map view">
+        <div className="atlas-controls choice-strip" role="group" aria-label="Map view">
           {VIEWS.map((item) => (
             <button
               key={item.id}
@@ -550,33 +550,31 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           ))}
         </div>
 
-        <details className="atlas-layer-settings">
-          <summary>Filter the map layers</summary>
-          <div className="atlas-layers" role="group" aria-label="Map layers">
-          {(
-            [
-              ['cloud', 'Data centers & cloud'],
-              ['marylandFiber', 'Maryland & regional fiber'],
-              ['subseaTrials', 'Subsea & trials'],
-              ['vendorOffices', 'Vendor HQs & R&D'],
-              ['measurements', 'TLS measurements'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className="atlas-layer"
-              aria-pressed={layers[key]}
-              onClick={() => setLayers((current) => ({ ...current, [key]: !current[key] }))}
-            >
-              {label}
-            </button>
-          ))}
-          </div>
-        </details>
-
         <div className="atlas-stage">
           <figure className="atlas-figure">
+            <details className="atlas-layer-settings">
+              <summary>Filter the map layers</summary>
+              <div className="atlas-layers" role="group" aria-label="Map layers">
+                {([
+                  ['cloud', 'Data centers & cloud'],
+                  ['marylandFiber', 'Maryland & regional fiber'],
+                  ['subseaTrials', 'Subsea & trials'],
+                  ['vendorOffices', 'Vendor HQs & R&D'],
+                  ['measurements', 'TLS measurements'],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="atlas-layer"
+                    aria-pressed={layers[key]}
+                    onClick={() => setLayers((current) => ({ ...current, [key]: !current[key] }))}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </details>
+
             <div className="atlas-map">
               <AtlasMap
                 view={view}
@@ -610,10 +608,10 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           <aside className="atlas-panel">
             <div className="atlas-detail">{detail}</div>
             <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
-              <span>03 / Arena</span> Compare rate and reach <span aria-hidden="true">→</span>
+              Compare rate and reach <span aria-hidden="true">→</span>
             </ExhibitLink>
 
-            <details className="atlas-list" open>
+            <details className="atlas-list">
               <summary>{`Locations in this view (${visibleSites.length})`}</summary>
 
               <div className="atlas-list-body">

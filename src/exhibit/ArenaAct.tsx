@@ -76,7 +76,8 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
         <path d="M51 24 V180 H375" />
         {[0, 1, 2, 3, 4, 5].map((step) => {
           const km = Math.round(step * maxKm / 5);
-          return <text key={step} x={x(km)} y="199" textAnchor="middle">{km.toLocaleString('en-US')}</text>;
+          return <text key={step} className={step === 1 || step === 3 ? 'arena-tick-extra' : undefined}
+            x={step === 5 ? 392 : x(km)} y="199" textAnchor={step === 5 ? 'end' : 'middle'}>{km.toLocaleString('en-US')}</text>;
         })}
         <text x="213" y="219" textAnchor="middle">Reach (km)</text>
         {bPoints.map((p) => (
@@ -176,18 +177,20 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
     <section id="arena" className="arena" aria-labelledby="arena-title">
       <div className="arena-inner">
         <header className="arena-head">
-          <p className="arena-kicker">03 / Test the tradeoff · Arena</p>
+          <p className="arena-kicker">{kind === 'optical' ? 'Rate & reach · Arena' : 'Cloud instances · Arena'}</p>
           <div className="arena-mast">
             <h2 id="arena-title" tabIndex={-1}>
-              Compare two platforms at the same rate.
+              {kind === 'optical' ? 'Compare reach at the same rate.' : 'Compare two cloud instances.'}
             </h2>
             <p className="arena-deck">
-              Choose optical contenders and compare reach at matching line rates. Switch between planning estimates and reported terrestrial trials to see how the evidence differs.
+              {kind === 'optical'
+                ? 'Choose two platforms, then switch between planning estimates and reported terrestrial trials.'
+                : 'Use the Geekbench leaderboard to pick two instances and compare their sourced performance and pricing.'}
             </p>
           </div>
         </header>
 
-        <nav className="arena-toggle" aria-label="Arena contenders">
+        <nav className="arena-toggle choice-strip" aria-label="Arena contenders">
           <ExhibitLink hash="#arena-optical" aria-current={kind === 'optical' || undefined}>
             Optical platforms
           </ExhibitLink>
@@ -242,7 +245,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               </ol>
               <p className="arena-note">
                 Only instances with a sourced Geekbench 6 run are ranked — the rest are priced in{' '}
-                <ExhibitLink hash="#cost">02 / Cost</ExhibitLink> but never given an invented score.
+                <ExhibitLink hash="#cost">Cost</ExhibitLink> but never given an invented score.
               </p>
             </article>
           ) : (
@@ -267,12 +270,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                   </select>
                 </label>
               </div>
-              <p className="arena-note arena-ownership">
-                <strong>Nokia owns Infinera.</strong> Nokia completed the acquisition on 28 February 2025.
-                PSE-6s (1830 PSS) and legacy Infinera ICE7 (GX G42) are separate platforms in this comparison.{' '}
-                <a href={acquisitionSource.url} target="_blank" rel="noreferrer">Nokia’s Form 6-K</a>
-              </p>
-              <div className="arena-toggle" role="group" aria-label="Optical evidence basis">
+              <div className="arena-toggle choice-strip" role="group" aria-label="Optical evidence basis">
                 <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
                 <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
               </div>
@@ -283,8 +281,16 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                   : 'Terrestrial trial figures are participant-reported. Equipment, fiber and conditions vary, so these rows award no wins. The Ciena point uses a Nano pluggable; the Cisco points use CIM 8.'}
               </p>
               <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
-                <span>04 / Learn</span> Take the operator seat <span aria-hidden="true">→</span>
+                Take the operator seat <span aria-hidden="true">→</span>
               </ExhibitLink>
+              <details className="arena-optical-roster arena-ownership">
+                <summary>Why are Nokia and Infinera listed separately?</summary>
+                <p className="arena-note">
+                  <strong>Nokia owns Infinera.</strong> Nokia completed the acquisition on 28 February 2025.
+                  PSE-6s (1830 PSS) and legacy Infinera ICE7 (GX G42) are separate platforms in this comparison.{' '}
+                  <a href={acquisitionSource.url} target="_blank" rel="noreferrer">Nokia’s Form 6-K</a>
+                </p>
+              </details>
               <details className="arena-optical-roster">
                 <summary>Choose from six optical contenders</summary>
                 <ul className="arena-board">
@@ -378,7 +384,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 ? 'List prices are one-region US on-demand; network figures are published maximums. The full answer machine — use-case rankings and your own latency — is in '
                  : 'Top listed rates and reported records are context only. Platform sources and a broader evidence inventory are in '}
               <ExhibitLink hash={kind === 'cloud' ? '#bench' : '#field'}>
-                {kind === 'cloud' ? '03 / Bench' : '05 / Field'}
+                {kind === 'cloud' ? 'Bench' : 'Field'}
               </ExhibitLink>
               .
             </p>
@@ -397,7 +403,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
             <h3 id="arena-watch-title">Ciena watch</h3>
             <p>
               Latest dated Ciena items in the{' '}
-              <ExhibitLink hash="#story">08 / Story</ExhibitLink> radar.
+              <ExhibitLink hash="#news">Ciena news</ExhibitLink>.
             </p>
           </div>
           <ol className="arena-watch-list">

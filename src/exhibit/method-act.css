@@ -1,4 +1,6 @@
 .method-act {
+  --chapter-label: #ffc787;
+  --chapter-copy: #d8d0c4;
   padding: clamp(56px, 4.6vw, 62px) 0 clamp(64px, 5vw, 80px);
   scroll-margin-top: 24px;
   background: var(--theatre-1);

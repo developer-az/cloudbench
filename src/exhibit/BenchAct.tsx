@@ -69,7 +69,7 @@ export function BenchAct() {
         </header>
 
         <div className="bench-work">
-          <div className="bench-cases" role="group" aria-label="Use case">
+          <div className="bench-cases choice-strip" role="group" aria-label="Use case">
             {CASE_PILLS.map((item) => (
               <button
                 key={item.id}

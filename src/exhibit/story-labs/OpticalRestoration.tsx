@@ -28,8 +28,8 @@ export function OpticalRestoration({ request, debriefRequested }: {
   return (
     <div className="optical-drill lab" id={OPTICAL_ID} role="region" aria-labelledby="optical-drill-title">
       <header className="optical-drill-head">
-        <p className="lab-kicker">04 / Take the operator seat · Modeled drill</p>
-        <h3 id="optical-drill-title">Keep Chesapeake Wave online.</h3>
+        <p className="lab-kicker">Restoration drill · Modeled</p>
+        <h2 id="optical-drill-title">Keep Chesapeake Wave online.</h2>
         <p>You’re on shift. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
       </header>
       <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} debriefRequested={debriefRequested} />
@@ -150,11 +150,11 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
         </p>
       )}
       <ol className={`optical-timeline${timeline.length === 3 ? ' optical-timeline--protected' : ''}`} aria-label="Drill timeline">
-        {timeline.map((stage, index) => (
+        {timeline.map((stage) => (
           <li key={stage}>
             <button type="button" disabled={!frames[stage]} aria-current={stage === view ? 'step' : undefined}
               onClick={() => selectStage(stage)}>
-              <span aria-hidden="true">0{index + 1}</span> {STAGE_LABEL[stage]}
+              {STAGE_LABEL[stage]}
             </button>
           </li>
         ))}
@@ -162,9 +162,9 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
 
       <div className="optical-workspace">
         <div className="optical-controls">
-          <p className="lab-kicker">Step {timeline.indexOf(view) + 1} / {timeline.length} · Service {OPTICAL_SERVICE.id}</p>
+          <p className="lab-kicker">Service {OPTICAL_SERVICE.id}</p>
           <div className="optical-beat" role="status" aria-atomic="true">
-            <h4>{title}</h4>
+            <h3>{title}</h3>
             <p>{summary}</p>
             {active && <div className={`optical-readout${active.state === 'down' ? ' is-down' : ''}`}>
               <strong>{active.state === 'up' ? rateWords(active.gbps) : '0 Gb/s carrying traffic'}</strong>
@@ -179,22 +179,35 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
             </p>
           )}
           <div className="lab-actions">
-            <button type="button" className="lab-btn lab-btn--primary" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
+            <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
-          {phase === 0 && (
-            <details className="optical-setup">
-              <summary>Plan a backup (optional)</summary>
-              <label className="optical-strategy">
-                <input type="checkbox" checked={inputs.strategy === 'reserve'}
-                  onChange={(event) => setInputs({ ...inputs, strategy: event.target.checked ? 'reserve' : undefined })} />
-                <span>
-                  <strong>Reserve a separate path before the cut</strong>
-                  <small>The default is to find capacity after the cut. Reserving holds a full-rate slot block on a path that shares no working spans, if one fits.</small>
-                </span>
-              </label>
-            </details>
-          )}
-          {phase === 0 && <details className="optical-setup" ref={settings}>
+        </div>
+        <div className="optical-map">
+          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
+          <Topology network={network} lightpaths={active ? [active] : []}
+            focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
+            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" />
+          <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
+            : switched ? '× marks the cut fiber. The blue line is the reserved path now carrying the service.'
+              : view === 'cut' ? '× marks the cut fiber. Dark spans highlight the detour under review.'
+                : backup ? 'Blue carries the service. Dark spans mark the idle backup.'
+                  : 'The solid blue line carries the service.'}</p>
+        </div>
+      </div>
+      {phase === 0 && (
+        <div className="optical-settings">
+          <details className="optical-setup">
+            <summary>Plan a backup (optional)</summary>
+            <label className="optical-strategy">
+              <input type="checkbox" checked={inputs.strategy === 'reserve'}
+                onChange={(event) => setInputs({ ...inputs, strategy: event.target.checked ? 'reserve' : undefined })} />
+              <span>
+                <strong>Reserve a separate path before the cut</strong>
+                <small>The default is to find capacity after the cut. Reserving holds a full-rate slot block on a path that shares no working spans, if one fits.</small>
+              </span>
+            </label>
+          </details>
+          <details className="optical-setup" ref={settings}>
             <summary>Change rate or background traffic</summary>
             <p className="optical-note">Heavier traffic can force a slower recovery or leave the service down.</p>
             <div className="optical-inputs">
@@ -212,20 +225,9 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
               </label>
             </div>
             <p className="optical-note">{requested.slots} adjacent slots required · modeled reach {requested.reachKm} km.</p>
-          </details>}
+          </details>
         </div>
-        <div className="optical-map">
-          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
-          <Topology network={network} lightpaths={active ? [active] : []}
-            focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
-            focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" />
-          <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
-            : switched ? '× marks the cut fiber. The blue line is the reserved path now carrying the service.'
-              : view === 'cut' ? '× marks the cut fiber. Dark spans highlight the detour under review.'
-                : backup ? 'Blue carries the service. Dark spans mark the idle backup.'
-                  : 'The solid blue line carries the service.'}</p>
-        </div>
-      </div>
+      )}
 
       {spectrumPath && (
         <details className="optical-disclosure" ref={diagnostics}>

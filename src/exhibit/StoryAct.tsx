@@ -8,8 +8,7 @@ import joinsRaw from '../data/learn-joins.json';
 import lightRaw from '../data/learn-light.json';
 import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
-import { OPTICAL_DEBRIEF_HASH, OPTICAL_HASH } from '../lib/optical-restoration';
-import { CienaWall } from './CienaWall';
+import { OPTICAL_HASH } from '../lib/optical-restoration';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
@@ -20,7 +19,6 @@ import { HandoffLab } from './story-labs/HandoffLab';
 import { IncidentLab } from './story-labs/IncidentLab';
 import { JoinsLab } from './story-labs/JoinsLab';
 import { LightLab } from './story-labs/LightLab';
-import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import { PipelineLab } from './story-labs/PipelineLab';
 import { TripLab } from './story-labs/TripLab';
 import './story-act.css';
@@ -52,7 +50,6 @@ const incident = incidentRaw as unknown as ChapterModule;
 const handoff = handoffRaw as unknown as ChapterModule;
 const pipelineModule = pipelineRaw as unknown as ChapterModule;
 
-const pad = (value: number) => String(value).padStart(2, '0');
 
 const madeUpWords = (raw: string) =>
   raw.replace(/^Made-up data:\s*(none in this chapter\.\s*)?/, '');
@@ -194,13 +191,9 @@ function labFor(slug: string): ReactNode {
 
 export function StoryAct({
   request,
-  opticalRequest,
-  debriefRequested,
 }: {
   /** A `#learn-*` deep link opens its chapter; the nonce re-opens it on a repeat request. */
   request?: { slug: StorySlug; nonce: number } | null;
-  opticalRequest?: { hash: string; nonce: number } | null;
-  debriefRequested: boolean;
 }) {
   const [active, setActive] = useState(0);
   const requestNonce = request?.nonce;
@@ -247,24 +240,13 @@ export function StoryAct({
         <header className="story-head">
           <p className="story-chapter">{actChapterLabel('exhibit-story')}</p>
           <div className="story-mast">
-            <h2 id="story-title">Try running an optical link.</h2>
+            <h2 id="story-title">Explore the optical labs.</h2>
             <p className="story-deck">
-              Start with the modeled Chesapeake service. See the spectrum it needs, cut the working span, and inspect what it takes to restore traffic.
+              Work through the optical network one layer at a time, from the equipment shelf to the controller.
             </p>
           </div>
-          <ExhibitLink hash={OPTICAL_HASH} className="optical-feature-link">
-            <span>Featured optical lab</span> Run the Chesapeake restoration drill <span aria-hidden="true">↘</span>
-          </ExhibitLink>
-          <nav className="exhibit-next" aria-label="Continue from Learn">
-            <ExhibitLink hash="#learn-chapters">Browse all Learn labs</ExhibitLink>
-            <ExhibitLink hash={OPTICAL_DEBRIEF_HASH}>See the backup tradeoff</ExhibitLink>
-            <ExhibitLink hash="#atlas-mbc-chain-east">See Maryland fiber in Atlas</ExhibitLink>
-            <ExhibitLink hash="#arena-optical">Compare rate and reach in Arena</ExhibitLink>
-            <ExhibitLink hash="#cost">Estimate the link and cloud costs</ExhibitLink>
-          </nav>
+          <p><ExhibitLink hash={OPTICAL_HASH}>Return to the Chesapeake restoration drill</ExhibitLink></p>
         </header>
-
-        <OpticalRestoration request={opticalRequest} debriefRequested={debriefRequested} />
 
         <div className="story-layout">
           <div className="story-index">
@@ -272,7 +254,7 @@ export function StoryAct({
               Chapters
             </p>
             <div
-              className="story-index-list"
+              className="story-index-list choice-strip"
               role="tablist"
               aria-orientation="vertical"
               aria-labelledby="story-index-label"
@@ -287,16 +269,13 @@ export function StoryAct({
                   ref={(node) => {
                     tabRefs.current[index] = node;
                   }}
-                  className={`story-index-row${index === active ? ' is-active' : ''}`}
                   aria-selected={index === active}
                   aria-controls="story-panel"
-                  aria-label={`${pad(index + 1)}. ${item.title}`}
                   tabIndex={index === active ? 0 : -1}
                   onClick={() => setActive(index)}
                   {...hoverOpen(() => setActive(index))}
                 >
-                  <span className="story-index-n">{pad(index + 1)}</span>
-                  <span className="story-index-title">{item.title}</span>
+                  {item.title}
                 </button>
               ))}
             </div>
@@ -309,9 +288,6 @@ export function StoryAct({
             aria-labelledby={tabId(chapter.slug)}
           >
             <div className={`story-body${fresh ? ' is-fresh' : ''}`}>
-              <p className="story-kicker">
-                {pad(active + 1)} / {pad(CHAPTER_VIEWS.length)}
-              </p>
               <h3 className="story-title">{chapter.title}</h3>
               <p className="story-plain">{chapter.plain}</p>
 
@@ -345,7 +321,6 @@ export function StoryAct({
           </article>
         </div>
 
-        <CienaWall />
       </div>
     </section>
   );

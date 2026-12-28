@@ -5,7 +5,7 @@
   --atlas-amber: #b8782c;
 
   position: relative;
-  padding: clamp(56px, 4.6vw, 62px) 0 clamp(52px, 4.4vw, 64px);
+  padding: var(--chapter-gap) 0;
   scroll-margin-top: 24px;
 }
 
@@ -53,50 +53,10 @@
 /* ── View switch ───────────────────────────────────────────────────────── */
 
 .atlas-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 4px;
-  margin-top: clamp(22px, 2.4vw, 30px);
-  padding-top: 10px;
-  border-top: 1px solid var(--hairline);
+  margin-top: var(--space-2);
 }
 
-.atlas-switch {
-  position: relative;
-  padding: 8px 14px;
-  font-family: var(--atlas-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  transition: color 0.16s;
-}
-
-.atlas-switch::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 3px;
-  height: 1px;
-  background: var(--atlas-amber);
-  opacity: 0;
-  transition: opacity 0.16s;
-}
-
-.atlas-switch:hover,
-.atlas-switch:is([aria-pressed='true'], [aria-current='true']) {
-  color: var(--ink);
-}
-
-.atlas-switch:is([aria-pressed='true'], [aria-current='true'])::after {
-  opacity: 1;
-}
-
-.atlas-switch:focus-visible {
-  outline-color: var(--ink);
-}
+.atlas-controls + .atlas-controls { margin-top: var(--space-1); }
 
 .atlas-layers {
   display: flex;
@@ -106,21 +66,19 @@
 }
 
 .atlas-layer {
+  min-height: var(--target);
   padding: 7px 14px;
-  font-family: var(--atlas-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: var(--muted);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border: var(--line-weight) solid var(--control-line);
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.35);
   transition: color 0.16s, border-color 0.16s, background 0.16s;
 }
 
 .atlas-layer-settings {
-  margin: 6px 0 14px;
+  margin: 0 0 var(--space-1);
 }
 
 .atlas-layer-settings summary {
@@ -157,7 +115,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(272px, 320px);
   gap: clamp(20px, 2.2vw, 34px);
   align-items: start;
-  margin-top: clamp(16px, 1.8vw, 24px);
+  margin-top: var(--space-1);
 }
 
 .atlas-figure {
@@ -226,17 +184,16 @@
 
 /* Weight and a longer dash carry the selection without leaning on colour alone. */
 .atlas-link.is-selected {
-  stroke: var(--ink);
-  stroke-width: 3;
+  stroke: var(--signal-ink);
+  stroke-width: 3.5;
 }
 
 .atlas-link.is-selected.atlas-link--trial {
-  stroke: var(--atlas-amber);
   stroke-dasharray: 10 4;
 }
 
 .atlas-link-label.is-selected {
-  fill: var(--atlas-amber);
+  fill: var(--signal-ink);
 }
 
 .atlas-link-hit {
@@ -727,14 +684,6 @@
     font-size: clamp(2.5rem, 12vw, 3.4rem);
   }
 
-  .atlas-switch {
-    padding: 8px 10px;
-  }
-
-  .atlas-switch::after {
-    left: 10px;
-    right: 10px;
-  }
 }
 
 @media (max-width: 420px) {

@@ -1,5 +1,4 @@
-/* The Arena: leaderboard + pick-two comparator. Unnumbered on purpose — it is the
-   top-of-showroom benchmark moment, and the numbered acts below it stay the depth. */
+/* The Arena: leaderboard and pick-two comparator. */
 
 .arena {
   --arena-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -49,41 +48,7 @@
 }
 
 .arena-toggle {
-  display: inline-flex;
-  gap: 4px;
-  margin-top: clamp(20px, 2.2vw, 28px);
-  padding: 4px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.arena-toggle :is(button, a) {
-  display: inline-flex;
-  align-items: center;
-  text-align: center;
-  min-height: 36px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-family: var(--arena-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #4a443a;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.arena-toggle :is([aria-pressed='true'], [aria-current='true']) {
-  background: var(--arena-ink-panel);
-  color: #fdf8ee;
-}
-
-.arena-toggle :is(button, a):focus-visible {
-  outline: 1px solid var(--arena-ink-panel);
-  outline-offset: 2px;
+  margin-top: var(--space-2);
 }
 
 .arena-optical-chart {
@@ -93,15 +58,14 @@
 .arena-optical-chart svg {
   display: block;
   width: 100%;
-  max-width: 550px;
   overflow: visible;
-  background: #faf6eb;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
+  background: var(--paper);
+  border: var(--line-weight) solid var(--hairline);
+  border-radius: var(--radius);
 }
 
 .arena-optical-chart svg :is(line, path) { stroke: #b3a793; fill: none; }
-.arena-optical-chart svg text { font: 13px var(--arena-mono); fill: #554c3e; }
+.arena-optical-chart svg text { font: 14px var(--arena-mono); fill: var(--muted); }
 .arena-mark-a { fill: #123858; stroke: #fff8e7; stroke-width: 1.2; }
 .arena-mark-b { fill: #e0ae65; stroke: #713e15; stroke-width: 1.2; }
 .arena-optical-chart .arena-reach-mark line { stroke: #14110d; }
@@ -109,20 +73,19 @@
 .arena-optical-chart .arena-reach-mark text { fill: #fff7e7; font-size: 11px; font-weight: 600; }
 .arena-reach-verdict {
   margin: 10px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 7px;
-  background: #f7f0e2;
+  padding: 8px 12px;
+  border-left: 2px solid var(--signal-ink);
+  background: var(--signal-pale);
 }
 .arena-reach-verdict ul { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
 .arena-reach-verdict li {
   display: grid;
   grid-template-columns: 6.5em minmax(0, 1fr);
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
-#arena-reach { scroll-margin-top: 24px; }
 .arena-ownership { max-width: 62ch; }
+.arena-ownership summary { border-top: var(--line-weight) solid var(--hairline); }
 .arena-optical-chart figcaption p { margin: 6px 0 0; font-size: 13px; }
 .arena-optical-chart figcaption a { margin-left: 5px; }
 .arena-optical-roster { margin-top: 16px; font-size: 13px; }
@@ -132,17 +95,26 @@
 
 .arena-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
   gap: clamp(16px, 2vw, 24px);
   margin-top: clamp(16px, 2vw, 22px);
   align-items: start;
 }
 
 .arena-panel {
-  padding: clamp(18px, 2vw, 24px);
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.42);
+  padding: var(--space-2) 0;
+  border-top: var(--line-weight) solid var(--hairline);
+}
+
+.arena-panel.arena-vs {
+  padding: var(--space-2);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 500px) {
+  .arena-optical-chart svg text { font-size: 16px; }
+  .arena-optical-chart svg .arena-reach-mark text { font-size: 12px; }
+  .arena-tick-extra { display: none; }
 }
 
 .arena-panel-head h3 {
