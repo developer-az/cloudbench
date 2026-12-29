@@ -165,7 +165,7 @@ export function FieldAct() {
     x: number,
     y: number,
     anchor: FaLabelAnchor,
-    charW = 6.6,
+    charW = 7.6,
     lineH = 14,
   ): FaLabelRect => {
     const width = text.length * charW;
@@ -192,7 +192,7 @@ export function FieldAct() {
   const markLabel = (point: FieldPoint, x: number, y: number, avoid: FaLabelRect[] = []) => {
     const km = kmLabel(point.km ?? 0, point.atLeast);
     const text = !layout.compact && point.short ? `${point.short} · ${km}` : km;
-    const charW = 6.6;
+    const charW = 7.6;
     const textW = text.length * charW;
     const flipX = x + 10 + textW > layout.plotR - 4;
     const nearTop = y < layout.pad.t + 28;
@@ -217,13 +217,12 @@ export function FieldAct() {
       if (!avoid.some((other) => faRectsOverlap(rect, other))) return candidate;
     }
 
-    let ly = yCandidates[0]!;
-    if (ly < layout.pad.t + 12) ly = y + 18;
-    return { text, x: lxDefault, y: ly, anchor: anchorDefault };
+    return null;
   };
 
   const activeMarkLabels = useMemo(() => {
-    const avoid: FaLabelRect[] = [];
+    const avoid = traces.find((trace) => trace.id === active)?.corners
+      .map((corner) => faLabelRect(kmLabel(corner.km), corner.x + 5, corner.y - 7, 'start')) ?? [];
     const map = new Map<string, ReturnType<typeof markLabel>>();
     const activeMarks = MARKS.filter((point) => point.vendorId === active).sort(
       (a, b) => layout.yAt(a.gbps) - layout.yAt(b.gbps),
@@ -233,11 +232,13 @@ export function FieldAct() {
       const y = layout.yAt(point.gbps);
       const key = `${point.vendorId}-${point.gbps}-${point.km}`;
       const label = markLabel(point, x, y, avoid);
-      map.set(key, label);
-      avoid.push(faLabelRect(label.text, label.x, label.y, label.anchor));
+      if (label) {
+        map.set(key, label);
+        avoid.push(faLabelRect(label.text, label.x, label.y, label.anchor));
+      }
     }
     return map;
-  }, [active, layout]);
+  }, [active, layout, traces]);
 
   // The spotlighted vendor paints last so its marks sit on top of the dimmed field.
   const onTop = <T,>(list: T[], idOf: (item: T) => FieldVendorId) =>
@@ -439,7 +440,7 @@ export function FieldAct() {
                   const x = layout.xAt(point.km ?? X_MIN);
                   const y = layout.yAt(point.gbps);
                   const key = `${point.vendorId}-${point.gbps}-${point.km}`;
-                  const label = (on ? activeMarkLabels.get(key) : undefined) ?? markLabel(point, x, y);
+                  const label = activeMarkLabels.get(key);
                   return (
                     <g
                       key={`${point.vendorId}-${point.gbps}-${point.km}`}
@@ -456,7 +457,7 @@ export function FieldAct() {
                           d={`M${x + 7} ${y - 4} L${x + 11} ${y} L${x + 7} ${y + 4}`}
                         />
                       ) : null}
-                      {on ? (
+                      {on && label ? (
                         <text className="fa-mark-text" x={label.x} y={label.y} textAnchor={label.anchor}>
                           {label.text}
                         </text>
@@ -541,12 +542,12 @@ export function FieldAct() {
             <details className="fa-data">
               <summary>The chart as a table</summary>
               <div className="fa-data-scroll">
-                <table>
+                <table role="table">
                   <caption className="fa-sr">
                     Line rate and reach by vendor, with the basis and source of each figure
                   </caption>
-                  <thead>
-                    <tr>
+                  <thead role="rowgroup">
+                    <tr role="row">
                       <th scope="col">Vendor</th>
                       <th scope="col">Rate</th>
                       <th scope="col">Reach</th>
@@ -554,19 +555,21 @@ export function FieldAct() {
                       <th scope="col">Source</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody role="rowgroup">
                     {TABLE_ROWS.map((point) => {
                       const source = sourceFor(point.sourceIds[0]!);
                       return (
-                        <tr key={`${point.vendorId}-${point.gbps}-${point.km}-${point.basis}`}>
-                          <th scope="row">{profileFor(point.vendorId).name}</th>
-                          <td>{rateLabel(point.gbps)}</td>
-                          <td>{point.km === null ? 'Not published' : kmLabel(point.km, point.atLeast)}</td>
-                          <td>
+                        <tr role="row" key={`${point.vendorId}-${point.gbps}-${point.km}-${point.basis}`}>
+                          <th scope="row" role="rowheader">{profileFor(point.vendorId).name}</th>
+                          <td role="cell"><span className="fa-cell-label" aria-hidden="true">Rate</span>{rateLabel(point.gbps)}</td>
+                          <td role="cell"><span className="fa-cell-label" aria-hidden="true">Reach</span>{point.km === null ? 'Not published' : kmLabel(point.km, point.atLeast)}</td>
+                          <td role="cell">
+                            <span className="fa-cell-label" aria-hidden="true">Basis</span>
                             {point.basis === 'model' ? BASIS_WORDS.model : point.label}
                             {point.date ? `, ${point.date}` : ''}
                           </td>
-                          <td>
+                          <td role="cell">
+                            <span className="fa-cell-label" aria-hidden="true">Source</span>
                             <a href={source.url} target="_blank" rel="noreferrer">
                               {source.label}
                             </a>{' '}
@@ -701,6 +704,7 @@ export function FieldAct() {
             </dl>
           </div>
         </section>
+        <ExhibitLink className="reference-story-link" hash="#arena-reach">Compare rate and reach in the story <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

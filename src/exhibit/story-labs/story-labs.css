@@ -14,37 +14,23 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-.lab-name,
-.lab-label,
-.lab-kicker,
-.lab-source,
-.lab-note,
-.lab-hint,
-.lab-status,
-.lab-madeup {
-  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-}
-
 .lab-name {
   margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: #4a443a;
 }
 
 .lab-madeup {
   margin: 0;
   max-width: 68ch;
-  font-size: 11px;
+  font-size: var(--text-small);
   line-height: 1.5;
   color: #4a443a;
 }
 
 .lab-madeup-tag {
   margin-right: 8px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: #8a5a1e;
 }
 
@@ -60,7 +46,7 @@
 }
 
 .lab-source {
-  font-size: 11px;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -138,9 +124,8 @@
 .lab-label {
   display: block;
   margin-bottom: 6px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: #4a443a;
 }
 
@@ -177,9 +162,11 @@
 
 .lab-seg-btn,
 .lab-modes button {
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
+  min-height: var(--target);
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--hairline);
+  background: transparent;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -193,7 +180,12 @@
 }
 
 .lab-seg-btn[aria-pressed='true'],
-.lab-modes button[aria-pressed='true'],
+.lab-modes button[aria-pressed='true'] {
+  background: var(--signal-pale);
+  border-color: var(--signal-ink);
+  color: var(--ink);
+}
+
 .lab-toggle[aria-pressed='true'],
 .lab-span[aria-pressed='true'],
 .lab-step[aria-pressed='true'] {

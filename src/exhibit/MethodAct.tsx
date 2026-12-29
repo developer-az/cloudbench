@@ -202,6 +202,7 @@ export function MethodAct() {
             ))}
           </ul>
         </section>
+        <ExhibitLink className="reference-story-link" hash="#showcase">Return to the signal <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

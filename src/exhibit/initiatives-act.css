@@ -105,6 +105,8 @@
   margin-top: 26px;
   overflow-x: auto;
 }
+.init-diagram-wrap:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; }
+.init-diagram-hint { display: none; }
 
 .init-diagram {
   display: block;
@@ -220,37 +222,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 18px;
-}
-
-.init-qam button,
-.init-modes button {
-  padding: 8px 16px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.16s, border-color 0.16s, color 0.16s;
-}
-
-.init-qam button:hover,
-.init-modes button:hover {
-  border-color: rgba(20, 17, 13, 0.45);
-  color: var(--ink);
-}
-
-.init-qam button[aria-pressed='true'],
-.init-modes button[aria-pressed='true'] {
-  background: #14110d;
-  border-color: #14110d;
-  color: #f3f0e9;
-}
-
-.init-qam button[aria-pressed='true'] small,
-.init-modes button[aria-pressed='true'] small {
-  color: #e8b877;
 }
 
 .init-qam button small,
@@ -514,6 +485,8 @@
 }
 
 @media (max-width: 640px) {
+  .init-diagram-hint { display: block; margin: 16px 0 4px; font-size: var(--text-small); color: var(--muted); }
+  .init-diagram-wrap { margin-top: 0; }
   .init-stats,
   .init-stats--4,
   .init-density,

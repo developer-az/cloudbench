@@ -267,11 +267,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
             : 'The source identifies the network or corridor. This schematic joins display points; it gives no span length or exact fiber alignment.'}
         </p>
         <SourceLinks ids={link.sourceIds ?? []} />
-        <p className="atlas-method">
-          <ExhibitLink hash={trial ? '#arena-optical' : '#optical-restoration'}>
-            {trial ? 'Compare the evidence in Arena' : 'Try a modeled fiber cut in Learn'}
-          </ExhibitLink>
-        </p>
+        {!trial && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut in Learn</ExhibitLink></p>}
       </>
     );
   }
@@ -381,6 +377,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   const [view, setView] = useState<AtlasViewId>('world');
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
   const [selection, setSelection] = useState<AtlasTarget | null>(null);
+  const [frameSelection, setFrameSelection] = useState(false);
   const [hover, setHover] = useState<AtlasTarget | null>(null);
   const [announce, setAnnounce] = useState('');
 
@@ -393,15 +390,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const officeSites = visibleSites.filter((site) => site.kind === 'hq' || site.kind === 'office');
   const regionSites = visibleSites.filter((site) => site.kind === 'cloud-region');
-  const modelSites = visibleSites.filter(
-    (site) =>
-      site.kind === 'model-origin' ||
-      site.kind === 'measurement-vantage' ||
-      site.id.startsWith('mbc-') ||
-      site.id.startsWith('noaa-') ||
-      site.id === 'dc-corridor' ||
-      site.id === 'baltimore-metro',
-  );
+  const modelSites = visibleSites.filter((site) => site.kind === 'model-origin' || site.kind === 'measurement-vantage');
   const trialSites = visibleSites.filter((site) => site.kind === 'trial-proxy');
   const measurementLinks = visibleLinks.filter((link) => link.kind === 'measurement');
   const trialLinks = visibleLinks.filter(
@@ -443,6 +432,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const select = (target: AtlasTarget) => {
     setSelection(target);
+    setFrameSelection(target.kind === 'link');
     setAnnounce(announceFor(target));
   };
 
@@ -453,6 +443,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     const nextView = request.view ?? linkView;
     if (nextView) setView(nextView);
     setHover(null);
+    setFrameSelection(Boolean(request.target && linkView));
     if (!request.target || !linkView) {
       if (nextView) {
         setSelection(null);
@@ -468,7 +459,8 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   }, [requestNonce]);
 
   const chooseView = (next: AtlasViewId) => {
-    if (next === view) return;
+    if (next === view && !frameSelection) return;
+    setFrameSelection(false);
     setView(next);
     setHover(null);
     if (selection && !keepSelection(selection, next)) {
@@ -510,9 +502,6 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     selection?.kind === 'site' && selection.id === id;
   const isLinkSelected = (id: string) =>
     selection?.kind === 'link' && selection.id === id;
-  const selectedLink = selection?.kind === 'link' ? model.linkById.get(selection.id) : undefined;
-  const selectedFrom = selectedLink && model.siteById.get(selectedLink.from);
-  const selectedTo = selectedLink && model.siteById.get(selectedLink.to);
 
   return (
     <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
@@ -524,7 +513,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               Follow a route on the map.
             </h2>
             <p className="atlas-deck">
-              Select a line to see what was reported or measured. The map also shows where a route uses proxy locations.
+              Pick a route to see what was reported or measured and where the map uses proxy locations.
             </p>
           </div>
         </header>
@@ -537,8 +526,28 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           ))}
         </nav>
 
-        <div className="atlas-stage" data-view={view}>
-          <figure className="atlas-figure">
+        <div className="atlas-stage">
+          <figure className="atlas-figure signal-instrument">
+            <div className="atlas-map">
+              <AtlasMap view={view} layers={layers} model={model} selection={selection} frameSelection={frameSelection} hover={hover}
+                onSelect={select} onHover={setHover} />
+            </div>
+            <figcaption className="atlas-credit">
+              <div className="atlas-keyset">
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS</span>
+              </div>
+              Every line is schematic. Base map:{' '}
+              <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.
+            </figcaption>
+          </figure>
+
+          <aside className="atlas-panel">
+            <div className="atlas-detail">{detail}</div>
+            <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
+              Compare rate and reach <span aria-hidden="true">→</span>
+            </ExhibitLink>
             <div className="atlas-controls atlas-views" role="group" aria-label="Map view">
               <span>Map view</span>
               {VIEWS.map((item) => (
@@ -568,42 +577,6 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                 ))}
               </div>
             </details>
-
-            <div className="atlas-map">
-              <AtlasMap
-                view={view}
-                layers={layers}
-                model={model}
-                selection={selection}
-                hover={hover}
-                onSelect={select}
-                onHover={setHover}
-              />
-            </div>
-            <figcaption className="atlas-credit">
-              {selectedFrom && selectedTo && <strong className="atlas-map-selection">
-                Selected: {endpointName(selectedFrom)} → {endpointName(selectedTo)}
-              </strong>}
-              <span className="atlas-key"><i className="atlas-key-route" /> Reported corridor</span>
-              <span className="atlas-key"><i className="atlas-key-trial" /> Reported trial</span>
-              <span className="atlas-key"><i className="atlas-key-measure" /> Measured TLS</span>
-              Every line is schematic. Base map:{' '}
-              <a
-                href="https://www.naturalearthdata.com/about/terms-of-use/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Natural Earth
-              </a>
-              .
-            </figcaption>
-          </figure>
-
-          <aside className="atlas-panel">
-            <div className="atlas-detail">{detail}</div>
-            <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
-              Compare rate and reach <span aria-hidden="true">→</span>
-            </ExhibitLink>
 
             <details className="atlas-list">
               <summary>{`Locations in this view (${visibleSites.length})`}</summary>
@@ -694,11 +667,6 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
             </details>
           </aside>
         </div>
-
-        <nav className="exhibit-next" aria-label="Continue exploring routes">
-          <ExhibitLink hash="#showcase">See where each box fits</ExhibitLink>
-          <ExhibitLink hash="#optical-restoration">Take the operator seat</ExhibitLink>
-        </nav>
 
         <p className="atlas-live" role="status" aria-live="polite">
           {announce}

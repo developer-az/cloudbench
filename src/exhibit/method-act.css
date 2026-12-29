@@ -13,6 +13,10 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
+.method-act .reference-story-link {
+  color: var(--cyan);
+}
+
 .method-chapter {
   margin: 0;
   font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
@@ -157,11 +161,8 @@
   display: grid;
   gap: 5px;
   align-content: start;
-  padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-top: 3px solid var(--cyan);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.055);
+  padding: 10px 0;
+  border-top: 1px solid #879a995c;
 }
 
 .method-excluded {
@@ -191,7 +192,7 @@
 
 .method-list dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--text-body);
   color: #c5bdb0;
   line-height: 1.48;
 }
@@ -301,9 +302,7 @@
 .method-glossary-meta {
   display: block;
   margin-top: 6px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: #c8c0b4;
 }
 

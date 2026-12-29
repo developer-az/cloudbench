@@ -21,6 +21,7 @@ import {
 import type { BenchState } from '../lib/bench-act';
 import { USE_CASES } from '../lib/cloud-bench';
 import { BenchLatency } from './BenchLatency';
+import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import './BenchAct.css';
 
@@ -74,7 +75,6 @@ export function BenchAct() {
               <button
                 key={item.id}
                 type="button"
-                className={`bench-case${state.useCase === item.id ? ' is-on' : ''}`}
                 aria-pressed={state.useCase === item.id}
                 onClick={() => setState((prior) => ({ ...prior, useCase: item.id }))}
               >
@@ -203,10 +203,10 @@ export function BenchAct() {
           {leader && leaderView && leaderTarget && (
             <div className="bench-record">
               <div className="bench-record-main">
-                <p className="bench-record-kicker">01 · Top pick</p>
+                <p className="bench-record-kicker">Top pick</p>
                 <p className="bench-record-name">
                   {leader.option.provider} <strong>{leaderTarget.name}</strong>
-                  {leaderTarget.detail ? <span>{leaderTarget.detail}</span> : null}
+                  {leaderTarget.detail ? <> <span>{leaderTarget.detail}</span></> : null}
                 </p>
                 <p className="bench-record-fig">
                   {leaderView.primary}
@@ -392,6 +392,7 @@ export function BenchAct() {
           </div>
           <BenchLatency />
         </section>
+        <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

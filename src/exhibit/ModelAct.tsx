@@ -677,6 +677,7 @@ export function ModelAct() {
           2026, index and on-ramp 29 Nov 2026, optical vendor profiles 29 Nov 2026.{' '}
           <ExhibitLink hash="#method">Read the full method</ExhibitLink>
         </p>
+        <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

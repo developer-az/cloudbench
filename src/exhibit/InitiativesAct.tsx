@@ -12,6 +12,7 @@ import {
   weightedEnergy,
 } from '../lib/qam';
 import { hoverOpen } from './hoverIntent';
+import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import './initiatives-act.css';
 
@@ -167,7 +168,9 @@ function NubisDiagram() {
   const mono = 'IBM Plex Mono, ui-monospace, monospace';
   const halo = { paintOrder: 'stroke', stroke: '#f3f0e9', strokeWidth: 4, strokeLinejoin: 'round' } as const;
   return (
-    <div className="init-diagram-wrap">
+    <>
+    <p className="init-diagram-hint">Scroll the schematic to compare both switch designs.</p>
+    <div className="init-diagram-wrap" role="region" aria-label="Two switch designs" tabIndex={0}>
     <svg
       className="init-diagram"
       viewBox="0 0 940 318"
@@ -392,6 +395,7 @@ function NubisDiagram() {
       </text>
     </svg>
     </div>
+    </>
   );
 }
 
@@ -518,7 +522,7 @@ export function InitiativesAct() {
                   WaveLogic 6 planning table, and the highlight is a teaching placement — not a measured reach for
                   that constellation.
                 </p>
-                <div className="init-qam" role="group" aria-label="Modulation">
+                <div className="init-qam choice-strip" role="group" aria-label="Modulation">
                   {QAM_MODES.map((item) => (
                     <button
                       key={item.id}
@@ -662,7 +666,7 @@ export function InitiativesAct() {
                   Hover switches the loop between steady telemetry and fault isolation — and it stays switched until
                   you point elsewhere. Nothing here is a live alarm count.
                 </p>
-                <div className="init-modes" role="group" aria-label="Loop mode">
+                <div className="init-modes choice-strip" role="group" aria-label="Loop mode">
                   {(
                     [
                       ['steady', 'Steady telemetry'],
@@ -702,6 +706,7 @@ export function InitiativesAct() {
             )}
           </div>
         </div>
+        <ExhibitLink className="reference-story-link" hash="#showcase">Follow the signal into the fiber <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );
