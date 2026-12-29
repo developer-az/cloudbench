@@ -62,6 +62,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   onHover: (target: AtlasTarget | null) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  const worldOverview = view === 'world' && !frameSelection;
   const [size, setSize] = useState({ width: 640, height: 340 });
   useLayoutEffect(() => {
     const element = svg.current!;
@@ -73,7 +74,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [worldOverview]);
 
   const { width, height } = size;
   const geometry = model.geometry.views[view];
@@ -167,7 +168,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   };
 
   return (
-    <svg ref={svg} className="atlas-svg" data-overview={view === 'world' && !frameSelection ? 'world' : undefined}
+    <svg ref={svg} className="atlas-svg" data-overview={worldOverview ? 'world' : undefined}
       viewBox={`0 0 ${width} ${height}`} role="group"
       aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
       <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>

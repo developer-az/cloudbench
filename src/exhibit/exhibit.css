@@ -743,7 +743,7 @@
 
 .lx {
   position: relative;
-  --lx-muted: #c3cfc5;
+  --lx-muted: var(--instrument-dim);
   --lx-rule: #8da89a45;
   background: var(--instrument-bg);
   color: var(--on-scope);
@@ -1445,6 +1445,7 @@
 }
 
 .lx-credit a {
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: rgba(238, 247, 248, 0.28);
 }
@@ -2002,10 +2003,6 @@
     padding-top: 72px;
   }
 
-  .lx::before {
-    height: 76px;
-  }
-
   .lx-head {
     padding-top: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -2044,7 +2041,11 @@
   }
 
   .lx-station::after {
-    display: none;
+    top: -50%;
+    left: 24.5px;
+    right: auto;
+    width: 3px;
+    height: 100%;
   }
 
   .lx-node {

@@ -186,7 +186,7 @@
 .init-loop-note {
   margin: 8px 0 0;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   line-height: 1.55;
   letter-spacing: 0.01em;
   color: #4a443a;
@@ -194,7 +194,6 @@
 
 .init-photos figcaption,
 .init-sources {
-  font-size: 10.5px;
   color: var(--muted);
 }
 
@@ -236,7 +235,7 @@
 .init-modes button small {
   margin-left: 6px;
   font-family: var(--init-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -260,10 +259,8 @@
 }
 
 .init-spec dt {
-  font-family: var(--init-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: #4a443a;
 }
 
@@ -280,7 +277,7 @@
   margin-top: 6px;
   max-width: 58ch;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   font-weight: 450;
   font-style: normal;
   letter-spacing: 0.01em;
@@ -294,7 +291,7 @@
   text-align: left;
   max-width: 58ch;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   font-weight: 450;
   letter-spacing: 0.01em;
   line-height: 1.5;
@@ -425,7 +422,7 @@
   border-radius: 50%;
   background: #fffdf9;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #0b3558;

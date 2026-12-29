@@ -179,7 +179,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   color: #c5bdb0;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
@@ -330,7 +330,7 @@
 
 .method-sources span {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   color: #9a9488;
   margin-top: 4px;
 }

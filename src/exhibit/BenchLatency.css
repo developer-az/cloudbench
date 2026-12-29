@@ -52,11 +52,8 @@
 
 .bl-eyebrow {
   margin: 0;
-  font-family: var(--bl-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: var(--bl-muted);
 }
 
@@ -171,11 +168,8 @@
 .bl-status {
   min-height: 21px;
   margin: 9px 0 0;
-  font-family: var(--bl-mono);
-  font-size: 10.5px;
+  font-size: var(--text-small);
   line-height: 1.6;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--bl-muted);
 }
 
@@ -214,11 +208,8 @@
   padding-top: 10px;
   padding-bottom: 9px;
   border-bottom: 1px solid var(--bl-hairline);
-  font-family: var(--bl-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--bl-muted);
   white-space: nowrap;
 }
@@ -250,7 +241,7 @@
 
 .bl-rank {
   font-family: var(--bl-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--bl-muted);
   text-align: left;
@@ -278,7 +269,7 @@
   flex: none;
   min-width: 52px;
   font-family: var(--bl-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -322,7 +313,7 @@
   background: rgba(217, 161, 91, 0.22);
   color: #7a4c17;
   font-family: var(--bl-mono);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: 0.14em;
@@ -349,7 +340,7 @@
 .bl-jitter,
 .bl-p95 {
   font-family: var(--bl-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--bl-muted);
 }
 
@@ -363,7 +354,7 @@
 
 .bl-fail {
   font-family: var(--bl-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #96482a;
@@ -433,7 +424,7 @@
 
 .bl-tally dt {
   font-family: var(--bl-mono);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -451,7 +442,7 @@
 
 .bl-tally span {
   font-family: var(--bl-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--bl-muted);
 }
@@ -522,10 +513,8 @@
   margin: 14px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--bl-hairline);
-  font-family: var(--bl-mono);
-  font-size: 9.5px;
+  font-size: var(--text-small);
   line-height: 1.65;
-  letter-spacing: 0.04em;
   color: var(--bl-muted);
   text-wrap: pretty;
 }
@@ -555,10 +544,6 @@
     padding-right: 7px;
   }
 
-  .bl-table thead th {
-    font-size: 9px;
-    letter-spacing: 0.1em;
-  }
 }
 
 @media (max-width: 560px) {
@@ -610,9 +595,6 @@
     font-size: 14px;
   }
 
-  .bl-jitter {
-    font-size: 11px;
-  }
 }
 
 @media (max-width: 420px) {
@@ -621,10 +603,6 @@
     display: none;
   }
 
-  .bl-status {
-    font-size: 10px;
-    letter-spacing: 0.07em;
-  }
 
   .bl-status.is-warn {
     font-size: 13px;

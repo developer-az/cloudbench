@@ -93,12 +93,9 @@
 }
 
 .bench-label {
-  font-family: var(--bench-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--text-small);
+  font-weight: 700;
   line-height: 1;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -245,7 +242,7 @@
 
 .bench-egress-num span {
   font-family: var(--bench-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -256,7 +253,7 @@
   margin: 0;
   padding-bottom: 12px;
   font-family: var(--bench-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -277,21 +274,15 @@
 
 .bench-kicker {
   margin: 0;
-  font-family: var(--bench-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--text-small);
+  font-weight: 700;
   line-height: 1.4;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .bench-count {
   margin: 0;
-  font-family: var(--bench-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -339,7 +330,7 @@
 .bench-rank {
   padding-top: 3px;
   font-family: var(--bench-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   line-height: 1;
   color: var(--muted);
@@ -368,7 +359,7 @@
 .bench-delta {
   margin-left: auto;
   font-family: var(--bench-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: #7a4c17;
@@ -405,12 +396,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--bench-mono);
-  font-size: 9.5px;
+  font-size: var(--text-small);
   font-weight: 500;
-  letter-spacing: 0.12em;
   line-height: 1.4;
-  text-transform: uppercase;
   color: var(--muted);
   list-style: none;
   cursor: pointer;
@@ -440,7 +428,7 @@
   padding: 0 4px;
   border-radius: 999px;
   background: rgba(20, 17, 13, 0.07);
-  font-size: 8.5px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 
@@ -490,7 +478,7 @@
   flex: none;
   min-width: 52px;
   font-family: var(--bench-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -576,7 +564,7 @@
 
 .bench-primary i {
   font-family: var(--bench-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
   letter-spacing: 0.1em;
@@ -680,7 +668,7 @@
   padding-top: 9px;
   border-top: 1px solid rgba(20, 17, 13, 0.08);
   font-family: var(--bench-mono);
-  font-size: 9.5px;
+  font-size: var(--text-small);
   line-height: 1.65;
   letter-spacing: 0.01em;
   color: var(--muted);
@@ -689,7 +677,7 @@
 
 .bench-sources-label {
   margin-right: 8px;
-  font-size: 8.5px;
+  font-size: inherit;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -744,7 +732,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--bench-mono);
-  font-size: 10px;
+  font-size: var(--text-small);
   font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1.4;
@@ -780,7 +768,7 @@
   padding: 0 5px;
   border-radius: 999px;
   background: rgba(20, 17, 13, 0.08);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -799,7 +787,7 @@
 .bench-notes-label {
   margin: 10px 0 4px;
   font-family: var(--bench-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -868,13 +856,6 @@
 @media (max-width: 640px) {
   .bench-cases {
     gap: 6px;
-  }
-
-  .bench-case {
-    min-height: 34px;
-    padding: 0 12px;
-    font-size: 9.5px;
-    letter-spacing: 0.08em;
   }
 
   .bench-controls {
