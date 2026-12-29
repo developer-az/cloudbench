@@ -4,9 +4,7 @@
  * cloud-benchmarks.json (the same pick-the-best-run rule the Bench act uses);
  * optical rows compare the same rate under one evidence basis at a time.
  */
-import fieldNewsRaw from '../data/field-news.json';
 import { CLOUD_BENCH, formatUsdNano } from './cloud-bench';
-import type { FieldNewsItem, FieldNewsModule } from './field-news';
 import { FIELD_POINTS, FIELD_ORDER, kmLabel, profileFor, rateLabel, recordFor } from './field-act';
 import type { FieldPoint, FieldVendorId } from './field-act';
 import { formatMonthly } from './money';
@@ -173,23 +171,11 @@ export function compareOptical(a: OpticalContender, b: OpticalContender, basis: 
 }
 
 export function verdict(nameA: string, nameB: string, rows: readonly CompareRow[]): string {
-  if (nameA === nameB) return 'Pick two different contenders to run the comparison.';
+  if (nameA === nameB) return 'Pick two different servers to compare them.';
   const winsA = rows.filter((r) => r.winner === 'a').length;
   const winsB = rows.filter((r) => r.winner === 'b').length;
   const scoredRows = rows.filter((r) => r.winner !== null).length;
-  if (winsA === winsB) return `Dead heat on the scored rows: ${winsA} wins each out of ${scoredRows}.`;
+  if (winsA === winsB) return `A tie: each leads ${winsA} of ${scoredRows} scored rows.`;
   const leader = winsA > winsB ? nameA : nameB;
-  return `${leader} takes ${Math.max(winsA, winsB)} of ${scoredRows} scored rows (${winsA}–${winsB}).`;
-}
-
-// ── Ciena watch ──────────────────────────────────────────────────────────────
-
-const fieldNews = fieldNewsRaw as unknown as FieldNewsModule;
-
-/** Newest dated Ciena items from the sourced field-news file, newest first. */
-export function latestCienaNews(limit = 3): FieldNewsItem[] {
-  return fieldNews.items
-    .filter((item) => item.company === 'Ciena')
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-    .slice(0, limit);
+  return `${leader} leads ${Math.max(winsA, winsB)} of ${scoredRows} scored rows (${winsA}–${winsB}).`;
 }

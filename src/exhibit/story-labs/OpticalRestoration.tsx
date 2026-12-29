@@ -14,7 +14,7 @@ import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
 
 const STAGE_LABEL: Record<OpticalStage, string> = {
-  start: 'Brief', provision: 'On air', cut: 'Fiber cut', restore: 'Recovery',
+  start: 'Request', provision: 'Switched on', cut: 'Fiber cut', restore: 'Recovery',
 };
 const slotLabel = (start: number, width: number) => `${start}–${start + width - 1}`;
 const slotCount = (count: number) => `${count} ${count === 1 ? 'slot' : 'slots'}`;
@@ -26,23 +26,18 @@ const SIGNAL_LABELS = {
   nodeLabelAbove: 'COL',
 } as const;
 
-export function OpticalRestoration({ request, debriefRequested }: {
-  request?: { hash: string; nonce: number } | null;
-  debriefRequested: boolean;
-}) {
+export type DrillScreen = 'drill' | 'backup';
+
+/** The drill and the comparison that follows it share one run, so the second can describe the first. */
+export function OpticalRestoration({ request, screen }: { request: { hash: string; nonce: number }; screen: DrillScreen }) {
   return (
-    <div className="optical-drill lab" id={OPTICAL_ID} role="region" aria-labelledby="optical-drill-title">
-      <header className="optical-drill-head">
-        <p className="lab-kicker">Restoration drill · Modeled</p>
-        <h2 id="optical-drill-title">Keep Chesapeake Wave online.</h2>
-        <p>You’re on shift. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
-      </header>
-      <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} debriefRequested={debriefRequested} />
+    <div className="optical-drill lab page-inner" id={OPTICAL_ID} role="region" aria-labelledby="page-title">
+      <OpticalConsole key={request.nonce} hash={request.hash} screen={screen} />
     </div>
   );
 }
 
-function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefRequested: boolean }) {
+function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen }) {
   const { navigate } = useExhibitNav();
   const replay = useMemo(() => parseOpticalReplay(hash), [hash]);
   const [inputs, setInputs] = useState(replay?.inputs ?? OPTICAL_DEFAULT);
@@ -84,17 +79,17 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
   const readyToDebrief = !!frames.restore || (!!frames.cut && frames.cut.proposals.length === 0);
   const timeline = opticalBackup(frames.provision) ? OPTICAL_STAGES.slice(0, 3) : OPTICAL_STAGES;
   const action = historic ? 'Return to latest step'
-    : terminal ? 'Read the design debrief'
-      : view === 'start' ? `Light ${rateWords(inputs.rate)}`
+    : terminal ? 'Compare with a backup'
+      : view === 'start' ? `Switch on ${rateWords(inputs.rate)}`
       : view === 'provision' ? `Cut the working fiber (${OPTICAL_CUT})`
         : `Restore at ${rateWords(proposal!.chosen.fit.rate.gbps)}`;
   const title = view === 'start' ? 'A customer needs a link.'
-    : view === 'provision' ? 'The service is on air.'
+    : view === 'provision' ? 'The service is running.'
       : switched ? 'The backup now carries the service.'
         : view === 'cut' ? 'The working fiber is cut.'
         : active?.gbps === inputs.rate ? 'Service restored at full rate.' : 'Service restored at a reduced rate.';
   const summary = view === 'start' ? `${rateWords(inputs.rate)} requested between Ashburn and Columbia.`
-    : view === 'provision' ? 'Traffic is flowing on the direct route. See what happens when that span fails.'
+    : view === 'provision' ? 'Traffic is flowing on the direct route. Now see what happens when that fiber fails.'
       : blocked ? 'No feasible restoration. Every surviving route is out of reach or lacks a wide enough shared spectrum block.'
         : switched ? 'The working fiber is cut. Its reserved detour survived, so no new slots had to be found.'
           : view === 'cut' && proposal
@@ -148,6 +143,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
 
   return (
     <>
+      <div hidden={screen !== 'drill'}>
       {showNotice && (
         <p className="optical-notice" role={replay ? 'status' : 'alert'}>
           {replay ? 'Replay loaded. Use the timeline to revisit the recorded steps.'
@@ -167,7 +163,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
 
       <div className="optical-workspace">
         <div className="optical-controls">
-          <p className="lab-kicker">Service {OPTICAL_SERVICE.id}</p>
+          <p className="lab-kicker">Modeled service {OPTICAL_SERVICE.id}</p>
           <div className="optical-beat" role="status" aria-atomic="true">
             <h3>{title}</h3>
             <p>{summary}</p>
@@ -177,6 +173,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
             </div>}
           </div>
+          {view === 'provision' && <p className="optical-note">A slot is one narrow lane of color in the fiber. A signal needs the same free lanes the whole way.</p>}
           {view === 'provision' && inputs.strategy && (
             <p className="optical-note optical-reservation">
               <strong>{backup ? 'Backup held. ' : 'Backup unavailable. '}</strong>
@@ -188,7 +185,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           </div>
         </div>
         <div className="optical-map signal-instrument">
-          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
+          <p className="lab-kicker">Made-up network <span> / simplified diagram</span></p>
           <Topology network={network} lightpaths={active ? [active] : []}
             focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
             focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" signalLabels={SIGNAL_LABELS} />
@@ -236,7 +233,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
 
       {spectrumPath && (
         <details className="optical-disclosure" ref={diagnostics}>
-          <summary>{assessment ? 'Why this route? Explore alternatives and spectrum' : 'See the allocated spectrum'}</summary>
+          <summary>{assessment ? 'Why this route? See the alternatives' : 'See which color lanes are in use'}</summary>
         <div className={`optical-inspection${assessment ? ' has-options' : ''}`}>
           {assessment && (
             <div>
@@ -324,7 +321,8 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           </details>
         )}
       </div>
-      {(readyToDebrief || debriefRequested) && (
+      </div>
+      {screen === 'backup' && (
         <OpticalDebrief inputs={readyToDebrief ? inputs : OPTICAL_DEFAULT}
           completed={readyToDebrief ? frames : runOptical(OPTICAL_DEFAULT, 'restore')} example={!readyToDebrief} />
       )}

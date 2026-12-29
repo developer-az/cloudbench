@@ -24,7 +24,6 @@ import type { FieldPoint, FieldVendorId } from '../lib/field-act';
 import type { CienaShowcaseModule } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
 import './field-act.css';
 
 const showcase = showcaseRaw as CienaShowcaseModule;
@@ -250,20 +249,8 @@ export function FieldAct() {
   const gutterRuleX = layout.gutterX - (layout.compact ? 5 : 8);
 
   return (
-    <section id="exhibit-field" className="fa-act" aria-labelledby="field-title">
-      <div className="fa-inner">
-        <header className="fa-head">
-          <p className="fa-chapter">{actChapterLabel('exhibit-field')}</p>
-          <div className="fa-mast">
-            <h2 id="field-title" tabIndex={-1}>
-              Six vendors, one chart.
-            </h2>
-            <p className="fa-deck">
-              Ask every company the same questions: how fast is one wavelength, how far does it go,
-              what box does it come in, and what software runs it?
-            </p>
-          </div>
-        </header>
+    <section id="exhibit-field" className="fa-act" aria-labelledby="page-title">
+      <div className="fa-inner page-inner">
 
         <div
           className="fa-wall"
@@ -312,7 +299,7 @@ export function FieldAct() {
           <figure className="fa-chart fa-chart--lead" aria-labelledby="fa-chart-title">
             <div className="fa-chart-head">
               <p className="fa-kicker" id="fa-chart-title">
-                Speed against reach
+                Speed against distance
               </p>
               <div className="fa-legend" role="group" aria-label="Highlight a vendor on the chart">
                 {FIELD_ORDER.map((id) => {
@@ -501,7 +488,7 @@ export function FieldAct() {
                 ))}
               </svg>
               <span className="fa-axis-note" style={{ top: layout.pad.t - 30 }} aria-hidden="true">
-                Rate per wavelength
+                Speed per color of light (wavelength)
               </span>
             </div>
 
@@ -522,7 +509,7 @@ export function FieldAct() {
               </span>
               Reach in km on a log scale. Step lines are the site cost-model reach tables (snapshot{' '}
               {readDate(sourceFor('model-ciena').readOn)}), the same ones that price routes in{' '}
-              <ExhibitLink hash="#model">{actChapterLabel('exhibit-model')}</ExhibitLink>. Every figure is the vendor’s own claim
+              <ExhibitLink hash="#model">Price a fiber route</ExhibitLink>. Every figure is the vendor’s own claim
               or the site’s model, not an independent measurement.
             </figcaption>
 
@@ -613,6 +600,8 @@ export function FieldAct() {
               </div>
             </dl>
 
+            <details className="fa-source-list">
+              <summary>Sources ({sources.length})</summary>
             <ul className="fa-sources" aria-label={`Sources for ${profile.name}`}>
               {sources.map((source) => (
                 <li key={source.id}>
@@ -625,6 +614,7 @@ export function FieldAct() {
                 </li>
               ))}
             </ul>
+            </details>
           </article>
         </div>
 
@@ -635,7 +625,7 @@ export function FieldAct() {
               {active === 'ciena' ? 'Ciena, the baseline' : `${profile.name} against Ciena`}
             </h3>
             {active === 'ciena' ? (
-              <p className="fa-h2h-hint">Hover, focus or pick another vendor to set it against Ciena.</p>
+              <p className="fa-h2h-hint">Choose another company above to compare it with Ciena.</p>
             ) : null}
           </div>
 
@@ -691,7 +681,6 @@ export function FieldAct() {
             </dl>
           </div>
         </section>
-        <ExhibitLink className="reference-story-link" hash="#arena-reach">Compare rate and reach in the story <span aria-hidden="true">→</span></ExhibitLink>
         <p className="fa-marks">
           Wordmarks are trademarks of their owners, shown only to identify each company. Files from
           Wikimedia, read {readDate(sourceFor('logo-ciena').readOn)}:{' '}

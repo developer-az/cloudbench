@@ -1,19 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import showcaseRaw from '../data/ciena-showcase.json';
 import fieldNewsRaw from '../data/field-news.json';
 import type { FieldNewsModule } from '../lib/field-news';
-import type { CienaShowcaseModule, ShowcaseSignalStage, ShowcaseSource } from '../types';
 import { CienaRecentNews } from './CienaRecentNews';
-import { ExhibitLink } from './nav';
+import { cienaData, pickSources } from './ciena-data';
+import { useExhibitNav } from './nav';
+import { SignalCutaway } from './SignalCutaway';
 import './ciena-wall.css';
 
-const data = showcaseRaw as CienaShowcaseModule;
+const data = cienaData;
 const fieldNews = fieldNewsRaw as FieldNewsModule;
 const newsSources = [...data.sources, ...fieldNews.sources.filter((s) => !data.sources.some((d) => d.id === s.id))];
 
-// Mirrors the four eras the legacy showcase defines (src/pages/CienaShowcase.tsx). The accents step
-// from ink to the room's amber where the old showcase stepped through four blues.
 const ERAS = [
   { from: 1992, to: 2000, range: '1992-2000', name: 'Founding', accent: '#14110d' },
   { from: 2001, to: 2010, range: '2001-2010', name: 'Survival and scale', accent: '#5a4a33' },
@@ -29,55 +27,6 @@ const ERA_GROUPS = ERAS.map((era) => ({
 }));
 
 const sourceById = new Map(data.sources.map((source) => [source.id, source]));
-const pickSources = (ids: string[]) =>
-  ids
-    .map((id) => sourceById.get(id))
-    .filter((source): source is ShowcaseSource => Boolean(source));
-
-const SIGNAL_STAGES = [
-  { id: 'client', label: 'Client handoff', product: 'Waveserver', role: 'A compact transport platform for data center interconnect. Client signals enter at the edge; a Waveserver can also host the coherent line interface.', sources: ['waveserver'], hash: '#learn-trip' },
-  { id: 'coherent', label: 'Coherent optics', product: 'WaveLogic', role: 'At the line interface, coherent optics encode client bits on a wavelength. The receiving optics recover those bits at the far end.', sources: ['wavelogic6'], hash: '#learn-light' },
-  { id: 'line', label: 'Photonic line', product: '6500 · Reconfigurable Line System', role: 'The photonic layer combines wavelengths on fiber, amplifies them and directs them at switching sites. The 6500 family also supports packet and coherent transport functions.', sources: ['6500', 'rls'], hash: '#optical-restoration' },
-  { id: 'control', label: 'Control software', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
-] as const;
-
-function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
-  const [picked, setPicked] = useState<ShowcaseSignalStage | null>(stage);
-  const selected = SIGNAL_STAGES.find((item) => item.id === picked);
-  return (
-    <figure className="cw-cutaway signal-instrument">
-      <figcaption>
-        <h3>Today’s equipment</h3>
-        <p>Schematic · The selected year highlights a stage.</p>
-      </figcaption>
-      <div className="cw-signal-stages" role="group" aria-label="Signal path stages">
-        <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" className="cw-cutaway-svg">
-          <path className="cw-signal-control" d="M50 75 V43 H250 V75 M150 25 V75" />
-          <path className="signal-line" d="M0 75 H300" />
-          <path className="signal-pulse" d="M0 75 H300" pathLength="100" key={picked} />
-        </svg>
-        {SIGNAL_STAGES.map((item) => (
-          <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id}
-            onClick={() => setPicked(item.id)}>
-            <i aria-hidden="true" />{item.label}
-          </button>
-        ))}
-      </div>
-      <div className="cw-signal-detail" aria-live="polite">
-        {selected ? <>
-          <strong>{selected.product}</strong>
-          <p>{selected.role}</p>
-          <p className="cw-signal-links">
-            {pickSources([...selected.sources]).map((source) => (
-              <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
-            ))}
-            <ExhibitLink hash={selected.hash}>Try this in Learn</ExhibitLink>
-          </p>
-        </> : <p>No change to the signal path in this milestone. Choose a stage to inspect the schematic.</p>}
-      </div>
-    </figure>
-  );
-}
 
 const REVENUE = data.company.revenue;
 // Optical dominates at 100% strength; the four smaller lines step down in ink density.
@@ -91,7 +40,8 @@ const TINTS = [
 // The revenue total and the optical share already head the bar; these four are the rest of the size.
 const SIZE_STATS = [2, 3, 4, 5].map((index) => data.stats[index]!);
 
-export function CienaWall() {
+export function CienaWall({ view }: { view: 'history' | 'news' }) {
+  const { navigate } = useExhibitNav();
   const [active, setActive] = useState(0);
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
@@ -141,7 +91,7 @@ export function CienaWall() {
     const index = data.timeline.findIndex((entry) => entry.year === year);
     if (index === -1) return;
     setActive(index);
-    requestAnimationFrame(() => document.getElementById(`cw-year-${index}`)?.focus());
+    navigate('#showcase');
   };
 
   const focusRevenue = () => {
@@ -155,21 +105,12 @@ export function CienaWall() {
   return (
     <section
       id="exhibit-company"
-      className="cw-wall"
-      aria-labelledby="cw-title"
+      className="cw-wall page-inner"
+      aria-labelledby="page-title"
       style={{ '--cw-accent': era.era.accent } as CSSProperties}
     >
-      <header className="cw-head">
-        <p className="cw-kicker">The signal · Ciena</p>
-        <div className="cw-mast">
-          <h2 className="cw-heading" id="cw-title">Follow the signal into the fiber.</h2>
-          <p className="cw-deck">
-            Pick a stage to see what the equipment does, or choose a year to see how it changed.
-          </p>
-        </div>
-      </header>
 
-      <div className="cw-body">
+      <div className="cw-body" hidden={view !== 'history'}>
         <div className="cw-timeline">
           <p className="cw-timeline-label" id="cw-timeline-label">Milestones <span>{era.era.range} · {era.era.name}</span></p>
           <div className="cw-rail" role="tablist" aria-labelledby="cw-timeline-label" onKeyDown={onRailKey}>
@@ -187,9 +128,6 @@ export function CienaWall() {
         </div>
         <div className="cw-cutaway-column">
           <SignalCutaway key={milestone.year} stage={milestone.stage} />
-          <ExhibitLink className="exhibit-beat-link" hash="#atlas-mbc-chain-east">
-            Follow a real fiber network <span aria-hidden="true">→</span>
-          </ExhibitLink>
         </div>
         <div className="cw-history">
           <article id="cw-stage" className="cw-stage" role="tabpanel" aria-labelledby={`cw-year-${active}`}>
@@ -217,8 +155,7 @@ export function CienaWall() {
         </div>
       </div>
 
-      <details className="cw-reference">
-        <summary>Recent news and reported company figures</summary>
+      <div hidden={view !== 'news'}>
         <CienaRecentNews
           items={fieldNews.items}
           sources={newsSources}
@@ -266,7 +203,7 @@ export function CienaWall() {
             ))}
           </ul>
         </aside>
-      </details>
+      </div>
     </section>
   );
 }

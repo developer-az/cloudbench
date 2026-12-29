@@ -1,68 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { ATLAS_LINK_VIEWS, EXHIBIT_ACTS, resolveExhibitTarget } from '../exhibit/router';
+import { ATLAS_LINK_VIEWS, labPage, resolveExhibitTarget } from '../exhibit/router';
+import { pageCopy, STORY, storyIndex, TOPIC_GROUPS, topicFor, TOPICS } from '../exhibit/site';
 import atlasData from '../data/atlas-sites.json';
-import { CHAPTERS, LEARN_HASHES } from './chapters';
+import { CHAPTERS } from './chapters';
 
 describe('resolveExhibitTarget', () => {
+  // Every address any earlier version of the site handed out, and the page that now carries its content.
   it.each([
-    ['', 'exhibit-top', 'exhibit-top'],
-    ['#', 'exhibit-top', 'exhibit-top'],
-    ['#exhibit', 'exhibit-top', 'exhibit-top'],
-    ['#light', 'exhibit-light', 'exhibit-light'],
-    ['#cost', 'exhibit-cost', 'exhibit-cost'],
-    ['#bench', 'exhibit-bench', 'exhibit-bench'],
-    ['#exhibit-bench', 'exhibit-bench', 'exhibit-bench'],
-    ['#benchmarks', 'exhibit-bench', 'exhibit-bench'],
-    ['#benchmark', 'exhibit-bench', 'exhibit-bench'],
-    ['#cloud-bench', 'exhibit-bench', 'exhibit-bench'],
-    ['#latency-test', 'exhibit-bench', 'exhibit-bench'],
-    ['#latency', 'exhibit-bench', 'exhibit-bench'],
-    ['#measure', 'exhibit-bench', 'exhibit-bench'],
-    ['#benchmarks-upper', 'exhibit-top', 'exhibit-top'],
-    ['#model', 'exhibit-model', 'exhibit-model'],
-    ['#field', 'exhibit-field', 'exhibit-field'],
-    ['#initiatives', 'exhibit-initiatives', 'exhibit-initiatives'],
-    ['#atlas', 'exhibit-atlas', 'exhibit-atlas'],
-    ['#story', 'exhibit-story', 'exhibit-story'],
-    ['#method', 'exhibit-method', 'exhibit-method'],
-    ['#news', 'exhibit-story', 'exhibit-news'],
-    ['#learn', 'exhibit-story', 'exhibit-story'],
-    ['#optical', 'exhibit-field', 'exhibit-field'],
-    ['#compare', 'exhibit-cost', 'exhibit-cost'],
-    ['#workload', 'exhibit-cost', 'exhibit-cost'],
-    ['#wire', 'exhibit-model', 'exhibit-model'],
-    ['#showcase', 'exhibit-story', 'exhibit-company'],
-    ['#showcase-timeline', 'exhibit-story', 'exhibit-company'],
-    ['#exhibit-company', 'exhibit-story', 'exhibit-company'],
-    ['#learn-chapters', 'exhibit-story', 'story-panel'],
-    ['#optical-debrief', 'exhibit-story', 'optical-debrief'],
-    ['#glossary-title', 'exhibit-method', 'method-glossary'],
-    ['#method-sandbox', 'exhibit-model', 'exhibit-model'],
-    ['#sources-title', 'exhibit-method', 'method-sources'],
-    ['#exhibit-atlas', 'exhibit-atlas', 'exhibit-atlas'],
-    ['#arena', 'exhibit-light', 'arena'],
-    ['#leaderboard', 'exhibit-light', 'arena'],
-    ['#head-to-head', 'exhibit-light', 'arena'],
-    ['#arena-optical', 'exhibit-light', 'arena'],
-    ['#arena-reach', 'exhibit-light', 'arena-reach'],
-    ['#arena-cloud', 'exhibit-light', 'arena'],
-    ['#not-a-view', 'exhibit-top', 'exhibit-top'],
-    ['#%', 'exhibit-top', 'exhibit-top'],
-  ])('routes "%s" to %s (%s)', (hash, act, scrollId) => {
-    const target = resolveExhibitTarget(hash);
-    expect(target.act).toBe(act);
-    expect(target.scrollId).toBe(scrollId);
+    ['', 'top'], ['#', 'top'], ['#exhibit', 'top'], ['#top', 'top'], ['#exhibit-top', 'top'],
+    ['#light', 'photo'], ['#exhibit-light', 'photo'], ['#journey', 'photo'],
+    ['#cost', 'cost'], ['#exhibit-cost', 'cost'], ['#compare', 'cost'], ['#workload', 'cost'],
+    ['#monthly-total', 'cost'], ['#onramp', 'cost'], ['#index', 'server-prices'],
+    ['#bench', 'cloud-pick'], ['#exhibit-bench', 'cloud-pick'], ['#benchmarks', 'cloud-pick'],
+    ['#benchmark', 'cloud-pick'], ['#cloud-bench', 'cloud-pick'],
+    ['#latency-test', 'latency'], ['#latency', 'latency'], ['#measure', 'latency'],
+    ['#model', 'fiber-price'], ['#exhibit-model', 'fiber-price'], ['#wire', 'fiber-price'], ['#method-sandbox', 'fiber-price'],
+    ['#field', 'makers'], ['#exhibit-field', 'makers'], ['#optical', 'makers'], ['#vendors', 'makers'],
+    ['#initiatives', 'next'], ['#exhibit-initiatives', 'next'],
+    ['#atlas', 'map'], ['#exhibit-atlas', 'map'], ['#measure-title', 'map'], ['#maryland-dc', 'map'],
+    ['#atlas-midatlantic', 'map'], ['#atlas-us', 'map'], ['#atlas-pacific', 'map'], ['#atlas-unknown', 'map'],
+    ['#story', 'explore'], ['#exhibit-story', 'explore'], ['#learn', 'explore'], ['#learn-chapters', 'explore'],
+    ['#news', 'news'], ['#exhibit-news', 'news'], ['#developments', 'news'],
+    ['#showcase', 'history'], ['#showcase-timeline', 'history'], ['#exhibit-company', 'history'], ['#ciena', 'history'],
+    ['#optical-debrief', 'backup'],
+    ['#method', 'assumptions'], ['#exhibit-method', 'assumptions'], ['#method-assumptions', 'assumptions'],
+    ['#assumptions-title', 'assumptions'], ['#excluded-title', 'assumptions'],
+    ['#sources-title', 'sources'], ['#method-sources', 'sources'],
+    ['#glossary', 'glossary'], ['#glossary-title', 'glossary'], ['#method-glossary', 'glossary'], ['#scenarios', 'glossary'],
+    ['#arena', 'maker-pair'], ['#arena-optical', 'maker-pair'], ['#arena-reach', 'maker-pair'],
+    ['#arena-cloud', 'server-pair'], ['#leaderboard', 'server-pair'], ['#head-to-head', 'server-pair'],
+    ['#benchmarks-upper', 'top'], ['#not-a-view', 'top'], ['#%', 'top'],
+  ])('opens "%s" on the %s page', (hash, page) => {
+    expect(resolveExhibitTarget(hash).page).toBe(page);
   });
 
-  it('opens the matching Story chapter for every learn hash', () => {
+  it('opens each hands-on lesson by its original hash', () => {
     for (const chapter of CHAPTERS) {
-      expect(resolveExhibitTarget(`#${chapter.id}`)).toEqual({
-        act: 'exhibit-story',
-        scrollId: 'story-panel',
-        storySlug: chapter.slug,
-      });
+      expect(resolveExhibitTarget(`#${chapter.id}`)).toEqual({ page: labPage(chapter.slug) });
     }
-    for (const hash of LEARN_HASHES) expect(resolveExhibitTarget(hash).act).toBe('exhibit-story');
   });
 
   it.each([
@@ -71,51 +46,42 @@ describe('resolveExhibitTarget', () => {
     '#optical-restoration?v=1&rate=800&load=clear&steps=provision.cut.restore',
     '#optical-restoration?v=2&strategy=reserve&rate=800&load=clear&steps=provision.cut',
   ])('routes %s to the drill and preserves the replay record', (hash) => {
-    expect(resolveExhibitTarget(hash)).toEqual({
-      act: 'exhibit-story',
-      scrollId: 'optical-restoration',
-      opticalHash: hash,
-    });
+    expect(resolveExhibitTarget(hash)).toEqual({ page: 'drill', opticalHash: hash });
   });
 
-  it('switches the Atlas to the Mid-Atlantic view for regional deep links', () => {
-    expect(resolveExhibitTarget('#atlas-midatlantic')).toMatchObject({ act: 'exhibit-atlas', atlasView: 'midatlantic' });
-    expect(resolveExhibitTarget('#maryland-dc').atlasView).toBe('midatlantic');
-  });
-
-  it('selects the right Arena mode, including the prior cloud bookmarks', () => {
-    expect(resolveExhibitTarget('#arena-optical').arenaMode).toBe('optical');
-    expect(resolveExhibitTarget('#arena-reach').arenaMode).toBe('optical');
-    for (const hash of ['#arena-cloud', '#leaderboard', '#head-to-head']) {
-      expect(resolveExhibitTarget(hash).arenaMode).toBe('cloud');
-    }
-  });
-
-  it('opens shareable Atlas routes in the proper map view', () => {
+  it('opens shareable map routes in the proper view', () => {
     for (const [id, view] of Object.entries(ATLAS_LINK_VIEWS)) {
       expect(atlasData.links.some((link) => link.id === id), id).toBe(true);
-      expect(resolveExhibitTarget(`#atlas-${id}`)).toMatchObject({ atlasLink: id, atlasView: view });
+      expect(resolveExhibitTarget(`#atlas-${id}`)).toMatchObject({ page: 'map', atlasLink: id, atlasView: view });
     }
     expect(resolveExhibitTarget('#atlas-unknown').atlasLink).toBeUndefined();
+    expect(resolveExhibitTarget('#maryland-dc').atlasView).toBe('midatlantic');
+  });
+});
+
+describe('site table', () => {
+  const views = TOPICS.flatMap((topic) => topic.views);
+
+  it('gives every page its own hash, and every hash opens its own page', () => {
+    const pages = [...STORY, ...views];
+    expect(new Set(pages.map((item) => item.hash)).size).toBe(pages.length);
+    expect(new Set(pages.map((item) => item.page)).size).toBe(pages.length);
+    for (const item of pages) expect(resolveExhibitTarget(item.hash).page).toBe(item.page);
   });
 
-  it('lists nine numbered acts in order with unique hashes and ids', () => {
-    expect(EXHIBIT_ACTS.map((item) => item.n)).toEqual([
-      '01', '02', '03', '04', '05', '06', '07', '08', '09',
-    ]);
-    expect(EXHIBIT_ACTS.map((item) => item.id)).toEqual([
-      'exhibit-light',
-      'exhibit-cost',
-      'exhibit-bench',
-      'exhibit-model',
-      'exhibit-field',
-      'exhibit-initiatives',
-      'exhibit-atlas',
-      'exhibit-story',
-      'exhibit-method',
-    ]);
-    expect(new Set(EXHIBIT_ACTS.map((item) => item.hash)).size).toBe(9);
-    expect(new Set(EXHIBIT_ACTS.map((item) => item.id)).size).toBe(9);
-    expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.hash).toBe('#bench');
+  it('keeps the story and Explore apart', () => {
+    for (const step of STORY) expect(topicFor(step.page)).toBeUndefined();
+    for (const view of views) expect(storyIndex(view.page)).toBe(-1);
+  });
+
+  it('heads each page with the name its links use', () => {
+    for (const group of TOPIC_GROUPS) {
+      for (const topic of group.topics) {
+        for (const view of topic.views) {
+          expect(pageCopy(view.page)).toEqual({ kicker: group.question, title: topic.title, deck: view.deck });
+        }
+      }
+    }
+    expect(pageCopy('cost').kicker).toBe(`Step ${STORY.length} of ${STORY.length} · Cost`);
   });
 });

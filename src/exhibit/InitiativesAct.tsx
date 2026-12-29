@@ -12,8 +12,6 @@ import {
   weightedEnergy,
 } from '../lib/qam';
 import { hoverOpen } from './hoverIntent';
-import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
 import './initiatives-act.css';
 
 type Pillar = 'nubis' | 'qam' | 'hyper' | 'software';
@@ -23,10 +21,10 @@ type LoopMode = 'steady' | 'fault';
 const BASE = import.meta.env.BASE_URL;
 
 const PILLARS: Array<{ id: Pillar; title: string }> = [
-  { id: 'nubis', title: 'Nubis CPO' },
-  { id: 'qam', title: 'QAM explorer' },
-  { id: 'hyper', title: 'Hyper-Rail' },
-  { id: 'software', title: 'Software loop' },
+  { id: 'nubis', title: 'Optics beside the chip' },
+  { id: 'qam', title: 'More data per flash' },
+  { id: 'hyper', title: 'More fiber per rack' },
+  { id: 'software', title: 'Test before changing' },
 ];
 
 /** Teaching λ for the shaped plot. Not a WaveLogic register. */
@@ -302,7 +300,7 @@ function NubisDiagram() {
         </text>
       </g>
       <g className="part">
-        <title>Optical engines — tiny lasers and detectors that turn electricity into light. On this package they sit millimetres from the chip, so the copper hop is short and cheap.</title>
+        <title>Optical engines — tiny lasers and detectors that turn electricity into light. On this package they sit millimeters from the chip, so the copper hop is short and cheap.</title>
         <line x1="720" y1="116" x2="720" y2="126" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
         <line x1="774" y1="154" x2="782" y2="154" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
         <line x1="720" y1="182" x2="720" y2="188" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
@@ -346,7 +344,7 @@ function NubisDiagram() {
         </circle>
       </g>
     </svg>
-    <figcaption>Optical engines sit millimetres from the switch chip on the same package. Only fiber carries the signal onward.</figcaption>
+    <figcaption>Optical engines sit millimeters from the switch chip on the same package. Only fiber carries the signal onward.</figcaption>
     </figure>
     </div>
   );
@@ -381,27 +379,15 @@ export function InitiativesAct() {
   };
 
   return (
-    <section id="exhibit-initiatives" className="init-act" aria-labelledby="init-title">
-      <div className="init-inner">
-        <header className="init-head">
-          <p className="init-chapter">{actChapterLabel('exhibit-initiatives')}</p>
-          <div className="init-mast">
-            <h2 id="init-title" tabIndex={-1}>
-              Where Ciena is pushing next.
-            </h2>
-            <p className="init-deck">
-              Four instruments: co-packaged optics, a constellation you can switch, a density claim next to the
-              photographs, and the software loop from the shelf to a lab copy.
-            </p>
-          </div>
-        </header>
+    <section id="exhibit-initiatives" className="init-act" aria-labelledby="page-title">
+      <div className="init-inner page-inner">
 
         <div className="init-layout">
           <div
             className="init-rail quiet-tabs choice-strip"
             role="tablist"
             aria-orientation="vertical"
-            aria-label="Initiative pillars"
+            aria-label="Projects"
             onKeyDown={onPillarKey}
           >
             {PILLARS.map((item, index) => (
@@ -429,8 +415,9 @@ export function InitiativesAct() {
               <>
                 <h3>Inside the rack, the optics move next to the silicon.</h3>
                 <p className="init-lead">
-                  A faceplate pluggable spends electrical power crossing the board. Co-packaged optics put the
-                  light engine on the package — the power-per-bit argument for rack-scale AI interconnects.
+                  Inside a data center, most switches turn data into light at the front panel, so electricity first has
+                  to cross the board. Co-packaged optics (CPO) move that step beside the chip. The argument is less
+                  power per bit when linking racks of AI equipment.
                 </p>
                 <NubisDiagram />
                 <div className="init-stats">
@@ -444,7 +431,7 @@ export function InitiativesAct() {
                   </div>
                   <div>
                     <p className="init-stat-figure">200 Gb/s</p>
-                    <p className="init-stat-label">Per lane over active copper, up to 4 metres</p>
+                    <p className="init-stat-label">Per lane over active copper, up to 4 meters</p>
                   </div>
                 </div>
                 <p className="init-sources">
@@ -471,9 +458,9 @@ export function InitiativesAct() {
               <>
                 <h3>Same light, denser symbols, shorter practical reach.</h3>
                 <p className="init-lead">
-                  Hover a format. The plot is geometry. The SNR column is a textbook model. The kilometres are the
-                  WaveLogic 6 planning table, and the highlight is a teaching placement — not a measured reach for
-                  that constellation.
+                  Each dot is one signal a laser can send. More dots carry more bits, but sit closer together and are
+                  easier to confuse. Choose a format to compare. The signal-to-noise ratio (SNR) is a textbook model,
+                  and the distances are the WaveLogic 6 planning table, not measured reach for that format.
                 </p>
                 <div className="init-qam choice-strip" role="group" aria-label="Modulation">
                   {QAM_MODES.map((item) => (
@@ -551,7 +538,7 @@ export function InitiativesAct() {
             {pillar === 'hyper' && (
               <>
                 <h3>Thirty-two times the rails, in the vendor’s comparison.</h3>
-                <p className="init-lead">Vendor claims, set beside the traditional baseline they claim to beat.</p>
+                <p className="init-lead">Hyper-Rail fits more parallel fiber lines, or rails, into one rack. These are Ciena’s claims against a traditional design.</p>
                 <div className="init-density">
                   <div className="init-density-col">
                     <p className="init-density-figure">1×</p>
@@ -616,8 +603,8 @@ export function InitiativesAct() {
               <>
                 <h3>From the shelf, around the loop, back only after a test.</h3>
                 <p className="init-lead">
-                  Hover switches the loop between steady telemetry and fault isolation — and it stays switched until
-                  you point elsewhere. Nothing here is a live alarm count.
+                  Four products pass information from the equipment to the operator. Switch between a normal day and a
+                  fault to see what each one does. Nothing here is a live alarm count.
                 </p>
                 <div className="init-modes choice-strip" role="group" aria-label="Loop mode">
                   {(
@@ -659,7 +646,6 @@ export function InitiativesAct() {
             )}
           </div>
         </div>
-        <ExhibitLink className="reference-story-link" hash="#showcase">Follow the signal into the fiber <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

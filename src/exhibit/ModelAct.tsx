@@ -17,8 +17,8 @@ import { formatCents, formatPercent } from '../lib/money';
 import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS } from '../lib/wire';
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
+import { CityRoutes } from './CityRoutes';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './model-act.css';
 
@@ -286,23 +286,13 @@ export function ModelAct() {
   };
 
   return (
-    <section id="exhibit-model" className="model-act" aria-labelledby="model-title">
-      <div className="model-inner">
-        <header className="model-head">
-          <p className="model-chapter">{actChapterLabel('exhibit-model')}</p>
-          <div className="model-mast">
-            <h2 id="model-title" tabIndex={-1}>Every kilometre, priced.</h2>
-            <p className="model-deck">
-              One curve of line-side equipment and fibre, from 100 to 6,000 km. Move the distance and
-              the bill answers.
-            </p>
-          </div>
-        </header>
+    <section id="exhibit-model" className="model-act" aria-labelledby="page-title">
+      <div className="model-inner page-inner">
 
         <div className="model-dials">
           <div className="model-dial">
             <label className="model-dial-head" htmlFor="model-transponder">
-              <span className="model-label">Transponder</span>
+              <span className="model-label">Transponder <small>turns data into light</small></span>
               <span className="model-dial-value">
                 {usdWhole(Math.round(animatedTransponderCents))}
                 <i>each</i>
@@ -323,7 +313,7 @@ export function ModelAct() {
 
           <div className="model-dial">
             <label className="model-dial-head" htmlFor="model-fiber">
-              <span className="model-label">Fibre</span>
+              <span className="model-label">Fiber <small>price per kilometer</small></span>
               <span className="model-dial-value">
                 ${(animatedFiberCents / 100).toFixed(2)}
                 <i className="unit-case">/km-mo</i>
@@ -345,7 +335,7 @@ export function ModelAct() {
           <div className="model-dial model-dial--term">
             <div className="model-dial-head">
               <span className="model-label" id="model-term-label">
-                Term
+                Contract
               </span>
               <span className="model-dial-value">
                 {term}
@@ -375,11 +365,11 @@ export function ModelAct() {
             className="model-plot"
             tabIndex={0}
             role="slider"
-            aria-label="Distance along the modelled route"
+            aria-label="Distance along the modeled route"
             aria-valuemin={BENCH_MIN_KM}
             aria-valuemax={BENCH_MAX_KM}
             aria-valuenow={km}
-            aria-valuetext={`${km.toLocaleString('en-US')} kilometres, ${
+            aria-valuetext={`${km.toLocaleString('en-US')} kilometers, ${
               probe ? formatCents(probe.monthlyCents) : 'no offer'
             } a month`}
             onPointerMove={onPlotMove}
@@ -567,7 +557,7 @@ export function ModelAct() {
           <div className="model-probe">
             <div className="model-probe-km">
               <p className="model-label">
-                Probe{previewing ? <span className="model-preview"> · preview</span> : null}
+                Your route{previewing ? <span className="model-preview"> · preview</span> : null}
               </p>
               <p className="model-km-figure">
                 {Math.round(animatedShownKm).toLocaleString('en-US')}
@@ -577,19 +567,19 @@ export function ModelAct() {
 
             <dl className="model-probe-meta">
               <div>
-                <dt>Cheapest</dt>
+                <dt>Lowest price</dt>
                 <dd>{probe ? probe.vendor.name : '—'}</dd>
               </div>
               <div>
-                <dt>Wavelength</dt>
+                <dt>Speed per color</dt>
                 <dd>{probe ? rateWords(probe.rate.gbps) : '—'}</dd>
               </div>
               <div>
-                <dt>Reach</dt>
+                <dt>Reach at that speed</dt>
                 <dd>{probe ? `${probe.rate.reachKm.toLocaleString('en-US')} km` : '—'}</dd>
               </div>
               <div>
-                <dt>Regenerators</dt>
+                <dt>Signal rebuilds</dt>
                 <dd>{probe ? probe.regenerators : '—'}</dd>
               </div>
               <div>
@@ -599,7 +589,7 @@ export function ModelAct() {
             </dl>
 
             <div className="model-probe-total">
-              <p className="model-label">Total / month</p>
+              <p className="model-label">Monthly bill</p>
               <p className="model-total-figure">
                 {probe ? formatCents(Math.round(animatedCents)) : '—'}
                 <i>/mo</i>
@@ -617,7 +607,7 @@ export function ModelAct() {
                   {probe ? formatPercent(equipShare) : '—'}
                 </span>
                 <span>
-                  Fibre <b>{probe ? formatCents(Math.round(animatedFibreCents)) : '—'}</b> ·{' '}
+                  Fiber <b>{probe ? formatCents(Math.round(animatedFibreCents)) : '—'}</b> ·{' '}
                   {probe ? formatPercent(1 - equipShare) : '—'}
                 </span>
               </div>
@@ -625,12 +615,13 @@ export function ModelAct() {
           </div>
         </div>
 
-        <div className="model-steps">
+        <details className="model-steps">
+          <summary>Why does the price jump at some distances?</summary>
           <div className="model-steps-head">
-            <p className="model-label">Steps in the curve</p>
+            <p className="model-label">Farther routes need more equipment or a slower speed.</p>
             <p className="model-steps-note">
               {steps.length > 0
-                ? 'Largest equipment jump first · click a step to probe it'
+                ? 'Largest jump first. Choose one to move the route there.'
                 : 'Equipment steps appear when a different wavelength wins'}
             </p>
           </div>
@@ -664,14 +655,18 @@ export function ModelAct() {
           ) : (
             <p className="model-steps-empty">No equipment steps at these settings.</p>
           )}
-        </div>
+        </details>
+
+        <details className="model-cities">
+          <summary>See prices for seven US cities</summary>
+          <CityRoutes />
+        </details>
 
         <p className="model-caveat">
           Model, not a quote. Equipment specs and published list prices: compute snapshot 28 Nov
           2026, index and on-ramp 29 Nov 2026, optical vendor profiles 29 Nov 2026.{' '}
-          <ExhibitLink hash="#method">Read the full method</ExhibitLink>
+          <ExhibitLink hash="#method">Read the assumptions</ExhibitLink>
         </p>
-        <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

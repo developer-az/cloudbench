@@ -13,43 +13,7 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.method-act .reference-story-link {
-  color: var(--signal-light);
-}
-
 .exhibit .method-act :is(button, a, summary):focus-visible { outline-color: var(--signal-light); }
-
-.method-chapter {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 700;
-  color: var(--signal-light);
-}
-
-.method-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
-  align-items: end;
-  gap: 12px 40px;
-  margin-top: 12px;
-}
-
-.method-mast h2 {
-  margin: 0;
-  font-size: clamp(2.2rem, 3.8vw, 3rem);
-  color: #f3f0e9;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-}
-
-.method-deck {
-  margin: 0 0 4px;
-  max-width: 42ch;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #b5aea3;
-  text-wrap: pretty;
-}
 
 .method-intro {
   display: grid;
@@ -251,10 +215,6 @@
 }
 
 @media (max-width: 900px) {
-  .method-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .method-intro {
     grid-template-columns: minmax(0, 1fr);

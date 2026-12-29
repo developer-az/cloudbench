@@ -69,7 +69,7 @@ export function LightLab() {
     <div className="lab lab--light">
       <LabHead
         name="Wavelength allocator"
-        madeUp="Chesapeake Wave, its four sites, spans and existing traffic are invented. The rate and reach steps are the modelled WaveLogic 6 table."
+        madeUp="Chesapeake Wave, its four sites, spans and existing traffic are invented. The rate and reach steps are the modeled WaveLogic 6 table."
       />
 
       <div className="lab-controls">
@@ -204,7 +204,7 @@ export function LightLab() {
       <div className="lab-foot">
         <SourceLine ids={['itu-g694', 'wavelogic-family']} sources={data.sources} />
         <ExhibitLink className="lab-link" hash="#atlas-midatlantic">
-          See the real Ashburn and Columbia sites in the Atlas
+          See the real Ashburn and Columbia sites on the map
         </ExhibitLink>
       </div>
       <LabStatus>{status}</LabStatus>

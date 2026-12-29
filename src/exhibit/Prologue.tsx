@@ -6,23 +6,24 @@ export function Prologue() {
     <section id="exhibit-top" className="pro" aria-labelledby="pro-title">
       <div className="pro-grid signal-instrument">
         <div>
-          <p className="pro-eyebrow">An exhibit about the networks behind the cloud</p>
+          <p className="pro-eyebrow">A six-step story about the networks behind the cloud</p>
           <h1 id="pro-title">Keep the<br /> <em>light on</em></h1>
           <p className="pro-lede">
             A service needs {OPTICAL_DEFAULT.rate} Gb/s between Virginia and Maryland.
-            Follow the signal through the network, then take over when the fiber breaks.
+            Follow it through the network, then take over when the fiber breaks.
           </p>
           <div className="pro-actions">
-            <ExhibitLink className="exhibit-beat-link" hash="#showcase">
-              Start with the signal <span aria-hidden="true">→</span>
+            <ExhibitLink className="exhibit-beat-link" hash="#equipment">
+              Start the story <span aria-hidden="true">→</span>
             </ExhibitLink>
-            <ExhibitLink className="pro-skip" hash="#optical-restoration">Go straight to the operator drill</ExhibitLink>
+            <ExhibitLink className="pro-skip" hash="#explore">Explore by question</ExhibitLink>
           </div>
         </div>
         <figure className="pro-mission">
           <figcaption>
             <span>Modeled service</span>
             <strong>{OPTICAL_DEFAULT.rate} <small>Gb/s</small></strong>
+            <span>That is 800 billion bits every second.</span>
           </figcaption>
           <div className="pro-mission-endpoints">
             <div><strong>Ashburn</strong><span>Virginia</span></div>

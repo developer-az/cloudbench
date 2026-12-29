@@ -11,17 +11,11 @@
   color: var(--signal-ink);
 }
 
-.optical-drill-head h2,
 .optical-debrief h3 {
   margin: var(--space-1) 0 0;
   font-size: var(--text-title);
   line-height: 1.03;
   letter-spacing: -.04em;
-}
-
-.optical-drill-head > p:last-child {
-  max-width: 57ch;
-  margin: 12px 0 0;
 }
 
 .optical-drill h4 {

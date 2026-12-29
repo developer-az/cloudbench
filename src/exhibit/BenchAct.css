@@ -17,44 +17,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.bench-head {
-  margin-top: 0;
-}
-
-.bench-chapter {
-  margin: 0 0 10px;
-  font-family: var(--bench-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.bench-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-}
-
-.bench-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.bench-deck {
-  max-width: 44ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
-}
-
 /* ── Use case picker ───────────────────────────────────────────────────── */
 
 .bench-work {
@@ -810,48 +772,7 @@
   margin-top: 4px;
 }
 
-/* ── Live from this browser ────────────────────────────────────────────── */
-
-.bench-live {
-  margin-top: clamp(30px, 3.2vw, 42px);
-  padding-top: clamp(18px, 1.8vw, 24px);
-  border-top: 1px solid var(--hairline);
-}
-
-.bench-live-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 18px;
-  max-width: 880px;
-  margin: 0 auto clamp(12px, 1.4vw, 16px);
-  padding: 0 4px;
-}
-
-.bench-live-head h3 {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.4vw, 2.05rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.bench-live-head p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #4a443a;
-}
-
 /* ── Narrow screens ────────────────────────────────────────────────────── */
-
-@media (max-width: 860px) {
-  .bench-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-}
 
 @media (max-width: 640px) {
   .bench-cases {
@@ -924,9 +845,5 @@
 
   .bench-primary {
     font-size: 1.85rem;
-  }
-
-  .bench-deck {
-    font-size: 15px;
   }
 }

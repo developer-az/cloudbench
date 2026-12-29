@@ -1,155 +1,180 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import vendorsRaw from '../data/optical.json';
-import { OPTICAL_DEBRIEF_ID } from '../lib/optical-restoration';
-import type { OpticalVendor } from '../types';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { OPTICAL_HASH } from '../lib/optical-restoration';
 import { ArenaAct } from './ArenaAct';
 import { AtlasAct } from './AtlasAct';
 import type { AtlasRequest } from './AtlasAct';
 import { BenchAct } from './BenchAct';
-import { ChapterRail } from './ChapterRail';
+import { BenchLatency } from './BenchLatency';
 import { CienaWall } from './CienaWall';
 import { CostAct } from './CostAct';
+import { DistanceStep } from './DistanceStep';
+import { EquipmentStep } from './EquipmentStep';
+import { ExploreIndex } from './ExploreIndex';
 import { FieldAct } from './FieldAct';
 import { InitiativesAct } from './InitiativesAct';
 import { LightAct } from './LightAct';
+import { MarketAct } from './MarketAct';
 import { MethodAct } from './MethodAct';
 import { ModelAct } from './ModelAct';
 import { ExhibitNavContext } from './nav';
 import type { ExhibitNav } from './nav';
+import { PageFoot, PageHead } from './PageFrame';
 import { Prologue } from './Prologue';
-import { ARENA_REACH_ID, resolveExhibitTarget } from './router';
-import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
+import { resolveExhibitTarget } from './router';
+import type { ExhibitTarget } from './router';
+import { SiteBar } from './SiteBar';
+import { pageCopy, STORY, storyIndex } from './site';
+import type { PageId } from './site';
 import { StoryAct } from './StoryAct';
 import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
+import './site.css';
 
-const vendors = vendorsRaw as OpticalVendor[];
+/** Where a visit should land: restored when it came from Back, otherwise the top or a deeper anchor. */
+interface Arrival {
+  target: ExhibitTarget;
+  y?: number;
+  /** The hash just left, so returning to Explore can put focus back on the link that was used. */
+  from?: string;
+}
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const inApp = () => Boolean((window.history.state as { cloudbench?: boolean } | null)?.cloudbench);
 
-function focusInside(el: HTMLElement) {
-  const heading =
-    el.matches('h1, h2, h3, [tabindex]') ? el : el.querySelector<HTMLElement>('h1, h2, h3, [tabindex="-1"]');
-  if (!heading) return;
-  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-  heading.focus({ preventScroll: true });
+/** Pages stay mounted while hidden, so a half-finished drill or a chosen setting survives a detour. */
+function Page({ on, children }: { on: boolean; children: ReactNode }) {
+  return <div className="page-body" hidden={!on}>{children}</div>;
 }
 
 export function ExhibitApp() {
+  const [arrival, setArrival] = useState<Arrival>(() => ({ target: resolveExhibitTarget(window.location.hash) }));
+  const page = arrival.target.page;
   const [atlasRequest, setAtlasRequest] = useState<AtlasRequest | null>(null);
-  const [arenaMode, setArenaMode] = useState<ArenaMode>('optical');
-  const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
-  const [opticalRequest, setOpticalRequest] = useState<{ hash: string; nonce: number } | null>(null);
-  const [debriefRequested, setDebriefRequested] = useState(false);
-  const scrollToken = useRef(0);
+  const [drill, setDrill] = useState({ hash: OPTICAL_HASH, nonce: 0 });
+  const [storyHash, setStoryHash] = useState('#exhibit');
+  const lastHash = useRef(window.location.hash);
 
-  const scrollTo = useCallback((target: ExhibitTarget, smooth: boolean) => {
-    const token = ++scrollToken.current;
-    if (target.act === 'exhibit-top') {
-      window.scrollTo({ top: 0, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
-      const opening = document.getElementById(target.scrollId);
-      if (opening && smooth) focusInside(opening);
-      return;
+  const apply = useCallback((hash: string, options: { fresh: boolean; y?: number }) => {
+    const target = resolveExhibitTarget(hash);
+    const { opticalHash } = target;
+    const step = STORY[storyIndex(target.page)];
+    if (step) setStoryHash(step.hash);
+    else if (target.page === 'top') setStoryHash('#exhibit');
+    if (target.atlasView) {
+      setAtlasRequest((current) => ({ target: target.atlasLink, view: target.atlasView, nonce: (current?.nonce ?? 0) + 1 }));
     }
-    // Chapters switch on the next render, so retry briefly until the anchor exists and is laid out.
-    const tick = (attempt: number) => {
-      if (token !== scrollToken.current) return;
-      const needsRender = target.scrollId === OPTICAL_DEBRIEF_ID || target.scrollId === ARENA_REACH_ID;
-      const el = document.getElementById(target.scrollId) ?? (needsRender ? null : document.getElementById(target.act));
-      // A deep link must still reach its content when the surrounding reference is folded.
-      let disclosure = el?.closest<HTMLDetailsElement>('details:not([open])');
-      while (disclosure) {
-        disclosure.open = true;
-        disclosure = disclosure.parentElement?.closest<HTMLDetailsElement>('details:not([open])') ?? null;
-      }
-      if (el?.getClientRects().length) {
-        const land = () => el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
-        land();
-        focusInside(el);
-        // On a cold load, wrapping in earlier chapters can shift the anchor as the fonts arrive.
-        if (!smooth && document.fonts.status === 'loading') {
-          const heading = document.activeElement;
-          void document.fonts.ready.then(() => {
-            if (token === scrollToken.current && heading === document.activeElement &&
-                Math.abs(el.getBoundingClientRect().top) < window.innerHeight / 3) land();
-          });
-        }
-        return;
-      }
-      if (attempt < 40) window.setTimeout(() => tick(attempt + 1), 25);
-    };
-    tick(0);
+    // Moving around inside the site keeps the current run; a replay or a typed address starts its own.
+    if (opticalHash && (options.fresh || opticalHash !== OPTICAL_HASH)) {
+      setDrill((current) => ({ hash: opticalHash, nonce: current.nonce + 1 }));
+    }
+    setArrival({ target, y: options.y, from: lastHash.current });
+    lastHash.current = hash;
   }, []);
 
-  const apply = useCallback(
-    (target: ExhibitTarget, smooth: boolean) => {
-      const { storySlug, atlasView, atlasLink, opticalHash, arenaMode } = target;
-      if (storySlug) setStoryRequest((current) => ({ slug: storySlug, nonce: (current?.nonce ?? 0) + 1 }));
-      if (target.act === 'exhibit-atlas') {
-        setAtlasRequest((current) => ({ target: atlasLink, view: atlasView ?? 'world', nonce: (current?.nonce ?? 0) + 1 }));
-      }
-      if (arenaMode) setArenaMode(arenaMode);
-      if (opticalHash) setOpticalRequest((current) => ({ hash: opticalHash, nonce: (current?.nonce ?? 0) + 1 }));
-      setDebriefRequested(target.scrollId === OPTICAL_DEBRIEF_ID);
-      scrollTo(target, smooth);
-    },
-    [scrollTo],
-  );
-
-  // A deep link lands without animation; Back, Forward and edited hashes move smoothly.
   useEffect(() => {
-    apply(resolveExhibitTarget(window.location.hash), false);
-    const sync = () => apply(resolveExhibitTarget(window.location.hash), true);
-    window.addEventListener('hashchange', sync);
-    window.addEventListener('popstate', sync);
+    window.history.scrollRestoration = 'manual';
+    apply(window.location.hash, { fresh: true });
+    const onPop = () => {
+      const state = window.history.state as { y?: number } | null;
+      apply(window.location.hash, { fresh: !inApp(), y: state?.y });
+    };
+    const onHash = () => {
+      if (window.location.hash !== lastHash.current) apply(window.location.hash, { fresh: true });
+    };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onHash);
     return () => {
-      scrollToken.current++;
-      window.removeEventListener('hashchange', sync);
-      window.removeEventListener('popstate', sync);
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onHash);
     };
   }, [apply]);
 
+  useLayoutEffect(() => {
+    const { target, y, from } = arrival;
+    document.title = target.page === 'top' ? 'CloudBench: Keep the light on' : `${pageCopy(target.page).title} · CloudBench`;
+
+    const used = target.page === 'explore' && y !== undefined && from
+      ? document.querySelector<HTMLElement>(`.explore a[href="${CSS.escape(from).replace(/^\\#/, '#')}"]`)
+      : null;
+    const anchor = target.scrollId ? document.getElementById(target.scrollId) : null;
+    const top = target.page === 'top' ? null : document.getElementById('page-title');
+    const heading = used ?? anchor?.querySelector<HTMLElement>('h2, h3') ?? anchor ?? top;
+    if (heading) {
+      if (!used && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+
+    const land = () => {
+      if (y !== undefined) window.scrollTo(0, y);
+      else if (anchor) anchor.scrollIntoView();
+      else window.scrollTo(0, 0);
+    };
+    land();
+    // Fonts that arrive after a cold deep link move the anchor; settle once more if nobody has scrolled.
+    if (!anchor || document.fonts.status !== 'loading') return;
+    let current = true;
+    const at = window.scrollY;
+    void document.fonts.ready.then(() => { if (current && window.scrollY === at) land(); });
+    return () => { current = false; };
+  }, [arrival]);
+
   const nav = useMemo<ExhibitNav>(
     () => ({
-      navigate: (hash: string) => {
+      navigate: (hash) => {
         if (hash !== window.location.hash) {
-          window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+          window.history.replaceState({ cloudbench: inApp(), y: window.scrollY }, '');
+          window.history.pushState({ cloudbench: true }, '', `${window.location.pathname}${window.location.search}${hash}`);
         }
-        apply(resolveExhibitTarget(hash), true);
+        apply(hash, { fresh: false });
       },
     }),
     [apply],
   );
 
+  const on = (...pages: PageId[]) => pages.includes(page);
+  const lab = page.startsWith('learn-') ? page : null;
+
   return (
     <ExhibitNavContext.Provider value={nav}>
       <div className="exhibit">
-        <ChapterRail />
+        <SiteBar page={page} storyHash={storyHash} />
         <main>
-          <Prologue />
-          <CienaWall />
-          <AtlasAct request={atlasRequest} />
-          <ArenaAct kind={arenaMode} />
-          <div className="drill-chapter">
-            <OpticalRestoration request={opticalRequest} debriefRequested={debriefRequested} />
+          <div hidden={page !== 'top'}><Prologue /></div>
+          <div className="page" hidden={page === 'top'}>
+            <PageHead page={page} />
+
+            <Page on={on('equipment')}><EquipmentStep /></Page>
+            <Page on={on('route', 'map')}><AtlasAct request={atlasRequest} guided={page === 'route'} /></Page>
+            <Page on={on('distance')}><DistanceStep /></Page>
+            <Page on={on('drill', 'backup')}><OpticalRestoration request={drill} screen={page === 'backup' ? 'backup' : 'drill'} /></Page>
+            <Page on={on('cost')}><CostAct /></Page>
+
+            <Page on={on('explore')}><ExploreIndex /></Page>
+            <Page on={on('photo')}><LightAct /></Page>
+            {lab && <StoryAct key={lab} page={lab} />}
+            <Page on={on('makers')}><FieldAct /></Page>
+            <Page on={on('maker-pair')}><ArenaAct kind="optical" /></Page>
+            <Page on={on('server-pair')}><ArenaAct kind="cloud" /></Page>
+            <Page on={on('history', 'news')}><CienaWall view={page === 'news' ? 'news' : 'history'} /></Page>
+            <Page on={on('next')}><InitiativesAct /></Page>
+            <Page on={on('fiber-price')}><ModelAct /></Page>
+            <Page on={on('server-prices')}><MarketAct /></Page>
+            <Page on={on('cloud-pick')}><BenchAct /></Page>
+            <Page on={on('latency')}><BenchLatency /></Page>
+            <Page on={on('assumptions')}><MethodAct part="assumptions" /></Page>
+            <Page on={on('sources')}><MethodAct part="sources" /></Page>
+            <Page on={on('glossary')}><MethodAct part="glossary" /></Page>
+
+            <PageFoot page={page} />
           </div>
-          <CostAct />
-          <LightAct vendors={vendors} />
-          <BenchAct />
-          <ModelAct />
-          <FieldAct />
-          <InitiativesAct />
-          <StoryAct request={storyRequest} />
-          <MethodAct />
         </main>
 
         <footer className="exhibit-foot">
-          <span>Cloudbench · a cost model, not a quote</span>
+          <span>CloudBench · modeled costs, not quotes</span>
           <a href="https://github.com/developer-az/cloudbench" target="_blank" rel="noreferrer">
-            Source
+            Source code
           </a>
         </footer>
-
       </div>
     </ExhibitNavContext.Provider>
   );

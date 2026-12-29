@@ -5,8 +5,9 @@ import { itemsFor } from '../../lib/portfolio';
 import type { CienaSnapshot, LearnCienaModule } from '../../types';
 import { hoverOpen } from '../hoverIntent';
 import { ExhibitLink } from '../nav';
-import { storyHash } from '../router';
+import { labPage } from '../router';
 import type { StorySlug } from '../router';
+import { topicFor } from '../site';
 import { arrowNav, LabHead, LabStatus, SourceLine } from './shared';
 
 const snapshot = cienaRaw as CienaSnapshot;
@@ -14,7 +15,7 @@ const data = learnRaw as unknown as LearnCienaModule;
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** Six layers, software on top and the chip at the bottom. Hover pins a layer and it stays until you point elsewhere. */
-export function CienaLab({ titles }: { titles: Record<string, string> }) {
+export function CienaLab() {
   const [pinned, setPinned] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const layer = data.layers[pinned]!;
@@ -91,11 +92,11 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
           <p className="lab-explored">
             Explored in:{' '}
             {layer.chapters.map((id, index) => {
-              const slug = id.replace(/^learn-/, '') as StorySlug;
+              const page = labPage(id.replace(/^learn-/, '') as StorySlug);
               return (
                 <span key={id}>
                   {index > 0 ? ', ' : ''}
-                  <ExhibitLink hash={storyHash(slug)}>{titles[slug] ?? slug}</ExhibitLink>
+                  <ExhibitLink hash={`#${page}`}>{topicFor(page)?.title}</ExhibitLink>
                 </span>
               );
             })}

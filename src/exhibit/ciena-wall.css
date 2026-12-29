@@ -9,48 +9,6 @@
   padding: var(--space-3) var(--gutter) var(--space-4);
 }
 
-.cw-head {
-  padding-top: var(--space-3);
-  border-top: 2px solid var(--signal);
-}
-
-/* ── Header ─────────────────────────────────────────────────────────────── */
-
-.cw-kicker {
-  margin: 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.cw-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-  align-items: end;
-  gap: 12px 48px;
-  margin-top: 12px;
-}
-
-.cw-heading {
-  margin: 0;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-}
-
-.cw-deck {
-  max-width: 44ch;
-  margin: 0 0 3px;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
-}
-
 /* ── Era rail ───────────────────────────────────────────────────────────── */
 
 .cw-rail {
@@ -91,13 +49,6 @@
   align-items: start;
   margin-top: clamp(24px, 2.6vw, 32px);
 }
-
-.cw-reference {
-  margin-top: var(--space-3);
-  border-top: var(--line-weight) solid var(--hairline);
-}
-
-.cw-reference summary { font-weight: 700; }
 .cw-history, .cw-cutaway-column { min-width: 0; }
 
 .cw-cutaway {
@@ -278,16 +229,6 @@
   grid-column: 1 / -1;
   grid-row: 2;
   margin-top: clamp(26px, 3vw, 38px);
-}
-
-.crn-kicker {
-  margin: 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .crn-filters {
@@ -854,14 +795,6 @@
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 
 @media (max-width: 1000px) {
-  .cw-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .cw-deck {
-    max-width: 56ch;
-  }
 
   /* The grid gap already separates the stacked blocks. */
   .crn {
@@ -887,11 +820,6 @@
 @media (max-width: 760px) {
   .cw-body { grid-template-columns: minmax(0, 1fr); }
   .cw-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 5px; }
-
-  /* The news detail reads top to bottom, above the fold of its own section. */
-  .crn-kicker {
-    font-size: 10.5px;
-  }
 }
 
 @media (max-width: 620px) {
@@ -923,8 +851,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cw-stage-inner,
-  .cw-era::before,
-  .cw-era-btn,
   .cw-year,
   .cw-source-label,
   .crn-row,

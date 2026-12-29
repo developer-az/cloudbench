@@ -58,7 +58,7 @@ export function CompareLab() {
     <div className="lab lab--compare">
       <LabHead
         name="Four questions"
-        madeUp={question === 'distance' ? 'Only the route length is invented: you set it. Rates and reach are each platform’s published or modelled figures.' : undefined}
+        madeUp={question === 'distance' ? 'Only the route length is invented: you set it. Rates and reach are each platform’s published or modeled figures.' : undefined}
       />
       <Seg label="Question" value={question} options={QUESTIONS} onChange={setQuestion} />
 

@@ -1,56 +1,31 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { BENCH_CITIES, BENCH_ORIGIN_ID, benchRoutes } from '../lib/bench';
-import type { BenchCity } from '../lib/bench';
-import { formatCents } from '../lib/money';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
-import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
-import { useAnimatedNumber } from './useAnimatedNumber';
 
-// The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
-const CAPACITY_GBPS = 3200;
-const FIBER = `${import.meta.env.BASE_URL}story/fiber.jpg`;
-const stationPhoto = (name: string) =>
-  `${import.meta.env.BASE_URL}${name.replace(/\.jpg$/, '.webp')}`;
-
-// With nothing loaded, the long-haul stage shows this example distance, not a claim about a city.
+// An example distance, not a claim about a real route.
 const EXAMPLE_KM = 500;
 const EXAMPLE_MS = EXAMPLE_KM * FIBRE_MS_PER_KM;
 
 const fmtMs = (value: number) => value.toFixed(1);
 
-const mapX = (lon: number) => ((lon + 125) / 59) * 1000;
-const mapY = (lat: number) => ((50 - lat) / 26) * 520;
-const position = (city: BenchCity) => ({
-  left: `${((city.lon + 125) / 59) * 100}%`,
-  top: `${((50 - city.lat) / 26) * 100}%`,
-});
+const stationPhoto = (name: string) =>
+  `${import.meta.env.BASE_URL}${name.replace(/\.jpg$/, '.webp')}`;
 
 const stationKeys = ['phone', 'radio', 'metro', 'long-haul', 'edge', 'server'] as const;
 
-export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
+export function LightAct() {
   const [pinnedStation, setPinnedStation] = useState<string>('long-haul');
   const [stationCursor, setStationCursor] = useState(() => stationKeys.indexOf('long-haul'));
-  const [pinnedCity, setPinnedCity] = useState<string | null>(null);
-
-  const routes = useMemo(() => benchRoutes(vendors, CAPACITY_GBPS, 50), [vendors]);
-  const origin = BENCH_CITIES.find((city) => city.id === BENCH_ORIGIN_ID)!;
-  const loadedRoute = pinnedCity ? routes.find((route) => route.city.id === pinnedCity) ?? null : null;
-  const longHaulMs = loadedRoute ? loadedRoute.latencyMs : EXAMPLE_MS;
-  const longHaulKm = loadedRoute ? loadedRoute.distanceKm : EXAMPLE_KM;
-
-  // Only the glass has a modelled propagation time; the other stages are described, not timed.
-  const stations = useMemo(
-    () => [
+  // Only the glass has a modeled propagation time; the other stages are described, not timed.
+  const stations = [
       {
         id: 'phone',
         name: 'Phone',
         owner: 'You',
         img: stationPhoto('story/photo.jpg'),
-        detail: 'The photo is a grid of coloured dots. The phone turns it into bits.',
+        detail: 'The photo is a grid of colored dots. The phone turns it into bits.',
       },
       {
         id: 'radio',
@@ -71,10 +46,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
         name: 'Long haul',
         owner: 'Ciena + carrier',
         img: stationPhoto('story/fiber.jpg'),
-        ms: longHaulMs,
-        detail: loadedRoute
-          ? `One laser, one colour, ${longHaulKm.toLocaleString('en-US')} km of glass. Light in fibre takes about 5 microseconds a kilometre.`
-          : 'The 500 km example. Light in fibre takes about 5 microseconds a kilometre.',
+        detail: 'The 500 km example. Light in fiber takes about 5 microseconds a kilometer.',
       },
       {
         id: 'edge',
@@ -90,19 +62,11 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
         img: stationPhoto('learn/ciena-6500-rack.jpg'),
         detail: 'The photo is stored on a server your friend’s phone can fetch.',
       },
-    ],
-    [longHaulMs, longHaulKm, loadedRoute],
-  );
+    ];
 
   const activeStationId = pinnedStation;
   const activeStation = stations.find((station) => station.id === activeStationId) ?? stations[0]!;
   const activeIndex = stationKeys.indexOf(activeStationId as (typeof stationKeys)[number]);
-
-  const activeCityId = pinnedCity ?? routes[0]!.city.id;
-  const activeRoute = routes.find((route) => route.city.id === activeCityId) ?? routes[0]!;
-  const animatedMs = useAnimatedNumber(longHaulMs);
-  const animatedKm = useAnimatedNumber(activeRoute.distanceKm);
-  const animatedCents = useAnimatedNumber(activeRoute.monthlyCents);
 
   const onStationsKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
@@ -121,23 +85,9 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
     buttons[next]?.focus();
   };
 
-  const pickCity = (route: (typeof routes)[number]) => {
-    setPinnedCity(route.city.id);
-  };
-
   return (
-    <section id="exhibit-light" className="lx" aria-labelledby="lx-title">
-      <div className="lx-inner">
-        <header className="lx-head">
-          <div className="lx-mast">
-            <p className="lx-chapter">{actChapterLabel('exhibit-light')}</p>
-            <h2 id="lx-title" tabIndex={-1}>The path</h2>
-          </div>
-          <p className="lx-deck">
-            Six pieces carry one photo. Only the glass carries a modelled time; the rest are
-            described, not timed.
-          </p>
-        </header>
+    <section id="exhibit-light" className="lx" aria-labelledby="page-title">
+      <div className="lx-inner page-inner">
 
         <div className="lx-path">
           <div
@@ -176,7 +126,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                 <span className="lx-owner">{station.owner}</span>
                 {station.id === 'long-haul' ? (
                   <span className="lx-ms">
-                    {fmtMs(animatedMs)}
+                    {fmtMs(EXAMPLE_MS)}
                     <span className="unit-case"> ms</span>
                   </span>
                 ) : null}
@@ -186,18 +136,18 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
 
           <div className="lx-meter">
             <div className="lx-total">
-              <span className="lx-kicker">Light in fibre, one way</span>
+              <span className="lx-kicker">Light in fiber, one way</span>
               <span className="lx-figure">
-                {fmtMs(animatedMs)}
+                {fmtMs(EXAMPLE_MS)}
                 <i>ms</i>
               </span>
               <span className="lx-note">
-                Propagation only: 5 microseconds a kilometre.
+                Propagation only: 5 microseconds a kilometer.
               </span>
               <div className="lx-total-foot">
-                <p className="lx-scope">Only one-way propagation through glass is modelled here.</p>
+                <p className="lx-scope">Only one-way propagation through glass is modeled here.</p>
                 <ExhibitLink className="lx-atlas-link" hash="#atlas-measure-us-east-1">
-                  See the measured handshakes in Atlas
+                  See measured times on the map
                 </ExhibitLink>
               </div>
             </div>
@@ -222,135 +172,12 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
           </div>
         </div>
 
-        <div className="lx-distance">
-          <header className="lx-distance-head">
-            <h3>Where the distance goes</h3>
-            <p>
-              Every city is priced from Ashburn, Virginia. Choose one to load its distance and its
-              monthly cost.
-            </p>
-          </header>
-
-          <div className="lx-map-case">
-            <div className="lx-map" role="group" aria-label="Schematic routes from Ashburn">
-              <span className="lx-map-coord lx-map-coord--tl">37° N · 123° W</span>
-              <span className="lx-map-coord lx-map-coord--bl">Schematic · straight-line km</span>
-              <svg className="lx-map-art" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <defs>
-                  <pattern id="lx-grid" width="62.5" height="52" patternUnits="userSpaceOnUse">
-                    <path className="lx-grid-line" d="M62.5 0H0V52" fill="none" />
-                  </pattern>
-                </defs>
-                <rect width="1000" height="520" fill="url(#lx-grid)" />
-                {routes.map((route) => (
-                  <line
-                    key={route.city.id}
-                    className={`lx-route${activeCityId === route.city.id ? ' is-active' : ''}`}
-                    x1={mapX(origin.lon)}
-                    y1={mapY(origin.lat)}
-                    x2={mapX(route.city.lon)}
-                    y2={mapY(route.city.lat)}
-                  />
-                ))}
-                <circle className="lx-origin-ring" cx={mapX(origin.lon)} cy={mapY(origin.lat)} r="15" />
-                <circle className="lx-origin-dot" cx={mapX(origin.lon)} cy={mapY(origin.lat)} r="5" />
-              </svg>
-
-              <span className="lx-origin-label" style={position(origin)}>
-                Ashburn<span className="lx-origin-suffix"> · origin</span>
-              </span>
-
-              {routes.map((route) => (
-                <button
-                  key={route.city.id}
-                  type="button"
-                  className={`lx-city lx-city--${route.city.id}${
-                    activeCityId === route.city.id ? ' is-active' : ''
-                  }`}
-                  style={position(route.city)}
-                  aria-label={`${route.city.name}, ${route.city.state}: ${route.distanceKm} kilometres, ${formatCents(route.monthlyCents)} per month. Load this distance.`}
-                  {...hoverOpen(() => pickCity(route))}
-                  onFocus={() => pickCity(route)}
-                  onClick={() => pickCity(route)}
-                >
-                  <span className="lx-city-dot" aria-hidden="true" />
-                  <span className="lx-city-name" aria-hidden="true">
-                    {route.city.name}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="lx-city-readout" aria-live="polite">
-              <span className="lx-kicker">
-                {activeRoute.city.name}, {activeRoute.city.state}
-              </span>
-              <span className="lx-figure lx-figure--city">
-                {Math.round(animatedKm).toLocaleString('en-US')}
-                <i>km</i>
-              </span>
-              <span className="lx-price">
-                {formatCents(Math.round(animatedCents))}
-                <i>/mo</i>
-              </span>
-              <span className="lx-city-meta">
-                {activeRoute.vendorName} · {activeRoute.platform} · {activeRoute.wavelengths}{' '}
-                wavelength{activeRoute.wavelengths === 1 ? '' : 's'}
-              </span>
-              <span className="lx-city-note">Loaded into the path at the long-haul stage.</span>
-            </div>
-          </div>
-
-          <div className="lx-city-strip" role="group" aria-label="Monthly route prices from Ashburn">
-            {routes.map((route) => (
-              <button
-                key={route.city.id}
-                type="button"
-                className={`lx-city-col${activeCityId === route.city.id ? ' is-active' : ''}`}
-                {...hoverOpen(() => pickCity(route))}
-                onFocus={() => pickCity(route)}
-                onClick={() => pickCity(route)}
-              >
-                <span className="lx-city-col-name">{route.city.name}</span>
-                <span className="lx-city-col-km">
-                  {route.distanceKm.toLocaleString('en-US')} <i>km</i>
-                </span>
-                <span className="lx-city-col-price">{formatCents(route.monthlyCents)}</span>
-              </button>
-            ))}
-          </div>
-
-          <p className="lx-caption">
-            Straight-line distances rounded to the nearest 50 km, not real routes. Prices are
-            modelled estimates for an unprotected 3-year term at 3.2 Tb/s — not quotes.
-          </p>
-        </div>
+        <p className="lx-caption">
+          Fiber photo by{' '}
+          <a href="https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg" target="_blank" rel="noreferrer">Infestor</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
+        </p>
       </div>
-
-      <figure className="lx-plate">
-        <picture>
-          <source srcSet={FIBER.replace(/\.jpg$/, '.webp')} type="image/webp" />
-          <img
-            src={FIBER}
-            width={960}
-            height={248}
-            loading="lazy"
-            alt="A cut-open fiber cable with bundles of hair-thin strands inside coloured sleeves"
-          />
-        </picture>
-        <figcaption>
-          <span>Inside a fiber cable. The coloured sleeves group strands so crews can tell them apart.</span>
-          <span className="lx-credit">
-            <a href="https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg" target="_blank" rel="noreferrer">
-              Photo by Infestor
-            </a>{' '}
-            ·{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
-              CC BY-SA 4.0
-            </a>
-          </span>
-        </figcaption>
-      </figure>
     </section>
   );
 }

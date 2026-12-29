@@ -3,7 +3,6 @@ import {
   cloudContenders,
   compareCloud,
   compareOptical,
-  latestCienaNews,
   opticalContenders,
   opticalRateComparisons,
   opticalReach,
@@ -14,7 +13,6 @@ import { formatUsdNano } from '../lib/cloud-bench';
 import { kmLabel, rateLabel, rateShort, sourceFor, sourcesFor } from '../lib/field-act';
 import { ExhibitLink } from './nav';
 import { ARENA_REACH_ID } from './router';
-import type { ArenaMode } from './router';
 import './arena-act.css';
 
 const PROVIDER_COLOR: Record<string, string> = {
@@ -23,20 +21,6 @@ const PROVIDER_COLOR: Record<string, string> = {
   GCP: '#0f766e',
 };
 
-const VENDOR_COLOR: Record<string, string> = {
-  ciena: '#0b3558',
-  nokia: '#b8782c',
-  infinera: '#6e4a22',
-  cisco: '#2f6f73',
-  huawei: '#a3402e',
-  zte: '#5f7a3a',
-};
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const readDate = (iso: string) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return year && month && day ? `${day} ${MONTHS[month - 1]} ${year}` : iso;
-};
 
 const byInstance = (list: CloudContender[], id: string) =>
   list.find((c) => c.instanceId === id) ?? list[0]!;
@@ -71,7 +55,7 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
       <svg viewBox="0 0 510 224" role="img" aria-labelledby="arena-chart-title arena-chart-description">
         <title id="arena-chart-title">Rate per wavelength versus reach</title>
         <desc id="arena-chart-description">{opticalName(a)} uses circles; {opticalName(b)} uses diamonds. Exact reaches and the comparison are in the text beside the plot.</desc>
-        <text x="55" y="15">Rate per wavelength</text>
+        <text x="55" y="15">Speed per color of light</text>
         {comparisons.map(({ rate }) => (
           <g key={rate}>
             <line x1="55" x2="475" y1={y(rate)} y2={y(rate)} />
@@ -131,10 +115,9 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
   );
 }
 
-export function ArenaAct({ kind }: { kind: ArenaMode }) {
+export function ArenaAct({ kind }: { kind: 'optical' | 'cloud' }) {
   const cloud = useMemo(() => cloudContenders(), []);
   const optical = useMemo(() => opticalContenders(), []);
-  const cienaNews = useMemo(() => latestCienaNews(3), []);
 
   const [basis, setBasis] = useState<OpticalBasis>('model');
   const [cloudA, setCloudA] = useState('aws-m7i-2xlarge');
@@ -156,50 +139,27 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
   // Two-tap VS setup: the next tap fills A, the tap after fills B, alternating.
   // (Setting A to the current B is allowed transiently; the verdict says to pick two.)
   const [pickStage, setPickStage] = useState<'a' | 'b'>('a');
-  const pick = (id: string, setA: (v: string) => void, setB: (v: string) => void) => {
+  const pickCloud = (id: string) => {
     if (pickStage === 'a') {
-      setA(id);
+      setCloudA(id);
       setPickStage('b');
     } else {
-      setB(id);
+      setCloudB(id);
       setPickStage('a');
     }
   };
-  const pickCloud = (id: string) => pick(id, setCloudA, setCloudB);
-  const pickOptical = (id: string) => pick(id, setOptA, setOptB);
 
   return (
-    <section id="arena" className="arena" aria-labelledby="arena-title">
-      <div className="arena-inner">
-        <header className="arena-head">
-          <p className="arena-kicker">{kind === 'optical' ? 'Rate & reach · Arena' : 'Cloud instances · Arena'}</p>
-          <div className="arena-mast">
-            <h2 id="arena-title" tabIndex={-1}>
-              {kind === 'optical' ? 'Compare reach at the same rate.' : 'Compare two cloud instances.'}
-            </h2>
-            <p className="arena-deck">
-              {kind === 'optical'
-                ? 'Choose two platforms, then switch between planning estimates and reported terrestrial trials.'
-                : 'Use the Geekbench leaderboard to pick two instances and compare their sourced performance and pricing.'}
-            </p>
-          </div>
-        </header>
+    <section id={kind === 'optical' ? 'arena' : 'arena-cloud'} className="arena" aria-labelledby="page-title">
+      <div className="arena-inner page-inner">
 
-        <nav className="arena-toggle choice-strip" aria-label="Arena contenders">
-          <ExhibitLink hash="#arena-optical" aria-current={kind === 'optical' || undefined}>
-            Optical platforms
-          </ExhibitLink>
-          <ExhibitLink hash="#arena-cloud" aria-current={kind === 'cloud' || undefined}>
-            Cloud instances
-          </ExhibitLink>
-        </nav>
 
         <div className={`arena-grid${kind === 'optical' ? ' arena-grid--optical' : ''}`}>
           {kind === 'cloud' ? (
-            <article className="arena-panel" aria-labelledby="arena-board-title">
+            <article className="arena-panel" aria-labelledby="arena-cloud-title">
               <div className="arena-panel-head">
-                <h3 id="arena-board-title">Cloud leaderboard</h3>
-                <p>Geekbench 6 multi-core · best sourced run per instance</p>
+                <h3 id="arena-cloud-title">Fastest first</h3>
+                <p>Geekbench 6 multi-core score · best sourced run for each server</p>
               </div>
               <ol className="arena-board">
                 {cloud.map((c, index) => (
@@ -207,7 +167,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                     <button
                       type="button"
                       className={`arena-row${c.instanceId === cloudA ? ' is-a' : ''}${c.instanceId === cloudB ? ' is-b' : ''}`}
-                      aria-label={`${c.provider} ${c.instance}, ${c.multiCore} multi-core points. Set as contender.`}
+                      aria-label={`${c.provider} ${c.instance}, ${c.multiCore} multi-core points. Add to the comparison.`}
                       onClick={() => pickCloud(c.instanceId)}
                     >
                       <span className="arena-rank" aria-hidden="true">
@@ -239,42 +199,39 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 ))}
               </ol>
               <p className="arena-note">
-                Only instances with a sourced Geekbench 6 run are ranked — the rest are priced in{' '}
-                <ExhibitLink hash="#cost">Cost</ExhibitLink> but never given an invented score.
+                Only servers with a sourced Geekbench 6 run are ranked — the rest are priced in{' '}
+                <ExhibitLink hash="#cloud-prices">All prices</ExhibitLink> but never given an invented score.
               </p>
             </article>
           ) : (
             <article className="arena-panel" id={ARENA_REACH_ID} aria-labelledby="arena-board-title">
               <div className="arena-panel-head">
-                <h3 id="arena-board-title">How far at a given rate?</h3>
+                <h3 id="arena-board-title">How far does each go at the same speed?</h3>
               </div>
               <div className="arena-picks arena-picks--optical">
                 <label className="arena-pick">
-                  <span>Contender A</span>
-                  <select value={aOpt.id} onChange={(e) => { setOptA(e.target.value); setPickStage('b'); }}>
+                  <span>First company</span>
+                  <select value={aOpt.id} onChange={(e) => setOptA(e.target.value)}>
                      {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
-                <button type="button" className="arena-swap" aria-label="Swap contenders"
+                <button type="button" className="arena-swap" aria-label="Swap sides"
                   onClick={() => { setOptA(bOpt.id); setOptB(aOpt.id); }}>⇄</button>
                 <label className="arena-pick">
-                  <span>Contender B</span>
-                  <select value={bOpt.id} onChange={(e) => { setOptB(e.target.value); setPickStage('a'); }}>
+                  <span>Second company</span>
+                  <select value={bOpt.id} onChange={(e) => setOptB(e.target.value)}>
                      {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
               </div>
-              <div className="arena-toggle choice-strip" role="group" aria-label="Optical evidence basis">
-                <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
+              <div className="arena-toggle choice-strip" role="group" aria-label="Type of evidence">
+                <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning estimates</button>
                 <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
               </div>
               <OpticalChart a={aOpt} b={bOpt} basis={basis} />
-               <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
-                 Take the operator seat <span aria-hidden="true">→</span>
-               </ExhibitLink>
                <p className="arena-note">
                  {basis === 'model'
-                  ? 'Modeled reach uses CloudBench’s pricing inputs, not field measurements. Only this lens marks a farther reach at a matching rate.'
+                  ? 'Modeled reach uses CloudBench’s pricing inputs, not field measurements. Only this view names which one reaches farther.'
                   : 'Terrestrial trial figures are participant-reported. Equipment, fiber and conditions vary, so these rows award no wins. The Ciena point uses a Nano pluggable; the Cisco points use CIM 8.'}
               </p>
                <details className="arena-optical-roster">
@@ -288,7 +245,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                        ))}
                      </tbody>
                    </table>
-                   <p className="arena-note">Top listed rates and reported records are context only. Find platform sources in <ExhibitLink hash="#field">Field</ExhibitLink>.</p>
+                   <p className="arena-note">Top listed rates and reported records are context only. Sources are under <ExhibitLink hash="#field">All six</ExhibitLink>.</p>
                  </div>
                </details>
               <details className="arena-optical-roster arena-ownership">
@@ -299,33 +256,18 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                   <a href={acquisitionSource.url} target="_blank" rel="noreferrer">Nokia’s Form 6-K</a>
                 </p>
               </details>
-              <details className="arena-optical-roster">
-                <summary>Choose from six optical contenders</summary>
-                <ul className="arena-board">
-                  {optical.map((c) => (
-                    <li key={c.id}>
-                      <button className={`arena-row${c.id === optA ? ' is-a' : ''}${c.id === optB ? ' is-b' : ''}`}
-                        type="button" onClick={() => pickOptical(c.id)}>
-                        <i className="arena-dot" style={{ background: VENDOR_COLOR[c.id] }} aria-hidden="true" />
-                         <span>{opticalName(c)} <small>{c.platform}</small></span>
-                        <strong>{rateLabel(c.maxGbps)} listed</strong>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
             </article>
           )}
 
           {kind === 'cloud' && <article className="arena-panel arena-vs signal-instrument" aria-labelledby="arena-vs-title">
             <div className="arena-panel-head">
-              <h3 id="arena-vs-title">Head to head</h3>
+              <h3 id="arena-vs-title">Side by side</h3>
               <p aria-live="polite">{verdict(nameA, nameB, rows)}</p>
             </div>
 
               <div className="arena-picks">
                   <label className="arena-pick">
-                    <span>Contender A</span>
+                    <span>First server</span>
                     <select value={aCloud.instanceId} onChange={(e) => { setCloudA(e.target.value); setPickStage('b'); }}>
                       {cloud.map((c) => (
                         <option key={c.instanceId} value={c.instanceId}>
@@ -337,7 +279,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                   <button
                     type="button"
                     className="arena-swap"
-                    aria-label="Swap contenders"
+                    aria-label="Swap sides"
                     onClick={() => {
                       setCloudA(bCloud.instanceId);
                       setCloudB(aCloud.instanceId);
@@ -346,7 +288,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                     ⇄
                   </button>
                   <label className="arena-pick">
-                    <span>Contender B</span>
+                    <span>Second server</span>
                     <select value={bCloud.instanceId} onChange={(e) => { setCloudB(e.target.value); setPickStage('a'); }}>
                       {cloud.map((c) => (
                         <option key={c.instanceId} value={c.instanceId}>
@@ -385,36 +327,12 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
             </div>
 
             <p className="arena-note">
-              List prices are one-region US on-demand; network figures are published maximums. Find use-case rankings and your own latency in <ExhibitLink hash="#bench">Bench</ExhibitLink>.
+              List prices are one-region US on-demand; network figures are published maximums. To rank clouds by what you are building, use <ExhibitLink hash="#bench">Pick a cloud for a job</ExhibitLink>.
             </p>
           </article>}
         </div>
 
-        {kind === 'optical' && (
-          <nav className="exhibit-next" aria-label="Continue from Arena">
-            <ExhibitLink hash="#atlas-trial-internet2-2104">Find a reported trial in Atlas</ExhibitLink>
-            <ExhibitLink hash="#field">See all optical sources in Field</ExhibitLink>
-          </nav>
-        )}
 
-        <section className="arena-watch" aria-labelledby="arena-watch-title">
-          <div className="arena-watch-head">
-            <h3 id="arena-watch-title">Ciena watch</h3>
-            <p>
-              Latest dated Ciena items in the{' '}
-              <ExhibitLink hash="#news">Ciena news</ExhibitLink>.
-            </p>
-          </div>
-          <ol className="arena-watch-list">
-            {cienaNews.map((item) => (
-              <li key={item.id} className="arena-watch-item">
-                <p className="arena-watch-date">{readDate(item.date)}</p>
-                <p className="arena-watch-title">{item.title}</p>
-                <p className="arena-watch-summary">{item.summary}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
       </div>
     </section>
   );

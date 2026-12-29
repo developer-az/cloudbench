@@ -6,7 +6,6 @@ import vendorsRaw from '../data/vendors.json';
 import type { CienaSnapshot } from '../types';
 import { ExhibitLink } from './nav';
 import { hoverOpen } from './hoverIntent';
-import { actChapterLabel } from './router';
 import './method-act.css';
 
 const ciena = cienaRaw as CienaSnapshot;
@@ -16,16 +15,16 @@ type GlossaryRow = { term: string; group: string; plain: string; origin: 'cloud'
 
 const ASSUMPTIONS: Array<[string, string]> = [
   [
-    'Optical vendors in the wire model',
+    'Companies in the fiber price model',
     'Ciena, Nokia and Infinera only — rates and reaches mix published figures, trials and conservative planning assumptions from optical.json.',
   ],
   [
-    'Field comparison',
+    'Companies that are not priced',
     'Huawei, ZTE and Cisco are compared on portfolio and published records in vendors.json; they are not priced in the calculator.',
   ],
   [
-    'Transponder and fibre costs',
-    'Default transponder and per-kilometre fibre costs are editable in the Model act; totals are illustrative, not quotes.',
+    'Transponder and fiber costs',
+    'Default transponder and per-kilometer fiber costs are editable in Price a fiber route; totals are illustrative, not quotes.',
   ],
   [
     'Cloud workloads',
@@ -33,13 +32,13 @@ const ASSUMPTIONS: Array<[string, string]> = [
   ],
   [
     'Latency snapshot',
-    'TLS measurements in Atlas are from one Columbia, Maryland vantage on the date in latency.json — not a SLA.',
+    'Connection (TLS) times on the map are from one Columbia, Maryland vantage on the date in latency.json — not a service guarantee.',
   ],
 ];
 
 const EXCLUDED = [
   'Cabinet space, power, cross-connects, IRU fees, taxes, and currency hedging.',
-  'Unpublished data-centre street addresses — Atlas uses city, campus or regional display proxies only.',
+  'Unpublished data-center street addresses — the map uses city, campus or regional display proxies only.',
   'Huawei and ZTE equipment pricing in regions where they are not offered.',
 ];
 
@@ -60,7 +59,7 @@ const SOURCE_ROWS = [
 
 const SOURCES = SOURCE_ROWS.filter((source, index) => SOURCE_ROWS.findIndex((item) => item.url === source.url) === index);
 
-export function MethodAct() {
+export function MethodAct({ part }: { part: 'assumptions' | 'glossary' | 'sources' }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<'all' | 'cloud' | 'optical' | 'measurement'>('all');
   const [hoverTerm, setHoverTerm] = useState<string | null>(null);
@@ -75,22 +74,10 @@ export function MethodAct() {
   }, [query, group]);
 
   return (
-    <section id="exhibit-method" className="method-act" aria-labelledby="method-title">
-      <div className="method-inner">
-        <header className="method-head">
-          <p className="method-chapter">{actChapterLabel('exhibit-method')}</p>
-          <div className="method-mast">
-            <h2 id="method-title" tabIndex={-1}>
-              How every number was made.
-            </h2>
-            <p className="method-deck">
-              Assumptions, exclusions, and the sources behind the calculator, the field chart, and the
-              map.
-            </p>
-          </div>
-        </header>
+    <section id={`exhibit-${part}`} className="method-act" aria-labelledby="page-title">
+      <div className="method-inner page-inner">
 
-        <div className="method-intro">
+        {part === 'assumptions' && <div className="method-intro">
           <figure className="method-plate">
             <picture>
               <source srcSet={`${import.meta.env.BASE_URL}story/installation.webp`} type="image/webp" />
@@ -121,10 +108,10 @@ export function MethodAct() {
           </figure>
 
           <section className="method-block" id="method-assumptions" aria-labelledby="assumptions-title">
-            <h3 id="assumptions-title">Model assumptions</h3>
+            <h3 id="assumptions-title">What the models assume</h3>
             <p className="method-lead">
-              The sandbox curve lives in{' '}
-              <ExhibitLink hash="#method-sandbox">Model</ExhibitLink>; these are the rules behind it.
+              You can change the equipment and fiber prices yourself in{' '}
+              <ExhibitLink hash="#model">Price a fiber route</ExhibitLink>.
             </p>
             <dl className="method-list">
               {ASSUMPTIONS.map(([term, text]) => (
@@ -143,10 +130,9 @@ export function MethodAct() {
               ))}
             </ul>
           </section>
-        </div>
+        </div>}
 
-        <section className="method-block" id="method-glossary" aria-labelledby="glossary-title">
-          <h3 id="glossary-title">Glossary</h3>
+        {part === 'glossary' && <section className="method-block" id="method-glossary" aria-labelledby="page-title">
           <div className="method-glossary-controls">
             <input
               type="search"
@@ -155,17 +141,19 @@ export function MethodAct() {
               placeholder="Search terms"
               aria-label="Search glossary"
             />
-            {(['all', 'cloud', 'optical', 'measurement'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={group === id}
-                onClick={() => setGroup(id)}
-                {...hoverOpen(() => setGroup(id))}
-              >
-                {id}
-              </button>
-            ))}
+            <div className="choice-strip" role="group" aria-label="Kind of term">
+              {(['all', 'cloud', 'optical', 'measurement'] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={group === id}
+                  onClick={() => setGroup(id)}
+                  {...hoverOpen(() => setGroup(id))}
+                >
+                  {id === 'all' ? 'All' : id[0]!.toUpperCase() + id.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
           {rows.length === 0 ? (
             <p className="method-empty">No term matches that search.</p>
@@ -187,10 +175,9 @@ export function MethodAct() {
               })}
             </dl>
           )}
-        </section>
+        </section>}
 
-        <section className="method-block" id="method-sources" aria-labelledby="sources-title">
-          <h3 id="sources-title">Sources</h3>
+        {part === 'sources' && <section className="method-block" id="method-sources" aria-labelledby="page-title">
           <ul className="method-sources">
             {SOURCES.map((source, index) => (
               <li key={`${index}:${source.url}`}>
@@ -201,8 +188,7 @@ export function MethodAct() {
               </li>
             ))}
           </ul>
-        </section>
-        <ExhibitLink className="reference-story-link" hash="#showcase">Return to the signal <span aria-hidden="true">→</span></ExhibitLink>
+        </section>}
       </div>
     </section>
   );

@@ -855,8 +855,7 @@
 .lab-photo-cap,
 .lab-exchange,
 .lab-ladder,
-.lab-tasks,
-.lab-vendors {
+.lab-tasks {
   margin: 8px 0 0;
   padding: 0;
   font-size: 13px;
@@ -871,15 +870,13 @@
 
 .lab-exchange,
 .lab-ladder,
-.lab-tasks,
-.lab-vendors {
+.lab-tasks {
   list-style: none;
 }
 
 .lab-exchange li,
 .lab-ladder li,
-.lab-tasks li,
-.lab-vendors li {
+.lab-tasks li {
   padding: 6px 0;
   border-top: 1px solid var(--hairline);
 }

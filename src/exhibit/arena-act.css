@@ -13,40 +13,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.arena-kicker {
-  margin: 0 0 10px;
-  font-family: var(--arena-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.arena-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-}
-
-.arena-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.arena-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
-}
-
 .arena-toggle {
   margin-top: var(--space-2);
 }
@@ -463,83 +429,8 @@
   font-size: 10px;
 }
 
-/* Ciena watch */
-
-.arena-watch {
-  margin-top: clamp(20px, 2.4vw, 28px);
-  padding-top: clamp(16px, 1.8vw, 22px);
-  border-top: 1px solid var(--hairline);
-}
-
-.arena-watch-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 18px;
-}
-
-.arena-watch-head h3 {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-
-.arena-watch-head p {
-  margin: 0;
-  font-size: 13.5px;
-  color: #5c564d;
-}
-
-.arena-watch-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 24px);
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.arena-watch-date {
-  margin: 0;
-  font-family: var(--arena-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #8a5a22;
-}
-
-.arena-watch-title {
-  margin: 6px 0 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
-}
-
-.arena-watch-summary {
-  margin: 5px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #5c564d;
-  text-wrap: pretty;
-}
-
 @media (max-width: 980px) {
   .arena-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 860px) {
-  .arena-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .arena-watch-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }

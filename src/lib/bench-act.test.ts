@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { CLOUD_BENCH, USE_CASE_IDS } from './cloud-bench';
-import { actChapterLabel, EXHIBIT_ACTS } from '../exhibit/router';
 import {
   BENCH_DEFAULTS,
   HIGHER_IS_BETTER,
@@ -161,14 +160,5 @@ describe('bench-act helpers', () => {
     const rows = leaderboardRows('web-app', [base, tie]);
     expect(rows[1].share).toBe(1);
     expect(rows[1].delta).toBe('±0');
-  });
-
-  it('derives reader-facing chapter labels from the act list', () => {
-    expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.label).toBe('Bench');
-    expect(actChapterLabel('exhibit-bench')).toBe('Bench');
-    expect(actChapterLabel('exhibit-model')).toBe('Model');
-    expect(actChapterLabel('exhibit-field')).toBe('Field');
-    expect(actChapterLabel('exhibit-story')).toBe('Learn');
-    expect(actChapterLabel('exhibit-method')).toBe('Method');
   });
 });

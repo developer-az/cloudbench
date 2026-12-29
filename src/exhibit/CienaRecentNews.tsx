@@ -18,7 +18,7 @@ interface Props {
 const FILTERS: Array<{ id: FieldNewsFilter; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'ciena', label: 'Ciena' },
-  { id: 'field', label: 'Field' },
+  { id: 'field', label: 'Other companies' },
   { id: 'maryland', label: 'Maryland and D.C.' },
 ];
 
@@ -124,9 +124,9 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
     action.type === 'revenue'
       ? { label: 'Open the revenue mix', run: onFocusRevenue, link: false as const }
       : action.type === 'atlas'
-        ? { label: 'View trial in Atlas', hash: `#atlas-${action.linkId}`, link: true as const }
+        ? { label: 'See this trial on the map', hash: `#atlas-${action.linkId}`, link: true as const }
         : action.type === 'field'
-          ? { label: 'Compare optical platforms in Arena', hash: '#arena-optical', link: true as const }
+          ? { label: 'Compare equipment makers', hash: '#arena-optical', link: true as const }
           : {
               label: `Open the ${action.year} milestone`,
               run: () => onSelectTimeline(action.year),
@@ -150,7 +150,6 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
 
   return (
     <div className="crn" id="exhibit-news">
-      <p className="crn-kicker">Recent news</p>
       <div className="crn-filters" role="group" aria-label="News filters">
         {FILTERS.map((chip) => (
           <button
@@ -213,7 +212,7 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
             )}
             {(item.kind === 'Live trial' || action.type === 'atlas') && (
               <ExhibitLink className="crn-action crn-action--link" hash="#learn-light">
-                See how a wavelength is assigned
+                Find room for a signal
               </ExhibitLink>
             )}
           </div>

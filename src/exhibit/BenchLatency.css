@@ -50,13 +50,6 @@
   min-width: 0;
 }
 
-.bl-eyebrow {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 700;
-  color: var(--bl-muted);
-}
-
 .bl-title {
   margin: 8px 0 0;
   font-size: clamp(1.6rem, 2.6vw, 2.15rem);
@@ -602,7 +595,6 @@
   .bl-col-rank {
     display: none;
   }
-
 
   .bl-status.is-warn {
     font-size: 13px;

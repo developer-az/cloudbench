@@ -172,13 +172,12 @@ export function BenchLatency({
       : null;
 
   return (
-    <section className="bench-latency" aria-labelledby="bench-latency-title">
+    <section className="bench-latency page-inner" aria-labelledby="page-title">
       <div className="bl-panel">
         <header className="bl-head">
           <div className="bl-heading">
-            <p className="bl-eyebrow">Live from this browser</p>
             <h3 id="bench-latency-title" className="bl-title">
-              Your latency to each cloud.
+              How far away is each cloud?
             </h3>
           </div>
           <button

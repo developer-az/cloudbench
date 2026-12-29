@@ -3,7 +3,6 @@ import {
   cloudContenders,
   compareCloud,
   compareOptical,
-  latestCienaNews,
   opticalContenders,
   opticalRateComparisons,
   opticalReach,
@@ -39,13 +38,13 @@ describe('compareCloud', () => {
     expect(multi.a).toBe('7,869.8');
     expect(multi.winner).toBe('a');
     expect(cmp.find((r) => r.label === 'Size')!.winner).toBeNull();
-    expect(verdict(`${a.provider} ${a.instance}`, `${b.provider} ${b.instance}`, cmp)).toMatch(/takes|Dead heat/);
+    expect(verdict(`${a.provider} ${a.instance}`, `${b.provider} ${b.instance}`, cmp)).toMatch(/leads/);
   });
 
-  it('calls out a same-contender pairing', () => {
+  it('calls out a same-server pairing', () => {
     const rows = cloudContenders();
     const a = rows[0]!;
-    expect(verdict(a.instance, a.instance, compareCloud(a, a))).toMatch(/different contenders/);
+    expect(verdict(a.instance, a.instance, compareCloud(a, a))).toMatch(/different servers/);
   });
 });
 
@@ -98,14 +97,5 @@ describe('opticalContenders and compareOptical', () => {
     expect(compareOptical(nokia, infinera, 'model').find((r) => r.label === 'Reach at 800 Gb/s')).toMatchObject({
       a: '2,019 km', b: '3,000 km', winner: 'b',
     });
-  });
-});
-
-describe('latestCienaNews', () => {
-  it('returns newest-first Ciena items only', () => {
-    const items = latestCienaNews(3);
-    expect(items).toHaveLength(3);
-    expect(items.every((i) => i.company === 'Ciena')).toBe(true);
-    expect(items[0]!.date >= items[1]!.date).toBe(true);
   });
 });

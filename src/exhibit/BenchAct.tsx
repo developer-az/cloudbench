@@ -20,9 +20,6 @@ import {
 } from '../lib/bench-act';
 import type { BenchState } from '../lib/bench-act';
 import { USE_CASES } from '../lib/cloud-bench';
-import { BenchLatency } from './BenchLatency';
-import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
 import './BenchAct.css';
 
 const CITIES = cityOptions();
@@ -50,19 +47,8 @@ export function BenchAct() {
   const isEgress = state.useCase === 'egress-video';
 
   return (
-    <section id="exhibit-bench" className="bench" aria-labelledby="bench-title">
-      <div className="bench-inner">
-        <header className="bench-head">
-          <p className="bench-chapter">{actChapterLabel('exhibit-bench')}</p>
-          <div className="bench-mast">
-            <h2 id="bench-title" tabIndex={-1}>
-              Answers, not just numbers.
-            </h2>
-            <p className="bench-deck">
-              Real benchmarks and your own latency, turned into answers for use cases.
-            </p>
-          </div>
-        </header>
+    <section id="exhibit-bench" className="bench" aria-labelledby="page-title">
+      <div className="bench-inner page-inner">
 
         <div className="bench-work">
           <div className="bench-cases choice-strip" role="group" aria-label="Use case">
@@ -130,7 +116,7 @@ export function BenchAct() {
             {isEgress && (
               <div className="bench-control bench-control--wide">
                 <label className="bench-label" htmlFor="bench-egress">
-                  Monthly egress
+                  Data sent to the internet each month
                 </label>
                 <div className="bench-egress">
                   <input
@@ -146,7 +132,7 @@ export function BenchAct() {
                         '--fill': `${(Math.min(state.egressGb, EGRESS_SLIDER_MAX) / EGRESS_SLIDER_MAX) * 100}%`,
                       } as CSSProperties
                     }
-                    aria-label="Monthly egress slider"
+                    aria-label="Data sent each month slider"
                     onChange={(event) =>
                       setState((prior) => ({
                         ...prior,
@@ -314,7 +300,7 @@ export function BenchAct() {
           {(notes.gaps.length > 0 || notes.caveats.length > 0) && (
             <details className="bench-notes">
               <summary>
-                Data gaps &amp; caveats <span>{notes.gaps.length + notes.caveats.length}</span>
+                What is missing or uncertain <span>{notes.gaps.length + notes.caveats.length}</span>
               </summary>
               <div className="bench-notes-body">
                 {notes.gaps.length > 0 && (
@@ -342,14 +328,6 @@ export function BenchAct() {
           )}
         </div>
 
-        <section className="bench-live" aria-labelledby="bench-live-title">
-          <div className="bench-live-head">
-            <h3 id="bench-live-title">Your latency right now.</h3>
-            <p>Same regions, from your own connection.</p>
-          </div>
-          <BenchLatency />
-        </section>
-        <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

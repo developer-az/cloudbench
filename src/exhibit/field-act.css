@@ -16,37 +16,11 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.fa-chapter,
 .fa-kicker {
   margin: 0;
   font-size: var(--text-small);
   font-weight: 700;
   color: var(--muted);
-}
-
-.fa-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.fa-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.fa-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
 }
 
 /* ── The wall ───────────────────────────────────────────────────────────── */
@@ -754,10 +728,6 @@
 }
 
 @media (max-width: 960px) {
-  .fa-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .fa-wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -768,14 +738,6 @@
   .fa-act {
     --fa-logo-k: 36px;
     padding-top: 64px;
-  }
-
-  .fa-mast h2 {
-    font-size: clamp(2.3rem, 8.4vw, 3rem);
-  }
-
-  .fa-deck {
-    font-size: 16px;
   }
 
   .fa-tile {

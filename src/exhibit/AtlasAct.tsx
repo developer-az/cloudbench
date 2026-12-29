@@ -224,9 +224,9 @@ function SiteDetail({ site }: { site: AtlasSite }) {
       </dl>
       {(market !== undefined || calculator !== undefined) && (
         <p className="atlas-detail-count">
-          {market !== undefined && `Market Wall: ${market.toLocaleString('en-US')} prices`}
+          {market !== undefined && `Listed prices: ${market.toLocaleString('en-US')} prices`}
           {market !== undefined && calculator !== undefined && ' · '}
-          {calculator !== undefined && `Calculator: ${calculator} quotes`}
+          {calculator !== undefined && `Calculator: ${calculator} modeled prices`}
         </p>
       )}
       {note && <p className="atlas-detail-note">{note}</p>}
@@ -243,7 +243,7 @@ function SiteDetail({ site }: { site: AtlasSite }) {
   );
 }
 
-function LinkDetail({ link }: { link: AtlasLink }) {
+function LinkDetail({ link, guided }: { link: AtlasLink; guided: boolean }) {
   const from = model.siteById.get(link.from);
   const to = model.siteById.get(link.to);
   const ends = from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
@@ -263,11 +263,11 @@ function LinkDetail({ link }: { link: AtlasLink }) {
           </p>
         )}
         <p className="atlas-detail-note">
-          {trial ? 'Trial figures come from the named participants. The line connects endpoint proxies; it does not trace the installed fiber.'
+          {trial ? 'Trial figures come from the named participants. The line joins stand-in locations for the two ends; it does not trace the installed fiber.'
             : 'The source identifies the network or corridor. This schematic joins display points; it gives no span length or exact fiber alignment.'}
         </p>
         <SourceLinks ids={link.sourceIds ?? []} />
-        {!trial && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut in Learn</ExhibitLink></p>}
+        {!trial && !guided && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut</ExhibitLink></p>}
       </>
     );
   }
@@ -328,10 +328,10 @@ function EmptyDetail() {
     <>
       <p className="atlas-detail-kind">Atlas</p>
       <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
-        Choose a location.
+        Nothing selected yet.
       </h3>
       <p className="atlas-detail-note">
-        Pick a route above, a line on the map, or a location below. The detail names the evidence and how precisely the endpoints are known.
+        Pick a route above, a line on the map, or a location from the list.
       </p>
     </>
   );
@@ -373,7 +373,8 @@ export interface AtlasRequest {
   nonce: number;
 }
 
-export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
+/** In the story the map shows one framed route; on its own page every route, view and layer is available. */
+export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; guided: boolean }) {
   const [view, setView] = useState<AtlasViewId>('world');
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
   const [selection, setSelection] = useState<AtlasTarget | null>(null);
@@ -495,7 +496,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
       return site ? <SiteDetail site={site} /> : <EmptyDetail />;
     }
     const link = model.linkById.get(selection.id);
-    return link ? <LinkDetail link={link} /> : <EmptyDetail />;
+    return link ? <LinkDetail link={link} guided={guided} /> : <EmptyDetail />;
   })();
 
   const isSiteSelected = (id: string) =>
@@ -504,27 +505,16 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     selection?.kind === 'link' && selection.id === id;
 
   return (
-    <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
-      <div className="atlas-inner">
-        <header className="atlas-head">
-          <p className="atlas-chapter">The route · Atlas</p>
-          <div className="atlas-mast">
-            <h2 id="atlas-title" tabIndex={-1}>
-              Follow a route on the map.
-            </h2>
-            <p className="atlas-deck">
-              Pick a route to see what was reported or measured and where the map uses proxy locations.
-            </p>
-          </div>
-        </header>
+    <section id="exhibit-atlas" className="atlas-act" aria-labelledby="page-title">
+      <div className="atlas-inner page-inner">
 
-        <nav className="atlas-controls atlas-routes" aria-label="Featured routes">
-          <span>Featured routes</span>
+        {!guided && <nav className="atlas-controls atlas-routes" aria-label="Featured routes">
+          <span>Start with</span>
           {FEATURED_ROUTES.map((route) => (
             <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`}
               aria-current={isLinkSelected(route.id) || undefined}>{route.label}</ExhibitLink>
           ))}
-        </nav>
+        </nav>}
 
         <div className="atlas-stage">
           <figure className="atlas-figure signal-instrument">
@@ -545,9 +535,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
           <aside className="atlas-panel">
             <div className="atlas-detail">{detail}</div>
-            <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
-              Compare rate and reach <span aria-hidden="true">→</span>
-            </ExhibitLink>
+            {!guided && <>
             <div className="atlas-controls atlas-views" role="group" aria-label="Map view">
               <span>Map view</span>
               {VIEWS.map((item) => (
@@ -665,6 +653,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                 )}
               </div>
             </details>
+            </>}
           </aside>
         </div>
 
