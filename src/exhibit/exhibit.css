@@ -106,6 +106,11 @@
   text-transform: none;
 }
 
+/* Large figures are set tight; the small unit beside one is ordinary text and keeps normal spacing. */
+.exhibit :is(.lx-figure, .lx-price, .lx-city-col-km, .model-dial-value, .model-km-figure, .model-total-figure) i {
+  letter-spacing: 0;
+}
+
 .exhibit ::selection {
   background: rgba(217, 161, 91, 0.28);
 }
@@ -1205,8 +1210,7 @@
 .lx-origin-label {
   position: absolute;
   z-index: 2;
-  transform: translate(-50%, -100%);
-  padding-bottom: 20px;
+  transform: translate(14px, 6px);
   font-size: var(--text-small);
   color: var(--amber);
   white-space: nowrap;
@@ -1246,6 +1250,11 @@
   white-space: nowrap;
   opacity: 0.9;
   transition: opacity 0.2s, color 0.2s;
+}
+
+.lx-city--chicago .lx-city-name {
+  top: auto;
+  bottom: calc(100% - 4px);
 }
 
 .lx-city--new-york .lx-city-name {
@@ -2120,7 +2129,8 @@
 
   .lx-city--new-york .lx-city-name {
     left: 50%;
-    top: calc(100% - 4px);
+    top: auto;
+    bottom: calc(100% - 4px);
     transform: translateX(-50%);
   }
 

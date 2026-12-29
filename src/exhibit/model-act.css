@@ -321,6 +321,9 @@
   fill: var(--model-amber);
 }
 
+.model-step-leader { stroke: var(--signal-ink); stroke-width: 1; }
+.model-step-plate { fill: var(--paper); }
+
 .model-step-text {
   font-size: 12px;
   font-weight: 600;

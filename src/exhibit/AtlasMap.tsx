@@ -118,11 +118,8 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
-  const keyPlaces = route ? [] : markers.filter((site) => site.kind === 'hq')
-    .sort((a, b) => Number(b.id === 'ciena-fulton') - Number(a.id === 'ciena-fulton'))
-    .slice(0, width > 550 ? 2 : 1);
   const active = [...markers, ...clusters].filter((item) => item.id === selection?.id || item.id === hover?.id);
-  const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active, ...keyPlaces]));
+  const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active]));
   const labels: { item: (typeof labeled)[number]; box: NonNullable<ReturnType<typeof atlasLabel>>; leader: Rect }[] = [];
   for (const item of labeled) {
     const box = atlasLabel(item.point, item.label, width, height, occupied, labels);

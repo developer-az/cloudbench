@@ -267,8 +267,9 @@ function NubisDiagram() {
         {Array.from({ length: 4 }, (_, i) => 118 + i * 16).map((y) => (
           <rect key={y} x="174" y={y} width="8" height="5" fill="rgba(188,211,232,0.6)" />
         ))}
-        <text x="115" y="152" textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
-          Switch ASIC
+        <text textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
+          <tspan x="115" y="143">Switch</tspan>
+          <tspan x="115" y="162">ASIC</tspan>
         </text>
       </g>
     </svg>
@@ -295,8 +296,9 @@ function NubisDiagram() {
       <g className="part">
         <title>Switch ASIC — the same brain, the same job. The difference is what sits next to it.</title>
         <rect x="666" y="126" width="108" height="56" rx="7" fill="#0b3558" />
-        <text x="720" y="160" textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
-          Switch ASIC
+        <text textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
+          <tspan x="720" y="150">Switch</tspan>
+          <tspan x="720" y="169">ASIC</tspan>
         </text>
       </g>
       <g className="part">

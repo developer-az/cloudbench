@@ -228,28 +228,28 @@ export function ModelAct() {
   const equipShare =
     probe && probe.monthlyCents > 0 ? probe.monthlyCapexCents / probe.monthlyCents : 0;
 
-  // The 101 and 1,001 annotations sit close together; nudging one up keeps both numerals readable.
+  // Each label sits to the right of its step, above the curve, and climbs until it clears its neighbours.
   const stepLabels = useMemo(() => {
-    const placed: { step: CurveStep; x: number; y: number; anchor: 'start' | 'middle' | 'end' }[] = [];
-    for (const step of steps) {
+    const right = layout.w - layout.pad.r;
+    const curveY = (x: number) => {
+      const km = ((x - layout.pad.l) / (right - layout.pad.l)) * BENCH_MAX_KM;
+      const index = Math.min(samples.length - 1, Math.max(0, Math.round(km) - BENCH_MIN_KM));
+      return layout.yAt(samples[index]?.cents ?? 0);
+    };
+    const placed: { step: CurveStep; x: number; dotY: number; left: number; y: number; width: number }[] = [];
+    for (const step of [...steps].sort((a, b) => b.km - a.km)) {
       const x = layout.xAt(step.km);
-      const anchor =
-        x < layout.pad.l + 46 ? 'start' : x > layout.w - layout.pad.r - 46 ? 'end' : 'middle';
-      const yAfter = layout.yAt(step.after);
-      let y = Math.max(layout.pad.t + 10, yAfter - 16);
-      for (const prev of placed) {
-        if (Math.abs(prev.x - x) < 64 && Math.abs(prev.y - y) < 24) y = prev.y - 22;
-      }
-      // Account for the label's width and the probe ring, including when the probe is on the step.
-      const labelWidth = `${step.km.toLocaleString('en-US')} km`.length * 8;
-      const left = x - (anchor === 'end' ? labelWidth : anchor === 'middle' ? labelWidth / 2 : 0);
-      if (shownX + 8 >= left && shownX - 8 <= left + labelWidth && shownY + 8 >= y - 14 && shownY - 8 <= y + 3) {
-        y = Math.max(16, shownY - 13);
-      }
-      placed.push({ step, x, y, anchor });
+      const width = `${step.km.toLocaleString('en-US')} km`.length * 7.6 + 8;
+      const left = Math.min(x, right - width);
+      let y = Math.min(curveY(left + width), layout.yAt(step.after)) - 12;
+      const blocked = () =>
+        placed.some((other) => left < other.left + other.width + 4 && left + width > other.left - 4 && Math.abs(other.y - y) < 21) ||
+        (Math.abs(shownY - (y - 5)) < 19 && shownX + 9 > left && shownX - 9 < left + width);
+      while (y > 18 && blocked()) y -= 3;
+      placed.push({ step, x, dotY: layout.yAt(step.after), left, y, width });
     }
     return placed;
-  }, [steps, layout, shownX, shownY]);
+  }, [steps, samples, layout, shownX, shownY]);
 
   const kmFromClientX = (clientX: number) => {
     const rect = plotRef.current?.getBoundingClientRect();
@@ -470,26 +470,6 @@ export function ModelAct() {
 
               <path className="model-line" d={`M${path}`} />
 
-              {stepLabels.map(({ step, x, y, anchor }) => {
-                const textX = anchor === 'start' ? x + 5 : anchor === 'end' ? x - 5 : x;
-                return (
-                  <g key={`${step.km}-${step.after}`}>
-                    <line
-                      className="model-step-riser"
-                      x1={x}
-                      y1={layout.yAt(step.before)}
-                      x2={x}
-                      y2={layout.yAt(step.after)}
-                    />
-                    <circle className="model-step-dot" cx={x} cy={layout.yAt(step.after)} r={2.4} />
-                    <text className="model-step-text" x={textX} y={y} textAnchor={anchor}>
-                      {step.km.toLocaleString('en-US')}
-                      <tspan className="model-step-unit"> km</tspan>
-                    </text>
-                  </g>
-                );
-              })}
-
               <line
                 className="model-probe-line"
                 x1={shownX}
@@ -497,6 +477,18 @@ export function ModelAct() {
                 x2={shownX}
                 y2={layout.h - layout.pad.b}
               />
+              {stepLabels.map(({ step, x, dotY, left, y, width }) => (
+                <g key={`${step.km}-${step.after}`}>
+                  <line className="model-step-riser" x1={x} y1={layout.yAt(step.before)} x2={x} y2={dotY} />
+                  <line className="model-step-leader" x1={x} y1={dotY} x2={x} y2={y + 5} />
+                  <circle className="model-step-dot" cx={x} cy={dotY} r={2.4} />
+                  <rect className="model-step-plate" x={left} y={y - 13} width={width} height={18} />
+                  <text className="model-step-text" x={left + 4} y={y}>
+                    {step.km.toLocaleString('en-US')}
+                    <tspan className="model-step-unit"> km</tspan>
+                  </text>
+                </g>
+              ))}
               <circle className="model-probe-ring" cx={shownX} cy={shownY} r={6.5} />
               <circle className="model-probe-core" cx={shownX} cy={shownY} r={2.4} />
                 </g>
