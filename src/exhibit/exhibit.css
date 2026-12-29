@@ -2518,10 +2518,11 @@ body:has(.chapter-dialog[open]) { overflow: hidden; }
   align-items: center;
   gap: clamp(24px, 4vw, 68px);
   width: 100%;
-  max-width: 1800px;
+  max-width: none;
   min-height: min(780px, calc(100svh - var(--bar)));
   margin: 0 auto;
-  padding: clamp(40px, 7vw, 110px) clamp(24px, 5.5vw, 90px);
+  /* The text starts on the same column as every section below. */
+  padding: clamp(40px, 7vw, 110px) max(var(--gutter), calc((100% - var(--measure)) / 2 + var(--gutter)));
 }
 .exhibit .pro-eyebrow { color: var(--instrument-dim); font: 700 var(--text-small)/1.4 Manrope, sans-serif; letter-spacing: 0; text-transform: none; }
 .exhibit .pro h1 { margin: var(--space-2) 0 0; font-size: clamp(3.5rem, 8.75vw, 8.8rem); line-height: 1; }
@@ -2531,6 +2532,12 @@ body:has(.chapter-dialog[open]) { overflow: hidden; }
 .pro-actions .exhibit-beat-link { margin: 0; background: var(--signal-light); color: var(--ink); }
 .pro-actions .exhibit-beat-link:hover { background: var(--on-scope); }
 .pro-actions .exhibit-beat-link span, .pro .pro-skip { color: inherit; }
+.exhibit .pro-resume { flex-basis: 100%; }
+
+/* Why a section follows the one before it, above that section's own name. */
+.exhibit .section-why { max-width: 72ch; text-wrap: pretty; margin: 0 0 var(--space-2); color: var(--chapter-copy, var(--muted)); font: 500 var(--text-deck)/1.5 Manrope, sans-serif; letter-spacing: 0; text-transform: none; }
+.exhibit .lx .section-why { color: var(--instrument-dim); }
+.chapter-sheet .chapter-sub { padding-inline-start: 22px; color: var(--muted); }
 
 .drill-chapter {
   max-width: 1520px;

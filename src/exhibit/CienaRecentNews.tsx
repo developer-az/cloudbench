@@ -126,7 +126,7 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
       : action.type === 'atlas'
         ? { label: 'View trial in Atlas', hash: `#atlas-${action.linkId}`, link: true as const }
         : action.type === 'field'
-          ? { label: 'Compare optical platforms in Arena', hash: '#arena-optical', link: true as const }
+          ? { label: 'Compare optical platforms in Speed and distance', hash: '#arena-optical', link: true as const }
           : {
               label: `Open the ${action.year} milestone`,
               run: () => onSelectTimeline(action.year),

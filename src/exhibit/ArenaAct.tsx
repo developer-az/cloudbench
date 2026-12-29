@@ -13,6 +13,7 @@ import type { CloudContender, OpticalBasis, OpticalContender } from '../lib/aren
 import { formatUsdNano } from '../lib/cloud-bench';
 import { kmLabel, rateLabel, rateShort, sourceFor, sourcesFor } from '../lib/field-act';
 import { ExhibitLink } from './nav';
+import { SectionLabel } from './SectionLabel';
 import { ARENA_REACH_ID } from './router';
 import type { ArenaMode } from './router';
 import './arena-act.css';
@@ -172,14 +173,14 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
     <section id="arena" className="arena" aria-labelledby="arena-title">
       <div className="arena-inner">
         <header className="arena-head">
-          <p className="arena-kicker">{kind === 'optical' ? 'Rate & reach · Arena' : 'Cloud instances · Arena'}</p>
+          <SectionLabel id="arena" className="arena-kicker" note={kind === 'optical' ? 'Optical platforms' : 'Cloud instances'} />
           <div className="arena-mast">
             <h2 id="arena-title" tabIndex={-1}>
               {kind === 'optical' ? 'Compare reach at the same rate.' : 'Compare two cloud instances.'}
             </h2>
             <p className="arena-deck">
               {kind === 'optical'
-                ? 'Choose two platforms, then switch between planning estimates and reported terrestrial trials.'
+                ? 'Choose two platforms, then switch between planning estimates and reported terrestrial (on land) trials. Rate is speed; reach is how far a signal goes before equipment must rebuild it.'
                 : 'Use the Geekbench leaderboard to pick two instances and compare their sourced performance and pricing.'}
             </p>
           </div>
@@ -240,7 +241,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               </ol>
               <p className="arena-note">
                 Only instances with a sourced Geekbench 6 run are ranked — the rest are priced in{' '}
-                <ExhibitLink hash="#cost">Cost</ExhibitLink> but never given an invented score.
+                <ExhibitLink hash="#cost">Cloud and fiber cost</ExhibitLink> but never given an invented score.
               </p>
             </article>
           ) : (
@@ -393,7 +394,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
         {kind === 'optical' && (
           <nav className="exhibit-next" aria-label="Continue from Arena">
             <ExhibitLink hash="#atlas-trial-internet2-2104">Find a reported trial in Atlas</ExhibitLink>
-            <ExhibitLink hash="#field">See all optical sources in Field</ExhibitLink>
+            <ExhibitLink hash="#field">See all optical sources in Equipment makers</ExhibitLink>
           </nav>
         )}
 

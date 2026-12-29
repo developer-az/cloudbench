@@ -91,7 +91,7 @@ export function JoinsLab() {
 
       <div className="lab-split lab-split--even">
         <table className="lab-table lab-table--joins">
-          <caption>Boxes. Hover or press one to find it in the bars.</caption>
+          <caption>Boxes. Point at or tap one to find it in the bars.</caption>
           <thead>
             <tr>
               <th scope="col">Box</th>

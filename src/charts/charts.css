@@ -141,3 +141,5 @@
   letter-spacing: 0;
   color: var(--muted, #6e675c);
 }
+
+.chart-zones { max-width: 440px; margin-block: 18px; }

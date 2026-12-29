@@ -115,146 +115,69 @@ export function MarginChart({
 }
 
 const ZONE_COLORS = [CHART.navy, CHART.amber];
-const ON_ZONE = ['#ffffff', CHART.ink];
 
 /**
  * A UTC day with each engineer's 9-to-5 workday on it, so you can see how little the two overlap.
- * Pins mark what happened by the current step, at the instants the story gives.
+ * Drawn at phone width, with names above their bars, so the words stay readable on a small screen.
  */
-export function TimeZones({
-  people,
-  now,
-  pins,
-}: {
+export function TimeZones({ people, pin }: {
   people: { name: string; city: string; zone: string }[];
-  now: string;
-  pins: { label: string; instant: string }[];
+  pin: { label: string; instant: string };
 }) {
-  const W = 520;
-  const left = 96;
-  const x = (hour: number) => left + (hour / 24) * (W - left - 8);
-  const utcHour = (instant: string) => {
-    const d = new Date(instant);
-    return d.getUTCHours() + d.getUTCMinutes() / 60;
-  };
-  const base = people.length * 40;
+  const W = 350;
+  const ROW = 54;
+  const x = (hour: number) => (hour / 24) * W;
+  const base = 26 + people.length * ROW;
+  const at = new Date(pin.instant);
+  const pinX = x(at.getUTCHours() + at.getUTCMinutes() / 60);
+  const works = people.map((person) => {
+    const { start, end } = workdayUtc(pin.instant, person.zone);
+    return { ...person, start, end };
+  });
+  const hours = (value: number) => ((value + 24) % 24).toFixed(1);
   return (
     <svg
       className="chart chart-zones"
-      viewBox={`0 0 ${W} ${base + 74}`}
+      viewBox={`0 0 ${W} ${base + 42}`}
       role="img"
-      aria-label={`The two workdays on a UTC clock: ${people
-        .map((p) => {
-          const w = workdayUtc(now, p.zone);
-          return `${p.name} in ${p.city} works ${((w.start + 24) % 24).toFixed(1)} to ${((w.end + 24) % 24).toFixed(1)} UTC`;
-        })
-        .join('; ')}.`}
+      aria-label={`The two workdays on a UTC clock: ${works
+        .map((p) => `${p.name} in ${p.city} works ${hours(p.start)} to ${hours(p.end)} UTC`)
+        .join('; ')}. ${pin.label} is marked.`}
     >
       {[0, 6, 12, 18, 24].map((h) => (
         <g key={h}>
-          <line x1={x(h)} y1="14" x2={x(h)} y2={base + 18} stroke={CHART.grid} strokeWidth="1" />
-          <text
-            className="chart-mono"
-            x={x(h)}
-            y={base + 32}
-            textAnchor={h === 24 ? 'end' : h === 0 ? 'start' : 'middle'}
-            fontSize="10"
-            fill={CHART.muted}
-          >
-            {String(h % 24).padStart(2, '0')}:00 UTC
+          <line x1={x(h)} y1="26" x2={x(h)} y2={base} stroke={CHART.grid} strokeWidth="1" />
+          <text className="chart-mono" x={x(h)} y={base + 18} fontSize="13" fill={CHART.muted}
+            textAnchor={h === 24 ? 'end' : h === 0 ? 'start' : 'middle'}>
+            {String(h % 24).padStart(2, '0')}:00
           </text>
         </g>
       ))}
-      {people.map((person, row) => {
-        const w = workdayUtc(now, person.zone);
-        const y = 20 + row * 40;
-        const spans =
-          w.start < 0
-            ? [[w.start + 24, 24], [0, w.end]]
-            : w.end > 24
-              ? [[w.start, 24], [0, w.end - 24]]
-              : [[w.start, w.end]];
+      {works.map((person, row) => {
+        const y = 26 + row * ROW;
+        const parts = person.start < 0 ? [[person.start + 24, 24], [0, person.end]]
+          : person.end > 24 ? [[person.start, 24], [0, person.end - 24]] : [[person.start, person.end]];
         return (
           <g key={person.zone}>
-            <text x="0" y={y + 12} fontSize="12" fill={CHART.ink} fontWeight="700">
-              {person.name}
+            <text x="0" y={y + 16} fontSize="14" fontWeight="700" fill={CHART.ink} paintOrder="stroke" stroke={CHART.paper} strokeWidth="4">
+              {person.name}, {person.city}, at work
             </text>
-            <text className="chart-mono" x="0" y={y + 25} fontSize="9.5" fill={CHART.muted}>
-              {person.city}
-            </text>
-            {/* The off-hours trough gives the workday bar something to sit in. */}
-            <rect x={x(0)} y={y} width={x(24) - x(0)} height="22" rx="11" fill={CHART.empty} fillOpacity="0.6" />
-            {spans.map(([a, b], i) => (
-              <rect key={i} x={x(a!)} y={y} width={x(b!) - x(a!)} height="22" rx="11" fill={ZONE_COLORS[row % 2]} />
+            <rect x="0" y={y + 24} width={W} height="20" rx="10" fill={CHART.empty} fillOpacity="0.6" />
+            {parts.map(([a, b], i) => (
+              <rect key={i} x={x(a!)} y={y + 24} width={x(b!) - x(a!)} height="20" rx="10" fill={ZONE_COLORS[row % 2]} />
             ))}
           </g>
         );
       })}
-      {pins.map((pin, i) => (
-        <g key={pin.label}>
-          <line x1={x(utcHour(pin.instant))} y1="10" x2={x(utcHour(pin.instant))} y2={base + 18} stroke={CHART.rust} strokeWidth="1.5" />
-          <text
-            className="chart-mono"
-            x={x(utcHour(pin.instant)) + (x(utcHour(pin.instant)) > W - 150 ? -4 : 4)}
-            y={base + 50 + (i % 2) * 12}
-            textAnchor={x(utcHour(pin.instant)) > W - 150 ? 'end' : 'start'}
-            fontSize="10"
-            fill={CHART.rust}
-            paintOrder="stroke"
-            stroke={CHART.paper}
-            strokeWidth="3"
-            strokeLinejoin="round"
-          >
-            {pin.label}
-          </text>
-        </g>
+      {works.map((person, row) => (
+        <line key={person.zone} x1={pinX} y1={26 + row * ROW + 21} x2={pinX} y2={26 + row * ROW + 47} stroke={CHART.rust} strokeWidth="3" />
       ))}
-      <line x1={x(utcHour(now))} y1="6" x2={x(utcHour(now))} y2={base + 18} stroke={CHART.ink} strokeWidth="2.5" />
-      <text
-        className="chart-mono"
-        x={x(utcHour(now))}
-        y="6"
-        textAnchor={x(utcHour(now)) > W - 40 ? 'end' : x(utcHour(now)) < 40 ? 'start' : 'middle'}
-        fontSize="10"
-        fill={CHART.ink}
-        fontWeight="600"
-        paintOrder="stroke"
-        stroke={CHART.paper}
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      >
-        now
+      <text x="0" y={base + 36} fontSize="13" fill={CHART.muted}>Hours in UTC</text>
+      <line x1={pinX} y1="18" x2={pinX} y2="26" stroke={CHART.rust} strokeWidth="3" />
+      <text x={pinX} y="14" fontSize="13" fontWeight="700" fill={CHART.rust}
+        textAnchor={pinX > W * .7 ? 'end' : pinX < W * .3 ? 'start' : 'middle'}>
+        {pin.label} · now
       </text>
-      {people.map((person, row) => {
-        const w = workdayUtc(now, person.zone);
-        const y = 20 + row * 40;
-        const spans =
-          w.start < 0
-            ? [[w.start + 24, 24], [0, w.end]]
-            : w.end > 24
-              ? [[w.start, 24], [0, w.end - 24]]
-              : [[w.start, w.end]];
-        const widest = spans.reduce((best, s) => (s[1]! - s[0]! > best[1]! - best[0]! ? s : best), spans[0]!);
-        if (widest[1]! - widest[0]! < 3) return null;
-        return (
-          <text
-            key={person.zone}
-            className="chart-mono"
-            x={(x(widest[0]!) + x(widest[1]!)) / 2}
-            y={y + 15}
-            textAnchor="middle"
-            fontSize="10"
-            fontWeight="600"
-            fill={ON_ZONE[row % 2]}
-            paintOrder="stroke"
-            stroke={ZONE_COLORS[row % 2]}
-            strokeWidth="4"
-            strokeLinejoin="round"
-          >
-            at work
-          </text>
-        );
-      })}
     </svg>
   );
 }

@@ -589,3 +589,9 @@
 @media (prefers-reduced-motion: reduce) {
   .atlas-act :is(.atlas-row, .atlas-layer) { transition: none; }
 }
+
+.atlas-story { max-width: 92ch; margin: var(--space-2) 0; line-height: 1.55; }
+.atlas-story a { font-weight: 700; }
+.atlas-modeled { fill: none; stroke: var(--signal-light); stroke-width: 3; stroke-linecap: round; }
+.atlas-story-route { pointer-events: none; }
+.atlas-story-route text { fill: var(--signal-light); font: 700 13px/1 Manrope, sans-serif; paint-order: stroke; stroke: var(--instrument-bg); stroke-width: 4; }

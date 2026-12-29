@@ -164,11 +164,11 @@ describe('bench-act helpers', () => {
   });
 
   it('derives reader-facing chapter labels from the act list', () => {
-    expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.label).toBe('Bench');
-    expect(actChapterLabel('exhibit-bench')).toBe('Bench');
-    expect(actChapterLabel('exhibit-model')).toBe('Model');
-    expect(actChapterLabel('exhibit-field')).toBe('Field');
-    expect(actChapterLabel('exhibit-story')).toBe('Learn');
-    expect(actChapterLabel('exhibit-method')).toBe('Method');
+    expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.label).toBe('Pick a cloud');
+    expect(actChapterLabel('exhibit-bench')).toBe('Pick a cloud');
+    expect(actChapterLabel('exhibit-model')).toBe('Fiber price tool');
+    expect(actChapterLabel('exhibit-field')).toBe('Equipment makers');
+    expect(actChapterLabel('exhibit-story')).toBe('Hands-on labs');
+    expect(actChapterLabel('exhibit-method')).toBe('Assumptions and sources');
   });
 });

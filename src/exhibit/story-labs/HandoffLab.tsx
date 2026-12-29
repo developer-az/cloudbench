@@ -115,8 +115,7 @@ export function HandoffLab() {
 
       <TimeZones
         people={[people.meera, people.noor]}
-        now={selected.instant}
-        pins={[{ label: selected.name, instant: selected.instant }]}
+        pin={{ label: selected.name, instant: selected.instant }}
       />
       <table className="lab-table lab-table--cases">
         <caption>Three windows. Press a row to read it on the chart.</caption>

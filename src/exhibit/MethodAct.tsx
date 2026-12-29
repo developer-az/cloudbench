@@ -6,7 +6,7 @@ import vendorsRaw from '../data/vendors.json';
 import type { CienaSnapshot } from '../types';
 import { ExhibitLink } from './nav';
 import { hoverOpen } from './hoverIntent';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import './method-act.css';
 
 const ciena = cienaRaw as CienaSnapshot;
@@ -17,23 +17,23 @@ type GlossaryRow = { term: string; group: string; plain: string; origin: 'cloud'
 const ASSUMPTIONS: Array<[string, string]> = [
   [
     'Optical vendors in the wire model',
-    'Ciena, Nokia and Infinera only — rates and reaches mix published figures, trials and conservative planning assumptions from optical.json.',
+    'Ciena, Nokia and Infinera only — rates and reaches mix published figures, trials and conservative planning assumptions from the site’s optical equipment data.',
   ],
   [
     'Field comparison',
-    'Huawei, ZTE and Cisco are compared on portfolio and published records in vendors.json; they are not priced in the calculator.',
+    'Huawei, ZTE and Cisco are compared on portfolio and published records in the site’s company data; they are not priced in the calculator.',
   ],
   [
     'Transponder and fibre costs',
-    'Default transponder and per-kilometre fibre costs are editable in the Model act; totals are illustrative, not quotes.',
+    'Default transponder and per-kilometre fibre costs are editable in the Fiber price tool; totals are illustrative, not quotes.',
   ],
   [
     'Cloud workloads',
-    'Scenario workloads in scenarios.json set vCPU hours, storage and egress; provider price rows come from checked-in market and calculator snapshots.',
+    'The example businesses set vCPU hours, storage and egress; provider price rows come from checked-in market and calculator snapshots.',
   ],
   [
     'Latency snapshot',
-    'TLS measurements in Atlas are from one Columbia, Maryland vantage on the date in latency.json — not a SLA.',
+    'TLS measurements in Atlas are from one Columbia, Maryland vantage on 29 November 2026 — not a SLA (a service guarantee).',
   ],
 ];
 
@@ -78,7 +78,7 @@ export function MethodAct() {
     <section id="exhibit-method" className="method-act" aria-labelledby="method-title">
       <div className="method-inner">
         <header className="method-head">
-          <p className="method-chapter">{actChapterLabel('exhibit-method')}</p>
+          <SectionLabel id="exhibit-method" className="method-chapter" />
           <div className="method-mast">
             <h2 id="method-title" tabIndex={-1}>
               How every number was made.
@@ -124,7 +124,7 @@ export function MethodAct() {
             <h3 id="assumptions-title">Model assumptions</h3>
             <p className="method-lead">
               The sandbox curve lives in{' '}
-              <ExhibitLink hash="#method-sandbox">Model</ExhibitLink>; these are the rules behind it.
+              the <ExhibitLink hash="#method-sandbox">Fiber price tool</ExhibitLink>; these are the rules behind it.
             </p>
             <dl className="method-list">
               {ASSUMPTIONS.map(([term, text]) => (

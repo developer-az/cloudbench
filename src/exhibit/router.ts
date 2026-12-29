@@ -2,15 +2,15 @@ import { CHAPTERS } from '../lib/chapters';
 import { OPTICAL_DEBRIEF_HASH, OPTICAL_DEBRIEF_ID, OPTICAL_HASH, OPTICAL_ID } from '../lib/optical-restoration';
 
 const ACT_DEFS = [
-  { id: 'exhibit-light', hash: '#light', label: 'Light', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
-  { id: 'exhibit-cost', hash: '#cost', label: 'Cost', blurb: 'The same app on AWS, Azure and Google Cloud, plus the wire.' },
-  { id: 'exhibit-bench', hash: '#bench', label: 'Bench', blurb: 'Real benchmarks and your own latency, turned into answers for use cases.' },
-  { id: 'exhibit-model', hash: '#model', label: 'Model', blurb: 'How the price of a private route steps with every kilometre.' },
-  { id: 'exhibit-field', hash: '#field', label: 'Field', blurb: 'Six optical vendors, one speed-versus-reach chart.' },
-  { id: 'exhibit-initiatives', hash: '#initiatives', label: 'Initiatives', blurb: 'Co-packaged optics, 1.6T modulation, multi-rail photonics, software.' },
-  { id: 'exhibit-atlas', hash: '#atlas', label: 'Atlas', blurb: 'Maryland to the Pacific: sourced sites, corridors and trials.' },
-  { id: 'exhibit-story', hash: '#story', label: 'Learn', blurb: 'Work the optical labs, then follow the signal through Ciena’s equipment.' },
-  { id: 'exhibit-method', hash: '#method', label: 'Method', blurb: 'Assumptions, glossary and every dated source.' },
+  { id: 'exhibit-light', hash: '#light', label: 'A photo’s path', blurb: 'One photo, six hops, and the only timed stretch: the glass.' },
+  { id: 'exhibit-cost', hash: '#cost', label: 'Cloud and fiber cost', blurb: 'The same app on AWS, Azure and Google Cloud, plus the wire.' },
+  { id: 'exhibit-bench', hash: '#bench', label: 'Pick a cloud', blurb: 'Real benchmarks and your own latency, turned into answers for use cases.' },
+  { id: 'exhibit-model', hash: '#model', label: 'Fiber price tool', blurb: 'How the price of a private route steps with every kilometre.' },
+  { id: 'exhibit-field', hash: '#field', label: 'Equipment makers', blurb: 'Six optical vendors, one speed-versus-reach chart.' },
+  { id: 'exhibit-initiatives', hash: '#initiatives', label: 'Ciena’s next projects', blurb: 'Co-packaged optics, 1.6T modulation, multi-rail photonics, software.' },
+  { id: 'exhibit-atlas', hash: '#atlas', label: 'Route map (Atlas)', blurb: 'Maryland to the Pacific: sourced sites, corridors and trials.' },
+  { id: 'exhibit-story', hash: '#story', label: 'Hands-on labs', blurb: 'Work the optical labs, then follow the signal through Ciena’s equipment.' },
+  { id: 'exhibit-method', hash: '#method', label: 'Assumptions and sources', blurb: 'Assumptions, glossary and every dated source.' },
 ] as const;
 
 export type ExhibitActId = (typeof ACT_DEFS)[number]['id'] | 'exhibit-top';
@@ -34,10 +34,43 @@ export function actChapterLabel(id: ExhibitActId): string {
   const item = EXHIBIT_ACTS.find((entry) => entry.id === id);
   return item?.label ?? '';
 }
+
+/** The story, in page order. The contents list and each section's own label read their names from here. */
+export const STORY_STOPS = [
+  { id: 'exhibit-company', hash: '#showcase', label: 'From data to light' },
+  { id: 'exhibit-atlas', hash: '#atlas-mbc-chain-east', label: actChapterLabel('exhibit-atlas') },
+  { id: 'arena', hash: '#arena-optical', label: 'Speed and distance' },
+  { id: OPTICAL_ID, hash: OPTICAL_HASH, label: 'Fiber-cut drill' },
+  { id: OPTICAL_DEBRIEF_ID, hash: OPTICAL_DEBRIEF_HASH, label: 'Backup comparison' },
+  { id: 'exhibit-cost', hash: '#cost', label: actChapterLabel('exhibit-cost') },
+] as const;
+export const REFERENCE_STOPS = EXHIBIT_ACTS.filter((item) => item.id !== 'exhibit-atlas' && item.id !== 'exhibit-cost');
+export type SectionId = (typeof STORY_STOPS)[number]['id'] | (typeof ACT_DEFS)[number]['id'];
+
+const WHY: Record<SectionId, string> = {
+  'exhibit-company': 'The service starts as ordinary data. First, equipment has to turn it into light.',
+  'exhibit-atlas': 'Once the data is light, it needs a fiber route to travel along.',
+  arena: 'A route only works if the signal can cover its distance at the speed you need.',
+  [OPTICAL_ID]: 'You have seen the equipment, the routes and the limits. Now run a service yourself.',
+  [OPTICAL_DEBRIEF_ID]: 'A cut can be handled two ways: search for a path afterward, or keep one ready. Compare them.',
+  'exhibit-cost': 'Keeping a backup ready also costs money. Here is what the link would cost each way.',
+  'exhibit-light': 'The story ends here. The rest of the page looks closer, starting with one photo’s trip.',
+  'exhibit-bench': 'The photo ends its trip in a cloud. Next, choose which cloud suits a job.',
+  'exhibit-model': 'Fiber joins those clouds. Change the distance to see what a private link would cost.',
+  'exhibit-field': 'That price depends on the equipment. These six companies make it.',
+  'exhibit-initiatives': 'Ciena is the baseline in that chart. This is what it is working on now.',
+  'exhibit-story': 'Those projects build on a few basic skills. Practice them in eight small labs.',
+  'exhibit-method': 'Every section above rests on assumptions and sources. They are listed here.',
+};
+export const sectionWhy = (id: SectionId): string => WHY[id];
+export const sectionLabel = (id: SectionId): string =>
+  STORY_STOPS.find((stop) => stop.id === id)?.label ?? actChapterLabel(id as ExhibitActId);
+
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
 export type ArenaMode = 'optical' | 'cloud';
 export const ARENA_REACH_ID = 'arena-reach';
+export const NEAREST_CLOUD_ID = 'nearest-cloud';
 
 export const ATLAS_LINK_VIEWS: Readonly<Record<string, AtlasViewRequest>> = {
   'measure-us-east-1': 'world',
@@ -72,6 +105,8 @@ const act = (id: ExhibitActId, scrollId: string = id): ExhibitTarget => ({ act: 
 // Hashes from the retired reference views land on the act that now carries that content.
 const ALIASES: Record<string, ExhibitTarget> = {
   '#exhibit': TOP,
+  '#link-price': act('exhibit-cost', 'link-price'),
+  '#nearest-cloud': act('exhibit-bench', NEAREST_CLOUD_ID),
   '#top': TOP,
   '#compare': act('exhibit-cost'),
   '#workload': act('exhibit-cost'),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
 import { OPTICAL_DEBRIEF_ID } from '../lib/optical-restoration';
+import { loadPlace, nextPlace, savePlace } from '../lib/resume';
 import type { OpticalVendor } from '../types';
 import { ArenaAct } from './ArenaAct';
 import { AtlasAct } from './AtlasAct';
@@ -17,13 +18,15 @@ import { ModelAct } from './ModelAct';
 import { ExhibitNavContext } from './nav';
 import type { ExhibitNav } from './nav';
 import { Prologue } from './Prologue';
-import { ARENA_REACH_ID, resolveExhibitTarget } from './router';
+import { ARENA_REACH_ID, NEAREST_CLOUD_ID, REFERENCE_STOPS, resolveExhibitTarget, STORY_STOPS } from './router';
 import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
 import { StoryAct } from './StoryAct';
 import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
+
+const STOPS = [...STORY_STOPS, ...REFERENCE_STOPS];
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -41,7 +44,12 @@ export function ExhibitApp() {
   const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
   const [opticalRequest, setOpticalRequest] = useState<{ hash: string; nonce: number } | null>(null);
   const [debriefRequested, setDebriefRequested] = useState(false);
+  const [nearestNonce, setNearestNonce] = useState(0);
+  const [place, setPlace] = useState(() => loadPlace(STOPS.map((stop) => stop.id)));
   const scrollToken = useRef(0);
+
+  const onRead = useCallback((id: string) => setPlace((saved) => nextPlace(saved, id, 'exhibit-top')), []);
+  useEffect(() => { if (place) savePlace(place); }, [place]);
 
   const scrollTo = useCallback((target: ExhibitTarget, smooth: boolean) => {
     const token = ++scrollToken.current;
@@ -90,6 +98,7 @@ export function ExhibitApp() {
       }
       if (arenaMode) setArenaMode(arenaMode);
       if (opticalHash) setOpticalRequest((current) => ({ hash: opticalHash, nonce: (current?.nonce ?? 0) + 1 }));
+      if (target.scrollId === NEAREST_CLOUD_ID) setNearestNonce((nonce) => nonce + 1);
       setDebriefRequested(target.scrollId === OPTICAL_DEBRIEF_ID);
       scrollTo(target, smooth);
     },
@@ -121,12 +130,20 @@ export function ExhibitApp() {
     [apply],
   );
 
+  const resumeStop = STOPS.find((stop) => stop.id === place);
+  /** Goes back to the section as it was left: a drill run or map selection is not reset. */
+  const resume = (id: string, hash: string) => {
+    window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+    if (id === OPTICAL_DEBRIEF_ID) setDebriefRequested(true);
+    scrollTo({ act: 'exhibit-story', scrollId: id }, true);
+  };
+
   return (
     <ExhibitNavContext.Provider value={nav}>
       <div className="exhibit">
-        <ChapterRail />
+        <ChapterRail onRead={onRead} />
         <main>
-          <Prologue />
+          <Prologue resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />
           <CienaWall />
           <AtlasAct request={atlasRequest} />
           <ArenaAct kind={arenaMode} />
@@ -135,7 +152,7 @@ export function ExhibitApp() {
           </div>
           <CostAct />
           <LightAct vendors={vendors} />
-          <BenchAct />
+          <BenchAct nearestNonce={nearestNonce} />
           <ModelAct />
           <FieldAct />
           <InitiativesAct />

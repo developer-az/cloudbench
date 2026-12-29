@@ -137,7 +137,7 @@
   grid-template: 1fr 1fr / repeat(3, minmax(0, 1fr));
   gap: 0 clamp(7px, 1.7vw, 22px);
   margin-top: var(--space-2);
-  min-height: 142px;
+  min-height: 164px;
   align-items: center;
 }
 
@@ -147,9 +147,9 @@
   justify-items: center;
   align-content: center;
   grid-row: 2;
-  gap: 2px;
-  min-height: 52px;
-  padding: 4px;
+  gap: 9px;
+  min-height: 66px;
+  padding: 9px 4px;
   border: 1px solid #a6b3a7;
   border-radius: 3px;
   background: var(--instrument-bg);

@@ -18,7 +18,7 @@ import { compareWire, DEFAULT_FIBER_PER_KM_CENTS, DEFAULT_TRANSPONDER_COST_CENTS
 import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './model-act.css';
 
@@ -102,6 +102,8 @@ export function ModelAct() {
   const [term, setTerm] = useState<Term>(3);
   const [km, setKm] = useState(500);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
+  /** What is in the number box while it is being typed; null when the box simply shows the distance. */
+  const [typedKm, setTypedKm] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 1180, h: 490 });
   const [zoom, setZoom] = useState(1);
   const domainRef = useRef<number | null>(null);
@@ -289,7 +291,7 @@ export function ModelAct() {
     <section id="exhibit-model" className="model-act" aria-labelledby="model-title">
       <div className="model-inner">
         <header className="model-head">
-          <p className="model-chapter">{actChapterLabel('exhibit-model')}</p>
+          <SectionLabel id="exhibit-model" className="model-chapter" />
           <div className="model-mast">
             <h2 id="model-title" tabIndex={-1}>Every kilometre, priced.</h2>
             <p className="model-deck">
@@ -302,7 +304,7 @@ export function ModelAct() {
         <div className="model-dials">
           <div className="model-dial">
             <label className="model-dial-head" htmlFor="model-transponder">
-              <span className="model-label">Transponder</span>
+              <span className="model-label">Transponder <small>turns data into light</small></span>
               <span className="model-dial-value">
                 {usdWhole(Math.round(animatedTransponderCents))}
                 <i>each</i>
@@ -542,7 +544,32 @@ export function ModelAct() {
               <label className="model-label" htmlFor="model-distance">
                 Distance
               </label>
-              <span>100–6,000 km · drag or click the curve</span>
+              <span>100–6,000 km · drag, or click or tap the curve, or type a distance</span>
+              <span className="model-km-field">
+                <input
+                  id="model-distance-typed"
+                  type="number"
+                  inputMode="numeric"
+                  aria-label="Type a distance in kilometers"
+                  min={BENCH_MIN_KM}
+                  max={BENCH_MAX_KM}
+                  value={typedKm ?? km}
+                  onChange={(event) => {
+                    setTypedKm(event.target.value);
+                    const next = Math.round(Number(event.target.value));
+                    if (next >= BENCH_MIN_KM && next <= BENCH_MAX_KM) {
+                      setHoverKm(null);
+                      setKm(next);
+                    }
+                  }}
+                  onBlur={() => {
+                    if (typedKm) setKm(Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, Math.round(Number(typedKm)))));
+                    setTypedKm(null);
+                  }}
+                  onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+                />
+                km
+              </span>
             </div>
             <input
               id="model-distance"
@@ -589,7 +616,7 @@ export function ModelAct() {
                 <dd>{probe ? `${probe.rate.reachKm.toLocaleString('en-US')} km` : '—'}</dd>
               </div>
               <div>
-                <dt>Regenerators</dt>
+                <dt>Regenerators <small>(signal rebuilds)</small></dt>
                 <dd>{probe ? probe.regenerators : '—'}</dd>
               </div>
               <div>
@@ -630,7 +657,7 @@ export function ModelAct() {
             <p className="model-label">Steps in the curve</p>
             <p className="model-steps-note">
               {steps.length > 0
-                ? 'Largest equipment jump first · click a step to probe it'
+                ? 'Largest equipment jump first · click or tap a step to probe it'
                 : 'Equipment steps appear when a different wavelength wins'}
             </p>
           </div>

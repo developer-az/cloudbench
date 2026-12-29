@@ -28,7 +28,8 @@ import type {
   Scenario,
 } from '../types';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
+import { StoryPrice } from './StoryPrice';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './cost-act.css';
 
@@ -554,7 +555,7 @@ export function CostAct() {
     <section id="exhibit-cost" className="cost" aria-labelledby="cost-title">
       <div className="cost-inner">
         <header className="cost-head">
-          <p className="cost-chapter">{actChapterLabel('exhibit-cost')}</p>
+          <SectionLabel id="exhibit-cost" className="cost-chapter" />
           <div className="cost-mast">
             <h2 id="cost-title" tabIndex={-1}>Price the cloud and the fiber.</h2>
             <p className="cost-deck">
@@ -562,6 +563,8 @@ export function CostAct() {
             </p>
           </div>
         </header>
+
+        <StoryPrice />
 
         <div className="cost-split">
           <div className="cost-split-head">
@@ -602,7 +605,7 @@ export function CostAct() {
             {wire ? (
               <>
                 {wire.vendor.name} {wire.vendor.platform}
-                {' · '}500 km · 3,200 Gb/s · 3 years · unprotected · {wire.rate.gbps}G × {wire.wavelengths}
+                {' · '}500 km · 3,200 Gb/s · 3 years · unprotected (no backup) · {wire.rate.gbps}G × {wire.wavelengths}
               </>
             ) : (
               'No modeled fiber offer for this route.'
@@ -613,7 +616,7 @@ export function CostAct() {
         <div className="cost-work">
           <div className="cost-knobs">
             <h3>Adjust the workload</h3>
-            <Knob id="cost-vcpu" label="vCPU" value={vcpu} unit="cores" min={1} max={8} step={1} onChange={setVcpu} />
+            <Knob id="cost-vcpu" label="vCPU (processor cores)" value={vcpu} unit="cores" min={1} max={8} step={1} onChange={setVcpu} />
             <Knob
               id="cost-storage"
               label="Block storage"
@@ -626,7 +629,7 @@ export function CostAct() {
             />
             <Knob
               id="cost-egress"
-              label="Egress"
+              label="Egress (data sent out)"
               value={egressGb}
               unit="GB"
               min={0}
@@ -636,7 +639,7 @@ export function CostAct() {
             />
             <Knob
               id="cost-postgres"
-              label="Postgres"
+              label="Postgres (database)"
               value={postgresGb}
               unit="GB"
               min={0}
@@ -899,7 +902,7 @@ export function CostAct() {
                 ))}
               </p>
               <p className="cost-shared-note">
-                A shared mark holds more than one price — click it again to cycle.
+                A shared mark holds more than one price — press it again to cycle.
               </p>
             </div>
             <p className="cost-caption">

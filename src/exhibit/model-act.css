@@ -871,3 +871,19 @@
     transition: none !important;
   }
 }
+
+.model-label small, .model-probe-meta dt small { font-size: inherit; font-weight: 500; }
+.model-scrub-meta { flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.model-scrub-meta .model-km-field { display: inline-flex; align-items: baseline; gap: 8px; margin-inline-start: auto; }
+.model-km-field input {
+  width: 6.5rem;
+  min-height: var(--target);
+  padding: 4px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.25rem/1.2 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

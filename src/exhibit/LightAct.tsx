@@ -7,7 +7,7 @@ import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
@@ -130,7 +130,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
       <div className="lx-inner">
         <header className="lx-head">
           <div className="lx-mast">
-            <p className="lx-chapter">{actChapterLabel('exhibit-light')}</p>
+            <SectionLabel id="exhibit-light" className="lx-chapter" />
             <h2 id="lx-title" tabIndex={-1}>The path</h2>
           </div>
           <p className="lx-deck">
@@ -147,7 +147,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
             onKeyDown={onStationsKey}
           >
             <span className="lx-rail-line" aria-hidden="true" />
-            {/* The tab stop follows the last station pointed at or focused. */}
+            {/* The tab stop follows the last station chosen or focused. */}
             {stations.map((station, index) => (
               <button
                 key={station.id}
@@ -165,11 +165,6 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                   setPinnedStation(station.id);
                   setStationCursor(index);
                 }}
-                // Hover sticks: the last station pointed at stays on stage.
-                {...hoverOpen(() => {
-                  setPinnedStation(station.id);
-                  setStationCursor(index);
-                })}
               >
                 <span className="lx-node" aria-hidden="true" />
                 <span className="lx-name">{station.name}</span>

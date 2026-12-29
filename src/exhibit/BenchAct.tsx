@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Provider } from '../types';
 import {
@@ -19,10 +19,11 @@ import {
   runRecommendation,
 } from '../lib/bench-act';
 import type { BenchState } from '../lib/bench-act';
-import { USE_CASES } from '../lib/cloud-bench';
+import { CLOUD_BENCH, USE_CASES } from '../lib/cloud-bench';
 import { BenchLatency } from './BenchLatency';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { NEAREST_CLOUD_ID } from './router';
+import { SectionLabel } from './SectionLabel';
 import './BenchAct.css';
 
 const CITIES = cityOptions();
@@ -38,12 +39,18 @@ function ProviderBadge({ provider }: { provider: Provider }) {
   );
 }
 
-export function BenchAct() {
+const MEASURED_FROM = CLOUD_BENCH.live.vantage.label.split(' — ')[0];
+
+export function BenchAct({ nearestNonce = 0 }: { nearestNonce?: number }) {
   const [state, setState] = useState<BenchState>(BENCH_DEFAULTS);
   const result = useMemo(() => runRecommendation(state), [state]);
   const notes = useMemo(() => collectNotes(result), [result]);
   const rows = useMemo(() => leaderboardRows(state.useCase, result.options), [state.useCase, result]);
   const clouds = new Set(result.options.map((option) => option.provider)).size;
+
+  useEffect(() => {
+    if (nearestNonce) setState((prior) => ({ ...prior, useCase: 'web-app' }));
+  }, [nearestNonce]);
 
   const isPlacement = state.useCase === 'web-app' || state.useCase === 'game-server';
   const isReplica = state.useCase === 'postgres-replica';
@@ -53,7 +60,7 @@ export function BenchAct() {
     <section id="exhibit-bench" className="bench" aria-labelledby="bench-title">
       <div className="bench-inner">
         <header className="bench-head">
-          <p className="bench-chapter">{actChapterLabel('exhibit-bench')}</p>
+          <SectionLabel id="exhibit-bench" className="bench-chapter" />
           <div className="bench-mast">
             <h2 id="bench-title" tabIndex={-1}>
               Answers, not just numbers.
@@ -76,6 +83,13 @@ export function BenchAct() {
                 {item.label}
               </button>
             ))}
+          </div>
+
+          <div className="bench-nearest" id={NEAREST_CLOUD_ID} tabIndex={-1}>
+            <h3>Nearest cloud to a city</h3>
+            {isPlacement
+              ? <p>Choose a city to rank each cloud’s closest region by distance.</p>
+              : <button type="button" className="bench-nearest-open" onClick={() => setState((prior) => ({ ...prior, useCase: 'web-app' }))}>Choose a city</button>}
           </div>
 
           <div className="bench-controls">
@@ -194,6 +208,13 @@ export function BenchAct() {
           <p className="bench-summary" aria-live="polite">
             {result.summary}
           </p>
+
+          {isPlacement && (
+            <p className="bench-measured">
+              <strong>Every connection time below was measured from {MEASURED_FROM},</strong> whichever city you choose. It is not
+              the time from that city.
+            </p>
+          )}
 
           {result.options.length === 0 ? (
             <div className="bench-empty" role="status">

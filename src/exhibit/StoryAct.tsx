@@ -11,7 +11,7 @@ import tripRaw from '../data/learn-trip.json';
 import { OPTICAL_HASH } from '../lib/optical-restoration';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import type { StorySlug } from './router';
 import { CienaLab } from './story-labs/CienaLab';
 import { CompareLab } from './story-labs/CompareLab';
@@ -238,7 +238,7 @@ export function StoryAct({
     <section id="exhibit-story" className="story-act" aria-labelledby="story-title">
       <div className="story-inner">
         <header className="story-head">
-          <p className="story-chapter">{actChapterLabel('exhibit-story')}</p>
+          <SectionLabel id="exhibit-story" className="story-chapter" />
           <div className="story-mast">
             <h2 id="story-title">Explore the optical labs.</h2>
             <p className="story-deck">

@@ -930,3 +930,9 @@
     font-size: 15px;
   }
 }
+
+.bench-nearest { margin-top: var(--space-2); }
+.bench-nearest h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
+.bench-nearest p { margin: 4px 0 0; }
+.bench-nearest-open { min-height: var(--target); padding: 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bench-measured { max-width: 92ch; margin: 10px 0 0; line-height: 1.5; }

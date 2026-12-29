@@ -1,5 +1,8 @@
 import { useId } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import lightRaw from '../../data/learn-light.json';
+import { OPTICAL_HASH, OPTICAL_RATES } from '../../lib/optical-restoration';
+import { ExhibitLink } from '../nav';
 import { hoverOpen } from '../hoverIntent';
 
 export interface LabSource {
@@ -85,6 +88,22 @@ export function LabHead({ name, madeUp, children }: { name: string; madeUp?: str
       ) : null}
       {children}
     </div>
+  );
+}
+
+/** Two labs share the drill's cities and distances but not its assumptions, so the same request can end differently. */
+export function DrillDifference() {
+  const lab = lightRaw.rates.find((rate) => rate.gbps === 800)!;
+  const drill = OPTICAL_RATES.find((rate) => rate.gbps === 800)!;
+  return (
+    <p className="lab-difference">
+      <strong>Same four cities as the fiber-cut drill, different assumptions.</strong> Here 800 Gb/s
+      takes {lab.slots} of {lightRaw.network.slotCount} slots (lanes of color) and
+      reaches {lab.reachKm.toLocaleString('en-US')} km, a planning figure for Ciena’s WaveLogic 6. In
+      the <ExhibitLink hash={OPTICAL_HASH}>drill</ExhibitLink> it takes {drill.slots} of 16 and reaches {drill.reachKm} km,
+      a limit made up for practice, and other traffic fills different slots. So the 130 km route through Baltimore can
+      carry 800 Gb/s here but not in the drill.
+    </p>
   );
 }
 
