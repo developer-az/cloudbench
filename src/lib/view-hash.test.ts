@@ -9,8 +9,8 @@ describe('resolveExhibitTarget', () => {
   it.each([
     ['', 'top'], ['#', 'top'], ['#exhibit', 'top'], ['#top', 'top'], ['#exhibit-top', 'top'],
     ['#light', 'photo'], ['#exhibit-light', 'photo'], ['#journey', 'photo'],
-    ['#cost', 'cost'], ['#exhibit-cost', 'cost'], ['#compare', 'cost'], ['#workload', 'cost'],
-    ['#monthly-total', 'cost'], ['#onramp', 'cost'], ['#index', 'server-prices'],
+    ['#cost', 'app-bill'], ['#exhibit-cost', 'app-bill'], ['#compare', 'app-bill'], ['#workload', 'app-bill'],
+    ['#monthly-total', 'app-bill'], ['#onramp', 'app-bill'], ['#link-price', 'cost'], ['#nearest-cloud', 'cloud-near'], ['#index', 'server-prices'],
     ['#bench', 'cloud-pick'], ['#exhibit-bench', 'cloud-pick'], ['#benchmarks', 'cloud-pick'],
     ['#benchmark', 'cloud-pick'], ['#cloud-bench', 'cloud-pick'],
     ['#latency-test', 'latency'], ['#latency', 'latency'], ['#measure', 'latency'],

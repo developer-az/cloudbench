@@ -31,8 +31,8 @@ import {
 
 const module = lightRaw as LearnLightModule;
 const { network, rates } = module;
-const p1: Request = { id: 'P1', from: 'ASH', to: 'COL', gbps: 1600 };
-const p2: Request = { id: 'P2', from: 'ASH', to: 'COL', gbps: 800 };
+const p1: Request = { id: 'P1', from: 'MIL', to: 'NOR', gbps: 1600 };
+const p2: Request = { id: 'P2', from: 'MIL', to: 'NOR', gbps: 800 };
 
 function ok(result: ReturnType<typeof provision>) {
   if (!result.ok) throw new Error(result.reason);
@@ -75,25 +75,25 @@ describe('spectrum helpers', () => {
 
   it('adds up distance and walks the nodes of a path', () => {
     expect(pathKm(network, ['L5', 'L2'])).toBe(130);
-    expect(pathNodes(network, 'ASH', ['L5', 'L2'])).toEqual(['ASH', 'BAL', 'COL']);
+    expect(pathNodes(network, 'MIL', ['L5', 'L2'])).toEqual(['MIL', 'EAS', 'NOR']);
   });
 });
 
 describe('lighting a wavelength', () => {
-  it('lights 1.6T from Ashburn to Columbia on the one span short enough, in the first free gap', () => {
+  it('lights 1.6T from Millbrook to Northgate on the one span short enough, in the first free gap', () => {
     const made = ok(provision(network, [], p1, rates));
     expect(made.lightpaths[0]).toMatchObject({ path: ['L1'], start: 2, width: 4, gbps: 1600, state: 'up' });
     expect(occ(made.network, 'L1')).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   });
 
   it('refuses 1.6T where the shortest route is beyond its reach, and says why', () => {
-    const result = provision(network, [], { id: 'X', from: 'ASH', to: 'RIC', gbps: 1600 }, rates);
+    const result = provision(network, [], { id: 'X', from: 'MIL', to: 'SOU', gbps: 1600 }, rates);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toBe('1.6 Tb/s reaches 100 km in this model, and the shortest route is 170 km.');
   });
 
   it('lights 1.2T on the same route, because its reach is 1,000 km', () => {
-    const made = ok(provision(network, [], { id: 'X', from: 'ASH', to: 'RIC', gbps: 1200 }, rates));
+    const made = ok(provision(network, [], { id: 'X', from: 'MIL', to: 'SOU', gbps: 1200 }, rates));
     expect(made.lightpaths[0]!.path).toEqual(['L3']);
     expect(made.lightpaths[0]!.width).toBe(3);
   });
@@ -113,23 +113,23 @@ describe('lighting a wavelength', () => {
     const result = provision(crowded, [], p1, rates);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toContain('reaches 100 km');
-    const blocked = provision(crowded, [], { id: 'Y', from: 'ASH', to: 'COL', gbps: 800 }, rates);
+    const blocked = provision(crowded, [], { id: 'Y', from: 'MIL', to: 'NOR', gbps: 800 }, rates);
     expect(blocked.ok).toBe(true);
     if (blocked.ok) expect(blocked.lightpaths[0]!.path).toEqual(['L5', 'L2']);
   });
 
   it('explains fragmentation: every span has free slots, but the shared gap is only 2', () => {
-    const cands = candidates(network, 'ASH', 'COL', rates, 1200);
-    const viaBaltimore = cands.find((c) => c.path.join() === 'L5,L2')!;
-    expect(viaBaltimore.km).toBe(130);
-    expect(viaBaltimore.reachRate!.gbps).toBe(1200);
-    expect(viaBaltimore.fit!.rate.gbps).toBe(800);
-    expect(viaBaltimore.longestGap).toBe(2);
-    expect(viaBaltimore.note).toContain('split into small gaps');
+    const cands = candidates(network, 'MIL', 'NOR', rates, 1200);
+    const viaEastvale = cands.find((c) => c.path.join() === 'L5,L2')!;
+    expect(viaEastvale.km).toBe(130);
+    expect(viaEastvale.reachRate!.gbps).toBe(1200);
+    expect(viaEastvale.fit!.rate.gbps).toBe(800);
+    expect(viaEastvale.longestGap).toBe(2);
+    expect(viaEastvale.note).toContain('split into small gaps');
   });
 
   it('ranks highest rate first, then shorter, then by span ids', () => {
-    const ranked = rankCandidates(candidates(network, 'ASH', 'COL', rates, 1600));
+    const ranked = rankCandidates(candidates(network, 'MIL', 'NOR', rates, 1600));
     expect(ranked[0]!.path).toEqual(['L1']);
     const fits = ranked.map((c) => c.fit?.rate.gbps ?? 0);
     expect(fits).toEqual([...fits].sort((a, b) => b - a));
@@ -139,8 +139,8 @@ describe('lighting a wavelength', () => {
     const made = ok(provision(network, [], p2, rates));
     const steps = workflow(made.network, made.lightpaths[0]!);
     expect(steps.map((s) => s.role)).toEqual(['add', 'drop']);
-    const long = workflow(network, { id: 'Z', from: 'ASH', to: 'COL', gbps: 800, path: ['L3', 'L6'], start: 6, width: 2, state: 'up' });
-    expect(long.map((s) => [s.node, s.role])).toEqual([['Ashburn', 'add'], ['Richmond', 'pass'], ['Columbia', 'drop']]);
+    const long = workflow(network, { id: 'Z', from: 'MIL', to: 'NOR', gbps: 800, path: ['L3', 'L6'], start: 6, width: 2, state: 'up' });
+    expect(long.map((s) => [s.node, s.role])).toEqual([['Millbrook', 'add'], ['Southbank', 'pass'], ['Northgate', 'drop']]);
   });
 });
 
@@ -155,12 +155,12 @@ describe('choosing a route', () => {
   });
 
   it('chooseRoute agrees with what provision lights, and honors avoid', () => {
-    expect(chooseRoute(network, 'ASH', 'COL', rate(1600))).toEqual({ path: ['L1'], start: 2 });
+    expect(chooseRoute(network, 'MIL', 'NOR', rate(1600))).toEqual({ path: ['L1'], start: 2 });
     const made = ok(provision(network, [], p1, rates));
-    expect(made.lightpaths[0]!.path).toEqual(chooseRoute(network, 'ASH', 'COL', rate(1600))!.path);
-    expect(chooseRoute(network, 'ASH', 'COL', rate(800), ['L1'])!.path).toEqual(['L5', 'L2']);
-    expect(chooseRoute(network, 'ASH', 'COL', rate(1600), ['L1'])).toBeNull();
-    expect(chooseRoute(network, 'ASH', 'ASH', rate(800))).toBeNull();
+    expect(made.lightpaths[0]!.path).toEqual(chooseRoute(network, 'MIL', 'NOR', rate(1600))!.path);
+    expect(chooseRoute(network, 'MIL', 'NOR', rate(800), ['L1'])!.path).toEqual(['L5', 'L2']);
+    expect(chooseRoute(network, 'MIL', 'NOR', rate(1600), ['L1'])).toBeNull();
+    expect(chooseRoute(network, 'MIL', 'MIL', rate(800))).toBeNull();
   });
 });
 
@@ -168,12 +168,12 @@ describe('a cut span', () => {
   it('flags every lightpath that crosses it and no other', () => {
     const state = sharedState();
     expect(state.lightpaths.map((l) => l.path)).toEqual([['L1'], ['L1']]);
-    const other = ok(provision(state.network, state.lightpaths, { id: 'P3', from: 'RIC', to: 'BAL', gbps: 800 }, rates));
+    const other = ok(provision(state.network, state.lightpaths, { id: 'P3', from: 'SOU', to: 'EAS', gbps: 800 }, rates));
     const broken = failSpan(other.network, 'L1');
     expect(impacted(other.lightpaths, broken).map((l) => l.id)).toEqual(['P1', 'P2']);
   });
 
-  it('proposes 1.2T on Ashburn-Richmond-Columbia for P1, and explains why not the shorter path', () => {
+  it('proposes 1.2T on Millbrook-Southbank-Northgate for P1, and explains why not the shorter path', () => {
     const state = sharedState();
     const broken = failSpan(state.network, 'L1');
     const proposal = proposeRestoration(broken, state.lightpaths[0]!, rates)!;
@@ -273,7 +273,7 @@ describe('the walk-through with approval', () => {
   it('adds nothing when an action fails or does nothing', () => {
     const start = initialState(network);
     expect(act2(start, { type: 'approve', lightpathId: 'P1' }).log.length).toBe(0);
-    expect(act2(start, { type: 'provision', request: { ...p1, to: 'ASH' } }).log.length).toBe(0);
+    expect(act2(start, { type: 'provision', request: { ...p1, to: 'MIL' } }).log.length).toBe(0);
   });
 
   it('record returns a new log', () => {

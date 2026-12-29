@@ -4,7 +4,6 @@ import { BENCH_CITIES, BENCH_ORIGIN_ID, benchRoutes } from '../lib/bench';
 import type { BenchCity } from '../lib/bench';
 import { formatCents } from '../lib/money';
 import type { OpticalVendor } from '../types';
-import { hoverOpen } from './hoverIntent';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
 const mapX = (lon: number) => ((lon + 125) / 59) * 1000;
@@ -64,7 +63,6 @@ export function CityRoutes() {
               }`}
               style={position(route.city)}
               aria-label={`${route.city.name}, ${route.city.state}: ${route.distanceKm} kilometers, ${formatCents(route.monthlyCents)} per month. Load this distance.`}
-              {...hoverOpen(() => pickCity(route))}
               onFocus={() => pickCity(route)}
               onClick={() => pickCity(route)}
             >
@@ -102,7 +100,6 @@ export function CityRoutes() {
             key={route.city.id}
             type="button"
             className={`lx-city-col${activeCityId === route.city.id ? ' is-active' : ''}`}
-            {...hoverOpen(() => pickCity(route))}
             onFocus={() => pickCity(route)}
             onClick={() => pickCity(route)}
           >

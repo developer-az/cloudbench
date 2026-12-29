@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { FieldNewsFilter, FieldNewsItem } from '../lib/field-news';
 import { filterFieldNews, newsReach, resolveFieldNewsAction } from '../lib/field-news';
 import { formatRate } from '../lib/joins';
 import type { ShowcaseSource } from '../types';
-import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
@@ -21,9 +20,6 @@ const FILTERS: Array<{ id: FieldNewsFilter; label: string }> = [
   { id: 'field', label: 'Other companies' },
   { id: 'maryland', label: 'Maryland and D.C.' },
 ];
-
-// A pass across the chips on the way somewhere else should not swap the list.
-const CHIP_INTENT_MS = 140;
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', {
@@ -82,18 +78,7 @@ function NewsStat({ item }: { item: FieldNewsItem }) {
 export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusRevenue }: Props) {
   const [filter, setFilter] = useState<FieldNewsFilter>('all');
   const [activeId, setActiveId] = useState(latestId(items));
-  // Hover sticks: the last row or chip hovered stays selected instead of reverting on leave.
-  const chipTimer = useRef<number | null>(null);
-
   const visible = useMemo(() => [...filterFieldNews(items, filter)].reverse(), [filter, items]);
-
-  const clearChipTimer = () => {
-    if (chipTimer.current !== null) {
-      window.clearTimeout(chipTimer.current);
-      chipTimer.current = null;
-    }
-  };
-  useEffect(() => clearChipTimer, []);
 
   const item = visible.find((entry) => entry.id === activeId) ?? visible[0];
   if (!item) return null;
@@ -102,16 +87,6 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
     setFilter(next);
     const list = filterFieldNews(items, next);
     setActiveId((prev) => (list.some((entry) => entry.id === prev) ? prev : latestId(list)));
-  };
-
-  // Chips pin after a short intent pause: crossing them on the way elsewhere does not swap the list,
-  // but a deliberate hover sticks like everything else.
-  const hoverChip = (next: FieldNewsFilter) => {
-    clearChipTimer();
-    chipTimer.current = window.setTimeout(() => {
-      chipTimer.current = null;
-      pinFilter(next);
-    }, CHIP_INTENT_MS);
   };
 
   const sourceById = new Map(sources.map((source) => [source.id, source]));
@@ -157,11 +132,7 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
             type="button"
             className="crn-filter"
             aria-pressed={filter === chip.id}
-            onClick={() => {
-              clearChipTimer();
-              pinFilter(chip.id);
-            }}
-            {...hoverOpen(() => hoverChip(chip.id), clearChipTimer)}
+            onClick={() => pinFilter(chip.id)}
           >
             {chip.label}
           </button>
@@ -178,7 +149,6 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
               onClick={() => setActiveId(entry.id)}
               onKeyDown={(event) => onRowKey(event, index)}
               onFocus={() => setActiveId(entry.id)}
-              {...hoverOpen(() => setActiveId(entry.id))}
             >
               <span className="crn-mark" aria-hidden="true" />
               <span className="crn-meta">

@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { hoverOpen } from '../hoverIntent';
 
 export interface LabSource {
   id: string;
@@ -62,7 +61,6 @@ export function Seg<T extends string | number>({
             aria-pressed={value === option.value}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
-            {...hoverOpen(() => onChange(option.value))}
           >
             {option.label}
           </button>

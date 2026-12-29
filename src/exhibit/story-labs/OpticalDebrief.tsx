@@ -1,6 +1,7 @@
 import {
-  OPTICAL_DEBRIEF_ID, OPTICAL_HASH, opticalOutcome, runOptical, type OpticalInputs,
+  OPTICAL_DEBRIEF_ID, OPTICAL_HASH, OPTICAL_SERVICE, opticalOutcome, runOptical, type OpticalInputs,
 } from '../../lib/optical-restoration';
+import { nodeName, pathKm, pathNodes } from '../../lib/rwa';
 import { ExhibitLink } from '../nav';
 import { rateWords } from './shared';
 
@@ -11,10 +12,14 @@ export function OpticalDebrief({
   completed: ReturnType<typeof runOptical>;
   example: boolean;
 }) {
+  const { network } = completed.start!;
   const spent = opticalOutcome(completed);
   const other = opticalOutcome(runOptical({ ...inputs, strategy: inputs.strategy ? undefined : 'reserve' }, 'restore'));
   const [wait, reserve] = inputs.strategy ? [other, spent] : [spent, other];
   const reservedCells = reserve.backup ? reserve.backup.width * reserve.backup.path.length : 0;
+  const backupRoute = reserve.backup
+    ? `${pathNodes(network, OPTICAL_SERVICE.from, reserve.backup.path).map((id) => nodeName(network, id)).join(' → ')}, ${pathKm(network, reserve.backup.path)} km`
+    : '';
   const workingCells = wait.working.width * wait.working.path.length;
   const rows = [
     { ...wait, label: 'Find capacity after the cut', chosen: !inputs.strategy, cells: 0 },
@@ -31,7 +36,7 @@ export function OpticalDebrief({
           : 'Neither design could set aside full-rate protection under this traffic load. The reserve attempt held nothing, so both designs had to search for capacity after the cut.'}
       </p>
       <figure className="optical-tradeoff signal-instrument">
-        <figcaption>Same service, same background traffic, same cut. Each square is one lane of color (a slot) held on one stretch of fiber (a span).</figcaption>
+        <figcaption>Same service, same background traffic, same cut. Each square is one lane of color (a slot) held on one stretch of fiber.</figcaption>
         <div className="optical-tradeoff-rows">
           {rows.map((row) => (
             <div key={row.label} className="optical-tradeoff-row" data-chosen={!example && row.chosen ? 'true' : undefined}>
@@ -48,7 +53,7 @@ export function OpticalDebrief({
                     </div>
                     <strong>{workingCells} working · {row.cells} held for backup</strong>
                     {row.backup && (
-                      <small>Slots {row.backup.start}–{row.backup.start + row.backup.width - 1} on {row.backup.path.join(' + ')}</small>
+                      <small>{backupRoute} · slots {row.backup.start}–{row.backup.start + row.backup.width - 1}</small>
                     )}
                   </dd>
                 </div>
@@ -69,7 +74,7 @@ export function OpticalDebrief({
           ))}
         </div>
       </figure>
-      <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate timing, packet loss, or hitless protection. Held slots cannot be allocated to another service in this model.</p>
+      <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate how long the switch takes or whether any data is lost. Held slots cannot be allocated to another service in this model.</p>
       {example && <p><ExhibitLink hash={OPTICAL_HASH}>Run the drill yourself</ExhibitLink></p>}
     </div>
   );

@@ -228,11 +228,6 @@
     grid-column: 1;
     grid-row: 1;
   }
-
-  .model-scrub {
-    grid-column: 1;
-    grid-row: 2;
-  }
 }
 
 /* The probe overrides live after the base probe rules below: at equal specificity the later
@@ -377,8 +372,20 @@
 
 /* ── Distance scrubber ──────────────────────────────────────────────────── */
 
-.model-scrub {
-  margin-top: 4px;
+.model-scrub { margin-bottom: var(--space-3); }
+.model-label small { font-weight: 500; }
+.model-km-field { display: inline-flex; align-items: baseline; gap: 8px; }
+.model-km-field input {
+  width: 6.5rem;
+  min-height: var(--target);
+  padding: 4px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.4rem/1.2 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .model-scrub-meta {

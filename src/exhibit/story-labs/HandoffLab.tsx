@@ -3,7 +3,6 @@ import handoffRaw from '../../data/learn-handoff.json';
 import { TimeZones, clock } from '../../charts/Charts';
 import { dayOf, dayOfUtcOnly, localTime, utcOffsetMinutes, weekdayIn } from '../../lib/handoff';
 import type { LearnHandoffModule } from '../../types';
-import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, SourceLine } from './shared';
 
 const data = handoffRaw as unknown as LearnHandoffModule;
@@ -55,7 +54,6 @@ export function HandoffLab() {
             type="button"
             aria-pressed={who === id}
             onClick={() => setWho(id)}
-            {...hoverOpen(() => setWho(id))}
           >
             {label}
           </button>
@@ -114,8 +112,7 @@ export function HandoffLab() {
 
       <TimeZones
         people={[people.meera, people.noor]}
-        now={selected.instant}
-        pins={[{ label: selected.name, instant: selected.instant }]}
+        pin={{ label: selected.name, instant: selected.instant }}
       />
       <table className="lab-table lab-table--cases">
         <caption>Three windows. Press a row to read it on the chart.</caption>
@@ -138,7 +135,6 @@ export function HandoffLab() {
                     className="lab-cell-btn"
                     aria-pressed={item.name === selected.name}
                     onClick={() => setCaseName(item.name)}
-                    {...hoverOpen(() => setCaseName(item.name))}
                   >
                     {item.name}
                   </button>

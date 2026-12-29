@@ -3,7 +3,6 @@ import cienaRaw from '../../data/ciena.json';
 import learnRaw from '../../data/learn-ciena.json';
 import { itemsFor } from '../../lib/portfolio';
 import type { CienaSnapshot, LearnCienaModule } from '../../types';
-import { hoverOpen } from '../hoverIntent';
 import { ExhibitLink } from '../nav';
 import { labPage } from '../router';
 import type { StorySlug } from '../router';
@@ -14,7 +13,7 @@ const snapshot = cienaRaw as CienaSnapshot;
 const data = learnRaw as unknown as LearnCienaModule;
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/** Six layers, software on top and the chip at the bottom. Hover pins a layer and it stays until you point elsewhere. */
+/** Six layers, software on top and the chip at the bottom. */
 export function CienaLab() {
   const [pinned, setPinned] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -30,7 +29,7 @@ export function CienaLab() {
     <div className="lab lab--ciena">
       <div className="lab-ciena">
         <div>
-          <p className="lab-hint">Software decides; equipment carries the light. Point at a layer, or use the arrow keys.</p>
+          <p className="lab-hint">Software decides; equipment carries the light. Choose a layer to see what is in it.</p>
           <ol className="lab-layers" aria-label="Ciena's layers, software at the top and chips at the bottom">
             {order.map((index, row) => {
               const item = data.layers[index]!;
@@ -53,7 +52,6 @@ export function CienaLab() {
                         buttons.current[next]?.focus();
                       }, 'vertical')
                     }
-                    {...hoverOpen(() => pin(index))}
                   >
                     <span className="lab-layer-n">{pad(index + 1)}</span>
                     <span className="lab-layer-name">{item.label}</span>

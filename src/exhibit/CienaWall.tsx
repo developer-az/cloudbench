@@ -42,7 +42,7 @@ const SIZE_STATS = [2, 3, 4, 5].map((index) => data.stats[index]!);
 
 export function CienaWall({ view }: { view: 'history' | 'news' }) {
   const { navigate } = useExhibitNav();
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(data.timeline.length - 1);
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
   const yearRefs = useRef<(HTMLButtonElement | null)[]>([]);

@@ -69,7 +69,7 @@ picks the shortest workable route and the first free gap, then lists a task for 
 
 **4. The fiber cut.** Cutting L1 raises 11 alarms with both wavelengths on it; correlation explains 10
 and leaves one unrelated alarm alone. With diverse routes only 7. Restoration moves P1 from 1.6 Tb/s to
-1.2 Tb/s over Ashburn, Richmond, Columbia because the 130 km route has only 2-slot gaps. You approve or
+1.2 Tb/s over Millbrook, Southbank, Northgate because the 130 km route has only 2-slot gaps. You approve or
 reject; rejecting changes nothing. The "software" is plain code, not an AI model, and says so.
 
 **5. Watching the light.** Readings of received power and OSNR per channel. Not-null, range and unique

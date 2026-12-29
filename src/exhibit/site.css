@@ -111,6 +111,7 @@
 .explore { display: grid; gap: var(--space-4); }
 .explore section { display: grid; grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr); gap: var(--space-2) var(--space-4); padding-top: var(--space-2); border-top: 1px solid var(--control-line); }
 .explore h2 { margin: 8px 0 0; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+.explore section > div p { max-width: 32ch; margin: 8px 0 0; color: var(--muted); font-size: var(--text-small); }
 .explore ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); margin: 0; padding: 0; list-style: none; }
 .explore a { display: grid; align-content: start; gap: 4px; height: 100%; padding: 8px 12px 16px; border-radius: var(--radius); text-decoration: none; }
 .explore a:hover { background: var(--signal-pale); }
@@ -133,8 +134,36 @@
 .reach-step > p { max-width: 64ch; }
 .reach-step-source a { display: inline-flex; align-items: center; min-height: var(--target); margin-inline-end: 12px; }
 
+/* ── Cost step ────────────────────────────────────────────────────────── */
+
+.price-step { margin: 0; padding: clamp(20px, 3.4vw, 44px); border-radius: var(--radius); }
+.price-step figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--space-3); }
+.price-step h2, .price-notes h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.02em; }
+.price-step figcaption p { margin: 0; color: var(--instrument-dim); font-size: var(--text-small); }
+.price-step ul { display: grid; gap: var(--space-3); margin: var(--space-3) 0; padding: 0; list-style: none; }
+.price-step li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px var(--space-2); }
+.price-step h3 { margin: 0; font-size: 1.05rem; }
+.price-step strong { font-size: clamp(1.7rem, 3.4vw, 2.6rem); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.price-step small { font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.price-step-bar { display: flex; gap: 3px; grid-column: 1 / -1; height: 16px; background: #83968b2e; }
+.price-step :is(.price-step-bar span, th i) { background: var(--signal-light); }
+.price-step :is(.price-step-bar span, th i)[data-backup] { background: repeating-linear-gradient(135deg, #b5c6bc 0 4px, #6f857a 4px 8px); }
+.price-step table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.price-step :is(th, td) { padding: 10px 0; border-top: 1px solid #83968b73; text-align: end; }
+.price-step thead :is(th, td) { border: 0; color: var(--instrument-dim); font-size: var(--text-small); }
+.price-step th:first-child { text-align: start; }
+.price-step th span { color: var(--instrument-dim); font-weight: 500; white-space: nowrap; }
+.price-step :is(th, td) + :is(th, td) { padding-inline-start: 14px; }
+.price-step th i { display: inline-block; width: 14px; height: 10px; margin-inline-end: 8px; }
+.price-step > p { max-width: 64ch; margin: var(--space-2) 0 0; }
+.price-notes { margin-top: var(--space-3); }
+.price-notes ul { max-width: 72ch; margin: 12px 0; padding-inline-start: 1.2em; }
+.price-notes li { margin-block: 6px; }
+.price-notes p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; }
+.price-notes a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 700; }
+
 @media (max-width: 1020px) {
-  .site-step-name { display: none; }
+  .site-steps a:not([aria-current]) .site-step-name { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -142,10 +171,17 @@
   .site-bar { display: block; padding-block: 5px; }
   .site-bar-row { justify-content: space-between; }
   .site-steps { justify-content: space-between; }
+  .site-bar .site-steps a { min-width: 38px; padding-inline: 4px; }
   .explore section { grid-template-columns: minmax(0, 1fr); }
   .explore ul { grid-template-columns: minmax(0, 1fr); }
   .explore h2 { margin: 0; padding-inline: 12px; }
+  .explore section > div p { max-width: none; padding-inline: 12px; }
   .page-foot .exhibit-beat-link { order: -1; flex: 1 1 100%; justify-content: center; }
+  .exhibit .cost-key { align-items: center; min-height: var(--target); }
+  .exhibit .cost-bill-visual { height: auto; }
+  .exhibit :is(.cost-stack, .cost-keys) { height: auto; }
+  .price-step table { font-size: .875rem; }
+  .price-step tbody th span { display: block; margin-inline-start: 22px; }
   .reach-step li { grid-template-columns: 1fr auto; gap: 4px; padding-block: 6px; }
   .reach-step-track { grid-row: 2; grid-column: 1 / -1; }
 }

@@ -6,7 +6,6 @@ import type { LabPage, PageId } from './site';
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
 export const ARENA_REACH_ID = 'arena-reach';
-export const ROUTE_LINK = 'mbc-chain-east';
 
 export const ATLAS_LINK_VIEWS: Readonly<Record<string, AtlasViewRequest>> = {
   'measure-us-east-1': 'world',
@@ -45,13 +44,13 @@ const HASHES: Record<string, ExhibitTarget> = {
   '#top': to('top'),
   '#exhibit-top': to('top'),
   '#explore': to('explore'),
-  '#route': { page: 'route', atlasView: 'midatlantic', atlasLink: ROUTE_LINK },
+  '#route': { page: 'route', atlasView: 'midatlantic' },
 
-  '#exhibit-cost': to('cost'),
-  '#compare': to('cost'),
-  '#workload': to('cost'),
-  '#monthly-total': to('cost'),
-  '#onramp': to('cost'),
+  '#exhibit-cost': to('app-bill'),
+  '#compare': to('app-bill'),
+  '#workload': to('app-bill'),
+  '#monthly-total': to('app-bill'),
+  '#onramp': to('app-bill'),
   '#index': to('server-prices'),
 
   '#exhibit-model': to('fiber-price'),

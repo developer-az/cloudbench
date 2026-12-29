@@ -7,7 +7,8 @@ import type { AtlasRequest } from './AtlasAct';
 import { BenchAct } from './BenchAct';
 import { BenchLatency } from './BenchLatency';
 import { CienaWall } from './CienaWall';
-import { CostAct } from './CostAct';
+import { AppBill } from './AppBill';
+import { CostStep } from './CostStep';
 import { DistanceStep } from './DistanceStep';
 import { EquipmentStep } from './EquipmentStep';
 import { ExploreIndex } from './ExploreIndex';
@@ -24,8 +25,8 @@ import { Prologue } from './Prologue';
 import { resolveExhibitTarget } from './router';
 import type { ExhibitTarget } from './router';
 import { SiteBar } from './SiteBar';
-import { pageCopy, STORY, storyIndex } from './site';
-import type { PageId } from './site';
+import { pageCopy, STORY, storyIndex, storyPlace } from './site';
+import type { PageId, StoryPage } from './site';
 import { StoryAct } from './StoryAct';
 import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
@@ -51,15 +52,14 @@ export function ExhibitApp() {
   const page = arrival.target.page;
   const [atlasRequest, setAtlasRequest] = useState<AtlasRequest | null>(null);
   const [drill, setDrill] = useState({ hash: OPTICAL_HASH, nonce: 0 });
-  const [storyHash, setStoryHash] = useState('#exhibit');
+  const [place, setPlace] = useState<StoryPage | null>(null);
+  const [drillDone, setDrillDone] = useState(false);
   const lastHash = useRef(window.location.hash);
 
   const apply = useCallback((hash: string, options: { fresh: boolean; y?: number }) => {
     const target = resolveExhibitTarget(hash);
     const { opticalHash } = target;
-    const step = STORY[storyIndex(target.page)];
-    if (step) setStoryHash(step.hash);
-    else if (target.page === 'top') setStoryHash('#exhibit');
+    setPlace((last) => storyPlace(last, target.page));
     if (target.atlasView) {
       setAtlasRequest((current) => ({ target: target.atlasLink, view: target.atlasView, nonce: (current?.nonce ?? 0) + 1 }));
     }
@@ -137,17 +137,17 @@ export function ExhibitApp() {
   return (
     <ExhibitNavContext.Provider value={nav}>
       <div className="exhibit">
-        <SiteBar page={page} storyHash={storyHash} />
+        <SiteBar page={page} storyHash={place ? STORY[storyIndex(place)]!.hash : '#exhibit'} />
         <main>
-          <div hidden={page !== 'top'}><Prologue /></div>
+          <div hidden={page !== 'top'}><Prologue place={place} /></div>
           <div className="page" hidden={page === 'top'}>
             <PageHead page={page} />
 
             <Page on={on('equipment')}><EquipmentStep /></Page>
             <Page on={on('route', 'map')}><AtlasAct request={atlasRequest} guided={page === 'route'} /></Page>
             <Page on={on('distance')}><DistanceStep /></Page>
-            <Page on={on('drill', 'backup')}><OpticalRestoration request={drill} screen={page === 'backup' ? 'backup' : 'drill'} /></Page>
-            <Page on={on('cost')}><CostAct /></Page>
+            <Page on={on('drill', 'backup')}><OpticalRestoration request={drill} screen={page === 'backup' ? 'backup' : 'drill'} onDone={setDrillDone} /></Page>
+            <Page on={on('cost')}><CostStep /></Page>
 
             <Page on={on('explore')}><ExploreIndex /></Page>
             <Page on={on('photo')}><LightAct /></Page>
@@ -158,14 +158,16 @@ export function ExhibitApp() {
             <Page on={on('history', 'news')}><CienaWall view={page === 'news' ? 'news' : 'history'} /></Page>
             <Page on={on('next')}><InitiativesAct /></Page>
             <Page on={on('fiber-price')}><ModelAct /></Page>
+            <Page on={on('app-bill')}><AppBill /></Page>
             <Page on={on('server-prices')}><MarketAct /></Page>
+            <Page on={on('cloud-near')}><BenchAct nearest /></Page>
             <Page on={on('cloud-pick')}><BenchAct /></Page>
             <Page on={on('latency')}><BenchLatency /></Page>
             <Page on={on('assumptions')}><MethodAct part="assumptions" /></Page>
             <Page on={on('sources')}><MethodAct part="sources" /></Page>
             <Page on={on('glossary')}><MethodAct part="glossary" /></Page>
 
-            <PageFoot page={page} />
+            <PageFoot page={page} drillDone={drillDone} />
           </div>
         </main>
 

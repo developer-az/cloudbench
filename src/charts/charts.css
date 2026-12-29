@@ -16,13 +16,17 @@
   max-width: 640px;
 }
 
+.chart-zones {
+  max-width: 440px;
+  margin-block: 18px;
+}
+
 .chart-spectrum {
   max-width: 840px;
 }
 
 .chart-fanout,
 .chart-margin,
-.chart-zones,
 .chart-bars,
 .chart-reach {
   max-width: 780px;

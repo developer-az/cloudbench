@@ -74,7 +74,7 @@ export function ratesFor(vendor: OpticalVendor, slotsByGbps: Readonly<Record<str
 export interface VendorRestoration {
   vendorId: string;
   name: string;
-  /** The rate lit before the cut: the fastest this vendor can light between Ashburn and Columbia. */
+  /** The rate lit before the cut: the fastest this vendor can light between Millbrook and Northgate. */
   litGbps: number;
   /** The rate restored after the cut, or null when nothing can be restored. */
   restoredGbps: number | null;
@@ -85,7 +85,7 @@ export interface VendorRestoration {
 }
 
 /**
- * The same story for each vendor: light the fastest wavelength Ashburn to Columbia, light a second one
+ * The same story for each vendor: light the fastest wavelength Millbrook to Northgate, light a second one
  * beside it, cut the span between them, and ask each vendor's rates what could be restored. The vendors
  * differ only in their rate and reach tables.
  */
@@ -97,13 +97,13 @@ export function restorationByVendor(
 ): VendorRestoration[] {
   return vendors.map((vendor) => {
     const rates = ratesFor(vendor, slotsByGbps);
-    const first = rates.find((rate) => chooseRoute(network, 'ASH', 'COL', rate) !== null);
+    const first = rates.find((rate) => chooseRoute(network, 'MIL', 'NOR', rate) !== null);
     if (!first) {
       return { vendorId: vendor.id, name: vendor.name, litGbps: 0, restoredGbps: null, path: null, km: null, note: 'No rate reaches this route.' };
     }
     let state = initialState(network);
-    state = act(state, { type: 'provision', request: { id: 'P1', from: 'ASH', to: 'COL', gbps: first.gbps } }, rates);
-    state = act(state, { type: 'provision', request: { id: 'P2', from: 'ASH', to: 'COL', gbps: Math.min(800, first.gbps) } }, rates);
+    state = act(state, { type: 'provision', request: { id: 'P1', from: 'MIL', to: 'NOR', gbps: first.gbps } }, rates);
+    state = act(state, { type: 'provision', request: { id: 'P2', from: 'MIL', to: 'NOR', gbps: Math.min(800, first.gbps) } }, rates);
     state = act(state, { type: 'fail', spanId: cutSpan }, rates);
     const p1 = state.lightpaths.find((lp) => lp.id === 'P1')!;
     const proposal = proposeRestoration(state.network, p1, rates);

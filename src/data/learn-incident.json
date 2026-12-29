@@ -3,10 +3,10 @@
   "title": "The fiber cut",
   "promise": "One cut, a flood of alarms, and a restoration you approve.",
   "plainWords": "One cut fiber sets off dozens of alarms. Good software finds the single cause.",
-  "story": "It is 2 a.m. A backhoe digs through the span between Ashburn and Columbia. In a few seconds the screens show a dozen alarms. A good assurance system turns that noise into one sentence: a span is cut. Then it suggests a way around the cut. You decide.",
+  "story": "It is 2 a.m. A backhoe digs through the span between Millbrook and Northgate. In a few seconds the screens show a dozen alarms. A good assurance system turns that noise into one sentence: a span is cut. Then it suggests a way around the cut. You decide.",
   "madeUp": "Made-up data: Chesapeake Wave, its two customers' wavelengths, the cut and the alarms are all invented. The software that suggests the restoration here is ordinary code, not an AI model.",
   "background": [
-    { "node": "RIC", "text": "Amplifier input power low on span L6", "severity": "minor", "kind": "amp-low", "spanId": "L6" }
+    { "node": "SOU", "text": "Amplifier input power low on span L6", "severity": "minor", "kind": "amp-low", "spanId": "L6" }
   ],
   "runbook": [
     {
@@ -49,15 +49,15 @@
   "risks": [
     { "id": "shared", "name": "Both customers' wavelengths ride one span", "likelihood": 3, "impact": 3 },
     { "id": "aerial", "name": "Span L1 is aerial fiber on poles", "likelihood": 3, "impact": 2 },
-    { "id": "feed", "name": "The Richmond amplifier site has one power feed", "likelihood": 2, "impact": 2 },
-    { "id": "spare", "name": "No spare line card at Columbia", "likelihood": 1, "impact": 3 },
-    { "id": "labels", "name": "Fiber labels fade at Baltimore", "likelihood": 3, "impact": 1 }
+    { "id": "feed", "name": "The Southbank amplifier site has one power feed", "likelihood": 2, "impact": 2 },
+    { "id": "spare", "name": "No spare line card at Northgate", "likelihood": 1, "impact": 3 },
+    { "id": "labels", "name": "Fiber labels fade at Eastvale", "likelihood": 3, "impact": 1 }
   ],
   "steps": [
     {
       "label": "Normal day",
       "title": "Two wavelengths, one span?",
-      "plain": "Two customers' wavelengths run between Ashburn and Columbia. Choose whether they share a span or take different routes.",
+      "plain": "Two customers' wavelengths run between Millbrook and Northgate. Choose whether they share a span or take different routes.",
       "sourceIds": []
     },
     {

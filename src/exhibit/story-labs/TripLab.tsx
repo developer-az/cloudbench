@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import tripRaw from '../../data/learn-trip.json';
 import { wrappersAt, type Direction, type Wrapper } from '../../lib/trip';
 import type { LearnTripModule } from '../../types';
-import { hoverOpen } from '../hoverIntent';
 import { arrowNav, LabHead, LabStatus, Seg, SourceLine } from './shared';
 
 const data = tripRaw as unknown as LearnTripModule;
@@ -59,7 +58,6 @@ export function TripLab() {
             tabIndex={index === step ? 0 : -1}
             onClick={() => go(index)}
             onKeyDown={(event) => arrowNav(event, index, steps.length, (next) => go(next, true), 'horizontal')}
-            {...hoverOpen(() => go(index))}
           >
             <span className="lab-step-n">{index + 1}</span>
             <span className="lab-step-label">{item.label}</span>

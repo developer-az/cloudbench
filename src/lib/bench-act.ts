@@ -136,12 +136,12 @@ export function optionFigure(useCase: UseCase, option: RecommendationOption): Be
       primaryBasis: 'estimated',
       secondary: [
         {
-          label: 'Live median',
+          label: 'Connection time from Columbia, Maryland',
           value: liveMedian !== undefined ? `${liveMedian} ms` : 'no sample',
           basis: liveMedian !== undefined ? 'measured' : undefined,
         },
         ...(liveP95 !== undefined
-          ? [{ label: 'p95', value: `${liveP95} ms`, basis: 'measured' as const }]
+          ? [{ label: '95% took less than (p95)', value: `${liveP95} ms`, basis: 'measured' as const }]
           : []),
       ],
     };

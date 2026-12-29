@@ -13,7 +13,6 @@ import {
 } from '../../lib/rwa';
 import type { LearnLightModule } from '../../types';
 import { ExhibitLink } from '../nav';
-import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, rateWords, Seg, SourceLine } from './shared';
 
 const data = lightRaw as unknown as LearnLightModule;
@@ -23,8 +22,8 @@ const rates = data.rates;
 /** Pick two sites, a rate and a route, then light it and watch the shared spectrum fill. */
 export function LightLab() {
   const [state, setState] = useState<SimState>(() => initialState(start));
-  const [from, setFrom] = useState('ASH');
-  const [to, setTo] = useState('COL');
+  const [from, setFrom] = useState('MIL');
+  const [to, setTo] = useState('NOR');
   const [gbps, setGbps] = useState(1600);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -68,8 +67,14 @@ export function LightLab() {
   return (
     <div className="lab lab--light">
       <LabHead
-        madeUp="Chesapeake Wave, its four sites, spans and existing traffic are invented. The rate and reach steps are the modeled WaveLogic 6 table."
+        madeUp="Chesapeake Wave, its four towns, its spans (stretches of fiber between two towns) and its traffic are invented. The rate and reach steps are the modeled WaveLogic 6 table."
       />
+      <p className="lab-note light-not-story">
+        <strong>This is not the network from the story.</strong> Here {rateWords(800)} takes 2 of {start.slotCount} slots and
+        reaches 2,000 km, Ciena’s planning figure. In the <ExhibitLink hash="#optical-restoration">fiber-cut drill</ExhibitLink>,
+        an 800 Gb/s signal takes 3 of 16 slots and reaches 420 km. Signals fit more easily here, so the two can
+        accept different routes.
+      </p>
 
       <div className="lab-controls">
         {[
@@ -133,11 +138,7 @@ export function LightLab() {
                       <button type="button" className="lab-cell-btn" aria-pressed={key === chosenKey} onClick={() => {
                           setPicked(key);
                           touch();
-                        }}
-                        {...hoverOpen(() => {
-                          setPicked(key);
-                          touch();
-                        })}>
+                        }}>
                         {option.path.join(' + ')}
                       </button>
                     </td>
@@ -202,9 +203,6 @@ export function LightLab() {
 
       <div className="lab-foot">
         <SourceLine ids={['itu-g694', 'wavelogic-family']} sources={data.sources} />
-        <ExhibitLink className="lab-link" hash="#atlas-midatlantic">
-          See the real Ashburn and Columbia sites on the map
-        </ExhibitLink>
       </div>
       <LabStatus>{status}</LabStatus>
     </div>

@@ -28,21 +28,22 @@ export function PageHead({ page }: { page: PageId }) {
 }
 
 /** Every page ends the same way: one step on, or one step back. */
-export function PageFoot({ page }: { page: PageId }) {
+export function PageFoot({ page, drillDone }: { page: PageId; drillDone: boolean }) {
   if (topicFor(page)) return <footer className="page-foot"><AllTopics /></footer>;
   const index = storyIndex(page);
   if (index < 0) return null;
   const before = STORY[index - 1];
   const next = STORY[index + 1];
+  const skip = page === 'drill' && !drillDone;
   return (
     <>
       {!next && (
         <section className="story-end signal-instrument" aria-labelledby="story-end-title">
           <h2 id="story-end-title">That is the whole story.</h2>
-          <p>Data became light, followed a route, met a distance limit, survived a cut and got a price. Now follow a question of your own.</p>
+          <p>One service from Ashburn to Columbia became light, took a route, survived a cut and got a price. Now follow a question of your own.</p>
           <div>
             <ExhibitLink className="exhibit-beat-link" hash="#explore">Explore by question <span aria-hidden="true">→</span></ExhibitLink>
-            <ExhibitLink className="pro-skip" hash="#exhibit">Start again</ExhibitLink>
+            <ExhibitLink className="pro-skip" hash="#equipment">Start again</ExhibitLink>
           </div>
         </section>
       )}
@@ -51,8 +52,8 @@ export function PageFoot({ page }: { page: PageId }) {
           <span aria-hidden="true">←</span> Back: {before?.label ?? 'Start'}
         </ExhibitLink>
         {next && (
-          <ExhibitLink className={page === 'drill' ? 'page-back' : 'exhibit-beat-link'} hash={next.hash}>
-            {page === 'drill' ? 'Skip to' : 'Next'}: {next.label} <span aria-hidden="true">→</span>
+          <ExhibitLink className={skip ? 'page-back' : 'exhibit-beat-link'} hash={next.hash}>
+            {skip ? 'Skip to' : 'Next'}: {next.label} <span aria-hidden="true">→</span>
           </ExhibitLink>
         )}
       </footer>

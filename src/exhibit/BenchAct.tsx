@@ -19,10 +19,11 @@ import {
   runRecommendation,
 } from '../lib/bench-act';
 import type { BenchState } from '../lib/bench-act';
-import { USE_CASES } from '../lib/cloud-bench';
+import { CLOUD_BENCH, USE_CASES } from '../lib/cloud-bench';
 import './BenchAct.css';
 
 const CITIES = cityOptions();
+const MEASURED_FROM = CLOUD_BENCH.live.vantage.label.split(' — ')[0];
 const REGION_GROUPS = providerRegions();
 const CASE_PILLS = USE_CASES.map((item) => ({ id: item.id, label: USE_CASE_LABELS[item.id] }));
 
@@ -35,7 +36,9 @@ function ProviderBadge({ provider }: { provider: Provider }) {
   );
 }
 
-export function BenchAct() {
+/** `nearest` is the same tool opened on one question: which region of each cloud is closest to a city. */
+export function BenchAct({ nearest = false }: { nearest?: boolean }) {
+  const cityFieldId = nearest ? 'near-city' : 'bench-city';
   const [state, setState] = useState<BenchState>(BENCH_DEFAULTS);
   const result = useMemo(() => runRecommendation(state), [state]);
   const notes = useMemo(() => collectNotes(result), [result]);
@@ -47,11 +50,11 @@ export function BenchAct() {
   const isEgress = state.useCase === 'egress-video';
 
   return (
-    <section id="exhibit-bench" className="bench" aria-labelledby="page-title">
+    <section id={nearest ? 'exhibit-near' : 'exhibit-bench'} className="bench" aria-labelledby="page-title">
       <div className="bench-inner page-inner">
 
         <div className="bench-work">
-          <div className="bench-cases choice-strip" role="group" aria-label="Use case">
+          {!nearest && <div className="bench-cases choice-strip" role="group" aria-label="Use case">
             {CASE_PILLS.map((item) => (
               <button
                 key={item.id}
@@ -62,16 +65,16 @@ export function BenchAct() {
                 {item.label}
               </button>
             ))}
-          </div>
+          </div>}
 
           <div className="bench-controls">
             {isPlacement && (
               <div className="bench-control">
-                <label className="bench-label" htmlFor="bench-city">
+                <label className="bench-label" htmlFor={cityFieldId}>
                   City
                 </label>
                 <select
-                  id="bench-city"
+                  id={cityFieldId}
                   className="bench-select"
                   value={state.cityId}
                   onChange={(event) =>
@@ -169,7 +172,7 @@ export function BenchAct() {
 
         <div className="bench-results">
           <div className="bench-results-head">
-            <p className="bench-kicker">{result.title}</p>
+            <p className="bench-kicker">{nearest ? 'The closest region of each cloud' : result.title}</p>
             {rows.length > 0 && (
               <p className="bench-count">
                 {rows.length} ranked · {clouds} {clouds === 1 ? 'cloud' : 'clouds'}
@@ -180,6 +183,12 @@ export function BenchAct() {
           <p className="bench-summary" aria-live="polite">
             {result.summary}
           </p>
+          {isPlacement && (
+            <p className="bench-measured">
+              Every connection time below was measured from {MEASURED_FROM}, whichever city you choose. It is not the time from
+              that city.
+            </p>
+          )}
 
           {result.options.length === 0 ? (
             <div className="bench-empty" role="status">
@@ -219,7 +228,7 @@ export function BenchAct() {
                             <span className="bench-target-detail">{target.detail}</span>
                           )}
                         </span>
-                        {row.isLeader && <span className="bench-winner">Top pick</span>}
+                        {row.isLeader && <span className="bench-winner">{nearest ? 'Closest' : 'Top pick'}</span>}
                         {!row.isLeader && <span className="bench-delta">{row.delta}</span>}
                       </div>
 

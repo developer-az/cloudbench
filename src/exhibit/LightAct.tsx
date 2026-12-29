@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { FIBRE_MS_PER_KM } from '../lib/wire';
-import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 
 // An example distance, not a claim about a real route.
@@ -97,7 +96,7 @@ export function LightAct() {
             onKeyDown={onStationsKey}
           >
             <span className="lx-rail-line" aria-hidden="true" />
-            {/* The tab stop follows the last station pointed at or focused. */}
+            {/* The tab stop follows the last station chosen. */}
             {stations.map((station, index) => (
               <button
                 key={station.id}
@@ -115,11 +114,6 @@ export function LightAct() {
                   setPinnedStation(station.id);
                   setStationCursor(index);
                 }}
-                // Hover sticks: the last station pointed at stays on stage.
-                {...hoverOpen(() => {
-                  setPinnedStation(station.id);
-                  setStationCursor(index);
-                })}
               >
                 <span className="lx-node" aria-hidden="true" />
                 <span className="lx-name">{station.name}</span>

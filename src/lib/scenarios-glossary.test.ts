@@ -10,7 +10,7 @@ const scenarios = scenariosRaw as Scenario[];
 
 describe('glossary data', () => {
   it('keeps every cloud and optical term unique and defined', () => {
-    for (const list of [glossary, optical]) {
+    for (const list of [glossary, optical, [...glossary, ...optical]]) {
       const terms = list.map((item) => item.term.toLowerCase());
       expect(new Set(terms).size).toBe(terms.length);
     }

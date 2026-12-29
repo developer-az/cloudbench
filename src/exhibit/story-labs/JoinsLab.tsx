@@ -11,7 +11,6 @@ import {
   type JoinKind,
 } from '../../lib/joins';
 import type { LearnJoinsModule } from '../../types';
-import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, Seg, SourceLine } from './shared';
 
 const data = joinsRaw as unknown as LearnJoinsModule;
@@ -90,7 +89,7 @@ export function JoinsLab() {
 
       <div className="lab-split lab-split--even">
         <table className="lab-table lab-table--joins">
-          <caption>Boxes. Hover or press one to find it in the bars.</caption>
+          <caption>Boxes. Choose one to find it in the bars.</caption>
           <thead>
             <tr>
               <th scope="col">Box</th>
@@ -108,7 +107,6 @@ export function JoinsLab() {
                     className="lab-cell-btn"
                     aria-pressed={picked === box.id}
                     onClick={() => setPicked(picked === box.id ? null : box.id)}
-                    {...hoverOpen(() => setPicked(box.id))}
                   >
                     {box.name}
                   </button>

@@ -1,7 +1,11 @@
 import { OPTICAL_DEFAULT } from '../lib/optical-restoration';
 import { ExhibitLink } from './nav';
+import { STORY, storyIndex } from './site';
+import type { StoryPage } from './site';
 
-export function Prologue() {
+export function Prologue({ place }: { place: StoryPage | null }) {
+  const index = place ? storyIndex(place) : 0;
+  const step = STORY[index]!;
   return (
     <section id="exhibit-top" className="pro" aria-labelledby="pro-title">
       <div className="pro-grid signal-instrument">
@@ -9,13 +13,14 @@ export function Prologue() {
           <p className="pro-eyebrow">A six-step story about the networks behind the cloud</p>
           <h1 id="pro-title">Keep the<br /> <em>light on</em></h1>
           <p className="pro-lede">
-            A service needs {OPTICAL_DEFAULT.rate} Gb/s between Virginia and Maryland.
+            A service needs {OPTICAL_DEFAULT.rate} Gb/s between Ashburn, Virginia, and Columbia, Maryland.
             Follow it through the network, then take over when the fiber breaks.
           </p>
           <div className="pro-actions">
-            <ExhibitLink className="exhibit-beat-link" hash="#equipment">
-              Start the story <span aria-hidden="true">→</span>
+            <ExhibitLink className="exhibit-beat-link" hash={step.hash}>
+              {index > 0 ? `Continue at step ${index + 1}: ${step.label}` : 'Start the story'} <span aria-hidden="true">→</span>
             </ExhibitLink>
+            {index > 0 && <ExhibitLink className="pro-skip" hash="#equipment">Start again</ExhibitLink>}
             <ExhibitLink className="pro-skip" hash="#explore">Explore by question</ExhibitLink>
           </div>
         </div>

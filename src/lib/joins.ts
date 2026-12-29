@@ -10,7 +10,7 @@ export type JoinKind = 'inner' | 'left';
 /** One box in the inventory. The model names and capacities are Ciena's published figures. */
 export interface Equipment {
   id: number;
-  /** The made-up site the box sits in, as a map id such as ASH. */
+  /** The made-up site the box sits in, as a map id such as MIL. */
   site: string;
   name: string;
   /** The published maximum capacity of the model, in Gb/s. */
@@ -161,7 +161,7 @@ export function droppedEquipment(equipment: readonly Equipment[], rows: readonly
   return equipment.filter((box) => !rows.some((row) => row.equipmentId === box.id));
 }
 
-/** "Ashburn · Waveserver 5 appears 3 times." for the current result. */
+/** "Millbrook · Waveserver 5 appears 3 times." for the current result. */
 export function appearsText(name: string, count: number): string {
   if (count === 0) return `${name} is missing from this report.`;
   if (count === 1) return `${name} appears once.`;

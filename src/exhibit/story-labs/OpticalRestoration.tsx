@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Spectrum, SpectrumKey } from '../../charts/Spectrum';
 import { Topology } from '../../charts/Topology';
 import lightData from '../../data/learn-light.json';
 import {
   OPTICAL_CUT, OPTICAL_DEBRIEF_HASH, OPTICAL_DEFAULT, OPTICAL_HASH, OPTICAL_ID, OPTICAL_LOADS, OPTICAL_RATES,
-  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, runOptical,
+  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, runOptical, shorterRouteNote,
   type OpticalInputs, type OpticalStage,
 } from '../../lib/optical-restoration';
 import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes, type Network } from '../../lib/rwa';
@@ -29,15 +29,20 @@ const SIGNAL_LABELS = {
 export type DrillScreen = 'drill' | 'backup';
 
 /** The drill and the comparison that follows it share one run, so the second can describe the first. */
-export function OpticalRestoration({ request, screen }: { request: { hash: string; nonce: number }; screen: DrillScreen }) {
+export function OpticalRestoration({ request, screen, onDone }: {
+  request: { hash: string; nonce: number };
+  screen: DrillScreen;
+  /** Told whether this run has reached an outcome, so the page can offer the next step. */
+  onDone: (done: boolean) => void;
+}) {
   return (
     <div className="optical-drill lab page-inner" id={OPTICAL_ID} role="region" aria-labelledby="page-title">
-      <OpticalConsole key={request.nonce} hash={request.hash} screen={screen} />
+      <OpticalConsole key={request.nonce} hash={request.hash} screen={screen} onDone={onDone} />
     </div>
   );
 }
 
-function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen }) {
+function OpticalConsole({ hash, screen, onDone }: { hash: string; screen: DrillScreen; onDone: (done: boolean) => void }) {
   const { navigate } = useExhibitNav();
   const replay = useMemo(() => parseOpticalReplay(hash), [hash]);
   const [inputs, setInputs] = useState(replay?.inputs ?? OPTICAL_DEFAULT);
@@ -77,6 +82,8 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
   const blocked = view === 'cut' && !proposal && !switched;
   const terminal = view === 'restore' || blocked || switched;
   const readyToDebrief = !!frames.restore || (!!frames.cut && frames.cut.proposals.length === 0);
+  useLayoutEffect(() => onDone(readyToDebrief), [onDone, readyToDebrief]);
+  const whyNotShorter = view === 'cut' || view === 'restore' ? shorterRouteNote(frames) : null;
   const timeline = opticalBackup(frames.provision) ? OPTICAL_STAGES.slice(0, 3) : OPTICAL_STAGES;
   const action = historic ? 'Return to latest step'
     : terminal ? 'Compare with a backup'
@@ -90,11 +97,11 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
         : active?.gbps === inputs.rate ? 'Service restored at full rate.' : 'Service restored at a reduced rate.';
   const summary = view === 'start' ? `${rateWords(inputs.rate)} requested between Ashburn and Columbia.`
     : view === 'provision' ? 'Traffic is flowing on the direct route. Now see what happens when that fiber fails.'
-      : blocked ? 'No feasible restoration. Every surviving route is out of reach or lacks a wide enough shared spectrum block.'
+      : blocked ? 'No feasible restoration. Every route left is too long or has no gap wide enough for the signal.'
         : switched ? 'The working fiber is cut. Its reserved detour survived, so no new slots had to be found.'
           : view === 'cut' && proposal
           ? `The controller found a ${proposal.chosen.km} km detour: ${pathLabel(network, proposal.chosen.path)}. It can carry ${rateWords(proposal.chosen.fit.rate.gbps)}.`
-          : `${rateWords(active!.gbps)} is flowing again. The cut span is still down.`;
+          : `${rateWords(active!.gbps)} is flowing again. The cut fiber is still down.`;
 
   function selectStage(next: OpticalStage) {
     setView(next);
@@ -173,6 +180,7 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
             </div>}
           </div>
+          {whyNotShorter && <p className="optical-why">{whyNotShorter}</p>}
           {view === 'provision' && <p className="optical-note">A slot is one narrow lane of color in the fiber. A signal needs the same free lanes the whole way.</p>}
           {view === 'provision' && inputs.strategy && (
             <p className="optical-note optical-reservation">
@@ -191,8 +199,8 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
             focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" signalLabels={SIGNAL_LABELS} />
           <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
             : switched ? '× marks the cut fiber. The amber line is the reserved path now carrying the service.'
-              : view === 'cut' ? '× marks the cut fiber. The highlighted spans show the detour under review.'
-                : backup ? 'Amber carries the service. The other highlighted spans mark the idle backup.'
+              : view === 'cut' ? '× marks the cut fiber. The highlighted fibers show the detour under review.'
+                : backup ? 'Amber carries the service. The other highlighted fibers mark the idle backup.'
                   : 'The solid amber line carries the service.'}</p>
         </div>
       </div>
@@ -205,7 +213,7 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
                 onChange={(event) => setInputs({ ...inputs, strategy: event.target.checked ? 'reserve' : undefined })} />
               <span>
                 <strong>Reserve a separate path before the cut</strong>
-                <small>The default is to find capacity after the cut. Reserving holds a full-rate slot block on a path that shares no working spans, if one fits.</small>
+                <small>The default is to find capacity after the cut. Reserving holds a full-rate slot block on a path that shares no fiber with the working one, if one fits.</small>
               </span>
             </label>
           </details>
@@ -258,7 +266,7 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
                     onClick={() => setPicked('original')}>
                     <strong>Ashburn → Columbia</strong>
                     <span>{OPTICAL_CUT} · 80 km · Rejected</span>
-                    <span>The working span is cut; no wavelength can cross it.</span>
+                    <span>The working fiber is cut, so no signal can cross it.</span>
                   </button>
                 </li>
               </ul>
@@ -269,14 +277,14 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
             <p className="optical-note">
               {inspected ? `Longest shared gap: ${slotCount(inspected.longestGap)}.${inspected.fit
                 ? ` First fit: slots ${slotLabel(inspected.fit.start, inspected.fit.rate.slots)} at ${rateWords(inspected.fit.rate.gbps)}.` : ' No assignment.'}`
-                : inspectedOriginal ? 'Cut span unavailable. No slots are usable.'
-                  : 'The service uses the same highlighted slots on every span.'}
+                : inspectedOriginal ? 'Cut fiber. No slots are usable.'
+                  : 'The service uses the same highlighted slots on every fiber.'}
             </p>
             <Spectrum network={spectrumNetwork} path={spectrumPath} lightpaths={inspected ? [] : frame.lightpaths}
               place={place} />
             {inspected && !inspected.fit && inspected.reachRate && (
               <p className="optical-note">
-                Longest gaps on individual spans: {inspected.path.map((id) =>
+                Longest gaps on each fiber: {inspected.path.map((id) =>
                   `${id}: ${slotCount(longestRun(commonFree(spectrumNetwork, [id])))}`).join(' · ')}.
               </p>
             )}
@@ -305,7 +313,7 @@ function OpticalConsole({ hash, screen }: { hash: string; screen: DrillScreen })
         )}
         <details>
           <summary>Model assumptions and published context</summary>
-          <p>Chesapeake Wave, the spans, distances, cut and background traffic are fictional. Cities provide regional context. This model uses 16 indexed 50 GHz slots, with no conversion between spans. The reach limits are illustrative planning caps; there is no signal-quality, amplifier or field-margin calculation.</p>
+          <p>The operator, called Chesapeake Wave, and its fibers, distances, cut and background traffic are fictional. The cities are real places, used for context. This model uses 16 indexed 50 GHz slots, and a signal cannot change slots along the way. The reach limits are illustrative planning caps; there is no signal-quality, amplifier or field-margin calculation.</p>
           <ul>
             {OPTICAL_RATES.map((rate) => (
               <li key={rate.gbps}>{rateWords(rate.gbps)}: {rate.slots} consecutive slots ({rate.slots * 50} GHz), up to {rate.reachKm} km in this model.</li>

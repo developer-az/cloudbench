@@ -99,7 +99,7 @@ const CHAPTER_VIEWS: ChapterView[] = [
   {
     slug: 'light',
     excerpt:
-      'Chesapeake Wave is a made-up operator. Its customer wants 1.6 Tb/s between the Ashburn and Columbia data centers by Friday. You are the network engineer.',
+      'Chesapeake Wave is a made-up operator. Its customer wants 1.6 Tb/s between data centers in the made-up towns of Millbrook and Northgate by Friday. You are the network engineer.',
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(light.madeUp),
     sources: pickSources(light, ['itu-g694', 'wavelogic-family']),
@@ -107,7 +107,7 @@ const CHAPTER_VIEWS: ChapterView[] = [
   {
     slug: 'incident',
     excerpt:
-      'It is 2 a.m. A backhoe digs through the span between Ashburn and Columbia. In a few seconds the screens show a dozen alarms.',
+      'It is 2 a.m. A backhoe digs through the span between Millbrook and Northgate. In a few seconds the screens show a dozen alarms.',
     madeUpTag: 'Made-up example',
     madeUp: madeUpWords(incident.madeUp),
     sources: pickSources(incident, ['bp-platform', 'bp-dtw25']),

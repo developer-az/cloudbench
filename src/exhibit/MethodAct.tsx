@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import cienaRaw from '../data/ciena.json';
 import glossaryRaw from '../data/glossary.json';
 import showcaseRaw from '../data/ciena-showcase.json';
+import latencyRaw from '../data/latency.json';
 import vendorsRaw from '../data/vendors.json';
 import type { CienaSnapshot } from '../types';
 import { ExhibitLink } from './nav';
-import { hoverOpen } from './hoverIntent';
 import './method-act.css';
 
 const ciena = cienaRaw as CienaSnapshot;
@@ -13,14 +13,18 @@ const cloudGlossary = glossaryRaw as Array<{ term: string; group: string; plain:
 
 type GlossaryRow = { term: string; group: string; plain: string; origin: 'cloud' | 'ciena' };
 
+const MEASURED = new Date(latencyRaw.measuredAt).toLocaleDateString('en-US', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+
 const ASSUMPTIONS: Array<[string, string]> = [
   [
     'Companies in the fiber price model',
-    'Ciena, Nokia and Infinera only — rates and reaches mix published figures, trials and conservative planning assumptions from optical.json.',
+    'Ciena, Nokia and Infinera only — rates and reaches mix published figures, trials and conservative planning assumptions.',
   ],
   [
     'Companies that are not priced',
-    'Huawei, ZTE and Cisco are compared on portfolio and published records in vendors.json; they are not priced in the calculator.',
+    'Huawei, ZTE and Cisco are compared on portfolio and published records; they are not priced in the calculator.',
   ],
   [
     'Transponder and fiber costs',
@@ -28,11 +32,11 @@ const ASSUMPTIONS: Array<[string, string]> = [
   ],
   [
     'Cloud workloads',
-    'Scenario workloads in scenarios.json set vCPU hours, storage and egress; provider price rows come from checked-in market and calculator snapshots.',
+    'Each example business sets its own server hours, storage and data sent out. Provider prices come from dated snapshots of published price lists.',
   ],
   [
     'Latency snapshot',
-    'Connection (TLS) times on the map are from one Columbia, Maryland vantage on the date in latency.json — not a service guarantee.',
+    `Connection (TLS) times on the map were measured from one workstation in Columbia, Maryland, on ${MEASURED}. They are not a service guarantee.`,
   ],
 ];
 
@@ -62,7 +66,6 @@ const SOURCES = SOURCE_ROWS.filter((source, index) => SOURCE_ROWS.findIndex((ite
 export function MethodAct({ part }: { part: 'assumptions' | 'glossary' | 'sources' }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<'all' | 'cloud' | 'optical' | 'measurement'>('all');
-  const [hoverTerm, setHoverTerm] = useState<string | null>(null);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -148,7 +151,6 @@ export function MethodAct({ part }: { part: 'assumptions' | 'glossary' | 'source
                   type="button"
                   aria-pressed={group === id}
                   onClick={() => setGroup(id)}
-                  {...hoverOpen(() => setGroup(id))}
                 >
                   {id === 'all' ? 'All' : id[0]!.toUpperCase() + id.slice(1)}
                 </button>
@@ -162,11 +164,7 @@ export function MethodAct({ part }: { part: 'assumptions' | 'glossary' | 'source
               {rows.map((row, index) => {
                 const key = `${row.origin}:${index}:${row.term}`;
                 return (
-                  <div
-                    key={key}
-                    className={hoverTerm === key ? 'is-hot' : undefined}
-                    {...hoverOpen(() => setHoverTerm(key), () => setHoverTerm(null))}
-                  >
+                  <div key={key}>
                     <dt>{row.term}</dt>
                     <dd>{row.plain}</dd>
                     <span className="method-glossary-meta">{row.group}</span>

@@ -101,6 +101,8 @@ export function ModelAct() {
   const [fiberCents, setFiberCents] = useState(DEFAULT_FIBER_PER_KM_CENTS);
   const [term, setTerm] = useState<Term>(3);
   const [km, setKm] = useState(500);
+  /** What is in the number box while it is being typed; null when the box simply shows the distance. */
+  const [typedKm, setTypedKm] = useState<string | null>(null);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
   const [size, setSize] = useState({ w: 1180, h: 490 });
   const [zoom, setZoom] = useState(1);
@@ -258,6 +260,11 @@ export function ModelAct() {
     return Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, Math.round(fraction * BENCH_MAX_KM)));
   };
 
+  const moveTo = (next: number) => {
+    setHoverKm(null);
+    setKm(next);
+  };
+
   const onPlotMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch') return;
     setHoverKm(kmFromClientX(event.clientX));
@@ -288,6 +295,49 @@ export function ModelAct() {
   return (
     <section id="exhibit-model" className="model-act" aria-labelledby="page-title">
       <div className="model-inner page-inner">
+
+        <div className="model-scrub">
+          <div className="model-scrub-meta">
+            <label className="model-label" htmlFor="model-distance">
+              Distance <small>100 to 6,000 km</small>
+            </label>
+            <span className="model-km-field">
+              <input
+                id="model-distance"
+                type="number"
+                inputMode="numeric"
+                min={BENCH_MIN_KM}
+                max={BENCH_MAX_KM}
+                value={typedKm ?? km}
+                onChange={(event) => {
+                  setTypedKm(event.target.value);
+                  const next = Math.round(Number(event.target.value));
+                  if (next >= BENCH_MIN_KM && next <= BENCH_MAX_KM) moveTo(next);
+                }}
+                onBlur={() => {
+                  if (typedKm) moveTo(Math.min(BENCH_MAX_KM, Math.max(BENCH_MIN_KM, Math.round(Number(typedKm)))));
+                  setTypedKm(null);
+                }}
+                onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+              />
+              km
+            </span>
+          </div>
+          <input
+            className="model-range model-range--distance"
+            type="range"
+            aria-label="Distance slider"
+            min={BENCH_MIN_KM}
+            max={BENCH_MAX_KM}
+            step={1}
+            value={km}
+            style={{ '--fill': `${((km - BENCH_MIN_KM) / (BENCH_MAX_KM - BENCH_MIN_KM)) * 100}%` } as CSSProperties}
+            onChange={(event) => {
+              setTypedKm(null);
+              moveTo(Number(event.target.value));
+            }}
+          />
+        </div>
 
         <div className="model-dials">
           <div className="model-dial">
@@ -525,33 +575,6 @@ export function ModelAct() {
             >
               Distance (km)
             </span>
-          </div>
-
-          <div className="model-scrub">
-            <div className="model-scrub-meta">
-              <label className="model-label" htmlFor="model-distance">
-                Distance
-              </label>
-              <span>100–6,000 km · drag or click the curve</span>
-            </div>
-            <input
-              id="model-distance"
-              className="model-range model-range--distance"
-              type="range"
-              min={BENCH_MIN_KM}
-              max={BENCH_MAX_KM}
-              step={1}
-              value={km}
-              style={{
-                '--fill': `${
-                  ((km - BENCH_MIN_KM) / (BENCH_MAX_KM - BENCH_MIN_KM)) * 100
-                }%`,
-              } as CSSProperties}
-              onChange={(event) => {
-                setHoverKm(null);
-                setKm(Number(event.target.value));
-              }}
-            />
           </div>
 
           <div className="model-probe">

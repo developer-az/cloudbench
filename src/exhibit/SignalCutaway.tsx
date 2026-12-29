@@ -56,9 +56,10 @@ export function SignalCutaway({ stage, guided = false }: { stage: ShowcaseSignal
       <div className="cw-signal-detail" aria-live="polite">
         {selected ? <>
           <p className="cw-signal-plain">{selected.plain}</p>
-          <p>Engineers call this {selected.term}. Ciena’s equipment here: {selected.product}.</p>
+          <p>Engineers call this {selected.term}.{!guided && ` Ciena’s equipment here: ${selected.product}.`}</p>
           {!guided && <p>{selected.role}</p>}
           <p className="cw-signal-links">
+            {guided && <span>Ciena’s pages:</span>}
             {pickSources([...selected.sources]).map((source) => (
               <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
             ))}

@@ -21,6 +21,8 @@ import type {
 } from '../lib/atlas';
 import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
 import { ExhibitLink } from './nav';
+import { OPTICAL_DEFAULT } from '../lib/optical-restoration';
+import { SERVICE_KM } from '../lib/story-price';
 import { ATLAS_LINK_VIEWS } from './router';
 import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
 import './atlas-act.css';
@@ -49,7 +51,7 @@ const DEFAULT_LAYERS: AtlasLayerState = {
 };
 
 const LINK_KIND: Record<AtlasLink['kind'], string> = {
-  'middle-mile': 'Reported middle-mile network',
+  'middle-mile': 'Reported regional network',
   'subsea-corridor': 'Reported subsea corridor',
   'reported-trial': 'Reported trial',
   measurement: 'Measured connection time (TLS)',
@@ -65,8 +67,8 @@ const KIND_WORDS: Record<AtlasKind, string> = {
   hq: 'Headquarters',
   office: 'Office',
   'cloud-region': 'Cloud region',
-  'model-origin': 'Model origin',
-  'measurement-vantage': 'Measurement vantage',
+  'model-origin': 'City or network point',
+  'measurement-vantage': 'Where we measured from',
   'trial-proxy': 'Trial proxy',
 };
 
@@ -74,8 +76,8 @@ const KIND_HINT: Record<AtlasKind, string> = {
   hq: 'HQ',
   office: 'Office',
   'cloud-region': 'Cloud region',
-  'model-origin': 'Model origin',
-  'measurement-vantage': 'Vantage',
+  'model-origin': 'Point',
+  'measurement-vantage': 'Measured here',
   'trial-proxy': 'Trial proxy',
 };
 
@@ -180,7 +182,7 @@ function MeasurementFacts({ measurement }: { measurement: AtlasMeasurement }) {
           <dd>{formatDate(snapshot.measuredAt)}</dd>
         </div>
         <div>
-          <dt>Vantage</dt>
+          <dt>Measured from</dt>
           <dd>{snapshot.vantage}</dd>
         </div>
       </dl>
@@ -243,7 +245,7 @@ function SiteDetail({ site }: { site: AtlasSite }) {
   );
 }
 
-function LinkDetail({ link, guided }: { link: AtlasLink; guided: boolean }) {
+function LinkDetail({ link }: { link: AtlasLink }) {
   const from = model.siteById.get(link.from);
   const to = model.siteById.get(link.to);
   const ends = from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
@@ -264,10 +266,10 @@ function LinkDetail({ link, guided }: { link: AtlasLink; guided: boolean }) {
         )}
         <p className="atlas-detail-note">
           {trial ? 'Trial figures come from the named participants. The line joins stand-in locations for the two ends; it does not trace the installed fiber.'
-            : 'The source identifies the network or corridor. This schematic joins display points; it gives no span length or exact fiber alignment.'}
+            : 'The source identifies the network or corridor. The line joins display points; it shows neither the length nor the exact path of the fiber.'}
         </p>
         <SourceLinks ids={link.sourceIds ?? []} />
-        {!trial && !guided && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut</ExhibitLink></p>}
+        {!trial && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut</ExhibitLink></p>}
       </>
     );
   }
@@ -284,6 +286,26 @@ function LinkDetail({ link, guided }: { link: AtlasLink; guided: boolean }) {
       ) : (
         <p className="atlas-detail-note">No measurement row for this link.</p>
       )}
+    </>
+  );
+}
+
+/** The story's own link comes first; the real network beside it is context and says so. */
+function StoryRoute() {
+  return (
+    <>
+      <p className="atlas-detail-kind">Our service · modeled</p>
+      <h2 className="atlas-detail-title">Ashburn → Columbia</h2>
+      <p className="atlas-detail-figure">{OPTICAL_DEFAULT.rate} Gb/s · {SERVICE_KM} km</p>
+      <p className="atlas-detail-note">
+        The fiber and its length are made up for this story. The line is straight because it does not claim a real route.
+      </p>
+      <h3 className="atlas-detail-sub">Behind it: a real network · reported</h3>
+      <p className="atlas-detail-note">
+        The Maryland Broadband Cooperative runs a 2,500-mile network that local internet providers share. Our service does
+        not use it. Its lines join display points, not exact fiber.
+      </p>
+      <SourceLinks ids={['mbc-network']} />
     </>
   );
 }
@@ -373,7 +395,7 @@ export interface AtlasRequest {
   nonce: number;
 }
 
-/** In the story the map shows one framed route; on its own page every route, view and layer is available. */
+/** In the story the map shows only the service and one real network; on its own page every route, view and layer is available. */
 export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; guided: boolean }) {
   const [view, setView] = useState<AtlasViewId>('world');
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
@@ -496,7 +518,7 @@ export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; g
       return site ? <SiteDetail site={site} /> : <EmptyDetail />;
     }
     const link = model.linkById.get(selection.id);
-    return link ? <LinkDetail link={link} guided={guided} /> : <EmptyDetail />;
+    return link ? <LinkDetail link={link} /> : <EmptyDetail />;
   })();
 
   const isSiteSelected = (id: string) =>
@@ -519,12 +541,13 @@ export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; g
         <div className="atlas-stage">
           <figure className="atlas-figure signal-instrument">
             <div className="atlas-map">
-              <AtlasMap view={view} layers={layers} model={model} selection={selection} frameSelection={frameSelection} hover={hover}
+              <AtlasMap view={guided ? 'midatlantic' : view} story={guided} layers={layers} model={model} selection={selection} frameSelection={frameSelection} hover={hover}
                 onSelect={select} onHover={setHover} />
             </div>
             <figcaption className="atlas-credit">
               <div className="atlas-keyset">
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
+                {guided && <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="signal-line" d="M1 5H25" /></svg> Our service (modeled)</span>}
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> {guided ? 'Real network (reported)' : 'Reported corridor'}</span>
                 {!guided && <>
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured connection time</span>
@@ -536,7 +559,7 @@ export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; g
           </figure>
 
           <aside className="atlas-panel">
-            <div className="atlas-detail">{detail}</div>
+            <div className="atlas-detail">{guided ? <StoryRoute /> : detail}</div>
             {!guided && <>
             <div className="atlas-controls atlas-views" role="group" aria-label="Map view">
               <span>Map view</span>

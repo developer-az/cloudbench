@@ -4,7 +4,7 @@
   "promise": "Trust a margin number only after you can trace it to the readings behind it.",
   "plainWords": "Before you trust a number, check the rows it came from.",
   "story": "Every line port on a Ciena shelf reports how much light it receives and how clean the signal is. A pipeline collects those readings, checks them, and turns them into one number per channel: how much margin is left. A bad row can make a healthy channel look dead, or a dying one look fine.",
-  "madeUp": "Made-up data: the readings, the shelves ASH-1 and COL-1 and the files are invented. The 18 dB OSNR a channel needs is a modeled assumption, and values are rounded to whole units. This is a teaching model, not a Ciena product.",
+  "madeUp": "Made-up data: the readings, the shelves MIL-1 and NOR-1 and the files are invented. The 18 dB OSNR a channel needs is a modeled assumption, and values are rounded to whole units. This is a teaching model, not a Ciena product.",
   "expected": ["id", "ne", "port", "rx_dbm", "osnr_db"],
   "requiredOsnrDb": 18,
   "files": [
@@ -12,21 +12,21 @@
       "name": "pm-2026-01-05.csv",
       "header": ["id", "ne", "port", "rx_dbm", "osnr_db"],
       "lines": [
-        ["1", "ASH-1", "1-1-1", "-12", "24"],
-        ["2", "ASH-1", "1-1-1", "-13", "23"],
-        ["3", "COL-1", "1-1-1", "-14", "21"],
-        ["4", "ASH-1", "1-1-1", "-12", ""],
-        ["5", "COL-1", "1-1-1", "45", "22"],
-        ["2", "ASH-1", "1-1-1", "-13", "23"],
-        ["6", "COL-1", "1-1-1", "-15", "20"]
+        ["1", "MIL-1", "1-1-1", "-12", "24"],
+        ["2", "MIL-1", "1-1-1", "-13", "23"],
+        ["3", "NOR-1", "1-1-1", "-14", "21"],
+        ["4", "MIL-1", "1-1-1", "-12", ""],
+        ["5", "NOR-1", "1-1-1", "45", "22"],
+        ["2", "MIL-1", "1-1-1", "-13", "23"],
+        ["6", "NOR-1", "1-1-1", "-15", "20"]
       ]
     },
     {
       "name": "pm-2026-01-06.csv",
       "header": ["id", "ne", "port", "rx_dbm", "osnr"],
       "lines": [
-        ["7", "ASH-1", "1-1-1", "-12", "24"],
-        ["8", "COL-1", "1-1-1", "-15", "21"]
+        ["7", "MIL-1", "1-1-1", "-12", "24"],
+        ["8", "NOR-1", "1-1-1", "-15", "21"]
       ]
     }
   ],

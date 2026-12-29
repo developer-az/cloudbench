@@ -28,8 +28,8 @@ describe('row checks on the first file', () => {
     expect(rejected.length).toBe(3);
     const report = transform(passed, requiredOsnrDb);
     expect(report.map((l) => [l.channel, l.samples, l.minOsnrDb, l.maxRxDbm, l.marginDb])).toEqual([
-      ['ASH-1 1-1-1', 2, 23, -12, 5],
-      ['COL-1 1-1-1', 2, 20, -14, 2],
+      ['MIL-1 1-1-1', 2, 23, -12, 5],
+      ['NOR-1 1-1-1', 2, 20, -14, 2],
     ]);
   });
 
@@ -41,20 +41,20 @@ describe('row checks on the first file', () => {
     ];
     for (const [check, rows, ashMinOsnr, colMaxRx] of cases) {
       const e = except(check);
-      expect([check, rowsOf(e).passed.length, channel(e, 'ASH-1 1-1-1').minOsnrDb, channel(e, 'COL-1 1-1-1').maxRxDbm]).toEqual([
+      expect([check, rowsOf(e).passed.length, channel(e, 'MIL-1 1-1-1').minOsnrDb, channel(e, 'NOR-1 1-1-1').maxRxDbm]).toEqual([
         check, rows, ashMinOsnr, colMaxRx,
       ]);
     }
   });
 
   it('a blank OSNR read as 0 makes a healthy channel look 18 dB below what it needs', () => {
-    expect(channel(except('not-null'), 'ASH-1 1-1-1').marginDb).toBe(-18);
+    expect(channel(except('not-null'), 'MIL-1 1-1-1').marginDb).toBe(-18);
   });
 
   it('with no checks at all passes all 7 rows', () => {
     const none = { 'not-null': false, range: false, unique: false };
     expect(rowsOf(none).passed.length).toBe(7);
-    expect(channel(none, 'COL-1 1-1-1').maxRxDbm).toBe(45);
+    expect(channel(none, 'NOR-1 1-1-1').maxRxDbm).toBe(45);
   });
 
   it('rejects each planted row by the named check and no other', () => {
@@ -147,7 +147,7 @@ describe('loading', () => {
   it('holds 6 rows after both files', () => {
     const run = runPipeline([day1, day2], { ...opts, mapping: { osnr: 'osnr_db' }, mode: 'by-id' });
     expect(run.warehouse.length).toBe(6);
-    expect(run.report.map((c) => [c.channel, c.samples])).toEqual([['ASH-1 1-1-1', 3], ['COL-1 1-1-1', 3]]);
+    expect(run.report.map((c) => [c.channel, c.samples])).toEqual([['MIL-1 1-1-1', 3], ['NOR-1 1-1-1', 3]]);
   });
 
   it('replaces a row with the same id instead of adding one', () => {

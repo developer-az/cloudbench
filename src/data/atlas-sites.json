@@ -574,7 +574,7 @@
         "latency-snapshot"
       ],
       "coordinateSourceId": "census-gazetteer-2025",
-      "note": "Vantage of the TLS latency snapshot, one workstation; city point, not the workstation location."
+      "note": "Location of the TLS latency snapshot, one workstation; city point, not the workstation location."
     },
     {
       "id": "trial-chicago",
@@ -632,7 +632,7 @@
     },
     {
       "id": "mbc-salisbury",
-      "label": "MBC Eastern Shore node",
+      "label": "Maryland Broadband, Eastern Shore",
       "operator": "Maryland Broadband Cooperative",
       "kind": "model-origin",
       "views": [
@@ -647,11 +647,11 @@
         "mbc-network"
       ],
       "coordinateSourceId": "natural-earth-places",
-      "note": "City proxy for MBC backbone on the Eastern Shore."
+      "note": "City proxy for the Maryland Broadband Cooperative backbone on the Eastern Shore."
     },
     {
       "id": "mbc-annapolis",
-      "label": "MBC Annapolis node",
+      "label": "Maryland Broadband, Annapolis",
       "operator": "Maryland Broadband Cooperative",
       "kind": "model-origin",
       "views": [
@@ -666,11 +666,11 @@
         "mbc-network"
       ],
       "coordinateSourceId": "natural-earth-places",
-      "note": "City proxy for MBC middle-mile node."
+      "note": "City proxy for a Maryland Broadband Cooperative regional node."
     },
     {
       "id": "mbc-frederick",
-      "label": "MBC Frederick node",
+      "label": "Maryland Broadband, Frederick",
       "operator": "Maryland Broadband Cooperative",
       "kind": "model-origin",
       "views": [
@@ -685,11 +685,11 @@
         "mbc-network"
       ],
       "coordinateSourceId": "natural-earth-places",
-      "note": "City proxy for western Maryland middle-mile node."
+      "note": "City proxy for western Maryland regional node."
     },
     {
       "id": "mbc-hagerstown",
-      "label": "MBC Hagerstown node",
+      "label": "Maryland Broadband, Hagerstown",
       "operator": "Maryland Broadband Cooperative",
       "kind": "model-origin",
       "views": [
@@ -704,7 +704,7 @@
         "mbc-network"
       ],
       "coordinateSourceId": "natural-earth-places",
-      "note": "City proxy for western Maryland middle-mile node."
+      "note": "City proxy for western Maryland regional node."
     },
     {
       "id": "noaa-suitland",

@@ -223,7 +223,7 @@
   }
 }
 
-.method-glossary div.is-hot {
+.method-glossary > div:hover {
   border-color: var(--signal);
   background: var(--signal-pale);
 }

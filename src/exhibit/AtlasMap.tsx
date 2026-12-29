@@ -51,8 +51,15 @@ type Point = { x: number; y: number };
 const pointList = (points: Point[]) => points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 const boxAt = ({ x, y }: Point, r: number): Rect => ({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
 
-export function AtlasMap({ view, model, layers, selection, frameSelection, hover, onSelect, onHover }: {
+/** The story's frame: its two cities, with the nearest part of a real network behind them. */
+const STORY_ENDS = ['ashburn', 'columbia'];
+const STORY_FRAME = [...STORY_ENDS, 'mbc-frederick', 'mbc-annapolis'];
+const inStory = (id: string) => STORY_ENDS.includes(id) || id.startsWith('mbc-');
+
+export function AtlasMap({ view, story, model, layers, selection, frameSelection, hover, onSelect, onHover }: {
   view: AtlasViewId;
+  /** Draw the story's modeled service, with nothing on the map to select. */
+  story: boolean;
   model: AtlasModel;
   layers: AtlasLayerState;
   selection: AtlasTarget | null;
@@ -78,13 +85,13 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
 
   const { width, height } = size;
   const geometry = model.geometry.views[view];
-  const sitePoints = sitesInView(view, geometry, model.data.sites).filter((site) => siteVisible(site, layers))
+  const sitePoints = sitesInView(view, geometry, model.data.sites).filter((site) => story ? inStory(site.id) : siteVisible(site, layers))
     .map((site) => ({ ...site, point: projectAtlasPoint(geometry, site.lon, site.lat) }));
   const visible = new Set(sitePoints.map((site) => site.id));
   const links = model.data.links.flatMap((link) => {
     if (!visible.has(link.from) || !visible.has(link.to)) return [];
     const kind = link.kind === 'measurement' ? 'measure' : link.kind === 'reported-trial' ? 'trial' : 'corridor';
-    const shown = kind === 'measure' ? layers.measurements : link.kind === 'middle-mile' ? layers.marylandFiber : layers.subseaTrials;
+    const shown = story || (kind === 'measure' ? layers.measurements : link.kind === 'middle-mile' ? layers.marylandFiber : layers.subseaTrials);
     if (!shown) return [];
     const from = model.siteById.get(link.from)!;
     const to = model.siteById.get(link.to)!;
@@ -92,9 +99,10 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     return [{ ...link, kind, parts, name: `${kind === 'measure' ? 'Measured TLS' : `Reported ${kind}`}: ${from.label} to ${to.label}` }];
   });
 
-  const route = links.find((link) => selection?.kind === 'link' && link.id === selection.id);
-  const endpoints = new Set(route ? [route.from, route.to] : []);
-  const routePoints = frameSelection && route ? route.parts.flatMap((part) => part.points) : [];
+  const route = story ? undefined : links.find((link) => selection?.kind === 'link' && link.id === selection.id);
+  const endpoints = new Set(story ? STORY_ENDS : route ? [route.from, route.to] : []);
+  const pointOf = (id: string) => sitePoints.find((site) => site.id === id)!.point;
+  const routePoints = story ? STORY_FRAME.map(pointOf) : frameSelection && route ? route.parts.flatMap((part) => part.points) : [];
   const camera = atlasCamera(geometry.viewBox, width, height, routePoints);
   const toScreen = ({ x, y }: Point) => ({ x: x * camera.scale + camera.x, y: y * camera.scale + camera.y });
   const sites = sitePoints.map((site) => ({ ...site, point: toScreen(site.point) })).filter(({ point }) =>
@@ -115,10 +123,15 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   const drawnLinks = links.filter((link) => inFrame.has(link.from) || inFrame.has(link.to));
 
   const occupied: Rect[] = [...markers.map(({ point }) => boxAt(point, 7)), ...clusters.map(({ point }) => boxAt(point, 14))];
+  const service = story ? STORY_ENDS.map((id) => toScreen(pointOf(id))) : [];
+  for (const t of story ? [.2, .4, .6, .8] : []) {
+    const [a, b] = service as [Point, Point];
+    occupied.push(boxAt({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, 5));
+  }
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
-  const active = [...markers, ...clusters].filter((item) => item.id === selection?.id || item.id === hover?.id);
+  const active = [...markers, ...clusters].filter((item) => story ? STORY_FRAME.includes(item.id) : item.id === selection?.id || item.id === hover?.id);
   const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active]));
   const labels: { item: (typeof labeled)[number]; box: NonNullable<ReturnType<typeof atlasLabel>>; leader: Rect }[] = [];
   for (const item of labeled) {
@@ -145,6 +158,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     event.preventDefault();
   };
   const interactive = (kind: AtlasTarget['kind'], id: string, name: string) => {
+    if (story) return {};
     const target = { kind, id };
     const select = () => onSelect(target);
     return {
@@ -166,9 +180,10 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
 
   return (
     <svg ref={svg} className="atlas-svg" data-overview={worldOverview ? 'world' : undefined}
-      viewBox={`0 0 ${width} ${height}`} role="group"
-      aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
-      <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>
+      viewBox={`0 0 ${width} ${height}`} role={story ? 'img' : 'group'}
+      aria-label={story ? 'Map: our modeled service runs from Ashburn, Virginia, to Columbia, Maryland. The reported Maryland Broadband Cooperative network is drawn behind it.' : `${VIEW_TITLE[view]} map of the Atlas`}
+      tabIndex={story ? undefined : 0} onKeyDown={story ? undefined : moveFocus}>
+      {!story && <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>}
       <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`} aria-hidden="true">
         <g className="atlas-land">{geometry.land.map((d, index) => <path key={index} d={d} />)}</g>
         {geometry.states && <g className="atlas-states">{geometry.states.map((d, index) => <path key={index} d={d} />)}</g>}
@@ -191,13 +206,15 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
         </g>
       ))}
 
+      {story && <path className="signal-line" d={`M${service.map(({ x, y }) => `${x} ${y}`).join(' L')}`} />}
+
       {markers.map((site) => {
         const { x, y } = site.point;
         const shape = MARKERS[site.kind];
         return (
           <g key={site.id} className="atlas-marker" data-endpoint={endpoints.has(site.id)} {...interactive('site', site.id, site.label)}
-            onClick={(event) => onSelect(event.detail ? nearestSite(event) : { kind: 'site', id: site.id })}
-            onPointerMove={(event) => { if (event.pointerType === 'mouse') onHover(nearestSite(event)); }}>
+            onClick={story ? undefined : (event) => onSelect(event.detail ? nearestSite(event) : { kind: 'site', id: site.id })}
+            onPointerMove={story ? undefined : (event) => { if (event.pointerType === 'mouse') onHover(nearestSite(event)); }}>
             <circle className="atlas-marker-hit" cx={x} cy={y} r="22" />
             <circle className="atlas-marker-ring" cx={x} cy={y} r="9" />
             {shape === 'square' ? <rect className="atlas-marker-shape" x={x - 4} y={y - 4} width="8" height="8" />

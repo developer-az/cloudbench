@@ -377,7 +377,7 @@
       "category": "ciena",
       "title": "More fiber in the same space",
       "summary": "Ciena describes RLS Hyper-Rail for operators that need more fiber pairs in limited rack space.",
-      "detail": "A density claim about the photonic line system, not a per-wavelength multiplier for the budget tool.",
+      "detail": "A density claim about the photonic line system, not a per-wavelength multiplier for the fiber price tool.",
       "sourceIds": ["hyper-rail-blog"],
       "timelineYear": "2026"
     },
@@ -389,7 +389,7 @@
       "category": "ciena",
       "title": "800 Gb/s over 2,104 km on land",
       "summary": "Ciena and Internet2 report 800 Gb/s over a 2,104 km live loop from Chicago to Kansas City and back with WaveLogic 6 Nano pluggables.",
-      "detail": "Trial reach is specific to that network; the budget tool still uses separate modeling assumptions.",
+      "detail": "Trial reach is specific to that network; the fiber price tool still uses separate modeling assumptions.",
       "sourceIds": ["internet2-2104"],
       "atlasLinkId": "trial-internet2-2104"
     }

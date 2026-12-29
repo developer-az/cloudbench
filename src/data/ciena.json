@@ -213,7 +213,7 @@
     },
     {
       "term": "Wavelength",
-      "plain": "One color of light carrying one stream of data. DWDM puts many wavelengths on the same fiber."
+      "plain": "One color of light carrying one stream of data. Many wavelengths can share one fiber."
     },
     {
       "term": "DWDM",

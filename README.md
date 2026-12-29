@@ -2,11 +2,12 @@
 
 **Live:** https://developer-az.github.io/cloudbench/
 
-Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
-the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
-deep as transponders, modulation and network software for readers who want that.
+Cloudbench tells the story of one fiber service: 800 Gb/s between Ashburn, Virginia, and Columbia,
+Maryland. In six short steps you see data become light, take a route and meet a distance limit. Then
+you repair the service after its fiber is cut, and see what a backup would cost. Everything else, from
+cloud prices to equipment makers, is sorted by question under Explore.
 
-![The opening page: How a photo becomes light](docs/cloudbench.png)
+![The opening screen: Keep the light on](docs/cloudbench.png)
 
 Contents: [Why](#why) · [What it does](#what-it-does) · [How to use it](#how-to-use-it) ·
 [How the model works](#how-the-model-works) · [Data and sources](#data-and-sources) ·
@@ -16,13 +17,13 @@ Contents: [Why](#why) · [What it does](#what-it-does) · [How to use it](#how-t
 
 Cloud price comparisons usually stop at the data center door. Data still has to travel between
 sites, and for a private high-capacity link, that trip can cost far more than the servers. In the
-default example, a small app costs about $260 a month in the cloud, while its modeled 500 km,
+*Add up an app's cloud bill* example, a small app costs about $260 a month in the cloud, while its modeled 500 km,
 3.2 Tb/s fiber route costs $2,750: **91.4% of the combined estimate**.
 
 Optical networking is also hard to learn and hard to compare:
 
 - **Explanations assume too much.** Most material starts with wavelengths and modulation.
-  Cloudbench starts with a photo, and introduces a term only when the story needs it.
+  Cloudbench follows one service and explains a term when the story needs it.
 - **Vendors describe speed and reach differently.** A top speed means little without the distance
   it covers. Cloudbench shows both, and asks the three modeled platforms the same question about
   the same route.
@@ -39,144 +40,62 @@ site includes a section on Ciena in Maryland and the D.C. area.
 
 | If you are | Start with | You can answer |
 |---|---|---|
-| New to networking | The photo journey | How does a picture cross a country inside glass? |
-| In business or procurement | Route budget and vendors | What drives the cost, and who sells what? |
-| A cloud or infrastructure engineer | Cloud and On-ramp | When does a private circuit beat internet egress? |
-| A network engineer or student | The engineering lab | What does each box on the signal path do? |
-| Following Ciena | Developments, Maryland & D.C. | What has been announced, when, and by whom? |
-| Learning by doing | Learn | How do joins, data checks, incidents and network operations work? |
+| New to networking | The story, from step 1 | How does data cross a city inside glass, and what happens when the glass breaks? |
+| In business or procurement | Price a fiber route; Compare equipment makers | What drives the cost, and who sells what? |
+| A cloud engineer | Pick a cloud for a job; Nearest cloud to a city | Which cloud fits, and how close is it? |
+| A network engineer or student | The fiber-cut drill; Find room for a signal | Why does one route work and another fail? |
+| Following Ciena | Get to know Ciena | What has been announced, when, and by whom? |
 
 ## What it does
 
-### Tells one story, then lets you explore
+### Tells one story
 
-The site has two places. **Story** is six short steps: how data becomes light, the route it takes,
-how far it can go, a fiber cut you repair yourself, what a backup uses, and what a link costs.
-**Explore** holds everything else, grouped by question, with one topic open at a time.
-`src/exhibit/site.ts` lists every page, its name and its address. Older links still open the page
-that now carries their content.
+The story follows the same modeled service from the first screen to the last:
 
-### Compares two servers or two equipment makers
+1. **Equipment:** how data becomes light, with Ciena's equipment as the example.
+2. **Route:** Ashburn to Columbia on a map. The route is made up and says so. The real Maryland
+   Broadband Cooperative network is drawn behind it for context.
+3. **Distance:** how far a signal goes at each speed.
+4. **Fiber cut:** a drill in which you switch the service on, cut its fiber and restore it. Any run can be
+   shared as a replay link.
+5. **Backup:** how much fiber capacity a reserved path uses.
+6. **Cost:** the price of that link, $700 a month alone and $2,175 with its backup. Both are modeled.
 
-Two cloud servers can be compared on Geekbench 6 scores, points per dollar, list price and published
-network speed. Two equipment makers can be compared on how far each goes at the same speed. An
-unpublished reach never counts as a win, and a server without a sourced benchmark is priced but
-never given an invented score.
+![The fiber-cut drill after the service is restored through Richmond](docs/fiber-cut.png)
 
-### Follows a photo through the network
+![The last step: the link's monthly price with and without a backup](docs/link-price.png)
 
-Four stops show the trip in an interactive 3D scene: send, turn into light, cross the distance, and
-arrive. The scene uses CSS 3D and respects reduced-motion settings.
+### Answers questions in Explore
 
-![The photo journey, with light crossing glass fiber between two phones](docs/journey.png)
+| Question | Topics |
+|---|---|
+| How does light carry data? | Follow a photo to a server; step through a web request; find room for a signal |
+| How do people keep it running? | See the layers of a network; trace many alarms to one cut; check readings before trusting them |
+| How do engineers check their work? | Count capacity correctly; hand work across time zones |
+| Who builds it, and where? | Compare six equipment makers; see networks on a map; get to know Ciena |
+| What does it cost, and which cloud fits? | Price a fiber route; add up an app's cloud bill; compare 2,689 server prices; nearest cloud to a city; pick a cloud for a job; test your own connection |
+| What do the words and numbers mean? | Check the assumptions and sources; look up a word |
 
-### Estimates a route budget
+![The Explore page, sorted by question](docs/explore.png)
 
-Choose a distance, a capacity and whether to add backup equipment. Cloudbench prices the route on
-Ciena, Nokia and Infinera platforms and draws it. **Every platform tied for the lowest price is
-highlighted**; at 500 km and 1.6 Tb/s, all three come to $2,250 a month.
+The lessons use a made-up network with made-up towns, separate from the story's service. Its signals are
+narrower and reach farther than the drill's, so the two can accept different routes.
 
-![The route budget for 500 km and 3.2 Tb/s, with a fiber cutaway and three estimates](docs/route-budget.png)
-
-### Compares six platforms
-
-Ciena, Nokia, Infinera, Huawei, ZTE and Cisco are compared on what they sell, their top speed per
-light channel, the distance at that speed and their published results. Infinera is now part of
-Nokia and is listed separately as a platform. The last three are not priced.
-
-![Six optical platforms with their top speed and distance](docs/vendors.png)
-
-### Opens Ciena's engineering
-
-The optional lab covers the signal path, a 3D hardware stack, network types, modulation, a glossary
-and the software: Navigator NCS for running the optical network, Blue Planet for automation across
-networks, and Emulation Cloud for testing without the hardware.
-
-![The engineering lab's signal path and equipment racks](docs/engineering-lab.png)
-
-### Tracks Ciena, including Maryland and D.C.
-
-Updates come from Ciena's engineering blog, newsroom and investor releases. A local section covers:
-
-- the [Maple Lawn office lease](https://sjpi.com/press-releases/ciena-relocating-corporate-offices-to-maple-lawn)
-  in Fulton, near Columbia (July 2026);
-- the [Maryland Broadband Cooperative upgrade](https://www.ciena.com/about/newsroom/press-releases/maryland-broadband-cooperative-picks-ciena-for-statewide-middle-mile-network)
-  (February 2023);
-- [NOAA's D.C.-area network](https://www.ciena.com/about/newsroom/press-releases/National-Oceanic-and-Atmospheric-Administration-NOAA-Improves-Environmental-Science-Research-with-Advanced-Network-Powered-by-Ciena_prx.html)
-  (June 2015, labeled historical).
-
-This list is curated by hand and was last checked December 1, 2026. It is not an automatic feed,
-and announcements never change the calculator's inputs.
-
-![Ciena in Maryland and the D.C. area](docs/maryland-dc.png)
-
-### Compares cloud bills and ways to connect
-
-The same workload is priced on AWS, Azure and Google Cloud: server, storage, data sent out,
-functions and managed Postgres. The on-ramp section then compares internet egress with a dedicated
-circuit and finds the monthly volume where the circuit pays for itself.
-
-![One workload priced on three clouds](docs/cloud.png)
-
-![Internet egress against private circuits at 100 TB a month](docs/onramp.png)
-
-### Gives worked examples and a price index
-
-Three scenarios (a software team, a film studio and a bank) open in the calculator with their
-inputs filled in. The index searches 2,689 server prices by provider, size and text.
-
-![Three scenarios with their cloud and fiber costs](docs/scenarios.png)
-
-![The searchable index of 2,689 server prices](docs/index.png)
-
-### Puts Ciena's company story on one page
-
-The Ciena view (`#showcase`) lays out a dated timeline from 1992 to 2026, five principles from Gary Smith's published words, how the company earns and builds, where its software meets its hardware, and a six-vendor comparison. Each claim links to a dated source, and the hinge stages open the matching [Learn](#runs-a-ciena-network-as-a-story) chapter.
-
-### Runs a Ciena network as a story
-
-The Learn view follows a made-up operator, Chesapeake Wave, through one working Ciena network. It opens
-with Ciena layer by layer, from chip to software, then goes through six chapters. Each one pairs a
-real Ciena product idea with real photos, a technical diagram drawn from the model's own data, a
-"What Ciena says" panel of dated claims, and the engineering behind it:
-
-- **Inside the rack:** a photo of Ciena Waveserver units, with the equipment doing each step outlined,
-  from the router port to the light in the fiber.
-- **What is in the network?** Blue Planet Inventory as two tables. A join makes a report say 4.4 Tb/s
-  when 2.9 Tb/s was sold, and a chart shows the copies.
-- **Lighting a wavelength:** route and spectrum assignment on a four-site mesh. A faster rate reaches a
-  shorter distance, and the same slice of spectrum must be free on every span.
-- **The fiber cut:** 11 alarms grouped into one cause, then a restoration at a lower rate that you
-  approve or reject. The software that suggests it is plain code, not an AI model.
-- **Watching the light:** readings, checks and a margin chart you can trace back to the rows behind it.
-- **Handing work across time zones:** two workdays on a UTC clock, and a failing test that becomes a passing one.
-
-Every claim about a real product or standard carries a date and a link. The first layer is plain language,
-technical detail is in expandable sections, all sample data is made up, and everything works from the
-keyboard. The logic lives in `src/lib/` with unit tests; the specification is in
-[docs/learn-spec.md](docs/learn-spec.md).
-
-![A photo of Ciena Waveserver units with the equipment for the current step outlined](docs/learn-rack.png)
-
-![A fiber cut, with a restoration at a lower rate to approve or reject](docs/learn-restore.png)
+An unpublished figure never counts as a win, and a server without a sourced benchmark never gets an
+invented score. Company news is curated by hand and never changes the calculator's inputs.
 
 ## How to use it
 
-**Learn how fiber works.** Open the site, choose *Follow the photo*, and step through the four stops.
-*Read the whole journey* shows all of it as text.
+**Learn how fiber works.** Open the site and choose *Start the story*. If you leave partway, the opening
+screen offers to continue where you stopped.
 
-**Estimate a route.** Go to *Route budget*, set the distance and data rate, then open the capacity and
-equipment details to see the light channels, signal rebuild stops and cost split. Select another
-platform to draw it on the route.
+**Price a route.** In Explore, open *Price a fiber route* and type a distance or drag the slider. Change
+the equipment price, fiber price or contract length if you have real figures.
 
-**Compare a cloud bill.** Open *Cloud* and set the server size, hours, storage and data sent out. The
-combined total adds the cheapest cloud bill to the cheapest fiber route. Change the equipment and
-fiber costs under *Assumptions* if you have real figures.
+**Compare a cloud bill.** Open *Add up an app's cloud bill* and set the server size, storage and data
+sent out. The three example businesses use the same two models.
 
-**Decide on a private circuit.** Open *On-ramp*, set your monthly volume and circuit size, and read
-the break-even. The on-ramp is an alternative to compare, and is not added to the combined total.
-
-**Check a number.** Follow the source link beside it, or open *Method and sources* in the footer.
+**Check a number.** Follow the source link beside it, or open *Check the assumptions and sources*.
 
 ## How the model works
 
@@ -192,16 +111,16 @@ monthly cost   = equipment x unit cost / months in term
 
 Cloudbench keeps the speed that needs the least equipment. Defaults are **$18,000 per line-side unit**,
 **$2.50 per km per month** for fiber, and a **three-year term**. All platforms share the same unit cost,
-so price differences come from speed and reach, not negotiated discounts. Backup doubles equipment
-but does not add a second fiber charge.
+so price differences come from speed and reach, not negotiated discounts. The model's backup
+switch doubles equipment but does not add a second fiber charge. The story's backup runs over a much longer
+path, so the last step prices it as a second link with its own fiber.
 
 Cloud offers use the smallest instance that fits the requested vCPU and memory. Money is stored as
 integer nano-USD, because hourly rates with up to eight decimals are multiplied by hundreds of hours.
 
 ## Data and sources
 
-Every number in `src/data/compute.json` carries the page it was read from and the snapshot date
-shown in the header. The current snapshot is 2026-11-28, US East:
+Every number in `src/data/compute.json` carries the page it was read from and the snapshot date. The current snapshot is 2026-11-28, US East:
 
 | Provider | Region | Instance | Hourly |
 |---|---|---|---|
@@ -287,8 +206,7 @@ npm run build:index   # refresh the server price index
 npm run measure       # rerun the AWS handshakes
 ```
 
-The site is React 19, TypeScript and Vite, with no backend, database or API keys. The price index and
-method pages load only when opened.
+The site is React 19, TypeScript and Vite, with no backend, database or API keys.
 
 | Path | What is there |
 |---|---|
@@ -314,11 +232,11 @@ Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 - Mountain photo: [Luca Zanon / Unsplash](https://unsplash.com/photos/X0OoHrPvgXE).
 - Fiber cable: [Infestor](https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg),
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized.
-- Ciena 6500 and Waveserver rack photos in Learn: C0pMer on Wikimedia Commons,
+- Ciena 6500 and Waveserver rack photos in the lessons: C0pMer on Wikimedia Commons,
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized
   ([6500](https://commons.wikimedia.org/wiki/File:Ciena_6500.jpg),
   [Waveserver](https://commons.wikimedia.org/wiki/File:Ciena_6500_alt.jpg)).
-- Aerial fiber on a pole in Learn: [RAIL P](https://commons.wikimedia.org/wiki/File:Aerial_ADSS_FTTH_Poland.jpg),
+- Aerial fiber on a pole in the photo topic: [RAIL P](https://commons.wikimedia.org/wiki/File:Aerial_ADSS_FTTH_Poland.jpg),
   CC0; resized.
 - Cable installation: [Stealth Communications](https://commons.wikimedia.org/wiki/File:Stealth_Fiber_Crew_installing_fiber_cable_underneath_the_streets_of_Manhattan.jpg),
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); resized.

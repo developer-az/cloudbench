@@ -5,7 +5,6 @@ import { alarmsFor, correlate } from '../../lib/alarms';
 import { act, initialState, nodeName, type SimState } from '../../lib/rwa';
 import type { LearnIncidentModule, LearnLightModule } from '../../types';
 import { Topology } from '../../charts/Topology';
-import { hoverOpen } from '../hoverIntent';
 import { LabHead, LabStatus, SourceLine } from './shared';
 
 const incident = incidentRaw as unknown as LearnIncidentModule;
@@ -14,8 +13,8 @@ const rates = light.rates;
 
 function lit(): SimState {
   let state = initialState(light.network);
-  state = act(state, { type: 'provision', request: { id: 'P1', from: 'ASH', to: 'COL', gbps: 1600 } }, rates);
-  state = act(state, { type: 'provision', request: { id: 'P2', from: 'ASH', to: 'COL', gbps: 800 } }, rates);
+  state = act(state, { type: 'provision', request: { id: 'P1', from: 'MIL', to: 'NOR', gbps: 1600 } }, rates);
+  state = act(state, { type: 'provision', request: { id: 'P2', from: 'MIL', to: 'NOR', gbps: 800 } }, rates);
   return state;
 }
 
@@ -42,9 +41,9 @@ export function IncidentLab() {
   return (
     <div className="lab lab--incident">
       <LabHead
-        madeUp="Chesapeake Wave, the two wavelengths, the cut and the alarms are invented. The suggestion is ordinary code, not a Ciena product."
+        madeUp="Chesapeake Wave, its four towns, the two wavelengths, the cut and the alarms are invented. This is not the network from the story. The suggestion is ordinary code, not a Ciena product."
       />
-      <p className="lab-hint">Cut one span. The alarms that share it are explained. The one that does not is left alone.</p>
+      <p className="lab-hint">Cut one span, a stretch of fiber between two towns. The alarms that share it are explained. The one that does not is left alone.</p>
       <div className="lab-split">
         <div className="lab-art">
           <Topology
@@ -63,7 +62,6 @@ export function IncidentLab() {
                 className="lab-span"
                 aria-pressed={cut === span.id}
                 onClick={() => cutSpan(span.id)}
-                {...hoverOpen(() => cutSpan(span.id))}
               >
                 <b>{span.id}</b>
                 {nodeName(base.network, span.a)} – {nodeName(base.network, span.z)}

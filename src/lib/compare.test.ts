@@ -83,7 +83,7 @@ describe('the same cut with each vendor', () => {
     expect(() => ratesFor(ciena, {})).toThrow('No slot width');
   });
 
-  it('Ciena lights 1.6T and restores 1.2T over Ashburn, Richmond and Columbia', () => {
+  it('Ciena lights 1.6T and restores 1.2T over Millbrook, Southbank and Northgate', () => {
     expect(result.ciena).toMatchObject({ litGbps: 1600, restoredGbps: 1200, path: ['L3', 'L6'], km: 390 });
   });
 

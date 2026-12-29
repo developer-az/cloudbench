@@ -7,10 +7,10 @@
   "madeUp": "Made-up data: the operator, the sites and which boxes sit where are invented. The product names and each model's top capacity are Ciena's own published figures.",
   "dialectNote": "The SQL on this page follows PostgreSQL. Other databases agree on everything shown here.",
   "equipment": [
-    { "id": 1, "site": "ASH", "name": "Ashburn · Waveserver 5", "capacityG": 12800 },
-    { "id": 2, "site": "COL", "name": "Columbia · Waveserver 5", "capacityG": 12800 },
-    { "id": 3, "site": "BAL", "name": "Baltimore · Waveserver Ai", "capacityG": 2400 },
-    { "id": 4, "site": "RIC", "name": "Richmond · 8192 Coherent Router (not lit yet)", "capacityG": 14400 }
+    { "id": 1, "site": "MIL", "name": "Millbrook · Waveserver 5", "capacityG": 12800 },
+    { "id": 2, "site": "NOR", "name": "Northgate · Waveserver 5", "capacityG": 12800 },
+    { "id": 3, "site": "EAS", "name": "Eastvale · Waveserver Ai", "capacityG": 2400 },
+    { "id": 4, "site": "SOU", "name": "Southbank · 8192 Coherent Router (not lit yet)", "capacityG": 14400 }
   ],
   "wavelengths": [
     { "id": 101, "equipmentId": 1, "band": "C" },

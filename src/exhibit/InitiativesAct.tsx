@@ -11,7 +11,6 @@ import {
   shapingWeights,
   weightedEnergy,
 } from '../lib/qam';
-import { hoverOpen } from './hoverIntent';
 import './initiatives-act.css';
 
 type Pillar = 'nubis' | 'qam' | 'hyper' | 'software';
@@ -402,8 +401,6 @@ export function InitiativesAct() {
                 tabIndex={pillar === item.id ? 0 : -1}
                 onClick={() => setPillar(item.id)}
                 onFocus={() => setPillar(item.id)}
-                // Hover sticks: the last pillar hovered stays selected instead of reverting on leave.
-                {...hoverOpen(() => setPillar(item.id))}
               >
                 {item.title}
               </button>
@@ -469,7 +466,6 @@ export function InitiativesAct() {
                       type="button"
                       aria-pressed={qam === item.id}
                       onClick={() => setQam(item.id)}
-                      {...hoverOpen(() => setQam(item.id))}
                     >
                       {item.id}
                     </button>
@@ -502,7 +498,7 @@ export function InitiativesAct() {
                     </dl>
                     <table className="init-reach">
                       <caption>
-                        Reach tradeoff. Planning model in optical.json
+                        Reach tradeoff. From the site’s planning model
                         {cienaModel ? ` — ${cienaModel.note}` : ''}. The marked row is where this format sits in the
                         lesson, not a trial result.
                       </caption>
@@ -618,7 +614,6 @@ export function InitiativesAct() {
                       type="button"
                       aria-pressed={loopPinned === id}
                       onClick={() => setLoopPinned(id)}
-                      {...hoverOpen(() => setLoopPinned(id))}
                     >
                       {label}
                     </button>

@@ -502,7 +502,7 @@ export const USE_CASES: { id: UseCase; title: string; question: string }[] = [
   {
     id: 'web-app',
     title: 'Web app near a city',
-    question: 'Which provider region is nearest to a city, with a single-vantage live handshake for context?',
+    question: 'Which provider region is nearest to a city, with a live handshake from one location for context?',
   },
   {
     id: 'game-server',
@@ -552,7 +552,7 @@ export function dataGaps(data: CloudBenchData = CLOUD_BENCH): DataGap[] {
     {
       id: 'city-cloud-rtt-missing',
       useCases: ['web-app', 'game-server'],
-      text: 'No city-to-cloud RTT dataset was found; placement ranks approximate straight-line distance and reports a single-vantage TLS handshake where available, not a city-to-cloud round-trip time.',
+      text: 'No city-to-cloud RTT dataset was found; placement ranks approximate straight-line distance and reports a TLS handshake from one location where available, not a city-to-cloud round-trip time.',
     },
     {
       id: 'benchmark-coverage-missing',
@@ -587,7 +587,7 @@ export function dataGaps(data: CloudBenchData = CLOUD_BENCH): DataGap[] {
     {
       id: 'live-single-vantage',
       useCases: ['web-app', 'game-server'],
-      text: `The live handshake snapshot is measured from one vantage point (${data.live.vantage.label}); regional provider hostnames may terminate TLS at an edge/anycast point, so it is not a global or region-to-region latency benchmark.`,
+      text: `The live handshake snapshot is measured from one location (${data.live.vantage.label}); regional provider hostnames may terminate TLS at an edge/anycast point, so it is not a global or region-to-region latency benchmark.`,
     },
     {
       id: 'coordinates-approximate',
@@ -774,17 +774,17 @@ function buildPlaceRecommendation(
       ];
       if (live) {
         reasonParts.push(
-          `Live TLS handshake from the ${data.live.vantage.label}: ${live.medianMs} ms median, ${live.p95Ms} ms p95 over ${live.samples} samples (single vantage, not a city-to-cloud RTT).`,
+          `Live TLS handshake from the ${data.live.vantage.label}: ${live.medianMs} ms median, ${live.p95Ms} ms p95 over ${live.samples} samples (one location, not a city-to-cloud round trip).`,
         );
       } else {
-        reasonParts.push('No live handshake sample for this region in the single-vantage snapshot.');
+        reasonParts.push('No live handshake sample for this region in the snapshot.');
       }
       const caveats = [
         'Distance is straight-line between approximate metro points, not measured network latency.',
       ];
       if (live) {
         caveats.push(
-          'Live handshake is from one vantage point; provider regional hostnames may terminate TLS at an edge/anycast point.',
+          'Live handshake is from one location; provider regional hostnames may terminate TLS at an edge/anycast point.',
         );
       }
       drafts.push({
@@ -823,7 +823,7 @@ function buildPlaceRecommendation(
 
     const winner = options[0];
     const summary = winner
-      ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is nearest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms from one vantage point` : ''}.`
+      ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is nearest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; connecting to it took ${winner.liveMedianMs} ms (median) from ${data.live.vantage.label.split(' — ')[0]}` : ''}.`
       : `No region option returned for ${place.label}.`;
 
     return {
@@ -832,7 +832,7 @@ function buildPlaceRecommendation(
       options,
       gaps: [],
       caveats: [
-        'One nearest region per provider; ranking uses approximate straight-line distance and a single-vantage live handshake snapshot for context only.',
+        'One nearest region per provider; ranking uses approximate straight-line distance and a live handshake snapshot from one location for context only.',
       ],
       context,
     };
@@ -850,14 +850,14 @@ function buildPlaceRecommendation(
         `Live TLS handshake from the ${data.live.vantage.label}: ${live.medianMs} ms median, ${live.p95Ms} ms p95 over ${live.samples} samples.`,
       );
     } else {
-      reasonParts.push('No live handshake sample for this region in the single-vantage snapshot.');
+      reasonParts.push('No live handshake sample for this region in the snapshot.');
     }
     const caveats = [
       'Distance is straight-line between approximate metro points, not measured network latency.',
     ];
     if (live) {
       caveats.push(
-        'Live handshake is from one vantage point; provider regional hostnames may terminate TLS at an edge/anycast point.',
+        'Live handshake is from one location; provider regional hostnames may terminate TLS at an edge/anycast point.',
       );
     }
     return {
@@ -887,7 +887,7 @@ function buildPlaceRecommendation(
 
   const winner = drafts[0];
   const summary = winner
-    ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is closest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms / p95 ${winner.liveP95Ms} ms from one vantage point` : ''}.`
+    ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is closest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; connecting to it took ${winner.liveMedianMs} ms (median) from ${data.live.vantage.label.split(' — ')[0]}` : ''}.`
     : `No regions within limit returned for ${place.label}.`;
 
   return {

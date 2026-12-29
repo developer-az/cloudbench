@@ -118,7 +118,7 @@ function Knob({
   );
 }
 
-export function CostAct() {
+export function AppBill() {
   const [vcpu, setVcpu] = useState(2);
   const [storageGb, setStorageGb] = useState(100);
   const [egressGb, setEgressGb] = useState(500);
@@ -140,7 +140,7 @@ export function CostAct() {
   );
   const cloud = offers[0] ?? null;
 
-  // The route is fixed: it is the 500 km job the Light act measured, priced by the same model.
+  // The route is fixed: the same 500 km example as the photo page, priced by the fiber model.
   const wire = useMemo(
     () =>
       compareWire(vendors, {

@@ -58,7 +58,7 @@ describe('the equipment is real Ciena kit with published capacities', () => {
   });
 
   it('puts every box at a site on the map', () => {
-    for (const box of equipment) expect(['ASH', 'COL', 'BAL', 'RIC']).toContain(box.site);
+    for (const box of equipment) expect(['MIL', 'NOR', 'EAS', 'SOU']).toContain(box.site);
   });
 });
 
@@ -98,7 +98,7 @@ describe('the report totals the lesson quotes', () => {
   });
 
   it('explains the INNER overcount exactly: 66,400 - 42,400 = 38,400 - 14,400', () => {
-    // Ashburn is counted three times (+25,600) and Columbia twice (+12,800); Richmond is dropped (-14,400).
+    // Millbrook is counted three times (+25,600) and Northgate twice (+12,800); Southbank is dropped (-14,400).
     expect(sumCapacity(innerJoin(equipment, wavelengths)) - sumCapacity(equipment)).toBe(38400 - 14400);
     expect(sumCapacity(leftJoin(equipment, wavelengths)) - sumCapacity(equipment)).toBe(38400);
   });
@@ -126,9 +126,9 @@ describe('copies and dropped boxes', () => {
   });
 
   it('says how often a box appears', () => {
-    expect(appearsText('Ashburn', 3)).toBe('Ashburn appears 3 times.');
-    expect(appearsText('Baltimore', 1)).toBe('Baltimore appears once.');
-    expect(appearsText('Richmond', 0)).toBe('Richmond is missing from this report.');
+    expect(appearsText('Millbrook', 3)).toBe('Millbrook appears 3 times.');
+    expect(appearsText('Eastvale', 1)).toBe('Eastvale appears once.');
+    expect(appearsText('Southbank', 0)).toBe('Southbank is missing from this report.');
   });
 
   it('says rates the way people do', () => {

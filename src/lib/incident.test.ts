@@ -23,8 +23,8 @@ const byId = (id: string) => risks.find((risk) => risk.id === id)!;
 
 function lit(diverse: boolean): SimState {
   let state = initialState(network);
-  state = act(state, { type: 'provision', request: { id: 'P1', from: 'ASH', to: 'COL', gbps: 1600 } }, rates);
-  const request = { id: 'P2', from: 'ASH', to: 'COL', gbps: 800 };
+  state = act(state, { type: 'provision', request: { id: 'P1', from: 'MIL', to: 'NOR', gbps: 1600 } }, rates);
+  const request = { id: 'P2', from: 'MIL', to: 'NOR', gbps: 800 };
   return act(state, { type: 'provision', request: diverse ? { ...request, avoid: ['L1'] } : request }, rates);
 }
 
@@ -136,16 +136,16 @@ describe('alarms from a cut', () => {
     const state = lit(false);
     const alarms = alarmsFor(state.network, state.lightpaths, 'L1', background);
     const result = correlate(alarms, state.network, state.lightpaths, 'L1');
-    expect(result.root.text).toBe('Fiber cut on span L1, between Ashburn and Columbia');
+    expect(result.root.text).toBe('Fiber cut on span L1, between Millbrook and Northgate');
     expect(result.explained.length).toBe(10);
     expect(result.unexplained.map((a) => a.kind)).toEqual(['amp-low']);
     expect(result.explained.length + result.unexplained.length).toBe(alarms.length);
   });
 
   it('raises intermediate-node alarms when the cut span is in the middle of a route', () => {
-    const lp: Lightpath = { id: 'PX', from: 'RIC', to: 'COL', gbps: 800, path: ['L4', 'L2'], start: 16, width: 2, state: 'up' };
+    const lp: Lightpath = { id: 'PX', from: 'SOU', to: 'NOR', gbps: 800, path: ['L4', 'L2'], start: 16, width: 2, state: 'up' };
     const alarms = alarmsFor(network, [lp], 'L2');
-    expect(alarms.filter((a) => a.kind === 'channel').map((a) => a.node)).toEqual(['BAL']);
+    expect(alarms.filter((a) => a.kind === 'channel').map((a) => a.node)).toEqual(['EAS']);
   });
 
   it('does not change what it is given', () => {
