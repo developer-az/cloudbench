@@ -902,6 +902,10 @@
     gap: 6px;
   }
 
+  .bench-row.is-leader {
+    padding-inline-start: 8px;
+  }
+
   .bench-rank {
     padding-top: 0;
   }

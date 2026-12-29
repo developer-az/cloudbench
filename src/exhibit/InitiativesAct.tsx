@@ -294,7 +294,7 @@ function NubisDiagram() {
       {/* Die and the short hops to its engines */}
       <g className="part">
         <title>Switch ASIC — the same brain, the same job. The difference is what sits next to it.</title>
-        <rect x="672" y="126" width="96" height="56" rx="7" fill="#0b3558" />
+        <rect x="666" y="126" width="108" height="56" rx="7" fill="#0b3558" />
         <text x="720" y="160" textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
           Switch ASIC
         </text>
@@ -302,7 +302,7 @@ function NubisDiagram() {
       <g className="part">
         <title>Optical engines — tiny lasers and detectors that turn electricity into light. On this package they sit millimetres from the chip, so the copper hop is short and cheap.</title>
         <line x1="720" y1="116" x2="720" y2="126" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
-        <line x1="768" y1="154" x2="782" y2="154" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
+        <line x1="774" y1="154" x2="782" y2="154" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
         <line x1="720" y1="182" x2="720" y2="188" stroke="#b8782c" strokeWidth="4" strokeLinecap="round" />
         <rect x="709" y="94" width="22" height="22" rx="5" fill="#b8782c" stroke="#96631f" strokeWidth="1" />
         <rect x="713" y="98" width="14" height="14" rx="3" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1" />
