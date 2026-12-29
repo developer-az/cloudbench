@@ -20,7 +20,7 @@ export function atlasCamera([x, y, w, h]: readonly [number, number, number, numb
   return { scale, x: width / 2 - (left + right) / 2 * scale, y: height / 2 - (top + bottom) / 2 * scale };
 }
 
-export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[]) {
+export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[], labels: readonly { box: Rect; leader: Rect }[] = []) {
   // IBM Plex Mono at 13px occupies 7.8px per character. Keep the route endpoints legible without squeezing the type.
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -42,10 +42,17 @@ export function atlasLabel(point: Point, text: string, width: number, height: nu
     ] as const) {
       const left = Math.max(5, Math.min(width - w - 5, x));
       if (y < 5 || y + h > height - 5 || left + w > width - 5) continue;
-      if (occupied.some((rect) => left < rect.x + rect.w + 3 && left + w + 3 > rect.x &&
-        y < rect.y + rect.h + 3 && y + h + 3 > rect.y)) continue;
-      return { x: left, y, w, h, lines };
+      const box = { x: left, y, w, h, lines };
+      const end = { x: Math.max(left, Math.min(left + w, point.x)), y: Math.max(y, Math.min(y + h, point.y)) };
+      const leader = { x: Math.min(point.x, end.x), y: Math.min(point.y, end.y), w: Math.abs(end.x - point.x), h: Math.abs(end.y - point.y) };
+      if (occupied.some((rect) => overlaps(box, rect)) ||
+          labels.some((other) => overlaps(leader, other.box) || overlaps(box, other.leader))) continue;
+      return { ...box, end, leader };
     }
   }
   return null;
+}
+
+function overlaps(a: Rect, b: Rect) {
+  return a.x < b.x + b.w + 3 && a.x + a.w + 3 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y;
 }

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
+import { atlasEvidenceConnector, graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasKind, AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
 import { atlasCamera, atlasLabel, type Rect } from './atlas-layout';
 
@@ -87,7 +87,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     if (!shown) return [];
     const from = model.siteById.get(link.from)!;
     const to = model.siteById.get(link.to)!;
-    const parts = splitAtlasConnector(geometry, from, to, { greatCircle: true });
+    const parts = atlasEvidenceConnector(view, geometry, from, to, link.kind);
     return [{ ...link, kind, parts, name: `${kind === 'measure' ? 'Measured TLS' : `Reported ${kind}`}: ${from.label} to ${to.label}` }];
   });
 
@@ -117,17 +117,18 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
-  const keyPlaces = markers.filter((site) => site.kind === 'hq' && !endpoints.has(site.id))
+  const keyPlaces = route ? [] : markers.filter((site) => site.kind === 'hq')
     .sort((a, b) => Number(b.id === 'ciena-fulton') - Number(a.id === 'ciena-fulton'))
     .slice(0, width > 550 ? 2 : 1);
   const active = [...markers, ...clusters].filter((item) => item.id === selection?.id || item.id === hover?.id);
   const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active, ...keyPlaces]));
-  const labels = labeled.flatMap((item) => {
-    const box = atlasLabel(item.point, item.label, width, height, occupied);
-    if (!box) return [];
+  const labels: { item: (typeof labeled)[number]; box: NonNullable<ReturnType<typeof atlasLabel>>; leader: Rect }[] = [];
+  for (const item of labeled) {
+    const box = atlasLabel(item.point, item.label, width, height, occupied, labels);
+    if (!box) continue;
     occupied.push(box);
-    return [{ item, box }];
-  });
+    labels.push({ item, box, leader: box.leader });
+  }
 
   const focusOrder: AtlasTarget[] = [
     ...drawnLinks.map(({ id }) => ({ kind: 'link' as const, id })),
@@ -166,7 +167,8 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   };
 
   return (
-    <svg ref={svg} className="atlas-svg" viewBox={`0 0 ${width} ${height}`} role="group"
+    <svg ref={svg} className="atlas-svg" data-overview={view === 'world' && !frameSelection ? 'world' : undefined}
+      viewBox={`0 0 ${width} ${height}`} role="group"
       aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
       <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>
       <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`} aria-hidden="true">
@@ -217,9 +219,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
       <g className="atlas-labels" aria-hidden="true">
         {labels.map(({ item, box }) => (
           <g key={item.id} className={endpoints.has(item.id) ? 'atlas-endpoint-label' : undefined}>
-            <line className="atlas-marker-leader" x1={item.point.x} y1={item.point.y}
-              x2={Math.max(box.x, Math.min(box.x + box.w, item.point.x))}
-              y2={Math.max(box.y, Math.min(box.y + box.h, item.point.y))} />
+            <line className="atlas-marker-leader" x1={item.point.x} y1={item.point.y} x2={box.end.x} y2={box.end.y} />
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="3" />
             <text className="atlas-marker-label" x={box.x + 7} y={box.y + 16}>
               {box.lines.map((line, index) => <tspan key={index} x={box.x + 7} dy={index ? 17 : 0}>{line}</tspan>)}

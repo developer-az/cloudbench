@@ -173,7 +173,7 @@ export function ModelAct() {
     const w = Math.max(280, size.w);
     const h = Math.max(180, size.h);
     const compact = w < 560;
-    const pad = compact ? { l: 54, r: 14, t: 28, b: 34 } : { l: 80, r: 24, t: 38, b: 42 };
+    const pad = compact ? { l: 54, r: 14, t: 30, b: 52 } : { l: 80, r: 24, t: 38, b: 54 };
     const plotW = Math.max(40, w - pad.l - pad.r);
     const plotH = Math.max(40, h - pad.t - pad.b);
     const xAt = (value: number) => pad.l + (value / BENCH_MAX_KM) * plotW;
@@ -240,14 +240,16 @@ export function ModelAct() {
       for (const prev of placed) {
         if (Math.abs(prev.x - x) < 64 && Math.abs(prev.y - y) < 24) y = prev.y - 22;
       }
-      // A probe dot sitting on top of an annotation reads as one mark; tuck the label under its step.
-      const nearProbe =
-        step.km !== shownKm && Math.abs(shownX - x) < 36 && Math.abs(shownY - y) < 18;
-      if (nearProbe && yAfter + 14 < layout.baseline - 2) y = yAfter + 14;
+      // Account for the label's width and the probe ring, including when the probe is on the step.
+      const labelWidth = `${step.km.toLocaleString('en-US')} km`.length * 8;
+      const left = x - (anchor === 'end' ? labelWidth : anchor === 'middle' ? labelWidth / 2 : 0);
+      if (shownX + 8 >= left && shownX - 8 <= left + labelWidth && shownY + 8 >= y - 14 && shownY - 8 <= y + 3) {
+        y = Math.max(16, shownY - 13);
+      }
       placed.push({ step, x, y, anchor });
     }
     return placed;
-  }, [steps, layout, shownKm, shownX, shownY]);
+  }, [steps, layout, shownX, shownY]);
 
   const kmFromClientX = (clientX: number) => {
     const rect = plotRef.current?.getBoundingClientRect();
@@ -505,7 +507,7 @@ export function ModelAct() {
                   key={`tx-${value}`}
                   className="model-tick"
                   x={layout.xAt(value)}
-                  y={layout.h - 13}
+                  y={layout.baseline + 19}
                   textAnchor={value === 0 ? 'start' : value === BENCH_MAX_KM ? 'end' : 'middle'}
                 >
                   {value === BENCH_MAX_KM
@@ -536,10 +538,10 @@ export function ModelAct() {
             </span>
             <span
               className="model-axis-note model-axis-note--x"
-              style={{ right: layout.pad.r + 2, bottom: 30 }}
+              style={{ left: layout.pad.l, right: layout.pad.r, bottom: 4 }}
               aria-hidden="true"
             >
-              distance · km
+              Distance (km)
             </span>
           </div>
 

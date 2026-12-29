@@ -308,19 +308,6 @@ export function FieldAct() {
             );
           })}
         </div>
-        <p className="fa-marks">
-          Wordmarks are trademarks of their owners, shown only to identify each company. Files from
-          Wikimedia, read {readDate(sourceFor('logo-ciena').readOn)}:{' '}
-          {FIELD_ORDER.map((id, index) => (
-            <span key={id}>
-              <a href={sourceFor(`logo-${id}`).url} target="_blank" rel="noreferrer">
-                {profileFor(id).name}
-              </a>
-              {index < FIELD_ORDER.length - 1 ? ' · ' : ''}
-            </span>
-          ))}
-        </p>
-
         <div className="fa-stage">
           <figure className="fa-chart fa-chart--lead" aria-labelledby="fa-chart-title">
             <div className="fa-chart-head">
@@ -401,10 +388,10 @@ export function FieldAct() {
                   y1={layout.pad.t - 24}
                   y2={layout.baseline}
                 />
-                <text className="fa-gutter-head" x={layout.gutterX} y={layout.pad.t - 20}>
+                <text className="fa-gutter-head" x={layout.w - 7} y={layout.pad.t - 20} textAnchor="end">
                   Reach not
                 </text>
-                <text className="fa-gutter-head" x={layout.gutterX} y={layout.pad.t - 8}>
+                <text className="fa-gutter-head" x={layout.w - 7} y={layout.pad.t - 6} textAnchor="end">
                   published
                 </text>
 
@@ -705,6 +692,18 @@ export function FieldAct() {
           </div>
         </section>
         <ExhibitLink className="reference-story-link" hash="#arena-reach">Compare rate and reach in the story <span aria-hidden="true">→</span></ExhibitLink>
+        <p className="fa-marks">
+          Wordmarks are trademarks of their owners, shown only to identify each company. Files from
+          Wikimedia, read {readDate(sourceFor('logo-ciena').readOn)}:{' '}
+          {FIELD_ORDER.map((id, index) => (
+            <span key={id}>
+              <a href={sourceFor(`logo-${id}`).url} target="_blank" rel="noreferrer">
+                {profileFor(id).name}
+              </a>
+              {index < FIELD_ORDER.length - 1 ? ' · ' : ''}
+            </span>
+          ))}
+        </p>
       </div>
     </section>
   );

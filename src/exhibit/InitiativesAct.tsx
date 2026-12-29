@@ -165,17 +165,15 @@ function Constellation({ mode }: { mode: (typeof QAM_MODES)[number] }) {
  * silicon and only fiber travels. No trace lengths are claimed — the geometry is the claim.
  */
 function NubisDiagram() {
-  const mono = 'IBM Plex Mono, ui-monospace, monospace';
-  const halo = { paintOrder: 'stroke', stroke: '#f3f0e9', strokeWidth: 4, strokeLinejoin: 'round' } as const;
   return (
-    <>
-    <p className="init-diagram-hint">Scroll the schematic to compare both switch designs.</p>
-    <div className="init-diagram-wrap" role="region" aria-label="Two switch designs" tabIndex={0}>
+    <div className="init-diagram-wrap" role="group" aria-label="Two switch designs, schematic and not to scale">
+    <figure>
+    <h4>Front-panel pluggable</h4>
     <svg
       className="init-diagram"
-      viewBox="0 0 940 318"
+      viewBox="16 48 400 204"
       role="img"
-      aria-label="Two ways to get light out of a switch. Left: electricity travels a long trace across the circuit board to a pluggable module caged at the front panel, where it becomes light. Right: optical engines sit on the same package as the switch chip, millimetres away, and only fiber leaves. Schematic, not to scale."
+      aria-label="Switch chip, long copper traces, and two pluggable modules at the edge of the board."
     >
       <defs>
         {/* The long copper run fades left to right: signal weakens with distance, which is the power problem. */}
@@ -185,12 +183,6 @@ function NubisDiagram() {
           <stop offset="1" stopColor="#ecd3a8" />
         </linearGradient>
       </defs>
-      <text x="16" y="30" fontFamily={mono} fontSize="12" letterSpacing="0.14em" fill="#6e675c">
-        FRONT-PANEL PLUGGABLE
-      </text>
-      <text x="524" y="30" fontFamily={mono} fontSize="12" letterSpacing="0.14em" fill="#b8782c">
-        NUBIS CPO · ON THE PACKAGE
-      </text>
 
       {/* Left board: a circuit board, silicon to faceplate cages */}
       <rect x="16" y="48" width="400" height="204" rx="14" fill="#eef0e7" stroke="rgba(20,17,13,0.18)" strokeWidth="1.5" />
@@ -239,12 +231,6 @@ function NubisDiagram() {
           <animateMotion dur="1.1s" begin="-0.55s" repeatCount="indefinite" path="M383 185 C396 178 406 182 416 179" />
         </circle>
       </g>
-      <text x="347" y="80" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#6e675c" {...halo}>
-        pluggable cage
-      </text>
-      <text x="372" y="132" textAnchor="end" fontFamily={mono} fontSize="9.5" fill="#3f7f74" {...halo}>
-        light leaves here
-      </text>
 
       {/* The long electrical crossing: a bundle of copper traces */}
       <g className="part">
@@ -270,17 +256,8 @@ function NubisDiagram() {
           <animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite" path="M182 132 H238 V105 H314" />
         </circle>
       </g>
-      <text x="240" y="200" textAnchor="middle" fontFamily={mono} fontSize="11.5" fontWeight="600" fill="#8a5a1e" {...halo}>
-        long electrical trace
-      </text>
-      <text x="240" y="214" textAnchor="middle" fontFamily={mono} fontSize="9.5" fill="#6e675c" {...halo}>
-        electricity, all the way across
-      </text>
       <path d="M182 232 H314" stroke="#6e675c" strokeWidth="1.5" />
       <path d="M182 228 V236 M314 228 V236" stroke="#6e675c" strokeWidth="1.5" />
-      <text x="248" y="246" textAnchor="middle" fontFamily={mono} fontSize="9" fill="#6e675c">
-        most of the board width
-      </text>
 
       {/* The chip itself */}
       <g className="part">
@@ -290,27 +267,18 @@ function NubisDiagram() {
         {Array.from({ length: 4 }, (_, i) => 118 + i * 16).map((y) => (
           <rect key={y} x="174" y={y} width="8" height="5" fill="rgba(188,211,232,0.6)" />
         ))}
-        <text x="115" y="142" textAnchor="middle" fontSize="14.5" fontWeight="700" fill="#ffffff">
+        <text x="115" y="152" textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
           Switch ASIC
         </text>
-        <text x="115" y="161" textAnchor="middle" fontFamily={mono} fontSize="10.5" fill="#bcd3e8">
-          the brain
-        </text>
-        <text x="115" y="175" textAnchor="middle" fontSize="9.5" fill="#8fb0cc">
-          routes the packets
-        </text>
       </g>
-      <text x="16" y="280" fontSize="13.5" fill="#4a443a">
-        Electricity walks the whole board,
-      </text>
-      <text x="16" y="298" fontSize="13.5" fill="#4a443a">
-        then turns into light at the edge.
-      </text>
+    </svg>
+    <figcaption>Electricity crosses most of the board on copper traces. The pluggable module turns it into light at the edge.</figcaption>
+    </figure>
 
-      <text x="470" y="162" textAnchor="middle" fontSize="26" fill="#b8782c" aria-hidden="true">
-        →
-      </text>
-
+    <figure>
+    <h4>Nubis CPO · on the package</h4>
+    <svg className="init-diagram" viewBox="524 48 400 204" role="img"
+      aria-label="Switch chip with optical engines beside it and fiber leaving the package.">
       {/* Right board: engines on the package beside the die */}
       <rect x="524" y="48" width="400" height="204" rx="14" fill="#fffdf9" stroke="rgba(20,17,13,0.18)" strokeWidth="1.5" />
       <rect x="596" y="70" width="240" height="158" rx="12" fill="#f1e7d3" stroke="rgba(184,120,44,0.5)" strokeWidth="1.5" />
@@ -327,11 +295,8 @@ function NubisDiagram() {
       <g className="part">
         <title>Switch ASIC — the same brain, the same job. The difference is what sits next to it.</title>
         <rect x="672" y="126" width="96" height="56" rx="7" fill="#0b3558" />
-        <text x="720" y="151" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#ffffff">
+        <text x="720" y="160" textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
           Switch ASIC
-        </text>
-        <text x="720" y="167" textAnchor="middle" fontFamily={mono} fontSize="9.5" fill="#bcd3e8">
-          the brain
         </text>
       </g>
       <g className="part">
@@ -378,24 +343,10 @@ function NubisDiagram() {
           <animateMotion dur="2.6s" begin="-2.2s" repeatCount="indefinite" path="M738 199 C800 213 860 203 918 211" />
         </circle>
       </g>
-      <text x="720" y="60" textAnchor="middle" fontFamily={mono} fontSize="11.5" fontWeight="600" fill="#8a5a1e" {...halo}>
-        optical engines beside the die
-      </text>
-      <text x="720" y="243" textAnchor="middle" fontFamily={mono} fontSize="9.5" fill="#8a5a1e" {...halo}>
-        electrical hop: millimetres — same package
-      </text>
-      <text x="918" y="234" textAnchor="end" fontFamily={mono} fontSize="11" fill="#3f7f74" {...halo}>
-        fiber out
-      </text>
-      <text x="524" y="280" fontSize="13.5" fill="#4a443a">
-        Light starts right beside the chip —
-      </text>
-      <text x="524" y="298" fontSize="13.5" fill="#4a443a">
-        the copper hop is millimetres.
-      </text>
     </svg>
+    <figcaption>Optical engines sit millimetres from the switch chip on the same package. Only fiber carries the signal onward.</figcaption>
+    </figure>
     </div>
-    </>
   );
 }
 

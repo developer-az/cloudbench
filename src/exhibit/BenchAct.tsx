@@ -43,11 +43,6 @@ export function BenchAct() {
   const result = useMemo(() => runRecommendation(state), [state]);
   const notes = useMemo(() => collectNotes(result), [result]);
   const rows = useMemo(() => leaderboardRows(state.useCase, result.options), [state.useCase, result]);
-  const leader = rows[0];
-  const runnerUp = rows[1];
-  const last = rows[rows.length - 1];
-  const leaderView = leader ? optionFigure(state.useCase, leader.option) : null;
-  const leaderTarget = leader ? optionTarget(leader.option) : null;
   const clouds = new Set(result.options.map((option) => option.provider)).size;
 
   const isPlacement = state.useCase === 'web-app' || state.useCase === 'game-server';
@@ -199,44 +194,6 @@ export function BenchAct() {
           <p className="bench-summary" aria-live="polite">
             {result.summary}
           </p>
-
-          {leader && leaderView && leaderTarget && (
-            <div className="bench-record">
-              <div className="bench-record-main">
-                <p className="bench-record-kicker">Top pick</p>
-                <p className="bench-record-name">
-                  {leader.option.provider} <strong>{leaderTarget.name}</strong>
-                  {leaderTarget.detail ? <> <span>{leaderTarget.detail}</span></> : null}
-                </p>
-                <p className="bench-record-fig">
-                  {leaderView.primary}
-                  <i>{leaderView.unit}</i>
-                </p>
-                {leaderView.secondary.length > 0 && (
-                  <dl className="bench-record-side">
-                    {leaderView.secondary.map((item) => (
-                      <div key={item.label}>
-                        <dt>{item.label}</dt>
-                        <dd>{item.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </div>
-              <dl className="bench-record-gaps">
-                <div>
-                  <dt>Runner-up</dt>
-                  <dd>{runnerUp ? runnerUp.delta : '—'}</dd>
-                  <span>{runnerUp ? runnerUp.option.provider : ''}</span>
-                </div>
-                <div>
-                  <dt>Last place</dt>
-                  <dd>{last && rows.length > 1 ? last.delta : '—'}</dd>
-                  <span>{last && rows.length > 1 ? last.option.provider : ''}</span>
-                </div>
-              </dl>
-            </div>
-          )}
 
           {result.options.length === 0 ? (
             <div className="bench-empty" role="status">

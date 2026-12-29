@@ -327,8 +327,7 @@
 }
 
 .model-step-text {
-  font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   fill: var(--model-amber);
@@ -340,7 +339,6 @@
 }
 
 .model-step-unit {
-  font-size: 9px;
   font-weight: 400;
   letter-spacing: 0.06em;
   fill: #7a6b58;
@@ -363,8 +361,7 @@
 }
 
 .model-tick {
-  font-family: var(--model-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
   fill: #433d36;
@@ -373,18 +370,14 @@
 
 .model-axis-note {
   position: absolute;
-  font-family: var(--model-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--muted);
   pointer-events: none;
 }
 
 .model-axis-note--x {
-  text-transform: none;
-  letter-spacing: 0.1em;
+  text-align: center;
 }
 
 /* ── Distance scrubber ──────────────────────────────────────────────────── */
@@ -516,18 +509,14 @@
 
 .model-probe-meta dt {
   margin: 0;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
 .model-probe-meta dd {
   margin: 3px 0 0;
-  font-family: var(--model-mono);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-small);
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -564,12 +553,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 20px;
+  gap: 8px 16px;
   margin-top: 6px;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -593,7 +579,8 @@
       'total'
       'meta'
       'balance';
-    gap: 14px;
+    gap: var(--space-3);
+    align-content: start;
     margin-top: 0;
     padding: clamp(12px, 1.2vw, 16px) 0 clamp(12px, 1.2vw, 16px) clamp(20px, 2.4vw, 32px);
     border: 0;

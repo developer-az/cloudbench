@@ -140,7 +140,6 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
         </header>
 
         <div className="lx-path">
-          <div className="lx-path-floor" aria-hidden="true" />
           <div
             className="lx-stations"
             role="group"
@@ -148,7 +147,6 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
             onKeyDown={onStationsKey}
           >
             <span className="lx-rail-line" aria-hidden="true" />
-            <span className="lx-rail-reflection" aria-hidden="true" />
             {/* The tab stop follows the last station pointed at or focused. */}
             {stations.map((station, index) => (
               <button
