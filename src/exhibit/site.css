@@ -1,6 +1,6 @@
 /* The frame every page shares: the bar, the heading, the way on and the way back. */
 
-.exhibit { display: flex; flex-direction: column; }
+.exhibit { --page-edge: max(var(--gutter), calc((100vw - var(--measure)) / 2 + var(--gutter))); display: flex; flex-direction: column; }
 .exhibit main { flex: 1 0 auto; }
 .exhibit [hidden] { display: none !important; }
 
@@ -14,7 +14,7 @@
   justify-content: space-between;
   gap: 0 var(--space-3);
   min-height: var(--bar);
-  padding-inline: var(--gutter);
+  padding-inline: var(--page-edge);
   border-bottom: var(--line-weight) solid var(--hairline);
   background: var(--room);
 }
@@ -55,6 +55,7 @@
 /* ── Page ─────────────────────────────────────────────────────────────── */
 
 .page {
+  width: 100%;
   max-width: var(--measure);
   margin-inline: auto;
   padding: clamp(24px, 3.2vw, 44px) var(--gutter) var(--chapter-gap);
@@ -94,7 +95,7 @@
 .page-foot .exhibit-beat-link { margin: 0; }
 
 /* Sections sit inside the page, so they no longer bring their own frame. */
-.exhibit .page-body > section, .exhibit .story-act { padding-block: 0; margin: 0; border: 0; background: none; }
+.exhibit .page-body > section:not(.lx), .exhibit .story-act { padding: 0; margin: 0; border: 0; background: none; }
 .exhibit .page-inner { max-width: none; margin: 0; padding: 0; }
 
 .story-end { margin-top: var(--space-4); padding: clamp(24px, 4vw, 48px); border-radius: var(--radius); }
@@ -148,3 +149,44 @@
   .reach-step li { grid-template-columns: 1fr auto; gap: 4px; padding-block: 6px; }
   .reach-step-track { grid-row: 2; grid-column: 1 / -1; }
 }
+
+/* ── One look for the pieces inside pages ─────────────────────────────── */
+
+/* A unit beside a large, tightly set figure is ordinary text. */
+.exhibit i { letter-spacing: 0; }
+.exhibit .optical-debrief h2 { margin: 4px 0; font-size: 1.4rem; line-height: 1.2; letter-spacing: -.025em; }
+.exhibit .optical-debrief > .optical-note { margin-top: var(--space-2); }
+
+.exhibit .cw-cutaway h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.02em; }
+.exhibit .cw-cutaway figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--space-3); }
+.exhibit .cw-cutaway figcaption > p { margin: 0; }
+.exhibit .cw-signal-plain { max-width: 60ch; color: var(--on-scope); font-size: 1.0625rem; }
+.exhibit .cw-cutaway.is-guided { padding: clamp(18px, 3.4vw, 44px); border: 0; }
+
+.exhibit .story-excerpt { margin: 0 0 var(--space-3); padding-inline-start: var(--space-2); border-inline-start: 3px solid var(--signal); font-size: 1rem; }
+.exhibit .story-notes { margin-top: var(--space-3); border-top: 1px solid var(--hairline); }
+.exhibit .story-notes > summary { font-size: var(--text-small); font-weight: 700; }
+.exhibit .story-madeup { margin: 0 0 var(--space-2); }
+
+.exhibit .crn { margin: 0; }
+.exhibit .crn-filters { margin: 0; }
+.exhibit .crn-filter { min-height: var(--target); }
+
+@media (min-width: 901px) {
+  .exhibit .crn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-2) var(--space-4); align-items: start; }
+  .exhibit .crn-filters { grid-column: 1 / -1; }
+  .exhibit .crn-list { grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: 600px; margin: 0; padding: 4px 8px 4px 4px; overflow-y: auto; }
+  .exhibit .crn-detail { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 4px 0 0; border: 0; }
+  .exhibit .crn-detail-chart { position: static; order: -1; }
+}
+
+@media (max-width: 760px) {
+  .exhibit .cw-timeline { order: -2; }
+  .exhibit .cw-history { order: -1; }
+}
+
+/* Touch targets and text on the brightest part of a dark panel. */
+.exhibit :is(.lab-btn, .lab-toggle, .lab-cell-btn, .arena-pick select) { min-width: var(--target); min-height: var(--target); }
+.exhibit .lx-city { width: var(--target); height: var(--target); }
+.exhibit .bench-sources-label { color: var(--muted); opacity: 1; }
+.exhibit .arena-vs :is(.arena-pick span, .arena-note, th) { color: #d6dfd6; opacity: 1; }

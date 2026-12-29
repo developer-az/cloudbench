@@ -307,7 +307,7 @@
       "kind": "Live trial",
       "category": "ciena",
       "title": "800 Gb/s over 16,608 km",
-      "summary": "Ciena and Meta report unregenerated single-carrier 800 Gb/s over 16,608 km on a Meta fibre pair of the Bifrost cable.",
+      "summary": "Ciena and Meta report unregenerated single-carrier 800 Gb/s over 16,608 km on a Meta fiber pair of the Bifrost cable.",
       "sourceIds": ["meta-800g-field"],
       "atlasLinkId": "trial-bifrost"
     },

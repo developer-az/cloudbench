@@ -1,10 +1,6 @@
 .method-act {
-  --chapter-label: var(--signal-light);
-  --chapter-copy: #d8d0c4;
   padding: clamp(56px, 4.6vw, 62px) 0 clamp(64px, 5vw, 80px);
   scroll-margin-top: 24px;
-  background: var(--instrument-bg);
-  color: #e8e4dc;
 }
 
 .method-inner {
@@ -13,7 +9,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.exhibit .method-act :is(button, a, summary):focus-visible { outline-color: var(--signal-light); }
 
 .method-intro {
   display: grid;
@@ -61,7 +56,7 @@
   object-fit: cover;
   object-position: center 42%;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--hairline);
 }
 
 .method-plate figcaption {
@@ -72,11 +67,11 @@
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #c5bdb0;
+  color: var(--muted);
 }
 
 .method-plate figcaption a {
-  color: #c5bdb0;
+  color: var(--muted);
 }
 
 .method-block {
@@ -87,7 +82,7 @@
 .method-block h3 {
   margin: 0 0 12px;
   font-size: 1.2rem;
-  color: var(--signal-light);
+  color: var(--signal-ink);
 }
 
 .method-lead {
@@ -95,11 +90,11 @@
   max-width: 54ch;
   font-size: 15px;
   line-height: 1.55;
-  color: #b5aea3;
+  color: var(--muted);
 }
 
 .method-lead a {
-  color: var(--signal-light);
+  color: var(--signal-ink);
   text-decoration: underline;
   text-decoration-color: var(--signal);
 }
@@ -126,7 +121,7 @@
   gap: 5px;
   align-content: start;
   padding: 10px 0;
-  border-top: 1px solid #879a995c;
+  border-top: 1px solid var(--hairline);
 }
 
 .method-excluded {
@@ -140,9 +135,9 @@
 
 .method-excluded li {
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  color: #c5bdb0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  color: var(--muted);
   font-size: var(--text-small);
   line-height: 1.4;
 }
@@ -151,13 +146,13 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #f3f0e9;
+  color: var(--ink);
 }
 
 .method-list dd {
   margin: 0;
   font-size: var(--text-body);
-  color: #c5bdb0;
+  color: var(--muted);
   line-height: 1.48;
 }
 
@@ -170,33 +165,18 @@
 
 .method-glossary-controls input {
   flex: 1 1 200px;
+  min-height: var(--target);
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--control-line);
   border-radius: 4px;
-  background: rgba(8, 12, 16, 0.6);
+  background: var(--paper);
   color: inherit;
   font: inherit;
 }
 
-.method-glossary-controls button {
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.method-glossary-controls button[aria-pressed='true'] {
-  background: var(--warm-light);
-  color: #14110d;
-  border-color: var(--warm-light);
-}
-
 .method-empty {
   margin: 8px 0 0;
-  color: #c8c0b4;
+  color: var(--muted);
 }
 
 .method-glossary {
@@ -209,7 +189,7 @@
   break-inside: avoid;
   margin-bottom: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--hairline);
   border-radius: 4px;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -244,8 +224,8 @@
 }
 
 .method-glossary div.is-hot {
-  border-color: var(--amber);
-  background: rgba(255, 178, 100, 0.08);
+  border-color: var(--signal);
+  background: var(--signal-pale);
 }
 
 .method-glossary dt {
@@ -255,7 +235,7 @@
 
 .method-glossary dd {
   margin: 6px 0 0;
-  color: #b5aea3;
+  color: var(--muted);
   line-height: 1.45;
 }
 
@@ -263,7 +243,7 @@
   display: block;
   margin-top: 6px;
   font-size: var(--text-small);
-  color: #c8c0b4;
+  color: var(--muted);
 }
 
 .method-sources {
@@ -278,20 +258,20 @@
 .method-sources a {
   display: block;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--hairline);
   border-radius: 4px;
   text-decoration: none;
   color: inherit;
 }
 
 .method-sources a:hover {
-  border-color: var(--signal-light);
+  border-color: var(--signal-ink);
 }
 
 .method-sources span {
   display: block;
   font-size: var(--text-small);
-  color: #9a9488;
+  color: var(--muted);
   margin-top: 4px;
 }
 

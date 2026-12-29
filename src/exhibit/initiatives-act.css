@@ -150,10 +150,8 @@
 .init-sources,
 .init-loop-note {
   margin: 8px 0 0;
-  font-family: var(--init-mono);
   font-size: var(--text-small);
   line-height: 1.55;
-  letter-spacing: 0.01em;
   color: #4a443a;
 }
 
@@ -199,11 +197,8 @@
 .init-qam button small,
 .init-modes button small {
   margin-left: 6px;
-  font-family: var(--init-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--init-amber);
 }
 
@@ -255,10 +250,8 @@
   padding-top: 8px;
   text-align: left;
   max-width: 58ch;
-  font-family: var(--init-mono);
   font-size: var(--text-small);
   font-weight: 450;
-  letter-spacing: 0.01em;
   line-height: 1.5;
   color: #4a443a;
 }
@@ -385,10 +378,8 @@
   border: 1.5px solid #0b3558;
   border-radius: 50%;
   background: #fffdf9;
-  font-family: var(--init-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
   color: #0b3558;
 }
 

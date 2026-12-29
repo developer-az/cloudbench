@@ -52,7 +52,7 @@ const LINK_KIND: Record<AtlasLink['kind'], string> = {
   'middle-mile': 'Reported middle-mile network',
   'subsea-corridor': 'Reported subsea corridor',
   'reported-trial': 'Reported trial',
-  measurement: 'Measured TLS',
+  measurement: 'Measured connection time (TLS)',
 };
 
 const FEATURED_ROUTES = [
@@ -168,7 +168,7 @@ function MeasurementFacts({ measurement }: { measurement: AtlasMeasurement }) {
           <dd>{measurement.medianMs} ms</dd>
         </div>
         <div>
-          <dt>p95</dt>
+          <dt>95% faster than (p95)</dt>
           <dd>{measurement.p95Ms} ms</dd>
         </div>
         <div>
@@ -326,7 +326,7 @@ function ClusterDetail({ id: groupId, onPick }: { id: string; onPick: (id: strin
 function EmptyDetail() {
   return (
     <>
-      <p className="atlas-detail-kind">Atlas</p>
+      <p className="atlas-detail-kind">Selected</p>
       <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
         Nothing selected yet.
       </h3>
@@ -525,8 +525,10 @@ export function AtlasAct({ request, guided }: { request?: AtlasRequest | null; g
             <figcaption className="atlas-credit">
               <div className="atlas-keyset">
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
+                {!guided && <>
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS</span>
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured connection time</span>
+                </>}
               </div>
               Every line is schematic. Base map:{' '}
               <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.

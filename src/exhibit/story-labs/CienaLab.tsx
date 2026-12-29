@@ -8,7 +8,7 @@ import { ExhibitLink } from '../nav';
 import { labPage } from '../router';
 import type { StorySlug } from '../router';
 import { topicFor } from '../site';
-import { arrowNav, LabHead, LabStatus, SourceLine } from './shared';
+import { arrowNav, LabStatus, SourceLine } from './shared';
 
 const snapshot = cienaRaw as CienaSnapshot;
 const data = learnRaw as unknown as LearnCienaModule;
@@ -28,7 +28,6 @@ export function CienaLab() {
 
   return (
     <div className="lab lab--ciena">
-      <LabHead name="Layer explorer" />
       <div className="lab-ciena">
         <div>
           <p className="lab-hint">Software decides; equipment carries the light. Point at a layer, or use the arrow keys.</p>

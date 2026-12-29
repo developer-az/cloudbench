@@ -85,7 +85,7 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
   // Hover sticks: the last row or chip hovered stays selected instead of reverting on leave.
   const chipTimer = useRef<number | null>(null);
 
-  const visible = useMemo(() => filterFieldNews(items, filter), [filter, items]);
+  const visible = useMemo(() => [...filterFieldNews(items, filter)].reverse(), [filter, items]);
 
   const clearChipTimer = () => {
     if (chipTimer.current !== null) {
@@ -95,7 +95,7 @@ export function CienaRecentNews({ items, sources, onSelectTimeline, onFocusReven
   };
   useEffect(() => clearChipTimer, []);
 
-  const item = visible.find((entry) => entry.id === activeId) ?? visible[visible.length - 1];
+  const item = visible.find((entry) => entry.id === activeId) ?? visible[0];
   if (!item) return null;
 
   const pinFilter = (next: FieldNewsFilter) => {

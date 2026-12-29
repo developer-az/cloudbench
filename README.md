@@ -4,7 +4,7 @@
 
 Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
 the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
-deep as transponders, modulation and network software for readers who want that. A Ciena showcase page tells the company's story on one page, and it is the view the site opens on.
+deep as transponders, modulation and network software for readers who want that.
 
 ![The opening page: How a photo becomes light](docs/cloudbench.png)
 
@@ -48,16 +48,20 @@ site includes a section on Ciena in Maryland and the D.C. area.
 
 ## What it does
 
-### Puts contenders in an arena
+### Tells one story, then lets you explore
 
-Right under the opening photo, an unnumbered arena runs the same sourced tests for every
-contender: a Geekbench 6 multi-core leaderboard for the benchmarked cloud instances (with
-points-per-dollar and list price on each row), a top-rate leaderboard for the six optical
-platforms, and a pick-two head-to-head that scores each row — multi-core, single-core,
-points per dollar, price, published network for cloud; top rate and reach for optical.
-Unpublished reaches score no win, and instances without a sourced benchmark are priced
-elsewhere but never given an invented score. Tapping leaderboard rows sets contender A
-then B. A Ciena watch strip closes the arena with the newest dated Ciena items.
+The site has two places. **Story** is six short steps: how data becomes light, the route it takes,
+how far it can go, a fiber cut you repair yourself, what a backup uses, and what a link costs.
+**Explore** holds everything else, grouped by question, with one topic open at a time.
+`src/exhibit/site.ts` lists every page, its name and its address. Older links still open the page
+that now carries their content.
+
+### Compares two servers or two equipment makers
+
+Two cloud servers can be compared on Geekbench 6 scores, points per dollar, list price and published
+network speed. Two equipment makers can be compared on how far each goes at the same speed. An
+unpublished reach never counts as a win, and a server without a sourced benchmark is priced but
+never given an invented score.
 
 ### Follows a photo through the network
 
@@ -288,14 +292,11 @@ method pages load only when opened.
 
 | Path | What is there |
 |---|---|
-| `src/exhibit/ArenaAct.tsx`, `src/lib/arena.ts` | The arena: leaderboards, head-to-head comparator, Ciena watch |
-| `src/pages/OpticalStory.tsx` | The photo journey |
-| `src/pages/OpticalPage.tsx` | Route budget and vendor comparison |
-| `src/pages/CienaDeepDive.tsx` | Engineering lab |
-| `src/pages/CienaDevelopments.tsx` | Dated Ciena, Maryland and D.C. updates |
-| `src/pages/CienaShowcase.tsx`, `src/data/ciena-showcase.json`, `src/pages/ciena-showcase.css` | The Ciena showcase page |
-| `src/pages/LearnPage.tsx`, `src/pages/learn/` | The Learn story: seven chapters and their diagrams |
-| `src/App.tsx` | Navigation, cloud calculator and on-ramp |
+| `src/exhibit/site.ts` | Every page: its name, address, introduction and place in the Story or Explore |
+| `src/exhibit/router.ts` | Which page each address opens, including older links |
+| `src/exhibit/ExhibitApp.tsx`, `SiteBar.tsx`, `PageFrame.tsx` | Page switching, the top bar and the shared heading and footer |
+| `src/exhibit/*Act.tsx`, `*Step.tsx` | The content of each page |
+| `src/exhibit/story-labs/` | The hands-on lessons and the fiber-cut drill |
 | `src/lib/` | Pricing models, lesson logic and tests |
 | `src/data/` | Price snapshots, vendor profiles, scenarios and lesson content (`learn-*.json`) |
 

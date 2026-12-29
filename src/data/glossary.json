@@ -5,7 +5,7 @@
   { "term": "On-ramp", "group": "cloud", "plain": "A dedicated circuit into a cloud — Direct Connect, ExpressRoute or Interconnect — instead of sending the same bytes over the public internet." },
   { "term": "Break-even", "group": "cloud", "plain": "The monthly volume where a circuit's fixed fee plus its cheaper per-gigabyte rate falls below internet egress for the same bytes." },
   { "term": "Block storage tier", "group": "cloud", "plain": "Azure bills disks in fixed sizes — a 100 GB volume costs the 128 GB price. AWS and GCP bill the provisioned size." },
-  { "term": "Wavelength", "group": "optical", "plain": "One colour of light on a fibre pair, carrying a fixed line rate. Capacity ÷ rate gives the number of wavelengths." },
+  { "term": "Wavelength", "group": "optical", "plain": "One color of light on a fiber pair, carrying a fixed line rate. Capacity ÷ rate gives the number of wavelengths." },
   { "term": "Regenerator", "group": "optical", "plain": "Equipment that reshapes a signal before it fades. Reach ÷ distance decides how many a route needs." },
   { "term": "Transponder", "group": "optical", "plain": "The line-side box that puts a client signal onto a wavelength. It is the unit the wire cost is built from." },
   { "term": "1+1 protection", "group": "optical", "plain": "Two paths carrying the same traffic at once, so a cut does not take the service down. It doubles the line side." },

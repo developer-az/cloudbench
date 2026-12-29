@@ -345,7 +345,7 @@
         "market",
         "calculator"
       ],
-      "note": "Display proxy, not a data-centre location. Point is the 2025 Census Gazetteer internal point for Fairfax city, VA."
+      "note": "Display proxy, not a data-center location. Point is the 2025 Census Gazetteer internal point for Fairfax city, VA."
     },
     {
       "id": "azure-eastus",
@@ -371,7 +371,7 @@
         "market",
         "calculator"
       ],
-      "note": "Display proxy, not a data-centre location. Point is the 2025 Census Gazetteer internal point for Virginia."
+      "note": "Display proxy, not a data-center location. Point is the 2025 Census Gazetteer internal point for Virginia."
     },
     {
       "id": "gcp-us-central1",
@@ -396,7 +396,7 @@
       "priceDatasets": [
         "market"
       ],
-      "note": "City proxy (Council Bluffs, Iowa), not a data-centre location."
+      "note": "City proxy (Council Bluffs, Iowa), not a data-center location."
     },
     {
       "id": "gcp-us-east1",
@@ -422,7 +422,7 @@
         "market",
         "calculator"
       ],
-      "note": "City proxy (Moncks Corner, South Carolina), not a data-centre location."
+      "note": "City proxy (Moncks Corner, South Carolina), not a data-center location."
     },
     {
       "id": "aws-us-west-2",
@@ -443,7 +443,7 @@
       "coordinateSourceId": "census-gazetteer-2025",
       "datasetProvider": "AWS",
       "regionKey": "us-west-2",
-      "note": "State proxy (Oregon), not a data-centre location."
+      "note": "State proxy (Oregon), not a data-center location."
     },
     {
       "id": "aws-eu-west-1",
@@ -462,7 +462,7 @@
       "coordinateSourceId": "natural-earth-places",
       "datasetProvider": "AWS",
       "regionKey": "eu-west-1",
-      "note": "City proxy (Dublin), not a data-centre location."
+      "note": "City proxy (Dublin), not a data-center location."
     },
     {
       "id": "aws-ap-southeast-1",
@@ -481,7 +481,7 @@
       "coordinateSourceId": "natural-earth-places",
       "datasetProvider": "AWS",
       "regionKey": "ap-southeast-1",
-      "note": "Country-level proxy (Singapore), not a data-centre location."
+      "note": "Country-level proxy (Singapore), not a data-center location."
     },
     {
       "id": "aws-sa-east-1",
@@ -500,7 +500,7 @@
       "coordinateSourceId": "natural-earth-places",
       "datasetProvider": "AWS",
       "regionKey": "sa-east-1",
-      "note": "City proxy (São Paulo), not a data-centre location."
+      "note": "City proxy (São Paulo), not a data-center location."
     },
     {
       "id": "trial-singapore",
@@ -539,7 +539,7 @@
     {
       "id": "ashburn",
       "label": "Ashburn, Virginia",
-      "operator": "fibre model origin",
+      "operator": "fiber model origin",
       "kind": "model-origin",
       "views": [
         "world",
@@ -554,7 +554,7 @@
         "bench-cities"
       ],
       "coordinateSourceId": "bench-cities",
-      "note": "Model origin from the checked-in fibre model."
+      "note": "Model origin from the checked-in fiber model."
     },
     {
       "id": "columbia",

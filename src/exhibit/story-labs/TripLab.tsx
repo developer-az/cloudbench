@@ -43,7 +43,7 @@ export function TripLab() {
 
   return (
     <div className="lab lab--trip">
-      <LabHead name="Envelope stepper" madeUp="photos.example.com and 192.0.2.10 are reserved example names." />
+      <LabHead madeUp="photos.example.com and 192.0.2.10 are reserved example names." />
 
       <div className="lab-steps" role="group" aria-label="Steps of the trip">
         {steps.map((item, index) => (

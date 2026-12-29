@@ -160,9 +160,10 @@ export function StoryAct({ page }: { page: PageId }) {
   return (
     <section id={page} className="story-act" aria-labelledby="page-title">
       <div className="story-inner page-inner">
+        <p className="story-excerpt">{chapter.excerpt}</p>
         {labFor(chapter.slug)}
-        <div className="story-notes">
-          <p className="story-excerpt">{chapter.excerpt}</p>
+        <details className="story-notes">
+          <summary>About this example and its sources</summary>
           <p className="story-madeup">
             <span className="story-madeup-tag">{chapter.madeUpTag}</span>
             {chapter.madeUp}
@@ -177,7 +178,7 @@ export function StoryAct({ page }: { page: PageId }) {
               </a>
             ))}
           </div>
-        </div>
+        </details>
       </div>
     </section>
   );

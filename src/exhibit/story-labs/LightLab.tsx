@@ -68,7 +68,6 @@ export function LightLab() {
   return (
     <div className="lab lab--light">
       <LabHead
-        name="Wavelength allocator"
         madeUp="Chesapeake Wave, its four sites, spans and existing traffic are invented. The rate and reach steps are the modeled WaveLogic 6 table."
       />
 

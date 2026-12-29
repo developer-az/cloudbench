@@ -21,7 +21,6 @@ export function PipelineLab() {
   return (
     <div className="lab lab--pipeline">
       <LabHead
-        name="OSNR margin"
         madeUp="The readings and the shelf names are invented. 18 dB is the modeled OSNR a channel needs here, not a Ciena mask."
       />
       <label className="lab-check">

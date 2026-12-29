@@ -42,7 +42,6 @@ export function IncidentLab() {
   return (
     <div className="lab lab--incident">
       <LabHead
-        name="Fiber cut"
         madeUp="Chesapeake Wave, the two wavelengths, the cut and the alarms are invented. The suggestion is ordinary code, not a Ciena product."
       />
       <p className="lab-hint">Cut one span. The alarms that share it are explained. The one that does not is left alone.</p>

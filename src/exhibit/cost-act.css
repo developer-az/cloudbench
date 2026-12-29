@@ -47,11 +47,8 @@
 }
 
 .cost-label {
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -71,11 +68,8 @@
 
 .cost-knob-value i {
   margin-left: 7px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-style: normal;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -170,20 +164,16 @@
 
 .cost-total i {
   margin-left: 9px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-provider {
   max-width: 32ch;
   margin: 0 0 3px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
   text-align: right;
@@ -274,10 +264,7 @@
 }
 
 .cost-key-name {
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
   transition: color 0.18s ease;
 }
@@ -406,20 +393,16 @@
 
 .cost-split-total i {
   margin-left: 10px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-split-route {
   max-width: 60ch;
   margin: var(--space-2) 0 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--muted);
   text-align: left;
@@ -493,9 +476,7 @@
 .cost-job-meta {
   margin-top: auto;
   padding-top: 10px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -528,10 +509,7 @@
 .cost-mode button {
   padding: 4px 0;
   border-bottom: 1px solid transparent;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
   transition: color 0.18s ease, border-color 0.18s ease;
 }
@@ -620,10 +598,7 @@
 
 .cost-readout-tag {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -642,8 +617,7 @@
 
 .cost-readout-region {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -658,19 +632,15 @@
 
 .cost-readout-figure i {
   margin-left: 6px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-readout-meta {
   margin: 9px 0 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -695,9 +665,7 @@
 
 .cost-axis-note {
   position: absolute;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--muted);
   pointer-events: none;
 }
@@ -719,9 +687,7 @@
 
 .cost-shared-note {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -731,16 +697,12 @@
   align-items: center;
   gap: 6px 18px;
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .cost-legend-total {
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -771,8 +733,7 @@
 .cost-caption {
   max-width: 62ch;
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
   text-align: right;
@@ -826,7 +787,7 @@
   }
 
   .cost-key-name {
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.04em;
   }
 

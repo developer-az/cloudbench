@@ -42,7 +42,7 @@ export const STORY: readonly StoryStep[] = [
   },
   {
     page: 'cost', hash: '#cost', label: 'Cost', title: 'What does a link like this cost?',
-    deck: 'Capacity is one price. Money is the other. This separate, simpler example puts one small app’s cloud bill beside a private 500 km fiber link.',
+    deck: 'Now the money. This separate, simpler example puts one small app’s cloud bill beside a private 500 km fiber link.',
   },
 ];
 

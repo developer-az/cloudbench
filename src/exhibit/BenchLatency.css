@@ -27,13 +27,10 @@
 
 .bl-panel {
   width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
   padding: clamp(20px, 2.6vw, 30px) clamp(16px, 2.4vw, 28px) clamp(16px, 2.2vw, 22px);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.24));
+  background: var(--paper);
   border: 1px solid var(--bl-hairline);
-  border-radius: 18px;
-  box-shadow: 0 28px 54px -44px rgba(20, 17, 13, 0.5);
+  border-radius: var(--radius);
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -69,7 +66,7 @@
   min-height: 44px;
   padding: 0 20px 0 18px;
   border: 1px solid var(--bl-ink);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--bl-ink);
   color: #fdf8ee;
   font-family: inherit;
@@ -201,7 +198,7 @@
   padding-top: 10px;
   padding-bottom: 9px;
   border-bottom: 1px solid var(--bl-hairline);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--bl-muted);
   white-space: nowrap;
@@ -234,7 +231,7 @@
 
 .bl-rank {
   font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--bl-muted);
   text-align: left;
@@ -261,11 +258,8 @@
   gap: 6px;
   flex: none;
   min-width: 52px;
-  font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--bl-muted);
 }
 
@@ -290,10 +284,8 @@
 }
 
 .bl-region {
-  font-family: var(--bl-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.01em;
   color: var(--bl-ink);
   white-space: nowrap;
 }
@@ -302,15 +294,12 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 8px 2px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: rgba(217, 161, 91, 0.22);
   color: #7a4c17;
-  font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -333,7 +322,7 @@
 .bl-jitter,
 .bl-p95 {
   font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--bl-muted);
 }
 
@@ -346,10 +335,7 @@
 }
 
 .bl-fail {
-  font-family: var(--bl-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #96482a;
 }
 
@@ -404,7 +390,7 @@
   margin: clamp(14px, 1.8vw, 20px) 0 0;
   padding: 12px 14px;
   border: 1px solid var(--bl-hairline);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.3);
 }
 
@@ -416,27 +402,22 @@
 }
 
 .bl-tally dt {
-  font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--bl-muted);
 }
 
 .bl-tally dd {
   margin: 0;
   font-family: var(--bl-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--bl-ink);
   white-space: nowrap;
 }
 
 .bl-tally span {
-  font-family: var(--bl-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--bl-muted);
 }
 
@@ -542,7 +523,7 @@
 @media (max-width: 560px) {
   .bl-panel {
     padding: 18px 14px 14px;
-    border-radius: 16px;
+    border-radius: var(--radius);
   }
 
   .bl-head {
@@ -561,7 +542,7 @@
   }
 
   .bl-region {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .bl-table th,

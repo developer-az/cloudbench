@@ -40,7 +40,7 @@
 .lab-status {
   margin: 12px 0 0;
   max-width: 70ch;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: #3d372e;
 }
@@ -66,7 +66,7 @@
 }
 
 .lab-link {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   text-align: left;
   text-decoration: underline;
@@ -89,10 +89,10 @@
 .lab .lab-tasks li {
   border-top: 0;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px 12px;
   background: rgba(255, 255, 255, 0.4);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -189,7 +189,7 @@
 .lab-toggle[aria-pressed='true'],
 .lab-span[aria-pressed='true'],
 .lab-step[aria-pressed='true'] {
-  background: #14110d;
+  background: var(--scope);
   border-color: #14110d;
   color: #f3f0e9;
 }
@@ -197,7 +197,7 @@
 .lab-btn,
 .lab-toggle {
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -205,7 +205,7 @@
 }
 
 .lab-toggle {
-  border-radius: 999px;
+  border-radius: var(--radius);
 }
 
 .lab-btn:hover:not(:disabled),
@@ -221,7 +221,7 @@
 }
 
 .lab-btn--primary:not(:disabled) {
-  background: #14110d;
+  background: var(--scope);
   color: #f3f0e9;
   border-color: #14110d;
 }
@@ -279,8 +279,7 @@
 .lab-figcap {
   margin: 8px 0 0;
   max-width: 62ch;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: #6b6455;
 }
@@ -301,10 +300,7 @@
 
 .lab-stat dt {
   order: 2;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -332,7 +328,7 @@
 
 .lab-num {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -344,9 +340,9 @@
 .lab-fit {
   display: inline-block;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   border: 1px solid var(--hairline);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -366,11 +362,8 @@
 .lab-badge {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border-radius: var(--radius);
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -450,7 +443,7 @@
 .lab-vendor-platform {
   margin: 2px 0 0;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.03em;
   color: #6b6455;
 }
@@ -484,8 +477,7 @@
   caption-side: bottom;
   padding-top: 8px;
   text-align: left;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
   color: #3d372e;
 }
@@ -500,11 +492,8 @@
 
 .lab-table th {
   padding-bottom: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #6b6455;
   vertical-align: bottom;
 }
@@ -562,12 +551,12 @@
 .lab-code {
   margin: 14px 0 0;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow-x: auto;
-  background: #14110d;
+  background: var(--scope);
   color: #f3f0e9;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -621,10 +610,7 @@
   align-items: center;
   gap: 8px;
   margin: 14px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -642,7 +628,7 @@
 
 .lab-query .lab-note {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .lab-block-head {
@@ -710,7 +696,7 @@
 
 .lab-layer-n {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
   color: #4a443a;
 }
 
@@ -720,7 +706,7 @@
 
 .lab-layer-count {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
   color: #14110d;
@@ -729,10 +715,7 @@
 
 .lab-layer-kind {
   grid-column: 2;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -803,12 +786,12 @@
 
 .lab-step-n,
 .lab-step-label {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lab-step-n {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .lab-trip {
@@ -830,7 +813,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .lab-spot {
@@ -845,8 +828,7 @@
   top: calc(100% + 4px);
   max-width: 28ch;
   padding: 2px 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.3;
   color: #14110d;
   background: #f3f0e9;
@@ -864,7 +846,7 @@
 }
 
 .lab-photo-cap {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -891,9 +873,9 @@
   margin-top: 6px;
   padding: 8px 11px;
   border-top: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: rgba(20, 17, 13, 0.045);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -904,7 +886,7 @@
 .lab-exchange .lab-label {
   display: inline;
   margin: 0 6px 0 0;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 /* The six layers as a ladder with a rung at each level. */
@@ -921,7 +903,7 @@
   padding: 6px 0 6px 18px;
   border-top: 0;
   border-bottom: 1px solid var(--hairline);
-  font-size: 12px;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -950,7 +932,7 @@
   margin-top: 7px;
   padding: 9px 12px;
   border: 1px solid rgba(20, 17, 13, 0.22);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.4);
 }
 
@@ -975,7 +957,7 @@
   display: block;
   margin-bottom: 2px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.04em;
 }
 
@@ -986,7 +968,7 @@
 .lab-payload {
   margin-top: 7px;
   padding: 9px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: #efe4d2;
   font-size: 13px;
   font-weight: 600;
@@ -1018,7 +1000,7 @@
   align-items: baseline;
   width: 100%;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-align: left;
   font-size: 13px;
   cursor: pointer;
@@ -1036,8 +1018,7 @@
 }
 
 .lab-span small {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .lab-alarms {
@@ -1081,7 +1062,7 @@
   min-width: 0;
   padding: 12px 13px;
   border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.42);
 }
 
@@ -1092,7 +1073,7 @@
 
 .lab-clock-who {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -1100,10 +1081,8 @@
 .lab-clock-who span {
   display: block;
   margin: 3px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.04em;
   color: #6b6455;
 }
 
@@ -1118,11 +1097,8 @@
 
 .lab-clock-day {
   margin-left: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #6b6455;
 }
 
@@ -1131,10 +1107,7 @@
   align-items: center;
   gap: 6px;
   margin: 9px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -1175,10 +1148,8 @@
 }
 
 .lab-date {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .lab-date.is-wrong {
@@ -1189,7 +1160,7 @@
 
 .lab-verdict-note {
   width: 100%;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.45;
   color: #6b6455;
 }
@@ -1222,10 +1193,7 @@
 }
 
 .lab-alarm-cap {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #6b6455;
 }
 
@@ -1238,10 +1206,7 @@
   flex: none;
   min-width: 62px;
   margin-right: 8px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 .lab-sev.is-critical {
@@ -1263,7 +1228,7 @@
   margin-top: 18px;
   padding: 16px 18px;
   border: 1px dashed rgba(20, 17, 13, 0.24);
-  border-radius: 10px;
+  border-radius: var(--radius);
   color: #4a443a;
   font-size: 13.5px;
   line-height: 1.5;

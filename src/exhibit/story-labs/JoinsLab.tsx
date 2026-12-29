@@ -40,7 +40,6 @@ export function JoinsLab() {
   return (
     <div className="lab lab--joins">
       <LabHead
-        name="Fan-out overcount"
         madeUp="Chesapeake Wave, its sites and which wavelengths are lit are invented. Box capacities are Ciena's published figures."
       />
 

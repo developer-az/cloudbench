@@ -52,8 +52,8 @@
     {
       "id": "mux",
       "name": "Multiplexer",
-      "what": "Many colours, one fibre",
-      "plain": "A multiplexer combines several wavelengths onto one fibre pair. Each channel sits on a standard ITU grid, normally 50 GHz apart, so equipment from different vendors agrees on where every channel lives. The extended C-band holds up to about 96 of them at that spacing.",
+      "what": "Many colors, one fiber",
+      "plain": "A multiplexer combines several wavelengths onto one fiber pair. Each channel sits on a standard ITU grid, normally 50 GHz apart, so equipment from different vendors agrees on where every channel lives. The extended C-band holds up to about 96 of them at that spacing.",
       "hardware": "6500 or RLS photonic line cards (mux/demux).",
       "link": "https://www.ciena.com/products/rls"
     },
@@ -61,7 +61,7 @@
       "id": "amp",
       "name": "Amplifier",
       "what": "Top up the light",
-      "plain": "Glass loses about 0.2 dB of signal per kilometre. Erbium-doped fibre amplifiers — and sometimes Raman amplifiers — boost the whole band without converting it back to electronics. An amplifier site is a powered hut; a regenerator site also contains transponders.",
+      "plain": "Glass loses about 0.2 dB of signal per kilometer. Erbium-doped fiber amplifiers — and sometimes Raman amplifiers — boost the whole band without converting it back to electronics. An amplifier site is a powered hut; a regenerator site also contains transponders.",
       "hardware": "RLS erbium-doped and Raman amplifiers.",
       "link": "https://www.ciena.com/products/rls"
     },
@@ -75,17 +75,17 @@
     },
     {
       "id": "fibre",
-      "name": "Fibre",
+      "name": "Fiber",
       "what": "The long middle",
-      "plain": "The light crosses the glass at about 5 microseconds per kilometre. Loss, dispersion and nonlinearity all degrade it; the further it goes, the harder the receiver has to work. That is why a higher rate reaches a shorter distance.",
-      "hardware": "Your own dark fibre, or a carrier's span. About 0.2 dB loss per kilometre.",
+      "plain": "The light crosses the glass at about 5 microseconds per kilometer. Loss, dispersion and nonlinearity all degrade it; the further it goes, the harder the receiver has to work. That is why a higher rate reaches a shorter distance.",
+      "hardware": "Your own dark fiber, or a carrier's span. About 0.2 dB loss per kilometer.",
       "link": ""
     },
     {
       "id": "receive",
       "name": "Receiver",
       "what": "Undo the trip",
-      "plain": "At the far end the ROADM drops the wavelength. The receiver mixes it with a local laser — coherent detection — so it can recover both brightness and phase. The DSP undoes dispersion and uses the error-correction bits to repair what the fibre damaged.",
+      "plain": "At the far end the ROADM drops the wavelength. The receiver mixes it with a local laser — coherent detection — so it can recover both brightness and phase. The DSP undoes dispersion and uses the error-correction bits to repair what the fiber damaged.",
       "hardware": "WaveLogic 6 DSP at the far end.",
       "link": "https://www.ciena.com/products/wavelogic/wavelogic-6/wavelogic-6-extreme"
     },
@@ -124,21 +124,21 @@
       "name": "RLS",
       "layer": "Line system",
       "spec": "Compact ROADM + amplifier line system · C- and L-band · up to 70% less footprint than chassis systems · zero-touch provisioning",
-      "plain": "The part between the transponders and the fibre: muxes, amplifiers and ROADMs. It decides which wavelengths can enter, leave or pass a site.",
+      "plain": "The part between the transponders and the fiber: muxes, amplifiers and ROADMs. It decides which wavelengths can enter, leave or pass a site.",
       "link": "https://www.ciena.com/products/rls"
     },
     {
       "name": "Waveserver 5",
       "layer": "Shelf",
       "spec": "2 RU · up to 12.8 Tb/s client and line capacity · 100/400/800GbE · open APIs",
-      "plain": "A server-like box for data-centre interconnect: stack it, point it at the fibre, and it carries wavelengths without a full 6500.",
+      "plain": "A server-like box for data-center interconnect: stack it, point it at the fiber, and it carries wavelengths without a full 6500.",
       "link": "https://www.ciena.com/products/waveserver"
     },
     {
       "name": "Waveserver Ai",
       "layer": "Shelf",
       "spec": "1 RU · up to 2.4 Tb/s · 10/100GbE clients",
-      "plain": "The small member of the family, for lower-capacity data-centre and enterprise links.",
+      "plain": "The small member of the family, for lower-capacity data-center and enterprise links.",
       "link": "https://www.ciena.com/products/waveserver"
     },
     {
@@ -159,14 +159,14 @@
   "deployments": [
     {
       "name": "Metro DCI",
-      "scene": "Two data centres, a few kilometres apart",
+      "scene": "Two data centers, a few kilometers apart",
       "plain": "Short links between buildings: replication, backup and AI scale-across traffic. The optics often sit straight in the router or switch.",
       "parts": "Waveserver 5, WaveLogic 6 Nano pluggables, 8192",
       "link": "https://www.ciena.com/solutions/dci-scale-across-networks"
     },
     {
       "name": "Regional and long haul",
-      "scene": "Hundreds to thousands of kilometres",
+      "scene": "Hundreds to thousands of kilometers",
       "plain": "6500 shelves at each site, RLS muxes, amplifiers and ROADMs along the route. Regenerators where the reach runs out — the closest match to the wire model.",
       "parts": "6500, RLS, WaveLogic 6 Extreme",
       "link": "https://www.ciena.com/solutions/terrestrial-long-haul"
@@ -213,15 +213,15 @@
     },
     {
       "term": "Wavelength",
-      "plain": "One colour of light carrying one stream of data. DWDM puts many wavelengths on the same fibre."
+      "plain": "One color of light carrying one stream of data. DWDM puts many wavelengths on the same fiber."
     },
     {
       "term": "DWDM",
-      "plain": "Dense wavelength-division multiplexing. The ITU grid fixes where each channel sits so different vendors' equipment can share a fibre."
+      "plain": "Dense wavelength-division multiplexing. The ITU grid fixes where each channel sits so different vendors' equipment can share a fiber."
     },
     {
       "term": "C-band and L-band",
-      "plain": "Two windows of the fibre spectrum. C is roughly 1530–1565 nm; L extends the range and can roughly double capacity on the same fibre."
+      "plain": "Two windows of the fiber spectrum. C is roughly 1530–1565 nm; L extends the range and can roughly double capacity on the same fiber."
     },
     {
       "term": "ROADM",
@@ -229,11 +229,11 @@
     },
     {
       "term": "WSS",
-      "plain": "Wavelength-selective switch. The component inside a ROADM that steers each colour independently."
+      "plain": "Wavelength-selective switch. The component inside a ROADM that steers each color independently."
     },
     {
       "term": "EDFA",
-      "plain": "Erbium-doped fibre amplifier. It boosts light directly, without a detour through electronics."
+      "plain": "Erbium-doped fiber amplifier. It boosts light directly, without a detour through electronics."
     },
     {
       "term": "OTN",
@@ -257,7 +257,7 @@
     },
     {
       "term": "DCI",
-      "plain": "Data-centre interconnect: the links between buildings, campuses or regions that carry replication, backup and AI traffic."
+      "plain": "Data-center interconnect: the links between buildings, campuses or regions that carry replication, backup and AI traffic."
     },
     {
       "term": "OLS",

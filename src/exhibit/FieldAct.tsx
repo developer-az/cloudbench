@@ -618,37 +618,26 @@ export function FieldAct() {
           </article>
         </div>
 
-        <section className="fa-h2h" aria-labelledby="fa-h2h-title">
+        {active !== 'ciena' && <section className="fa-h2h" aria-labelledby="fa-h2h-title">
           <div className="fa-h2h-head">
-            <p className="fa-kicker">Head to head</p>
+            <p className="fa-kicker">Side by side</p>
             <h3 id="fa-h2h-title" className="fa-h2h-title">
-              {active === 'ciena' ? 'Ciena, the baseline' : `${profile.name} against Ciena`}
+              {profile.name} against Ciena
             </h3>
-            {active === 'ciena' ? (
-              <p className="fa-h2h-hint">Choose another company above to compare it with Ciena.</p>
-            ) : null}
           </div>
 
           <div className="fa-h2h-grid">
             <dl className="fa-h2h-cell">
               <dt>Top published rate</dt>
               <dd className="fa-h2h-value">{rateLabel(profile.maxGbps)}</dd>
-              {active !== 'ciena' ? <dd className="fa-h2h-vs">Ciena {rateLabel(ciena.maxGbps)}</dd> : null}
+              <dd className="fa-h2h-vs">Ciena {rateLabel(ciena.maxGbps)}</dd>
               <dd className="fa-h2h-note">
-                {active === 'ciena'
-                  ? 'WaveLogic 6 Extreme, one wavelength.'
-                  : topRateVerdict(profile.name, profile.maxGbps, ciena.name, ciena.maxGbps)}
+                {topRateVerdict(profile.name, profile.maxGbps, ciena.name, ciena.maxGbps)}
                 {RATE_CAVEAT[active] ? ` ${RATE_CAVEAT[active]}` : ''}
               </dd>
             </dl>
 
-            {active === 'ciena' ? (
-              <dl className="fa-h2h-cell">
-                <dt>Reach at {rateLabel(ciena.maxGbps)}</dt>
-                <dd className="fa-h2h-value">{cienaAtTop?.km ? kmLabel(cienaAtTop.km) : 'Not published'}</dd>
-                <dd className="fa-h2h-note">From the {BASIS_WORDS.model}.</dd>
-              </dl>
-            ) : reach ? (
+            {reach ? (
               <dl className="fa-h2h-cell">
                 <dt>Reach at {rateLabel(reach.gbps)}</dt>
                 <dd className="fa-h2h-value">{kmLabel(reach.rival.km ?? 0, reach.rival.atLeast)}</dd>
@@ -676,11 +665,11 @@ export function FieldAct() {
             <dl className="fa-h2h-cell">
               <dt>Ownership and status</dt>
               <dd className="fa-h2h-value fa-h2h-value--text">{profile.ownership}</dd>
-              {active !== 'ciena' ? <dd className="fa-h2h-vs">Ciena: {ciena.ownership}</dd> : null}
+              <dd className="fa-h2h-vs">Ciena: {ciena.ownership}</dd>
               <dd className="fa-h2h-note">{status.text}</dd>
             </dl>
           </div>
-        </section>
+        </section>}
         <p className="fa-marks">
           Wordmarks are trademarks of their owners, shown only to identify each company. Files from
           Wikimedia, read {readDate(sourceFor('logo-ciena').readOn)}:{' '}

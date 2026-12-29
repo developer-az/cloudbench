@@ -97,7 +97,7 @@
 }
 
 .fa-tile-meta {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -377,7 +377,7 @@
 }
 
 .fa-gutter-head {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   fill: var(--muted);
 }
@@ -391,7 +391,7 @@
 .fa-axis-note {
   position: absolute;
   left: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   pointer-events: none;
@@ -698,7 +698,7 @@
 .fa-h2h-vs {
   margin-top: 8px !important;
   font-family: var(--fa-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: #0b3558;
 }

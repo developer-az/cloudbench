@@ -72,11 +72,11 @@ export function Seg<T extends string | number>({
   );
 }
 
-/** The strip above every lab: what it is, and whether its data is invented. */
-export function LabHead({ name, madeUp, children }: { name: string; madeUp?: string; children?: ReactNode }) {
+/** The strip above every lab: whether its data is invented. */
+export function LabHead({ madeUp, children }: { madeUp?: string; children?: ReactNode }) {
+  if (!madeUp && !children) return null;
   return (
     <div className="lab-head">
-      <p className="lab-name">Lab · {name}</p>
       {madeUp ? (
         <p className="lab-madeup">
           <span className="lab-madeup-tag">Made-up data</span>
@@ -91,7 +91,7 @@ export function LabHead({ name, madeUp, children }: { name: string; madeUp?: str
 /** The sentence a lab announces after each change. */
 export function LabStatus({ children }: { children: ReactNode }) {
   return (
-    <p className="lab-status" role="status">
+    <p className="visually-hidden" role="status">
       {children}
     </p>
   );

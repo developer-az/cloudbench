@@ -54,7 +54,7 @@ const builtOn = new Date(index.builtAt).toLocaleDateString('en-GB', {
 });
 
 const tickLabel = (tick: number) =>
-  tick >= 1 ? `$${tick.toLocaleString('en-US')}` : `$${tick.toString()}`;
+  tick >= 1_000 ? `$${tick / 1_000}k` : `$${tick}`;
 
 interface Mark {
   key: string;
@@ -345,7 +345,7 @@ export function MarketAct() {
                 className={mode === 'rate' ? 'is-on' : ''}
                 onClick={() => setMode('rate')}
               >
-                $ per <span className="unit-case">vCPU</span>-hr
+                Per vCPU-hour
               </button>
             </div>
           </div>

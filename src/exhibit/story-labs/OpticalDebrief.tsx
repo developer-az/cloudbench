@@ -27,7 +27,7 @@ export function OpticalDebrief({
       <h2 id="optical-debrief-title">{reservedCells > 0 ? 'A backup uses more fiber before anything breaks.' : 'No room for a backup here.'}</h2>
       <p>
         {reservedCells > 0
-          ? `Holding ${reservedCells} extra slot-spans kept a full-rate path available when the working fiber failed. Waiting used less spectrum before the cut, but the controller had to find and allocate a detour afterward.`
+          ? `Keeping ${reservedCells} extra squares in reserve meant a full-speed path was ready when the working fiber failed. Waiting used less space before the cut, but the controller had to find a detour afterward.`
           : 'Neither design could set aside full-rate protection under this traffic load. The reserve attempt held nothing, so both designs had to search for capacity after the cut.'}
       </p>
       <figure className="optical-tradeoff signal-instrument">
@@ -36,10 +36,10 @@ export function OpticalDebrief({
           {rows.map((row) => (
             <div key={row.label} className="optical-tradeoff-row" data-chosen={!example && row.chosen ? 'true' : undefined}>
               <h4>{row.label}</h4>
-              <p className="lab-kicker">{example ? 'Worked comparison' : row.chosen ? 'Your strategy' : 'Alternative · rerun'}</p>
+              {!example && <p className="lab-kicker">{row.chosen ? 'Your choice' : 'The other choice, rerun'}</p>}
               <dl>
                 <div>
-                  <dt>Spectrum held before the cut</dt>
+                  <dt>Space held before the cut</dt>
                   <dd>
                     <div className="optical-slot-cells" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${workingCells + reservedCells}, 1fr)` }}>
                       {Array.from({ length: workingCells + reservedCells }, (_, index) => (

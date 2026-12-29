@@ -18,7 +18,7 @@
 
 .cw-timeline { grid-column: 1 / -1; }
 .cw-timeline-label { margin: 0 0 var(--space-1); font-weight: 700; }
-.cw-timeline-label span { margin-left: var(--space-1); color: var(--muted); font: var(--text-small) var(--mono); }
+.cw-timeline-label span { margin-left: var(--space-1); color: var(--muted); font: var(--text-small) Manrope, sans-serif; }
 .cw-year {
   position: relative;
   min-height: 48px;
@@ -168,10 +168,7 @@
 
 .cw-change-label {
   margin: 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -217,9 +214,7 @@
 }
 
 .cw-source-meta {
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -240,13 +235,10 @@
 
 .crn-filter {
   padding: 6px 13px;
-  font-family: var(--story-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.35);
   cursor: pointer;
   transition: color 0.16s, border-color 0.16s, background 0.16s;
@@ -260,7 +252,7 @@
 .crn-filter[aria-pressed='true'] {
   color: var(--room);
   border-color: var(--ink);
-  background: var(--ink);
+  background: var(--scope);
 }
 
 .crn-list {
@@ -293,7 +285,7 @@
   width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.38);
   text-align: left;
   color: var(--muted);
@@ -342,16 +334,13 @@
 }
 
 .crn-company {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .crn-kind {
-  font-family: var(--story-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 .crn-row-title {
@@ -416,9 +405,7 @@
 }
 
 .crn-date {
-  font-family: var(--story-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   transition: color 0.16s;
@@ -485,10 +472,8 @@
   margin: 12px 0 0;
   padding: 10px 0 0;
   border-top: 1px dashed var(--hairline);
-  font-family: var(--story-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
-  letter-spacing: 0.02em;
   color: #5a5348;
 }
 
@@ -497,17 +482,14 @@
   margin: 0;
   padding: clamp(16px, 2vw, 22px) clamp(14px, 2vw, 20px);
   border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.55);
   border-top: 3px solid #0b3558;
 }
 
 .crn-stat-kicker {
   margin: 0;
-  font-family: var(--story-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -569,9 +551,7 @@
 }
 
 .crn-action--link {
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   text-decoration: underline;
 }
 
@@ -623,7 +603,7 @@
   max-width: 100%;
   padding: 8px 14px;
   border: 1px solid rgba(20, 17, 13, 0.22);
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -661,10 +641,8 @@
 }
 
 .crn-sources a {
-  font-family: var(--story-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
-  letter-spacing: 0.03em;
   color: var(--muted);
   text-decoration: underline;
   text-decoration-color: rgba(20, 17, 13, 0.26);
@@ -688,11 +666,8 @@
 
 .cw-size-kicker {
   margin: 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -706,9 +681,7 @@
 
 .cw-size-note {
   margin: 8px 0 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -749,10 +722,8 @@
 }
 
 .cw-legend b {
-  font-family: var(--story-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -777,10 +748,7 @@
 
 .cw-stat-label {
   margin: 6px 0 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 

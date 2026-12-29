@@ -135,11 +135,8 @@
 
 .pro-eyebrow {
   margin: 0;
-  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -197,18 +194,8 @@
   --lx-rule: #8da89a45;
   background: var(--instrument-bg);
   color: var(--on-scope);
-  padding: clamp(60px, 6vw, 76px) 0 0;
-}
-
-.lx::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--signal);
-  pointer-events: none;
+  padding: clamp(16px, 2.6vw, 32px);
+  border-radius: var(--radius);
 }
 
 .lx-inner {
@@ -232,7 +219,6 @@
 
 .lx-path {
   position: relative;
-  margin-top: clamp(18px, 2vw, 26px);
 }
 
 .lx-stations {
@@ -355,7 +341,7 @@
 
 .lx-ms {
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -399,7 +385,7 @@
 
 .lx-atlas-link::after {
   content: '\2192';
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -767,7 +753,7 @@
 
 .lx-city-col-price {
   font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--amber);
 }
@@ -831,7 +817,7 @@
   overflow-y: auto;
   background: var(--room);
   color: var(--ink);
-  border-radius: 24px 24px 0 0;
+  border-radius: var(--radius);
   padding: 20px clamp(20px, 5vw, 36px) calc(26px + env(safe-area-inset-bottom));
 }
 
@@ -842,12 +828,9 @@
   flex-wrap: wrap;
   gap: 8px 24px;
   justify-content: space-between;
-  padding: 28px clamp(20px, 3.4vw, 48px) 72px;
+  padding: 20px var(--page-edge) 32px;
   border-top: 1px solid var(--hairline);
-  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -960,10 +943,6 @@
 
   .pro h1 {
     text-wrap: pretty;
-  }
-
-  .lx {
-    padding-top: 72px;
   }
 
   .lx h2 {
@@ -1248,7 +1227,7 @@
 .pro-mission figcaption span,
 .pro-mission-endpoints span {
   color: #ded4c0;
-  font: var(--text-small) var(--mono);
+  font: var(--text-small) Manrope, sans-serif;
 }
 
 .pro-mission figcaption strong {
@@ -1418,7 +1397,7 @@
 }
 
 .exhibit :is(select, button, a, summary):focus-visible { outline-color: var(--signal-ink); }
-.exhibit :is(.lx, .arena-vs, .signal-instrument, .method-act) :is(select, button, a, summary):focus-visible { outline-color: var(--on-scope); }
+.exhibit :is(.lx, .arena-vs, .signal-instrument) :is(select, button, a, summary):focus-visible { outline-color: var(--on-scope); }
 
 @media (max-width: 760px) {
   .exhibit { --bar: 56px; padding-bottom: 0; }

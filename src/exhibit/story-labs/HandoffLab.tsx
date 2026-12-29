@@ -41,7 +41,6 @@ export function HandoffLab() {
   return (
     <div className="lab lab--handoff">
       <LabHead
-        name="Handoff"
         madeUp="Meera, Noor and the maintenance calendar are invented. Gurugram and Ottawa are offices Ciena lists."
       />
       <div className="lab-modes" role="group" aria-label="Whose clock">
