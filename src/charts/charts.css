@@ -35,9 +35,7 @@
   flex-wrap: wrap;
   gap: 6px 18px;
   margin: 10px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted, #6e675c);
 }
 

@@ -190,3 +190,17 @@
 .exhibit .lx-city { width: var(--target); height: var(--target); }
 .exhibit .bench-sources-label { color: var(--muted); opacity: 1; }
 .exhibit .arena-vs :is(.arena-pick span, .arena-note, th) { color: #d6dfd6; opacity: 1; }
+
+/* Wide lesson charts scroll inside their own box on a phone; say so, and keep the words in view. */
+@media (max-width: 640px) {
+  .exhibit .lab-scroll::before {
+    content: 'Swipe the chart to see the rest →';
+    position: sticky;
+    left: 0;
+    display: block;
+    width: max-content;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+}
