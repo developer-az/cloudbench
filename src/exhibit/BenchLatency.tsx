@@ -14,6 +14,7 @@ import type {
   ProbeFailure,
 } from '../lib/latency-probe';
 import './BenchLatency.css';
+import { ProviderMark } from './ProviderMark';
 
 export interface BenchLatencyProps {
   endpoints?: readonly LatencyEndpoint[];
@@ -39,7 +40,7 @@ function formatMs(value: number): string {
 function ProviderBadge({ provider }: { provider: Provider }) {
   return (
     <span className={`bl-badge bl-badge--${provider.toLowerCase()}`}>
-      <i aria-hidden="true" />
+      <ProviderMark name={provider} />
       {provider}
     </span>
   );

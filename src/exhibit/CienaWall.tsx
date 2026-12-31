@@ -7,6 +7,7 @@ import type { CienaShowcaseModule, ShowcaseSignalStage, ShowcaseSource } from '.
 import { CienaRecentNews } from './CienaRecentNews';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
+import { ModelCell } from './ModelCell';
 import './ciena-wall.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
@@ -42,29 +43,30 @@ const SIGNAL_STAGES = [
   { id: 'control', label: 'Control software', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry (live readings) for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
 ] as const;
 
-function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
+function SignalCutaway({ stage, year }: { stage: ShowcaseSignalStage | null; year: string }) {
   const [picked, setPicked] = useState<ShowcaseSignalStage | null>(stage);
   const selected = SIGNAL_STAGES.find((item) => item.id === picked);
   return (
-    <figure className="cw-cutaway signal-instrument">
-      <figcaption>
+    <section className="cw-cutaway equipment-workshop" aria-label="Equipment workshop">
+      <header>
         <h3>Today’s equipment</h3>
-        <p>Schematic · The selected year highlights a stage.</p>
-      </figcaption>
-      <div className="cw-signal-stages" role="group" aria-label="Signal path stages">
-        <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" className="cw-cutaway-svg">
-          <path className="cw-signal-control" d="M50 75 V43 H250 V75 M150 25 V75" />
-          <path className="signal-line" d="M0 75 H300" />
-          <path className="signal-pulse" d="M0 75 H300" pathLength="100" key={picked} />
-        </svg>
+        <p><strong>{year} milestone:</strong> {SIGNAL_STAGES.find((item) => item.id === stage)?.label ?? 'No change to this signal path'}.
+          {' '}The 3D model illustrates functions, not that year’s chassis or rack.</p>
+      </header>
+      <div className="choice-strip" role="group" aria-label="Signal path stages">
         {SIGNAL_STAGES.map((item) => (
           <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id}
             onClick={() => setPicked(item.id)}>
-            <i aria-hidden="true" />{item.label}
+            {item.label}
           </button>
         ))}
       </div>
-      <div className="cw-signal-detail" aria-live="polite">
+      <ModelCell model={{ kind: 'equipment', selected: picked, milestone: stage }} notes={<>
+        <strong>Output · Equipment and signal flow</strong>
+        <span>Left to right: electrical handoff (mint), coherent conversion, then the optical line (amber).
+          Dashed raised connections are software control; data stays below. ★ marks the milestone’s part; ◆ marks the part you’re inspecting.</span>
+      </>} />
+      <div className="equipment-detail" aria-live="polite">
         {selected ? <>
           <strong>{selected.product}</strong>
           <p>{selected.role}</p>
@@ -76,7 +78,7 @@ function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
           </p>
         </> : <p>No change to the signal path in this milestone. Choose a stage to inspect the schematic.</p>}
       </div>
-    </figure>
+    </section>
   );
 }
 
@@ -187,7 +189,7 @@ export function CienaWall() {
           </div>
         </div>
         <div className="cw-cutaway-column">
-          <SignalCutaway key={milestone.year} stage={milestone.stage} />
+          <SignalCutaway key={milestone.year} stage={milestone.stage} year={milestone.year} />
           <ExhibitLink className="exhibit-beat-link" hash="#atlas-mbc-chain-east">
             Follow a real fiber network <span aria-hidden="true">→</span>
           </ExhibitLink>

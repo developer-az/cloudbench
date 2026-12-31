@@ -25,6 +25,7 @@ import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
 import './signal-guide.css';
 import './notebook.css';
+import './chapter-workshop.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 

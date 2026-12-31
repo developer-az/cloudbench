@@ -29,6 +29,8 @@ import type {
 } from '../types';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
+import { WorkshopFlow } from './WorkshopFlow';
+import { CloudMarkSources, ProviderMark } from './ProviderMark';
 import { StoryPrice } from './StoryPrice';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './cost-act.css';
@@ -565,6 +567,11 @@ export function CostAct() {
         </header>
 
         <StoryPrice />
+        <WorkshopFlow label="How this monthly bill is built" steps={[
+          ['Cloud workload', formatMonthly(cloudNano)],
+          ['Private fiber', wire ? formatCents(wire.monthlyCents) : 'Unavailable'],
+          ['Modeled total', formatMonthly(totalNano)],
+        ]} />
 
         <div className="cost-split">
           <div className="cost-split-head">
@@ -660,7 +667,7 @@ export function CostAct() {
               </div>
               <p className="cost-provider">
                 {cloud
-                  ? <>Lowest modeled offer: <span>{cloud.provider} {cloud.instance}</span>, {cloud.region}.</>
+                   ? <>Lowest modeled offer: <span><ProviderMark name={cloud.provider} /> {cloud.provider} {cloud.instance}</span>, {cloud.region}.</>
                   : 'No modeled offer fits this shape.'}
               </p>
             </div>
@@ -844,7 +851,7 @@ export function CostAct() {
                 )}
               </p>
               <p className="cost-readout-name">
-                {panelEntry.provider} {panelEntry.instance}
+                 <ProviderMark name={panelEntry.provider} /> {panelEntry.provider} {panelEntry.instance}
               </p>
               <p className="cost-readout-region">{panelEntry.region}</p>
               <p className="cost-readout-figure">
@@ -909,6 +916,7 @@ export function CostAct() {
               Built {builtOn}. {index.coverage}
             </p>
           </div>
+          <CloudMarkSources />
         </div>
       </div>
     </section>

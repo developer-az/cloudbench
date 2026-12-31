@@ -250,6 +250,18 @@ function LinkDetail({ link }: { link: AtlasLink }) {
   const from = model.siteById.get(link.from);
   const to = model.siteById.get(link.to);
   const ends = from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
+  const evidence = from && to && (
+    <figure className="atlas-evidence-pair" data-kind={link.kind}>
+      <figcaption>Map selection · {LINK_KIND[link.kind]}</figcaption>
+      <ol>
+        {[from, to].map((site, i) => <li key={site.id}>
+          <b aria-hidden="true">{i ? 'B' : 'A'}</b>
+          <span><strong>{site.label}</strong><small>{PRECISION_WORDS[site.precision]}</small></span>
+        </li>)}
+      </ol>
+      <small>These markers identify display endpoints. The connector is schematic.</small>
+    </figure>
+  );
 
   if (link.kind !== 'measurement') {
     const trial = link.kind === 'reported-trial';
@@ -259,6 +271,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
         <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
           {ends}
         </h3>
+        {evidence}
         {trial && link.capacityGbps !== undefined && link.reportedDistanceKm !== undefined && (
           <p className="atlas-detail-figure">
             {link.capacityGbps} Gb/s single carrier · {link.reportedDistanceKm.toLocaleString('en-US')} km
@@ -283,6 +296,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
       <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
         {from && to ? `${from.label} → ${to.label}` : 'Measurement'}
       </h3>
+      {evidence}
       {measurement ? (
         <MeasurementFacts measurement={measurement} />
       ) : (

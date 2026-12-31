@@ -11,3 +11,11 @@ of its owner. The files are the Wikimedia Commons / Wikipedia copies, used for i
 | `huawei.svg` | https://commons.wikimedia.org/wiki/File:Huawei_wordmark.svg |
 | `zte.svg` | https://en.wikipedia.org/wiki/File:ZTE_logo.svg |
 | `cisco.svg` | https://en.wikipedia.org/wiki/File:Cisco_logo_blue_2016.svg |
+| `aws.svg` | https://commons.wikimedia.org/wiki/File:Amazon_Web_Services_Logo.svg |
+| `azure.svg` | https://commons.wikimedia.org/wiki/File:Microsoft_Azure.svg |
+| `gcp.svg` | https://commons.wikimedia.org/wiki/File:Google_Cloud_logo.svg |
+
+Cloud marks are the named Wikimedia Commons SVGs, downloaded 2026-12-31, used only for vendor
+identification. No affiliation or endorsement is implied. See each file page for its rights
+and trademark notices. The optical comparison uses the same local marks and attribution
+as the Equipment makers chapter.

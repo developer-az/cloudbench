@@ -4,6 +4,7 @@ export type Point3 = readonly [number, number, number];
 export type Camera = { yaw: number; pitch: number; zoom: number };
 export type Face = { points: Point3[]; color: string };
 export type Label = { point: Point3; text: string };
+export type EquipmentStage = 'client' | 'coherent' | 'line' | 'control';
 
 const mix = (a: Point3, b: Point3, t: number): Point3 =>
   [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -33,6 +34,15 @@ function cylinder(a: Point3, b: Point3, radius: number, colors: readonly string[
     return { points: [p, start[next]!, end[next]!, end[i]!], color: colors[Math.round(light * (colors.length - 1))]! };
   });
   return [...walls, { points: start, color: colors[0]! }, { points: end, color: colors.at(-1)! }];
+}
+
+function box([x, y, z]: Point3, [w, h, d]: Point3, colors: readonly string[]): Face[] {
+  const vertices: Point3[] = [
+    [x - w, y - h, z - d], [x + w, y - h, z - d], [x + w, y + h, z - d], [x - w, y + h, z - d],
+    [x - w, y - h, z + d], [x + w, y - h, z + d], [x + w, y + h, z + d], [x - w, y + h, z + d],
+  ];
+  return [[0, 1, 2, 3], [4, 5, 6, 7], [0, 4, 7, 3], [1, 5, 6, 2], [0, 1, 5, 4], [3, 2, 6, 7]]
+    .map((ids, index) => ({ points: ids.map((id) => vertices[id]!), color: colors[index % colors.length]! }));
 }
 
 // A short-focal-length projection keeps all workshop models inside the camera, even at full zoom.
@@ -67,6 +77,34 @@ const IDLE = ['#344d58', '#577681', '#7a9aa3'];
 const GUIDE = ['#357a68', '#439e89', '#6ad4b7'];
 const CUT = ['#9a3b40', '#d26063', '#ff8c86'];
 const SITE = ['#5e4677', '#9373b0', '#d7b9f2'];
+
+export function equipmentGeometry(selected: EquipmentStage | null, milestone?: EquipmentStage | null) {
+  const units = [
+    { id: 'client', point: [-170, -32, 0], size: [50, 21, 33], text: '1 · Client' },
+    { id: 'coherent', point: [0, -32, 0], size: [38, 16, 27], text: '2 · Coherent' },
+    { id: 'line', point: [170, -32, 0], size: [44, 34, 38], text: '3 · Line' },
+    { id: 'control', point: [0, 83, -10], size: [61, 11, 34], text: 'Control' },
+  ] as const;
+  const faces = units.flatMap(({ point, size, id }) => [
+    ...box(point, size, id === selected ? SITE : IDLE),
+    ...box([point[0], point[1] + size[1] + 3, point[2]], [size[0] * .7, 2, size[2] * .7], id === milestone || id === selected ? LIGHT : GUIDE),
+  ]);
+  faces.push(...cylinder([-240, -32, 0], [-220, -32, 0], 4, GUIDE, 8));
+  faces.push(...cylinder([-120, -32, 0], [-38, -32, 0], 4, GUIDE, 8));
+  faces.push(...cylinder([38, -32, 0], [126, -32, 0], 4, CORE, 8));
+  faces.push(...cylinder([214, -32, 0], [240, -32, 0], 4, CORE, 8));
+  // Separate and interrupt the management paths: they are not carrying traffic.
+  for (const x of [-170, 0, 170]) {
+    const start: Point3 = [0, 70, -19];
+    const end: Point3 = [x, 5, -19];
+    for (let i = 0; i < 8; i++) faces.push(...cylinder(mix(start, end, i / 8), mix(start, end, (i + .5) / 8), 1.5, SITE, 6));
+  }
+  const labels: Label[] = units.map(({ id, point, size, text }) => ({
+    point: [point[0], point[1] + size[1] + 23, point[2]],
+    text: (id === milestone ? '★ ' : '') + (id === selected ? '◆ ' : '') + text,
+  }));
+  return { faces, labels };
+}
 
 export function networkGeometry(network: Network, active?: Lightpath, focus: readonly string[] = []) {
   const faces: Face[] = [];

@@ -3,6 +3,7 @@ import {
 } from '../../lib/optical-restoration';
 import { ExhibitLink } from '../nav';
 import { SectionLabel } from '../SectionLabel';
+import { WorkshopFlow } from '../WorkshopFlow';
 import { rateWords } from './shared';
 
 export function OpticalDebrief({
@@ -31,6 +32,11 @@ export function OpticalDebrief({
           ? `Holding ${reservedCells} extra slot-spans (one slot held on one span) kept a full-rate path available when the working fiber failed. Waiting used less spectrum before the cut, but the controller had to find and allocate a detour afterward.`
           : 'Neither design could set aside full-rate protection under this traffic load. The reserve attempt held nothing, so both designs had to search for capacity after the cut.'}
       </p>
+      <WorkshopFlow label="Compare the same cut · snapshots, not elapsed time" steps={[
+        ['Wait: at the cut', rateWords(wait.atCut)],
+        ['Reserve: at the cut', rateWords(reserve.atCut)],
+        ['Spectrum held only by reserve', `${reservedCells} slot-spans`],
+      ]} />
       <figure className="optical-tradeoff signal-instrument">
         <figcaption>Same service, same background traffic, same cut. Each square is one spectrum slot held on one span.</figcaption>
         <div className="optical-tradeoff-rows">

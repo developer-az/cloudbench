@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TracePractice, type TraceOS } from './TracePractice';
 
 const HOST = 'cloudbench-git-feat-trace-inspector-developer-azs-projects.vercel.app';
 const SYSTEMS = {
@@ -8,7 +9,7 @@ const SYSTEMS = {
     tool: <><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert" rel="noreferrer" target="_blank"><code>tracert /d</code></a> sends ICMP probes and skips name lookups for each hop. For an authorized IPv6 target, use <code>tracert /d /6</code> before the target.</>,
   },
   macOS: {
-    open: <>Press <kbd>⌘ Space</kbd>, type <strong>Terminal</strong>, then press <kbd>Return</kbd>.</>,
+    open: <>Press <kbd>⌘ Space</kbd>, type <strong>Terminal</strong>, then press <kbd>Return</kbd>. Or use Finder → Applications → Utilities → Terminal. <a href="https://support.apple.com/guide/terminal/open-or-quit-terminal-trmld4c92d55/mac" target="_blank" rel="noreferrer">Apple’s Terminal guide</a>.</>,
     command: `traceroute -n ${HOST}`,
     tool: <><code>traceroute -n</code> normally sends UDP probes and skips name lookups for each hop. For an authorized IPv6 target, use <code>traceroute6 -n</code> before the target.</>,
   },
@@ -19,8 +20,8 @@ const SYSTEMS = {
   },
 };
 
-export function TraceGuide() {
-  const [os, setOS] = useState<keyof typeof SYSTEMS>('Windows');
+export function TraceGuide({ onPracticePaste }: { onPracticePaste: (output: string) => void }) {
+  const [os, setOS] = useState<TraceOS>('Windows');
   const [message, setMessage] = useState('');
   const commandBox = useRef<HTMLTextAreaElement>(null);
   const { open, command, tool } = SYSTEMS[os];
@@ -36,6 +37,7 @@ export function TraceGuide() {
       }}>
         {Object.keys(SYSTEMS).map((name) => <option key={name}>{name}</option>)}
       </select>
+      <TracePractice key={os} os={os} onPaste={onPracticePaste} />
       <ol className="trace-guide-steps">
         <li><strong>Open a terminal.</strong> {open}</li>
         <li>

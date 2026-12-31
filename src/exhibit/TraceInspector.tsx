@@ -52,7 +52,10 @@ export function TraceInspector() {
         <span>Illustrative data, not a live measurement.</span>
       </div>
       <ExhibitLink className="trace-input-link" hash="#trace-input">Already have a trace? Paste or import it <span aria-hidden="true">↓</span></ExhibitLink>
-      <TraceGuide />
+      <TraceGuide onPracticePaste={(output) => {
+        revision.current++;
+        inspect(output, true);
+      }} />
       <form onSubmit={(event) => { event.preventDefault(); revision.current++; inspect(text); }} autoComplete="off">
         <h4 id="trace-input" tabIndex={-1}>Paste or import a trace</h4>
         <label htmlFor="trace-text">Traceroute output</label>

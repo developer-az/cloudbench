@@ -14,6 +14,7 @@ import {
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
+import { WorkshopFlow } from './WorkshopFlow';
 import './initiatives-act.css';
 
 type Pillar = 'nubis' | 'qam' | 'hyper' | 'software';
@@ -425,6 +426,18 @@ export function InitiativesAct() {
           </div>
 
           <div key={pillar} className="init-stage" role="tabpanel">
+            {pillar === 'nubis' && <WorkshopFlow label="Follow the board-level signal" steps={[
+              ['Electrical', 'Switch silicon'], ['Conversion', 'Optics beside the switch'], ['Optical', 'Fiber leaves the package'],
+            ]} />}
+            {pillar === 'qam' && <WorkshopFlow label="Selected constellation" steps={[
+              ['Format', qam], ['Symbol locations', points.length], ['Input to optics', 'One selected symbol'],
+            ]} />}
+            {pillar === 'hyper' && <WorkshopFlow label="What the lanes do" steps={[
+              ['Split', 'Several optical rails'], ['Carry', 'Parallel signals'], ['Join', 'Aggregate link'],
+            ]} />}
+            {pillar === 'software' && <WorkshopFlow label="Control loop, not a traffic path" steps={[
+              ['Read', 'Telemetry'], ['Decide', loopMode === 'fault' ? 'Isolate the fault' : 'Track network state'], ['Act', 'Control the equipment'],
+            ]} />}
             {pillar === 'nubis' && (
               <>
                 <h3>Inside the rack, the optics move next to the silicon.</h3>

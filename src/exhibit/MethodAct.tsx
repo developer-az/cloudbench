@@ -7,6 +7,7 @@ import type { CienaSnapshot } from '../types';
 import { ExhibitLink } from './nav';
 import { hoverOpen } from './hoverIntent';
 import { SectionLabel } from './SectionLabel';
+import { WorkshopFlow } from './WorkshopFlow';
 import './method-act.css';
 
 const ciena = cienaRaw as CienaSnapshot;
@@ -90,6 +91,11 @@ export function MethodAct() {
           </div>
         </header>
 
+        <WorkshopFlow label="Follow a number back to its evidence" steps={[
+          ['Starting point', <ExhibitLink hash="#assumptions-title">Model assumptions</ExhibitLink>],
+          ['Published result', <ExhibitLink hash="#model">Fiber price tool</ExhibitLink>],
+          ['Verify the inputs', <ExhibitLink hash="#sources-title">Dated sources</ExhibitLink>],
+        ]} />
         <div className="method-intro">
           <figure className="method-plate">
             <picture>

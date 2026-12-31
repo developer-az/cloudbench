@@ -19,6 +19,7 @@ import type { CurveStep } from '../lib/method-curve';
 import type { OpticalVendor } from '../types';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
+import { WorkshopFlow } from './WorkshopFlow';
 import { useAnimatedNumber } from './useAnimatedNumber';
 import './model-act.css';
 
@@ -371,6 +372,11 @@ export function ModelAct() {
           </div>
         </div>
 
+        <WorkshopFlow label="What the selected distance requires" steps={[
+          ['Distance', `${shownKm.toLocaleString('en-US')} km`],
+          ['Signal rebuilds', probe ? probe.regenerators : 'No modeled offer'],
+          ['Monthly bill', probe ? formatCents(probe.monthlyCents) : 'Unavailable'],
+        ]} />
         <div className="model-sheet">
           <div
             ref={plotRef}

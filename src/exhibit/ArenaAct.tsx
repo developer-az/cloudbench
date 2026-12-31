@@ -15,6 +15,7 @@ import { formatUsdNano } from '../lib/cloud-bench';
 import { kmLabel, rateLabel, rateShort, sourceFor, sourcesFor } from '../lib/field-act';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
+import { CloudMarkSources, ProviderMark } from './ProviderMark';
 import { ARENA_REACH_ID } from './router';
 import type { ArenaMode } from './router';
 import './arena-act.css';
@@ -67,8 +68,8 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
     <figure className="arena-optical-chart">
       <div className="arena-plot signal-instrument">
         <div className="arena-plot-key">
-          <span><i className="arena-key-a" aria-hidden="true" />{opticalName(a)}</span>
-          <span><i className="arena-key-b" aria-hidden="true" />{opticalName(b)}</span>
+          <span><i className="arena-key-a" aria-hidden="true" /><ProviderMark name={a.id} vendor />{opticalName(a)}</span>
+          <span><i className="arena-key-b" aria-hidden="true" /><ProviderMark name={b.id} vendor />{opticalName(b)}</span>
         </div>
       <svg viewBox="0 0 510 224" role="img" aria-labelledby="arena-chart-title arena-chart-description">
         <title id="arena-chart-title">Rate per wavelength versus reach</title>
@@ -232,7 +233,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                             style={{ background: PROVIDER_COLOR[c.provider] ?? '#6e675c' }}
                             aria-hidden="true"
                           />
-                          {c.provider} {c.instance}
+                          <ProviderMark name={c.provider} />{c.provider} {c.instance}
                           {index === 0 && <span className="arena-crown">Fastest</span>}
                         </span>
                         <span className="arena-sub">
@@ -254,6 +255,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 Only instances with a sourced Geekbench 6 run are ranked — the rest are priced in{' '}
                 <ExhibitLink hash="#cost">Cloud and fiber cost</ExhibitLink> but never given an invented score.
               </p>
+              <CloudMarkSources />
             </article>
           ) : (
             <article className="arena-panel" id={ARENA_REACH_ID} aria-labelledby="arena-board-title">
@@ -327,7 +329,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                         <button className={`arena-row${c.id === aOpt.id ? ' is-a' : ''}${c.id === bOpt.id ? ' is-b' : ''}`}
                           type="button" disabled={!available} onClick={() => pickOptical(c.id)}>
                           <i className="arena-dot" style={{ background: VENDOR_COLOR[c.id] }} aria-hidden="true" />
-                          <span>{opticalName(c)} <small>{c.platform}</small>{!available && <small> · {eligibilityNote}</small>}</span>
+                          <span><ProviderMark name={c.id} vendor /> {opticalName(c)} <small>{c.platform}</small>{!available && <small> · {eligibilityNote}</small>}</span>
                           <strong>{rateLabel(c.maxGbps)} listed</strong>
                         </button>
                       </li>
@@ -382,9 +384,9 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               <table className="arena-table">
                 <thead>
                   <tr>
-                    <th scope="col">{nameA}</th>
+                    <th scope="col"><ProviderMark name={aCloud.provider} /> {nameA}</th>
                     <th scope="col"><span className="visually-hidden">Specification</span></th>
-                    <th scope="col">{nameB}</th>
+                    <th scope="col"><ProviderMark name={bCloud.provider} /> {nameB}</th>
                   </tr>
                 </thead>
                 <tbody>

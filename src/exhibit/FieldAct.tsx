@@ -25,6 +25,7 @@ import type { CienaShowcaseModule } from '../types';
 import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
 import { SectionLabel } from './SectionLabel';
+import { WorkshopFlow } from './WorkshopFlow';
 import './field-act.css';
 
 const showcase = showcaseRaw as CienaShowcaseModule;
@@ -305,6 +306,11 @@ export function FieldAct() {
             );
           })}
         </div>
+        <WorkshopFlow label="Evidence for the selected equipment maker" steps={[
+          ['Selected maker', profile.name],
+          ['Listed rate', rateLabel(profile.maxGbps)],
+          ['Reach evidence', MODELED_VENDORS.some((vendor) => vendor.id === active) ? 'Planning table' : reach ? 'Matched terrestrial trials' : 'No comparable reach'],
+        ]} />
         <div className="fa-stage">
           <figure className="fa-chart fa-chart--lead" aria-labelledby="fa-chart-title">
             <div className="fa-chart-head">

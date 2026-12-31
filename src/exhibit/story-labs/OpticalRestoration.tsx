@@ -11,6 +11,7 @@ import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes,
 import { ExhibitLink, useExhibitNav } from '../nav';
 import { SectionLabel } from '../SectionLabel';
 import { ModelCell } from '../ModelCell';
+import { WorkshopFlow } from '../WorkshopFlow';
 import { OpticalDebrief } from './OpticalDebrief';
 import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
@@ -180,6 +181,10 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
             </div>}
           </div>
+          <WorkshopFlow label="Selected step · signal state" steps={[
+            ['Working fiber', network.spans.find((span) => span.id === OPTICAL_CUT)?.up ? 'Available' : 'Cut'],
+            ['Traffic path', active?.state === 'up' ? active.path.join(' → ') : 'None carrying traffic'],
+          ]} />
           {whyNotShorter && <p className="optical-why">{whyNotShorter}</p>}
           {view === 'provision' && <p className="optical-note">A slot is one narrow lane of color in the fiber. A signal needs the same free slots on every span it crosses.</p>}
           {view === 'provision' && inputs.strategy && (
