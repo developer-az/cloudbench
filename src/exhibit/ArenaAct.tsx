@@ -260,6 +260,10 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               <div className="arena-panel-head">
                 <h3 id="arena-board-title">How far at a given rate?</h3>
               </div>
+              <div className="arena-toggle choice-strip" role="group" aria-label="Optical evidence basis">
+                <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
+                <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
+              </div>
               <div className="arena-picks arena-picks--optical">
                 <label className="arena-pick">
                   <span>Contender A</span>
@@ -282,10 +286,6 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                   : 'Only Ciena and Cisco have terrestrial trial reach figures in these sources.'}{' '}
                 All six platforms have sourced profiles in <ExhibitLink hash="#field">Equipment makers</ExhibitLink>.
               </p>
-              <div className="arena-toggle choice-strip" role="group" aria-label="Optical evidence basis">
-                <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
-                <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
-              </div>
               <OpticalChart a={aOpt} b={bOpt} basis={basis} />
                <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
                  Take the operator seat <span aria-hidden="true">→</span>

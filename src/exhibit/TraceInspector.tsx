@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseTrace, TRACE_LIMIT } from '../lib/traceroute';
 import { TraceGuide } from './TraceGuide';
+import { ExhibitLink } from './nav';
 import './trace-inspector.css';
 
 const SAMPLE = `traceroute to example.test (203.0.113.8), 30 hops max, 60 byte packets
@@ -50,8 +51,10 @@ export function TraceInspector() {
         }}>Try the sample trace</button>
         <span>Illustrative data, not a live measurement.</span>
       </div>
+      <ExhibitLink className="trace-input-link" hash="#trace-input">Already have a trace? Paste or import it <span aria-hidden="true">↓</span></ExhibitLink>
       <TraceGuide />
       <form onSubmit={(event) => { event.preventDefault(); revision.current++; inspect(text); }} autoComplete="off">
+        <h4 id="trace-input" tabIndex={-1}>Paste or import a trace</h4>
         <label htmlFor="trace-text">Traceroute output</label>
         <textarea id="trace-text" value={text} rows={5} spellCheck={false}
           autoComplete="off" autoCorrect="off" autoCapitalize="off"

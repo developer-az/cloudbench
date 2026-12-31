@@ -80,6 +80,7 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
                 {story.map((stop) => <li key={stop.id}>
                   <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
                     onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
+                  {stop.id === 'exhibit-atlas' && <ExhibitLink className="chapter-sub" hash="#trace-inspector" onClick={close}>Trace your connection<span aria-hidden="true">→</span></ExhibitLink>}
                 </li>)}
               </ol>
             </div>

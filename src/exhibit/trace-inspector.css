@@ -10,6 +10,8 @@
 }
 
 .atlas-trace form { margin-block-start: var(--space-2); }
+.trace-input-link { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); color: var(--action); font-weight: 700; }
+#trace-input { scroll-margin-top: var(--anchor-gap); margin: 0 0 var(--space-1); }
 .atlas-trace textarea {
   display: block;
   box-sizing: border-box;
@@ -32,7 +34,8 @@
   border-radius: var(--radius);
   cursor: pointer;
 }
-.atlas-trace-actions .trace-primary { background: var(--ink); color: var(--paper); }
+.atlas-trace-actions .trace-primary { border-color: var(--action); background: var(--action); color: var(--on-scope); }
+.atlas-trace-actions .trace-primary:hover { background: var(--action-hover); }
 .atlas-trace-file input { display: block; max-width: 100%; }
 .trace-guide { max-width: 84ch; margin-block: var(--space-3); padding-block: var(--space-2); border-block: 1px solid var(--control-line); }
 .trace-guide select, #trace-command {
@@ -75,7 +78,7 @@
   border-radius: var(--radius);
   cursor: pointer;
 }
-.trace-hop[aria-pressed='true'] { box-shadow: inset 4px 0 var(--ink); background: var(--paper); }
+.trace-hop[aria-pressed='true'] { box-shadow: inset 4px 0 var(--action); background: var(--action-pale); }
 .trace-hop-title, .trace-hop-probes { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
 .trace-hop-title > span { font-size: .875rem; }
 .trace-hop-probes { margin-block-start: 4px; }

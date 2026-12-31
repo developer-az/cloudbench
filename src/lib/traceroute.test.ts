@@ -67,5 +67,6 @@ describe('local trace import', () => {
 
   it('deep-links within Atlas', () => {
     expect(resolveExhibitTarget('#trace-inspector')).toMatchObject({ act: 'exhibit-atlas', scrollId: 'trace-inspector' });
+    expect(resolveExhibitTarget('#trace-input')).toMatchObject({ act: 'exhibit-atlas', scrollId: 'trace-input' });
   });
 });
