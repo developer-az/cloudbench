@@ -93,6 +93,11 @@ export function opticalReach(basis: OpticalBasis): KnownReach[] {
   ));
 }
 
+export function opticalContendersFor(basis: OpticalBasis): OpticalContender[] {
+  const eligible = new Set(opticalReach(basis).map((point) => point.vendorId));
+  return opticalContenders().filter((contender) => eligible.has(contender.id));
+}
+
 export function opticalContenders(): OpticalContender[] {
   return FIELD_ORDER.map((id) => {
     const profile = profileFor(id);

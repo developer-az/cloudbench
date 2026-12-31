@@ -177,11 +177,13 @@
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-.arena-row:hover,
+.arena-row:enabled:hover,
 .arena-row:focus-visible {
   border-color: rgba(20, 17, 13, 0.36);
   background: rgba(255, 255, 255, 0.75);
 }
+
+.arena-row:disabled { cursor: default; }
 
 .arena-row:focus-visible {
   outline: 1px solid var(--arena-ink-panel);

@@ -5,6 +5,7 @@ import {
   compareOptical,
   latestCienaNews,
   opticalContenders,
+  opticalContendersFor,
   opticalRateComparisons,
   opticalReach,
   verdict,
@@ -140,15 +141,21 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
   const [basis, setBasis] = useState<OpticalBasis>('model');
   const [cloudA, setCloudA] = useState('aws-m7i-2xlarge');
   const [cloudB, setCloudB] = useState('gcp-c3d-highcpu-8');
-  const [optA, setOptA] = useState<string>('ciena');
-  const [optB, setOptB] = useState<string>('nokia');
+  const [opticalPairs, setOpticalPairs] = useState<Record<OpticalBasis, { a: string; b: string }>>({
+    model: { a: 'ciena', b: 'nokia' },
+    terrestrial: { a: 'ciena', b: 'cisco' },
+  });
+  const eligible = opticalContendersFor(basis);
+  const eligibilityNote = basis === 'model' ? 'No planning model' : 'No terrestrial trial in these sources';
+  const pair = opticalPairs[basis];
+  const setPair = (next: typeof pair) => setOpticalPairs((current) => ({ ...current, [basis]: next }));
 
   const maxMulti = cloud[0]?.multiCore ?? 1;
 
   const aCloud = byInstance(cloud, cloudA);
   const bCloud = byInstance(cloud, cloudB);
-  const aOpt = byVendor(optical, optA);
-  const bOpt = byVendor(optical, optB);
+  const aOpt = byVendor(eligible, pair.a);
+  const bOpt = byVendor(eligible, pair.b);
 
   const rows = kind === 'cloud' ? compareCloud(aCloud, bCloud) : compareOptical(aOpt, bOpt, basis);
   const nameA = kind === 'cloud' ? `${aCloud.provider} ${aCloud.instance}` : opticalName(aOpt);
@@ -167,7 +174,11 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
     }
   };
   const pickCloud = (id: string) => pick(id, setCloudA, setCloudB);
-  const pickOptical = (id: string) => pick(id, setOptA, setOptB);
+  const pickOptical = (id: string) => {
+    if (!eligible.some((c) => c.id === id)) return;
+    setPair({ ...pair, [pickStage]: id });
+    setPickStage(pickStage === 'a' ? 'b' : 'a');
+  };
 
   return (
     <section id="arena" className="arena" aria-labelledby="arena-title">
@@ -252,19 +263,25 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               <div className="arena-picks arena-picks--optical">
                 <label className="arena-pick">
                   <span>Contender A</span>
-                  <select value={aOpt.id} onChange={(e) => { setOptA(e.target.value); setPickStage('b'); }}>
-                     {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
+                  <select value={aOpt.id} aria-describedby="arena-eligibility" onChange={(e) => { setPair({ ...pair, a: e.target.value }); setPickStage('b'); }}>
+                     {eligible.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
                 <button type="button" className="arena-swap" aria-label="Swap contenders"
-                  onClick={() => { setOptA(bOpt.id); setOptB(aOpt.id); }}>⇄</button>
+                  onClick={() => setPair({ a: bOpt.id, b: aOpt.id })}>⇄</button>
                 <label className="arena-pick">
                   <span>Contender B</span>
-                  <select value={bOpt.id} onChange={(e) => { setOptB(e.target.value); setPickStage('a'); }}>
-                     {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
+                  <select value={bOpt.id} aria-describedby="arena-eligibility" onChange={(e) => { setPair({ ...pair, b: e.target.value }); setPickStage('a'); }}>
+                     {eligible.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
               </div>
+              <p id="arena-eligibility" className="arena-note">
+                {basis === 'model'
+                  ? 'Only Ciena, Nokia and Infinera have planning tables. Cisco is available under Reported trials.'
+                  : 'Only Ciena and Cisco have terrestrial trial reach figures in these sources.'}{' '}
+                All six platforms have sourced profiles in <ExhibitLink hash="#field">Equipment makers</ExhibitLink>.
+              </p>
               <div className="arena-toggle choice-strip" role="group" aria-label="Optical evidence basis">
                 <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
                 <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
@@ -301,18 +318,21 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 </p>
               </details>
               <details className="arena-optical-roster">
-                <summary>Choose from six optical contenders</summary>
+                <summary>Six optical platforms · availability by evidence</summary>
                 <ul className="arena-board">
-                  {optical.map((c) => (
-                    <li key={c.id}>
-                      <button className={`arena-row${c.id === optA ? ' is-a' : ''}${c.id === optB ? ' is-b' : ''}`}
-                        type="button" onClick={() => pickOptical(c.id)}>
-                        <i className="arena-dot" style={{ background: VENDOR_COLOR[c.id] }} aria-hidden="true" />
-                         <span>{opticalName(c)} <small>{c.platform}</small></span>
-                        <strong>{rateLabel(c.maxGbps)} listed</strong>
-                      </button>
-                    </li>
-                  ))}
+                  {optical.map((c) => {
+                    const available = eligible.some((item) => item.id === c.id);
+                    return (
+                      <li key={c.id}>
+                        <button className={`arena-row${c.id === aOpt.id ? ' is-a' : ''}${c.id === bOpt.id ? ' is-b' : ''}`}
+                          type="button" disabled={!available} onClick={() => pickOptical(c.id)}>
+                          <i className="arena-dot" style={{ background: VENDOR_COLOR[c.id] }} aria-hidden="true" />
+                          <span>{opticalName(c)} <small>{c.platform}</small>{!available && <small> · {eligibilityNote}</small>}</span>
+                          <strong>{rateLabel(c.maxGbps)} listed</strong>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </details>
             </article>

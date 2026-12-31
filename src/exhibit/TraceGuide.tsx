@@ -15,7 +15,7 @@ const SYSTEMS = {
   Linux: {
     open: <>Open the app menu, search for <strong>Terminal</strong>, then open it.</>,
     command: `traceroute -n ${HOST}`,
-    tool: <><a href="https://man7.org/linux/man-pages/man8/traceroute.8.html" rel="noreferrer" target="_blank"><code>traceroute -n</code></a> normally sends UDP probes and skips name lookups for each hop. For an authorized IPv6 target, use <code>traceroute -6 -n</code> before the target. If it says “command not found,” look for the <code>traceroute</code> package in your distribution’s package manager, or ask your administrator. You can use the sample without installing anything.</>,
+    tool: <><a href="https://man7.org/linux/man-pages/man8/traceroute.8.html" rel="noreferrer" target="_blank"><code>traceroute -n</code></a> normally sends UDP probes and skips name lookups for each hop. For an authorized IPv6 target, use <code>traceroute -6 -n</code> before the target.</>,
   },
 };
 
@@ -26,8 +26,8 @@ export function TraceGuide() {
   const { open, command, tool } = SYSTEMS[os];
 
   return (
-    <details className="atlas-list trace-guide">
-      <summary>Run your own trace · Windows, macOS or Linux</summary>
+    <section className="trace-guide" aria-labelledby="trace-guide-title">
+      <h4 id="trace-guide-title">Run your own trace</h4>
       <p>On a phone? Try the sample above, or paste or import a trace saved on a computer.</p>
       <label htmlFor="trace-os">Your computer’s operating system</label>{' '}
       <select id="trace-os" value={os} onChange={(event) => {
@@ -55,11 +55,15 @@ export function TraceGuide() {
             }}>Copy command</button>
           </div>
           <p role="status">{message}</p>
-          <p>{tool} To use another destination, replace only the last word with a hostname or IP address you’re authorized to trace. Leave out <code>https://</code> and any page path. A web host can work in your browser even if its routers don’t answer traceroute.</p>
+          {os === 'Linux' && <p>If it says “command not found,” look for the <code>traceroute</code> package in your distribution’s package manager, or ask your administrator. You can use the sample without installing anything.</p>}
+          <details className="atlas-list">
+            <summary>Command options and other destinations</summary>
+            <p>{tool} To use another destination, replace only the last word with a hostname or IP address you’re authorized to trace. Leave out <code>https://</code> and any page path. A web host can work in your browser even if its routers don’t answer traceroute.</p>
+          </details>
         </li>
         <li><strong>Wait for the prompt to return.</strong> Rows can arrive slowly. Asterisks mean no reply before the timeout. To stop early, press <kbd>Ctrl+C</kbd> in the terminal; you can still inspect the partial output.</li>
         <li><strong>Copy the output, then paste it below.</strong> Select from the destination header (<code>{os === 'Windows' ? 'Tracing route to…' : 'traceroute to…'}</code>) through the last hop, including timeout rows. Copy using the terminal’s Copy menu or shortcut. Back here, paste into <strong>Traceroute output</strong> and choose <strong>Inspect trace</strong>, or save the output as plain text and import it.</li>
       </ol>
-    </details>
+    </section>
   );
 }

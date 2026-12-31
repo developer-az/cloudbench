@@ -15,21 +15,35 @@ function addressKey(text: string): string | undefined {
   }
 }
 
+function isContinuation(line: string): boolean {
+  if (!/^\s+\S/.test(line)) return false;
+  const body = line.trim();
+  return /^\*(?:\s|$)|^<?\s*\d+(?:\.\d+)?\s*ms\b/i.test(body)
+    || Boolean(addressKey(body.split(/\s/)[0]!) || addressKey(body.match(/^\S+\s+\((\S+)\)/)?.[1] ?? ''));
+}
+
 export function parseTrace(text: string) {
   if (text.length > TRACE_LIMIT) throw new Error('Choose a trace smaller than 128 KiB.');
   const windows = /^\s*Tracing route to\b/im.test(text);
   const heading = text.split(/\r?\n/).find((line) => /^\s*(Tracing route to|traceroute6? to)\b/i.test(line))?.trim();
   const hops: TraceHop[] = [];
   const unread: number[] = [];
+  const lines = text.split(/\r?\n/);
 
-  for (const [index, line] of text.split(/\r?\n/).entries()) {
-    const row = /^\s*(\d+)\s+(.+)$/.exec(line);
+  for (let index = 0; index < lines.length; index++) {
+    const lineNumber = index + 1;
+    const row = /^\s*(\d+)\s+(.+)$/.exec(lines[index]!);
     if (!row) continue;
     const ttl = Number(row[1]);
     if (ttl < 1 || ttl > 255 || ttl <= (hops.at(-1)?.ttl ?? 0)) {
-      throw new Error(`Unexpected hop number on line ${index + 1}. Import one ordered trace at a time.`);
+      throw new Error(`Unexpected hop number on line ${lineNumber}. Import one ordered trace at a time.`);
     }
-    const body = row[2].replace(/(?:^|\s)\S+\s+(?:\(([^()\s]+)\)|\[([^[\]\s]+)\])/g, ' $1$2').trim();
+    let output = row[2];
+    // macOS can print additional probes for the same hop on indented lines.
+    while (!windows && isContinuation(lines[index + 1] ?? '')) {
+      output += ` ${lines[++index]!.trim()}`;
+    }
+    const body = output.replace(/(?:^|\s)\S+\s+(?:\(([^()\s]+)\)|\[([^[\]\s]+)\])/g, ' $1$2').trim();
     // Windows puts its single reported responder after the timing columns.
     const timingsFirst = windows || /^(?:(?:\*|<?\s*\d+(?:\.\d+)?\s*ms)\s+)+\S+\s*$/i.test(body);
     const probes: TraceProbe[] = [];
@@ -44,7 +58,7 @@ export function parseTrace(text: string) {
       else if (!timingsFirst) address = undefined;
     }
     if (!probes.length) {
-      unread.push(index + 1);
+      unread.push(lineNumber);
       continue;
     }
     if (timingsFirst && address) {

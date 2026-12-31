@@ -5,6 +5,7 @@ import {
   compareOptical,
   latestCienaNews,
   opticalContenders,
+  opticalContendersFor,
   opticalRateComparisons,
   opticalReach,
   verdict,
@@ -50,6 +51,11 @@ describe('compareCloud', () => {
 });
 
 describe('opticalContenders and compareOptical', () => {
+  it('only offers platforms with reach evidence for the chosen basis', () => {
+    expect(opticalContendersFor('model').map(({ id }) => id)).toEqual(['ciena', 'infinera', 'nokia']);
+    expect(opticalContendersFor('terrestrial').map(({ id }) => id)).toEqual(['ciena', 'cisco']);
+  });
+
   it('sorts by listed rate without using unrelated reach to break ties', () => {
     const rows = opticalContenders();
     expect(rows.map((r) => r.id)).toEqual(['ciena', 'zte', 'cisco', 'huawei', 'infinera', 'nokia']);

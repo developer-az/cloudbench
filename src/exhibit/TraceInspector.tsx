@@ -101,33 +101,53 @@ export function TraceInspector() {
           <summary>See the sample terminal output</summary>
           <pre className="trace-sample-output">{SAMPLE}</pre>
         </details>}
-        <p>Choose a hop to see its individual probe replies.</p>
-        <div className="atlas-trace-result">
-          <ol aria-label="Hop order">
-            {trace.hops.map((row, index) => {
-              const missing = row.ttl - (trace.hops[index - 1]?.ttl ?? 0) - 1;
-              const replies = row.probes.filter((probe) => probe.time).length;
-              return <li key={row.ttl}>
-                {missing > 0 && <p className="atlas-trace-gap">{missing} preceding hop {missing === 1 ? 'row' : 'rows'} missing from readable output</p>}
-                <button type="button" className="atlas-row" aria-pressed={index === selected} onClick={() => setSelected(index)}>
-                  <span className="atlas-row-mark" aria-hidden="true" />
-                  <span className="atlas-row-label">Hop {row.ttl}</span>
-                  <span className="atlas-row-hint">{replies ? `${replies}/${row.probes.length} timed` : 'No replies shown'}</span>
-                </button>
-              </li>;
-            })}
-          </ol>
-          <div className="atlas-detail" aria-live="polite">
-            <p className="atlas-detail-kind">Selected hop · probe replies</p>
-            <h4>Hop {hop.ttl}</h4>
-            <ol aria-label={`Hop ${hop.ttl} probes`}>
-              {hop.probes.map((probe, index) => <li key={index}>
-                {probe.time ? <> <code>{probe.address ?? 'Address not shown'}</code> · {probe.time}{probe.note && ` · ${probe.note}`}</> : '* — No reply shown'}
-              </li>)}
-            </ol>
-            <p>Location and network owner: unknown. Optical segment: no evidence in this trace.</p>
+        <figure className="atlas-trace-schematic">
+          <figcaption>
+            <strong>Trace schematic</strong>
+            <p>Read downward as the probe limit increases. The line shows hop order only. It does not connect routers or show distance. Select a hop to inspect its replies.</p>
+          </figcaption>
+          <div className="atlas-trace-result">
+            <div className="trace-path">
+              <p className="trace-endpoint"><strong>Source</strong> · Device that ran the trace</p>
+              <ol aria-label="Hop order" className="trace-path-hops">
+                {trace.hops.map((row, index) => {
+                  const missing = row.ttl - (trace.hops[index - 1]?.ttl ?? 0) - 1;
+                  const replies = row.probes.filter((probe) => probe.time).length;
+                  const responders = new Set(row.probes.flatMap((probe) => probe.address ? [probe.address] : []));
+                  return <li key={row.ttl}>
+                    {missing > 0 && <p className="atlas-trace-gap">
+                      {missing === 1 ? `Hop ${row.ttl - 1}` : `Hops ${row.ttl - missing}–${row.ttl - 1}`} · Missing from readable output
+                    </p>}
+                    <button type="button" className="trace-hop" data-unanswered={!replies || undefined}
+                      aria-pressed={index === selected} aria-controls="trace-hop-detail" onClick={() => setSelected(index)}>
+                      <span className="trace-hop-title">
+                        <strong>Hop {row.ttl}</strong>
+                        <span>{replies ? `${replies} timed · ${row.probes.length} probes shown` : 'No replies shown'}</span>
+                        {responders.size > 1 && <span>{responders.size} responding addresses</span>}
+                      </span>
+                      <span className="trace-hop-probes">
+                        {row.probes.map((probe, i) => <span key={i} className="trace-reply" data-unanswered={!probe.time || undefined}>
+                          {probe.time ? <><code>{probe.address ?? 'Address not shown'}</code> · {probe.time} RTT</> : '* No reply'}
+                        </span>)}
+                      </span>
+                    </button>
+                    {row.ttl === trace.destinationReply && <p className="trace-endpoint"><strong>Destination</strong> · Timed reply at hop {row.ttl}</p>}
+                  </li>;
+                })}
+              </ol>
+            </div>
+            <div id="trace-hop-detail" className="atlas-detail" aria-live="polite">
+              <p className="atlas-detail-kind">Selected hop · probe replies</p>
+              <h4>Hop {hop.ttl}</h4>
+              <ol aria-label={`Hop ${hop.ttl} probes`}>
+                {hop.probes.map((probe, index) => <li key={index}>
+                  {probe.time ? <><code>{probe.address ?? 'Address not shown'}</code> · {probe.time} RTT{probe.note && ` · ${probe.note}`}</> : '* — No reply shown'}
+                </li>)}
+              </ol>
+              <p>Location and network owner: unknown. Optical segment: no evidence in this trace.</p>
+            </div>
           </div>
-        </div>
+        </figure>
       </>}
       <figure className="trace-explainer">
         <figcaption><strong>How traceroute finds the hops</strong> · Illustration, not a map</figcaption>

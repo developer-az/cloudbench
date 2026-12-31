@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTrace, TRACE_LIMIT } from './traceroute';
 import { resolveExhibitTarget } from '../exhibit/router';
+import macPartial from './fixtures/trace-macos-partial.txt?raw';
 
 // Format fixtures use documentation and private addresses, not live measurements.
 describe('local trace import', () => {
@@ -29,6 +30,15 @@ describe('local trace import', () => {
     expect(result.hops[1].probes).toEqual([
       {}, { address: '198.51.100.2', time: '10.010 ms' }, { address: '198.51.100.3', time: '9.374 ms', note: '!H' },
     ]);
+  });
+
+  it('joins wrapped macOS replies and keeps a partial final hop without inventing a destination or probe', () => {
+    const trace = parseTrace(macPartial);
+    expect(trace.hops.map(({ ttl }) => ttl)).toEqual([1, 2, 3, 5]);
+    expect(trace.hops[1]?.probes.map(({ address }) => address)).toEqual(['198.51.100.10', '198.51.100.11', '198.51.100.12']);
+    expect(trace.hops[2]?.probes).toEqual([{}, {}, {}]);
+    expect(trace.hops[3]?.probes).toEqual([{ address: '203.0.113.17', time: '18.204 ms' }]);
+    expect(trace.destinationReply).toBeUndefined();
   });
 
   it('reads scoped and public IPv6 without turning invalid IP text into evidence', () => {
