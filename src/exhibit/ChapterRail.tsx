@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExhibitLink } from './nav';
+import { ExhibitLink, useExhibitNav } from './nav';
 import { NEAREST_CLOUD_ID, REFERENCE_STOPS, STORY_STOPS } from './router';
 
 const story = STORY_STOPS;
 const reference = REFERENCE_STOPS;
-const stops: { id: string; label: string }[] = [{ id: 'exhibit-top', label: 'Opening' }, ...story, ...reference];
+const stops = [{ id: 'exhibit-top', label: 'Opening', hash: '#exhibit' }, ...story, ...reference];
 /** Long enough to be reading, so a scroll back to the opening does not replace the place. */
 const READING_MS = 1500;
 
@@ -12,8 +12,9 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
   const [active, setActive] = useState(stops[0]!);
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const step = story.findIndex((stop) => stop.id === active.id);
+  const contentsButton = useRef<HTMLButtonElement>(null);
+  const step = stops.findIndex((stop) => stop.id === active.id);
+  const next = stops[step + 1];
 
   useEffect(() => {
     let frame = 0;
@@ -48,30 +49,38 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
     return () => window.clearTimeout(timer);
   }, [active, onRead]);
 
-  const close = () => dialog.current?.close();
+  const close = () => setOpen(false);
+  const dismiss = () => {
+    close();
+    contentsButton.current?.focus();
+  };
 
   return (
     <>
-      <header className="chapter-bar" ref={header}>
-        <ExhibitLink className="exhibit-brand" hash="#exhibit"><i aria-hidden="true" />CloudBench</ExhibitLink>
-        <div className="chapter-place">
-          {step >= 0 && <span className="chapter-steps" aria-label={`Story stop ${step + 1} of ${story.length}`}>
-            {story.map(({ id }, index) => <i key={id} data-reached={index <= step} aria-hidden="true" />)}
-          </span>}
-          <span>{active.label}</span>
-        </div>
-        <button type="button" className="chapter-toggle" aria-haspopup="dialog" aria-expanded={open}
-          aria-controls="exhibit-contents" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
-          <span aria-hidden="true">☰</span> Contents
+      <header className="chapter-bar" ref={header} onKeyDown={(event) => {
+        if (open && event.key === 'Escape') dismiss();
+      }}>
+        <ExhibitLink className="exhibit-brand" hash="#exhibit" aria-label="CloudBench home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 21 6M3 12l9-6m0 12 9-6" /></svg><span>CloudBench</span>
+        </ExhibitLink>
+        <nav className="chapter-route" aria-label="Chapter navigation">
+          <span className="chapter-position" aria-label={step ? `Chapter ${step} of ${stops.length - 1}` : 'Opening'}>
+            {String(step).padStart(2, '0')} / {stops.length - 1}
+          </span>
+          <ChapterPicker active={active.hash} />
+          <ExhibitLink className="chapter-next" hash={next?.hash ?? '#exhibit'} aria-label={next ? `Next: ${next.label}` : 'Back to opening'}>
+            {next ? 'Next' : 'Top'} <span aria-hidden="true">{next ? '↓' : '↑'}</span>
+          </ExhibitLink>
+        </nav>
+        <button type="button" className="chapter-toggle" ref={contentsButton} aria-expanded={open}
+          aria-controls="exhibit-contents" onClick={() => setOpen(!open)}>
+          <span aria-hidden="true">☰</span> <span className="chapter-toggle-label">Contents</span>
         </button>
-      </header>
-      <dialog id="exhibit-contents" className="chapter-dialog" ref={dialog} aria-labelledby="contents-title"
-        onClose={() => setOpen(false)}
-        onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <div id="exhibit-contents" className="chapter-dialog" aria-labelledby="contents-title" hidden={!open}>
         <div className="chapter-sheet">
           <header>
             <h2 id="contents-title">Explore CloudBench</h2>
-            <button className="chapter-toggle" type="button" autoFocus onClick={close}>Close</button>
+            <button className="chapter-toggle" type="button" onClick={dismiss}>Close</button>
           </header>
           <nav aria-label="Exhibit contents">
             <div>
@@ -96,7 +105,18 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
             </div>
           </nav>
         </div>
-      </dialog>
+      </div>
+      </header>
     </>
+  );
+}
+
+function ChapterPicker({ active }: { active: string }) {
+  const { navigate } = useExhibitNav();
+  return (
+    <select className="chapter-picker" aria-label="Jump to chapter" value={active}
+      onChange={(event) => navigate(event.target.value)}>
+      {stops.map(({ id, hash, label }) => <option key={id} value={hash}>{label}</option>)}
+    </select>
   );
 }

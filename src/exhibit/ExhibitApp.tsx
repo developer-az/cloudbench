@@ -23,6 +23,7 @@ import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
 import { StoryAct } from './StoryAct';
 import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
+import './signal-guide.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 

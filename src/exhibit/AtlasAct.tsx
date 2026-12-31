@@ -537,6 +537,13 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           marked “modeled”. The featured routes above are real and reported by the sources named beside each one.
         </p>
 
+        <div className="atlas-controls atlas-views choice-strip" role="group" aria-label="Map view">
+          <span>Map view</span>
+          {VIEWS.map((item) => (
+            <button key={item.id} type="button" className="atlas-switch" aria-pressed={view === item.id}
+              onClick={() => chooseView(item.id)}>{item.label}</button>
+          ))}
+        </div>
         <div className="atlas-stage">
           <figure className="atlas-figure signal-instrument">
             <div className="atlas-map">
@@ -560,13 +567,6 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
             <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
               Compare rate and reach <span aria-hidden="true">→</span>
             </ExhibitLink>
-            <div className="atlas-controls atlas-views" role="group" aria-label="Map view">
-              <span>Map view</span>
-              {VIEWS.map((item) => (
-                <button key={item.id} type="button" className="atlas-switch" aria-pressed={view === item.id}
-                  onClick={() => chooseView(item.id)}>{item.label}</button>
-              ))}
-            </div>
             <details className="atlas-layer-settings">
               <summary>Filter the map layers</summary>
               <div className="atlas-layers" role="group" aria-label="Map layers">
