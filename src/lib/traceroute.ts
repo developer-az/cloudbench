@@ -3,22 +3,22 @@ export const TRACE_LIMIT = 128 * 1024;
 export type TraceProbe = { address?: string; time?: string; note?: string };
 export type TraceHop = { ttl: number; probes: TraceProbe[] };
 
-function isAddress(text: string): boolean {
+function addressKey(text: string): string | undefined {
   const parts = text.split('.');
-  if (parts.length === 4 && parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return true;
+  if (parts.length === 4 && parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return parts.map(Number).join('.');
   const ip = text.split('%')[0];
-  if (!ip.includes(':') || !/^[\da-f:.]+(?:%[\w.-]+)?$/i.test(text)) return false;
+  if (!ip.includes(':') || !/^[\da-f:.]+(?:%[\w.-]+)?$/i.test(text)) return;
   try {
-    return new URL(`http://[${ip}]/`).hostname.startsWith('[');
+    return new URL(`http://[${ip}]/`).hostname;
   } catch {
-    return false;
+    return;
   }
 }
 
 export function parseTrace(text: string) {
   if (text.length > TRACE_LIMIT) throw new Error('Choose a trace smaller than 128 KiB.');
   const windows = /^\s*Tracing route to\b/im.test(text);
-  const heading = text.split(/\r?\n/).find((line) => /^\s*(Tracing route to|traceroute to)\b/i.test(line))?.trim();
+  const heading = text.split(/\r?\n/).find((line) => /^\s*(Tracing route to|traceroute6? to)\b/i.test(line))?.trim();
   const hops: TraceHop[] = [];
   const unread: number[] = [];
 
@@ -37,7 +37,7 @@ export function parseTrace(text: string) {
     const tokens = /\*|<?\s*\d+(?:\.\d+)?\s*ms\b|![\w-]+|[^\s]+/gi;
     for (const match of body.matchAll(tokens)) {
       const token = match[0].trim();
-      if (isAddress(token)) address = token;
+      if (addressKey(token)) address = token;
       else if (token === '*') probes.push({});
       else if (/^<?\s*\d+(?:\.\d+)?\s*ms$/i.test(token)) probes.push({ address, time: token });
       else if (/^![\w-]+$/.test(token) && probes.at(-1)?.time) probes.at(-1)!.note = token;
@@ -53,5 +53,11 @@ export function parseTrace(text: string) {
     hops.push({ ttl, probes });
   }
   if (!hops.length) throw new Error('No readable hop rows. Paste plain-text Windows tracert or macOS/Linux traceroute output.');
-  return { heading, hops, unread };
+  const printedTarget = heading?.replace(/^(Tracing route to|traceroute6? to)\s+/i, '');
+  const destination = printedTarget?.match(/^[^\s]+\s+(?:\[([^\]]+)\]|\(([^)]+)\))/);
+  const target = addressKey(destination?.[1] ?? destination?.[2] ?? printedTarget?.split(/[\s,]/)[0] ?? '');
+  const destinationReply = target ? hops.find((hop) => hop.probes.some((probe) =>
+    probe.time && !probe.note && probe.address && addressKey(probe.address) === target,
+  ))?.ttl : undefined;
+  return { heading, hops, unread, destinationReply };
 }

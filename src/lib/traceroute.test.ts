@@ -18,6 +18,7 @@ describe('local trace import', () => {
       { ttl: 2, probes: [{}, {}, {}] },
       { ttl: 3, probes: [{ time: '8 ms', address: '203.0.113.8' }, {}, { time: '9 ms', address: '203.0.113.8' }] },
     ]);
+    expect(result.destinationReply).toBe(3);
   });
 
   it('keeps different macOS responders, exact RTTs and missing hop rows', () => {
@@ -44,6 +45,14 @@ describe('local trace import', () => {
     expect(() => parseTrace('<img src=x onerror=alert(1)>\n 1 broken')).toThrow(/No readable/);
     expect(() => parseTrace('x'.repeat(TRACE_LIMIT + 1))).toThrow(/128 KiB/);
     expect(() => parseTrace('1  * * *\n1  * * *')).toThrow(/one ordered trace/);
+  });
+
+  it('reports a timed reply from the printed destination without assuming the last row reached it', () => {
+    const header = 'traceroute6 to example.test (2001:0db8:0:0::8), 30 hops max';
+    expect(parseTrace(`${header}\n 1 2001:db8::8 1.0 ms`).destinationReply).toBe(1);
+    expect(parseTrace(`${header}\n 1 2001:db8::7 1.0 ms\n 2 * * *`).destinationReply).toBeUndefined();
+    expect(parseTrace(`${header}\n 1 2001:db8::8 1.0 ms !H`).destinationReply).toBeUndefined();
+    expect(parseTrace('1 203.0.113.8 1.0 ms').destinationReply).toBeUndefined();
   });
 
   it('deep-links within Atlas', () => {

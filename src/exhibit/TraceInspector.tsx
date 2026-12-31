@@ -1,18 +1,34 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { parseTrace, TRACE_LIMIT } from '../lib/traceroute';
+import { TraceGuide } from './TraceGuide';
 import './trace-inspector.css';
+
+const SAMPLE = `traceroute to example.test (203.0.113.8), 30 hops max, 60 byte packets
+ 1  192.168.1.1  1.138 ms  1.219 ms  1.171 ms
+ 2  *  *  *
+ 3  203.0.113.8  14.284 ms  *  14.321 ms`;
 
 export function TraceInspector() {
   const [text, setText] = useState('');
   const [trace, setTrace] = useState<ReturnType<typeof parseTrace> | null>(null);
   const [selected, setSelected] = useState(0);
   const [status, setStatus] = useState('');
+  const [sample, setSample] = useState(false);
   const revision = useRef(0);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
   const hop = trace?.hops[selected];
 
-  function inspect(input: string) {
+  useEffect(() => {
+    if (trace) {
+      resultTitle.current?.focus({ preventScroll: true });
+      resultTitle.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [trace]);
+
+  function inspect(input: string, isSample = false) {
     setTrace(null);
     setSelected(0);
+    setSample(isSample);
     try {
       const result = parseTrace(input);
       setTrace(result);
@@ -26,15 +42,15 @@ export function TraceInspector() {
     <section id="trace-inspector" className="atlas-trace" aria-labelledby="trace-title">
       <p className="atlas-detail-kind">Your measurement · IP hops</p>
       <h3 id="trace-title" tabIndex={-1}>Inspect your traceroute</h3>
-      <p>Follow the replies from your own connection in hop order. Paste one plain-text trace or import its text file. This tool reads it in this tab only; it never runs probes, uploads the trace, looks up its addresses, or saves it.</p>
-      <details className="atlas-list">
-        <summary>Get a trace from your computer</summary>
-        <p>For a single trace to CloudBench, replace <code>HOST</code> with the hostname of this CloudBench page (no <code>https://</code> or path). Use another destination only if authorized. Paste the output, including the destination header if available.</p>
-        <ul>
-          <li>Windows Command Prompt: <code>tracert -d HOST</code></li>
-          <li>macOS or Linux terminal: <code>traceroute -n HOST</code> (for IPv6, <code>traceroute6 -n HOST</code> on macOS or <code>traceroute -6 -n HOST</code> on Linux)</li>
-        </ul>
-      </details>
+      <p>Follow the replies from your own connection in hop order. Start with a practice trace, then paste or import your own. This tool reads it in this tab only; it never runs probes, uploads the trace, looks up its addresses, or saves it.</p>
+      <div className="atlas-trace-actions">
+        <button type="button" className="trace-primary" onClick={() => {
+          revision.current++;
+          inspect(SAMPLE, true);
+        }}>Try the sample trace</button>
+        <span>Illustrative data, not a live measurement.</span>
+      </div>
+      <TraceGuide />
       <form onSubmit={(event) => { event.preventDefault(); revision.current++; inspect(text); }} autoComplete="off">
         <label htmlFor="trace-text">Traceroute output</label>
         <textarea id="trace-text" value={text} rows={5} spellCheck={false}
@@ -46,7 +62,7 @@ export function TraceInspector() {
             setStatus('');
           }} />
         <div className="atlas-trace-actions">
-          <button className="atlas-switch" type="submit">Inspect trace</button>
+          <button className="trace-primary" type="submit">Inspect trace</button>
           <label className="atlas-trace-file">Import text file
             <input type="file" accept=".txt,.log,text/plain" onChange={async (event) => {
               const file = event.target.files?.[0];
@@ -74,7 +90,18 @@ export function TraceInspector() {
       </form>
       <p role="status">{status}</p>
       {trace && hop && <>
+        <h4 className="atlas-trace-result-title" ref={resultTitle} tabIndex={-1}>
+          {sample ? 'Sample trace · illustrative data' : 'Your imported trace'}
+        </h4>
         {trace.heading && <p className="atlas-trace-header"><strong>Destination as printed:</strong> {trace.heading}</p>}
+        <p>{trace.destinationReply
+          ? `The destination IP appears in a timed reply at hop ${trace.destinationReply}. This does not test whether the website works.`
+          : 'No timed reply could be confirmed from the printed destination. It may not have replied, the trace may be partial, or the destination IP may be missing from the output.'}</p>
+        {sample && <details className="atlas-list">
+          <summary>See the sample terminal output</summary>
+          <pre className="trace-sample-output">{SAMPLE}</pre>
+        </details>}
+        <p>Choose a hop to see its individual probe replies.</p>
         <div className="atlas-trace-result">
           <ol aria-label="Hop order">
             {trace.hops.map((row, index) => {
@@ -91,7 +118,7 @@ export function TraceInspector() {
             })}
           </ol>
           <div className="atlas-detail" aria-live="polite">
-            <p className="atlas-detail-kind">Probe replies · round trip</p>
+            <p className="atlas-detail-kind">Selected hop · probe replies</p>
             <h4>Hop {hop.ttl}</h4>
             <ol aria-label={`Hop ${hop.ttl} probes`}>
               {hop.probes.map((probe, index) => <li key={index}>
@@ -102,6 +129,15 @@ export function TraceInspector() {
           </div>
         </div>
       </>}
+      <figure className="trace-explainer">
+        <figcaption><strong>How traceroute finds the hops</strong> · Illustration, not a map</figcaption>
+        <ol>
+          <li><strong>Limit 1 → first router</strong><span>The first router uses up the hop limit. It can send back a “time exceeded” reply.</span></li>
+          <li><strong>Limit 2 → second router</strong><span>If no reply comes back in time, the tool prints <code>*</code>. Later hops can still answer.</span></li>
+          <li><strong>Limit 3 and up → farther</strong><span>New probes go out with higher limits until the destination answers, the maximum is reached, or you stop it.</span></li>
+        </ol>
+        <p><strong>RTT is a round trip:</strong> your device sends a probe and times how long it takes to get a reply back. It does not time the segment between two hops. A timeout is different from a missing row in the pasted output.</p>
+      </figure>
       <p><strong>What this shows:</strong> probes sent toward the destination that received replies, with round-trip times. Replies may return by a different path; load balancing can send probes through different routers. A gap does not prove a broken link, and differences between rows do not measure individual links.</p>
       <p><strong>What it can’t map:</strong> IP geography, when independently sourced, is still an estimate. A responding IP (even a public one) does not establish equipment ownership, a cloud region, or a fiber span. Matching an optical path requires authorized operator inventory, circuit records, or telemetry that ties it to the service and time. Browser timing measures web requests, not the routers along the way.</p>
     </section>
