@@ -10,6 +10,7 @@ import {
 import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes, type Network } from '../../lib/rwa';
 import { ExhibitLink, useExhibitNav } from '../nav';
 import { SectionLabel } from '../SectionLabel';
+import { ModelCell } from '../ModelCell';
 import { OpticalDebrief } from './OpticalDebrief';
 import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
@@ -191,8 +192,19 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
             <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
         </div>
+        <section id="optical-3d" className="notebook-cell drill-model-cell" aria-labelledby="optical-3d-title">
+          <div className="notebook-input">
+            <p className="notebook-prompt">Inspect the run</p>
+            <h3 id="optical-3d-title" tabIndex={-1}>Turn the network in 3D</h3>
+            <p>This model follows the selected drill step, including replay steps. Use Top view to check which links join each site.</p>
+          </div>
+          <ModelCell model={{ kind: 'network', network, active, focus: inspected?.path ?? backup?.path }} notes={<>
+            <strong>Output · 3D model, not a map</strong>
+            <span>Amber carries traffic, mint is highlighted for review, and a gap with × marks a cut. Positions and thicknesses are schematic. The drill readout gives the current route in words.</span>
+          </>} />
+        </section>
         <div className="optical-map signal-instrument">
-          <p className="lab-kicker">Chesapeake mesh <span> / schematic</span></p>
+          <p className="lab-kicker">Chesapeake mesh <span> / 2D schematic with span distances</span></p>
           <Topology network={network} lightpaths={active ? [active] : []}
             focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
             focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" signalLabels={SIGNAL_LABELS} />
@@ -203,6 +215,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
                   : 'The solid amber line carries the service.'}</p>
         </div>
       </div>
+
       {phase === 0 && (
         <div className="optical-settings">
           <details className="optical-setup">

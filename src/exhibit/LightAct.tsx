@@ -7,6 +7,7 @@ import { FIBRE_MS_PER_KM } from '../lib/wire';
 import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
+import { ModelCell } from './ModelCell';
 import { SectionLabel } from './SectionLabel';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
@@ -217,6 +218,17 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
           </div>
         </div>
 
+        <section id="fiber-3d" className="notebook-cell fiber-cell" aria-labelledby="fiber-3d-title">
+          <div className="notebook-input">
+            <p className="notebook-prompt">Try it</p>
+            <h3 id="fiber-3d-title" tabIndex={-1}>Look inside an optical fiber</h3>
+            <p>Turn the fiber to see the three layers, or choose Cross-section to look down its center. Show the light to see where the signal comes out.</p>
+          </div>
+          <ModelCell model={{ kind: 'fiber' }} notes={<>
+            <strong>Output · 3D fiber cutaway</strong>
+            <span>The outer coating protects the glass. The cladding surrounds the core that guides light. Layer sizes are exaggerated for teaching.</span>
+          </>} />
+        </section>
         <div className="lx-distance">
           <header className="lx-distance-head">
             <h3>Where the distance goes</h3>
