@@ -25,6 +25,7 @@ import { SectionLabel } from './SectionLabel';
 import { ATLAS_LINK_VIEWS } from './router';
 import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
 import { SERVICE_KM } from '../lib/story-price';
+import { TraceInspector } from './TraceInspector';
 import './atlas-act.css';
 
 const model = buildAtlasModel(
@@ -516,7 +517,8 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               Follow a route on the map.
             </h2>
             <p className="atlas-deck">
-              Pick a route to see what was reported or measured and where the map uses proxy locations (stand-in points).
+              Pick a route to see what was reported or measured and where the map uses proxy locations (stand-in points).{' '}
+              <ExhibitLink hash="#trace-inspector">Inspect your own traceroute</ExhibitLink>.
             </p>
           </div>
         </header>
@@ -681,6 +683,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
         <p className="atlas-live" role="status" aria-live="polite">
           {announce}
         </p>
+        <TraceInspector />
       </div>
     </section>
   );
