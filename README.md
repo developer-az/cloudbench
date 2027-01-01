@@ -65,7 +65,7 @@ then B. A Ciena watch strip closes the arena with the newest dated Ciena items.
 Four stops show the trip in an interactive 3D scene: send, turn into light, cross the distance, and
 arrive. The scene uses CSS 3D and respects reduced-motion settings.
 
-![The photo journey, with light crossing glass fiber between two phones](docs/journey.png)
+![A photo’s path: six stops from phone to server, with the long-haul fiber selected and 2.5 ms of light in glass](docs/journey.png)
 
 ### Estimates a route budget
 
@@ -73,7 +73,7 @@ Choose a distance, a capacity and whether to add backup equipment. Cloudbench pr
 Ciena, Nokia and Infinera platforms and draws it. **Every platform tied for the lowest price is
 highlighted**; at 500 km and 1.6 Tb/s, all three come to $2,250 a month.
 
-![The route budget for 500 km and 3.2 Tb/s, with a fiber cutaway and three estimates](docs/route-budget.png)
+![The fiber price tool at 500 km: transponder, fibre and term dials above a monthly price curve, with the bill split between equipment and fibre](docs/route-budget.png)
 
 ### Compares six platforms
 
@@ -81,7 +81,7 @@ Ciena, Nokia, Infinera, Huawei, ZTE and Cisco are compared on what they sell, th
 light channel, the distance at that speed and their published results. Infinera is now part of
 Nokia and is listed separately as a platform. The last three are not priced.
 
-![Six optical platforms with their top speed and distance](docs/vendors.png)
+![Six equipment makers on one speed-versus-reach chart, with Ciena’s profile beside it](docs/vendors.png)
 
 ### Opens Ciena's engineering
 
@@ -89,7 +89,7 @@ The optional lab covers the signal path, a 3D hardware stack, network types, mod
 and the software: Navigator NCS for running the optical network, Blue Planet for automation across
 networks, and Emulation Cloud for testing without the hardware.
 
-![The engineering lab's signal path and equipment racks](docs/engineering-lab.png)
+![From data to light: bits turning into light across the signal path, with the same path in 3D](docs/engineering-lab.png)
 
 ### Tracks Ciena, including Maryland and D.C.
 
@@ -105,7 +105,7 @@ Updates come from Ciena's engineering blog, newsroom and investor releases. A lo
 This list is curated by hand and was last checked December 1, 2026. It is not an automatic feed,
 and announcements never change the calculator's inputs.
 
-![Ciena in Maryland and the D.C. area](docs/maryland-dc.png)
+![The Mid-Atlantic route map, with Maryland Broadband Cooperative, Ciena and cloud locations](docs/maryland-dc.png)
 
 ### Compares cloud bills and ways to connect
 
@@ -113,18 +113,18 @@ The same workload is priced on AWS, Azure and Google Cloud: server, storage, dat
 functions and managed Postgres. The on-ramp section then compares internet egress with a dedicated
 circuit and finds the monthly volume where the circuit pays for itself.
 
-![One workload priced on three clouds](docs/cloud.png)
+![The workload sliders and a cloud bill broken into compute, storage, Postgres, egress and functions](docs/cloud.png)
 
-![Internet egress against private circuits at 100 TB a month](docs/onramp.png)
+![A modeled monthly total split between the cloud bill and the private fiber link, with the workload controls below](docs/onramp.png)
 
 ### Gives worked examples and a price index
 
 Three scenarios (a software team, a film studio and a bank) open in the calculator with their
 inputs filled in. The index searches 2,689 server prices by provider, size and text.
 
-![Three scenarios with their cloud and fiber costs](docs/scenarios.png)
+![Three worked jobs with their cloud and fiber costs: Regional SaaS, Media production and Global enterprise](docs/scenarios.png)
 
-![The searchable index of 2,689 server prices](docs/index.png)
+![The market wall: 2,689 cloud prices plotted by server size and monthly bill](docs/index.png)
 
 ### Puts Ciena's company story on one page
 
@@ -153,9 +153,9 @@ technical detail is in expandable sections, all sample data is made up, and ever
 keyboard. The logic lives in `src/lib/` with unit tests; the specification is in
 [docs/learn-spec.md](docs/learn-spec.md).
 
-![A photo of Ciena Waveserver units with the equipment for the current step outlined](docs/learn-rack.png)
+![Inside the rack lab: a photo of Ciena Waveserver units with the line-side units outlined, beside the protocol stack](docs/learn-rack.png)
 
-![A fiber cut, with a restoration at a lower rate to approve or reject](docs/learn-restore.png)
+![Backup comparison: finding capacity after the cut measured against reserving a backup, with 0 Gb/s against 800 Gb/s at the cut](docs/learn-restore.png)
 
 ## How to use it
 
