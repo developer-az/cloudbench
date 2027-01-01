@@ -1,15 +1,15 @@
-/* Blue identifies controls; amber still identifies the optical signal. */
+/* Plum identifies controls; amber still identifies the optical signal. */
 
 .exhibit {
-  --room: #eff5fc;
-  --room-deep: #e1ebf7;
-  --ink: #101e32;
-  --muted: #475870;
-  --hairline: #162b4d27;
-  --action: #154cc6;
-  --action-hover: #123ca0;
-  --action-pale: #dae8ff;
-  --action-light: #a5ccff;
+  --room: #fff9eb;
+  --room-deep: #f2e8d8;
+  --ink: #271b32;
+  --muted: #5f5067;
+  --hairline: #402a4633;
+  --action: #5b2db0;
+  --action-hover: #482181;
+  --action-pale: #eee2fd;
+  --action-light: #dbbdff;
   --theatre-0: #080c10;
   --theatre-1: #0e141a;
   --cyan: #8fe9ff;
@@ -18,16 +18,16 @@
   --signal: #b8782c;
   --signal-ink: #794710;
   --signal-pale: #f1e0c5;
-  --scope: #142941;
-  --on-scope: #f5f9ff;
+  --scope: #281b36;
+  --on-scope: #fff8ec;
   --signal-core: #8e4d0f;
   --signal-glow: #dc8b354d;
   --signal-light: #ffbd60;
   --signal-break: #ff987c;
-  --instrument-bg: #0d1d30;
-  --instrument-dim: #b5c7dd;
-  --paper: #fafdff;
-  --control-line: #687b95;
+  --instrument-bg: #24182f;
+  --instrument-dim: #dfcada;
+  --paper: #fffcf6;
+  --control-line: #817086;
   --line-weight: 1px;
   --radius: 6px;
   --target: 44px;
@@ -35,8 +35,8 @@
   --story-mono: var(--mono);
   --story-amber: var(--signal);
   --text-small: .875rem;
-  --text-body: 1rem;
-  --text-deck: clamp(1rem, 1.5vw, 1.125rem);
+  --text-body: 1.0625rem;
+  --text-deck: clamp(1.0625rem, 1.5vw, 1.1875rem);
   --text-title: clamp(2rem, 4.1vw, 3.65rem);
   --space-1: 8px;
   --space-2: 16px;
@@ -56,9 +56,9 @@
   min-height: 100vh;
   background: var(--room);
   color: var(--ink);
-  font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
 }
@@ -2493,8 +2493,6 @@
   color: var(--ink);
 }
 
-.chapter-dialog::backdrop { background: #14110d99; }
-body:has(.chapter-dialog[open]) { overflow: hidden; }
 .chapter-sheet { padding: clamp(16px, 4vw, 32px); }
 .chapter-sheet header, .chapter-sheet a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
 .chapter-sheet h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 2.1rem); letter-spacing: -.04em; }
@@ -2632,7 +2630,7 @@ body:has(.chapter-dialog[open]) { overflow: hidden; }
 }
 
 .exhibit .choice-strip > :is([aria-current='true'], [aria-pressed='true'], [aria-selected='true']):hover {
-  background: #c8ddff;
+  background: var(--action-pale);
 }
 
 .exhibit .quiet-tabs.choice-strip > button {
