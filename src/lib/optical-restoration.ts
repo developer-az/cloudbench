@@ -1,4 +1,4 @@
-import { act, assessRestoration, candidates, initialState, nodeName, pathKm, pathNodes, record, type Network, type RateOption, type SimState } from './rwa';
+import { act, assessRestoration, candidates, commonFree, initialState, nodeName, pathKm, pathNodes, record, spanById, type Network, type RateOption, type SimState } from './rwa';
 
 export const OPTICAL_ID = 'optical-restoration';
 export const OPTICAL_HASH = `#${OPTICAL_ID}`;
@@ -144,6 +144,59 @@ export function shorterRouteNote(frames: OpticalFrames): string | null {
       : shortest.longestGap === 0 ? `no slot, or lane of color, is free on ${shortest.path.length === 2 ? 'both' : 'all'} of its fibers`
         : `its widest shared gap is ${shortest.longestGap} of the ${least} slots a signal needs`;
   return `Why not go through ${via}? That route is shorter, at ${shortest.km} km, but ${why}.`;
+}
+
+export interface RouteRow {
+  key: string;
+  path: string[];
+  name: string;
+  km: number;
+  state: 'carrying' | 'held' | 'cut' | 'pick' | 'fits' | 'slower' | 'rejected';
+  /** One line an operator can act on. */
+  reason: string;
+  /** Slots this service holds or would take here. */
+  place: { start: number; width: number } | null;
+  /** Free on every span of the route, once this service's own slots are set aside. */
+  free: boolean[];
+  longestGap: number;
+}
+
+/** Every route between the two ends, judged from one drill frame: what carries traffic, what could, and what stops the rest. */
+export function routeBoard(frame: SimState, rate: OpticalInputs['rate']): RouteRow[] {
+  const working = frame.lightpaths[0];
+  const backup = opticalBackup(frame);
+  const { network } = frame;
+  // Set the service's own slots aside, as the controller does, so a route is not blocked by the service itself.
+  const open = working ? assessRestoration(network, working, OPTICAL_RATES).network : network;
+  const rates = OPTICAL_RATES.filter((option) => option.gbps <= rate);
+  const live = new Map(candidates(open, OPTICAL_SERVICE.from, OPTICAL_SERVICE.to, rates, rate).map((option) => [option.path.join(','), option]));
+  const pick = frame.proposals[0]?.chosen.path.join(',');
+  const intact = { ...network, spans: network.spans.map((span) => ({ ...span, up: true })) };
+  return candidates(intact, OPTICAL_SERVICE.from, OPTICAL_SERVICE.to, rates, rate).map((route): RouteRow => {
+    const { path, km } = route;
+    const key = path.join(',');
+    const option = live.get(key);
+    const stops = pathNodes(network, OPTICAL_SERVICE.from, path).slice(1, -1).map((id) => nodeName(network, id));
+    const base = {
+      key, path, km, name: stops.length ? `Via ${stops.join(' and ')}` : 'Direct',
+      free: commonFree(open, path), longestGap: option?.longestGap ?? 0,
+    };
+    const lit = [working, backup].find((item) => item?.state === 'up' && item.path.join(',') === key);
+    if (lit) {
+      const idle = lit === backup && working?.state === 'up';
+      const place = { start: lit.start, width: lit.width };
+      return { ...base, place, state: idle ? 'held' : 'carrying', reason: idle ? 'Slots held. No traffic until the working fiber fails.' : `Carrying ${lit.gbps} Gb/s.` };
+    }
+    if (!option) {
+      const broken = path.filter((id) => !spanById(network, id).up);
+      return { ...base, place: null, state: 'cut', reason: `${broken.join(', ')} is cut. Nothing can cross it.` };
+    }
+    const place = option.fit && { start: option.fit.start, width: option.fit.rate.slots };
+    return {
+      ...base, place, reason: option.note,
+      state: !option.fit ? 'rejected' : key === pick ? 'pick' : option.fit.rate.gbps < rate ? 'slower' : 'fits',
+    };
+  }).sort((a, b) => a.km - b.km);
 }
 
 export function opticalReplayHash(inputs: OpticalInputs, stage: OpticalStage): string {

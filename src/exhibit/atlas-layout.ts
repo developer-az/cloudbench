@@ -63,7 +63,7 @@ export function atlasCamera([x, y, w, h]: readonly [number, number, number, numb
   return { scale, x: width / 2 - (left + right) / 2 * scale, y: height / 2 - (top + bottom) / 2 * scale };
 }
 
-export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[], labels: readonly { box: Rect; leader: Rect }[] = [], maxGap = 164) {
+export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[], labels: readonly { box: Rect; leader: Rect }[] = [], maxGap = 164, lead = 0) {
   // IBM Plex Mono at 13px occupies 7.8px per character. Keep the route endpoints legible without squeezing the type.
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -71,7 +71,7 @@ export function atlasLabel(point: Point, text: string, width: number, height: nu
     if (last && last.length + word.length >= 25) lines.push(word);
     else lines[lines.length - 1] = last ? `${last} ${word}` : word;
   }
-  const w = Math.max(...lines.map((line) => line.length)) * 8 + 14;
+  const w = Math.max(...lines.map((line) => line.length)) * 8 + 14 + lead;
   const h = lines.length * 17 + 8;
   const offsets = [14, 34, 57, 86, 124, 164];
   for (const gap of offsets) {

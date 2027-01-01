@@ -37,64 +37,85 @@ const pickSources = (ids: string[]) =>
     .filter((source): source is ShowcaseSource => Boolean(source));
 
 const SIGNAL_STAGES = [
-  { id: 'client', label: 'Client handoff', product: 'Waveserver', role: 'A compact transport platform for data center interconnect (links between data centers). Client signals enter at the edge; a Waveserver can also host the coherent line interface.', sources: ['waveserver'], hash: '#learn-trip' },
-  { id: 'coherent', label: 'Coherent optics', product: 'WaveLogic', role: 'At the line interface, coherent optics encode client bits on a wavelength: one color of light carrying one stream of data. The receiving optics recover those bits at the far end.', sources: ['wavelogic6'], hash: '#learn-light' },
-  { id: 'line', label: 'Photonic line', product: '6500 · Reconfigurable Line System', role: 'The photonic layer combines wavelengths on fiber, amplifies them and directs them at switching sites. The 6500 family also supports packet and coherent transport functions.', sources: ['6500', 'rls'], hash: '#optical-restoration' },
-  { id: 'control', label: 'Control software', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry (live readings) for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
+  { id: 'client', label: 'Client handoff', step: 'Data comes in', plain: 'Customer traffic arrives as bits. Inside the equipment those 1s and 0s are electrical signals. There is no fiber journey yet.', changes: 'How customer traffic joins the path', product: 'Waveserver', role: 'A compact transport platform for data center interconnect (links between data centers). Client signals enter at the edge; a Waveserver can also host the coherent line interface.', sources: ['waveserver'], hash: '#learn-trip' },
+  { id: 'coherent', label: 'Coherent optics', step: 'Data becomes light', plain: 'Optics shape a laser’s light so that the light itself carries the bits. This is where data stops being electrical.', changes: 'How much data one color of light carries', product: 'WaveLogic', role: 'At the line interface, coherent optics encode client bits on a wavelength: one color of light carrying one stream of data. The receiving optics recover those bits at the far end.', sources: ['wavelogic6'], hash: '#learn-light' },
+  { id: 'line', label: 'Photonic line', step: 'Light travels on', plain: 'That light joins other colors on one fiber, is boosted along the way, and is steered toward the next city.', changes: 'How much light a fiber carries, and where it goes', product: '6500 · Reconfigurable Line System', role: 'The photonic layer combines wavelengths on fiber, amplifies them and directs them at switching sites. The 6500 family also supports packet and coherent transport functions.', sources: ['6500', 'rls'], hash: '#optical-restoration' },
+  { id: 'control', label: 'Control software', step: 'Software steers', plain: 'Software picks settings and routes, then sends instructions to the three parts below. Your data never passes through it.', changes: 'How operators set up and adjust the path', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry (live readings) for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
 ] as const;
 
-function SignalCutaway({ stage, year }: { stage: ShowcaseSignalStage | null; year: string }) {
-  const [picked, setPicked] = useState<ShowcaseSignalStage | null>(stage);
-  const [historicalRate, setHistoricalRate] = useState(100);
-  const selected = SIGNAL_STAGES.find((item) => item.id === picked);
+type Stage = (typeof SIGNAL_STAGES)[number];
+const stageOf = (id: ShowcaseSignalStage | null) => SIGNAL_STAGES.find((item) => item.id === id);
+
+/** What moves at each part: square steps are electrical bits, a smooth wave is light, dashes are instructions. */
+function StageArt({ id }: { id: Stage['id'] }) {
+  const bits = 'M4 24V10h12v14h10V10h8v14h14V10h10v14';
   return (
-    <section className="cw-cutaway equipment-workshop" aria-label="Equipment workshop">
-      <header>
-        <h3>Today’s equipment</h3>
-        <p><strong>{year} milestone:</strong> {SIGNAL_STAGES.find((item) => item.id === stage)?.label ?? 'No change to this signal path'}.
-          {' '}The 3D model illustrates functions, not that year’s chassis or rack.</p>
-      </header>
-      <ol className="equipment-then-now" aria-label="From historical evidence to the modern model">
-        <li><strong>Then · {year}</strong><span>Pick a year above to see what changed.</span></li>
-        <li><strong>Now · where it fits</strong><span>Find ★ on the modern model, then pick a part below to inspect it.</span></li>
-      </ol>
-      {year === '2016' && <figure className="equipment-rate-example">
-        <figcaption><strong>Try the 2016 rate settings</strong> · WaveLogic Ai's reported settings, not a reach model</figcaption>
-        <label htmlFor="cw-historical-rate">Line rate <output htmlFor="cw-historical-rate">{historicalRate} Gb/s</output></label>
-        <input id="cw-historical-rate" type="range" min={100} max={400} step={50} value={historicalRate}
-          onChange={(event) => setHistoricalRate(Number(event.target.value))} />
-        <div className="equipment-rate-gauge" aria-hidden="true">
-          {Array.from({ length: 8 }, (_, index) => <i key={index} data-filled={(index + 1) * 50 <= historicalRate || undefined} />)}
-        </div>
-        <p>Each block represents 50 Gb/s of line rate, not a wavelength slot. A higher setting carries more data;
-          an operator might choose a lower rate for a longer route. The historical source does not give a reach for each setting.</p>
-      </figure>}
-      <div className="choice-strip" role="group" aria-label="Signal path stages">
-        {SIGNAL_STAGES.map((item) => (
-          <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id}
-            onClick={() => setPicked(item.id)}>
-            {item.label}
+    <svg className="signal-art" viewBox="0 0 120 34" aria-hidden="true" focusable="false">
+      {id === 'client' && <path className="is-data" d={`${bits}h10V10h12v14h10V10h10v14h12`} />}
+      {id === 'coherent' && <><path className="is-data" d="M4 24V10h10v14h9V10h8v14h12" />
+        <path className="is-box" d="M46 5h28v24H46z" /><path className="is-light" d="M78 17q5-14 10 0t10 0 10 0 8-4" /></>}
+      {id === 'line' && <><path className="is-fiber" d="M4 7h112M4 27h112" /><path className="is-light" d="M4 17q6-14 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" /></>}
+      {id === 'control' && <path className="is-control" d="M60 4v10M60 14H16v16M60 14h44v16M60 14v16" />}
+    </svg>
+  );
+}
+
+function SignalStory({ picked, onPick, changed }: { picked: Stage['id']; onPick: (id: Stage['id']) => void; changed?: { stage: Stage['id']; year: string } }) {
+  const index = SIGNAL_STAGES.findIndex((item) => item.id === picked);
+  const selected = SIGNAL_STAGES[index]!;
+  const next = SIGNAL_STAGES[(index + 1) % SIGNAL_STAGES.length]!;
+  return (
+    <section id="signal-story" className="signal-story equipment-workshop" aria-label="From data to light, step by step">
+      <div className="signal-flow" role="group" aria-label="Parts of the signal path">
+        {SIGNAL_STAGES.map((item, at) => (
+          <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id} onClick={() => onPick(item.id)}>
+            <span><b aria-hidden="true">{item.id === 'control' ? 'S' : at + 1}</b> {item.step}</span>
+            <StageArt id={item.id} />
+            <small>{item.label}</small>
           </button>
         ))}
       </div>
-      <ModelCell model={{ kind: 'equipment', selected: picked, milestone: stage }} notes={<>
-        <strong>Output · Equipment and signal flow</strong>
-        <span>Left to right: electrical handoff (mint), coherent conversion, then the optical line (amber).
-          Dashed raised connections are software control; data stays below. ★ marks the milestone’s part; ◆ marks the part you’re inspecting.</span>
-      </>} />
-      <div className="equipment-detail" aria-live="polite">
-        {selected ? <>
-          <strong>{selected.product}</strong>
-          <p>{selected.role}</p>
+      <div className="signal-story-body">
+        <div className="equipment-detail" aria-live="polite">
+          <p className="signal-step">{selected.id === 'control' ? 'Separate from the data' : `Step ${index + 1} of 3`}</p>
+          <h3>{selected.step}</h3>
+          <p className="signal-plain">{selected.plain}</p>
+          <p><strong>At Ciena: {selected.product}.</strong> {selected.role}</p>
           <p className="cw-signal-links">
             {pickSources([...selected.sources]).map((source) => (
               <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
             ))}
             <ExhibitLink hash={selected.hash}>Try this yourself</ExhibitLink>
           </p>
-        </> : <p>No change to the signal path in this milestone. Choose a stage to inspect the schematic.</p>}
+        </div>
+        <button type="button" className="notebook-run signal-next" onClick={() => onPick(next.id)}>
+          {index === SIGNAL_STAGES.length - 1 ? 'Start again: data comes in' : `Next: ${next.step.toLowerCase()}`} <span aria-hidden="true">→</span>
+        </button>
       </div>
+      <ModelCell model={{ kind: 'equipment', selected: picked, changed }} notes={<>
+        <strong>The same path in 3D</strong>
+        <span>Separate mint blocks are data, the amber beam is light, and dashed lines are instructions.
+          It shows what each part does, not a real chassis or rack.</span>
+      </>} />
     </section>
+  );
+}
+
+/** The 2016 milestone is a setting, so let the reader move it. */
+function RateExample() {
+  const [historicalRate, setHistoricalRate] = useState(100);
+  return (
+    <figure className="equipment-rate-example">
+      <figcaption><strong>Try the 2016 rate settings</strong> · WaveLogic Ai's reported settings, not a reach model</figcaption>
+      <label htmlFor="cw-historical-rate">Line rate <output htmlFor="cw-historical-rate">{historicalRate} Gb/s</output></label>
+      <input id="cw-historical-rate" type="range" min={100} max={400} step={50} value={historicalRate}
+        onChange={(event) => setHistoricalRate(Number(event.target.value))} />
+      <div className="equipment-rate-gauge" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, index) => <i key={index} data-filled={(index + 1) * 50 <= historicalRate || undefined} />)}
+      </div>
+      <p>Each block represents 50 Gb/s of line rate, not a wavelength slot. A higher setting carries more data;
+        an operator might choose a lower rate for a longer route. The historical source does not give a reach for each setting.</p>
+    </figure>
   );
 }
 
@@ -112,6 +133,7 @@ const SIZE_STATS = [2, 3, 4, 5].map((index) => data.stats[index]!);
 
 export function CienaWall() {
   const [active, setActive] = useState(0);
+  const [picked, setPicked] = useState<Stage['id']>('client');
   const [fresh, setFresh] = useState(false);
   const first = useRef(true);
   const yearRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -135,6 +157,7 @@ export function CienaWall() {
   );
   const era = ERA_GROUPS[eraIndex]!;
   const sources = pickSources(milestone.sourceIds);
+  const part = stageOf(milestone.stage);
 
   // Left and right walk the twelve years; up and down hop between eras; home and end land on the
   // first milestone of the first and last era.
@@ -183,14 +206,19 @@ export function CienaWall() {
         <div className="cw-mast">
           <h2 className="cw-heading" id="cw-title">Follow the signal into the fiber.</h2>
           <p className="cw-deck">
-            Ciena, based in Maryland, makes equipment that turns data into light. Pick a stage to see what the equipment does, or choose a year to see how it changed.
+            Data goes in, light comes out, and the light travels on. Step through the path, then see what each year changed. The equipment here is from Ciena, based in Maryland.
           </p>
         </div>
       </header>
 
+      <SignalStory picked={picked} onPick={setPicked} changed={part && { stage: part.id, year: milestone.year }} />
+      <ExhibitLink className="exhibit-beat-link signal-onward" hash="#atlas-mbc-chain-east">
+        Follow a real fiber network <span aria-hidden="true">→</span>
+      </ExhibitLink>
+
       <div className="cw-body">
         <div className="cw-timeline">
-          <p className="cw-timeline-label" id="cw-timeline-label">Milestones <span>{era.era.range} · {era.era.name}</span></p>
+          <p className="cw-timeline-label" id="cw-timeline-label">What changed, year by year <span>{era.era.range} · {era.era.name}</span></p>
           <div className="cw-rail" role="tablist" aria-labelledby="cw-timeline-label" onKeyDown={onRailKey}>
             {data.timeline.map((entry, index) => (
               <button key={entry.year} type="button" role="tab" id={`cw-year-${index}`}
@@ -204,20 +232,31 @@ export function CienaWall() {
             ))}
           </div>
         </div>
-        <div className="cw-cutaway-column">
-          <SignalCutaway key={milestone.year} stage={milestone.stage} year={milestone.year} />
-          <ExhibitLink className="exhibit-beat-link" hash="#atlas-mbc-chain-east">
-            Follow a real fiber network <span aria-hidden="true">→</span>
-          </ExhibitLink>
-        </div>
         <div className="cw-history">
           <article id="cw-stage" className="cw-stage" role="tabpanel" aria-labelledby={`cw-year-${active}`}>
             <div className={`cw-stage-inner${fresh ? ' is-fresh' : ''}`}>
               <h3 className="cw-stage-title"><span>{milestone.year}</span> {milestone.title}</h3>
-              <p className="cw-stage-text">{milestone.text}</p>
-              <div className="cw-stage-change">
-                <p className="cw-change-label">What changed in the network</p>
-                <p className="cw-change-text">{milestone.change}</p>
+              <div className="cw-part">
+                <ol aria-hidden="true">
+                  {SIGNAL_STAGES.map((item, at) => <li key={item.id} data-on={item.id === part?.id || undefined}>
+                    <b>{item.id === 'control' ? 'S' : at + 1}</b><StageArt id={item.id} />
+                  </li>)}
+                </ol>
+                <p>{part ? <><strong>Changed: {part.step.toLowerCase()}.</strong> {part.changes}.</>
+                  : <><strong>Changed: the company.</strong> No part of the signal path changed.</>}</p>
+                {part && <button type="button" onClick={() => {
+                  setPicked(part.id);
+                  document.getElementById('signal-story')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                  document.querySelector<HTMLElement>(`#signal-story [data-stage="${part.id}"]`)?.focus({ preventScroll: true });
+                }}>Show it on the path <span aria-hidden="true">↑</span></button>}
+              </div>
+              <div>
+                <div className="cw-stage-change">
+                  <p className="cw-change-label">What changed in the network, and why it matters</p>
+                  <p className="cw-change-text">{milestone.change}</p>
+                </div>
+                <p className="cw-stage-text">{milestone.text}</p>
+                {milestone.year === '2016' && <RateExample />}
               </div>
               <ul className="cw-sources" aria-label="Sources for this milestone">
                 {sources.map((source) => (

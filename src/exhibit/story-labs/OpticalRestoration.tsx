@@ -4,15 +4,15 @@ import { Topology } from '../../charts/Topology';
 import lightData from '../../data/learn-light.json';
 import {
   OPTICAL_CUT, OPTICAL_DEBRIEF_HASH, OPTICAL_DEFAULT, OPTICAL_HASH, OPTICAL_ID, OPTICAL_LOADS, OPTICAL_RATES,
-  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, runOptical, shorterRouteNote,
+  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, routeBoard, runOptical, shorterRouteNote,
   type OpticalInputs, type OpticalStage,
 } from '../../lib/optical-restoration';
 import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes, type Network } from '../../lib/rwa';
 import { ExhibitLink, useExhibitNav } from '../nav';
 import { SectionLabel } from '../SectionLabel';
 import { ModelCell } from '../ModelCell';
-import { WorkshopFlow } from '../WorkshopFlow';
 import { OpticalDebrief } from './OpticalDebrief';
+import { RouteBoard } from './RouteBoard';
 import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
 
@@ -77,6 +77,16 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
   const place = inspected
     ? inspected.fit && { start: inspected.fit.start, width: inspected.fit.rate.slots }
     : active?.state === 'up' ? { start: active.start, width: active.width } : null;
+  const rows = routeBoard(frame, inputs.rate);
+  const live = rows.find((row) => row.state === 'carrying');
+  // Before and after the decision a selected route is only highlighted; during it, the spectrum view follows along.
+  const boardKey = assessment ? (inspectedOriginal ? OPTICAL_CUT : chosenKey) : picked;
+  const boardPath = rows.find((row) => row.key === boardKey)?.path;
+  const carriedAt = (stage: OpticalStage) => {
+    const at = frames[stage];
+    const spare = opticalBackup(at);
+    return at?.lightpaths[0]?.state === 'up' ? at.lightpaths[0].gbps : stage === 'cut' && spare?.state === 'up' ? spare.gbps : 0;
+  };
   const historic = view !== completed;
   const phase = OPTICAL_STAGES.indexOf(completed);
   const replayHash = opticalReplayHash(inputs, completed);
@@ -164,6 +174,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
             <button type="button" disabled={!frames[stage]} aria-current={stage === view ? 'step' : undefined}
               onClick={() => selectStage(stage)}>
               {STAGE_LABEL[stage]}
+              <small>{!frames[stage] ? 'Not run yet' : stage === 'start' ? `${inputs.rate} Gb/s wanted` : `${carriedAt(stage)} Gb/s carried`}</small>
             </button>
           </li>
         ))}
@@ -181,10 +192,13 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
             </div>}
           </div>
-          <WorkshopFlow label="Selected step · signal state" steps={[
-            ['Working fiber', network.spans.find((span) => span.id === OPTICAL_CUT)?.up ? 'Available' : 'Cut'],
-            ['Traffic path', active?.state === 'up' ? active.path.join(' → ') : 'None carrying traffic'],
-          ]} />
+          <dl className="console-state" aria-label="Service state at this step">
+            <div><dt>Carried now</dt><dd>{live ? active!.gbps : 0} <small>of {inputs.rate} Gb/s</small></dd></div>
+            <div><dt>Active path</dt><dd>{live ? live.path.join(' → ') : 'None'}</dd></div>
+            <div data-alarm={!network.spans.find((span) => span.id === OPTICAL_CUT)?.up || undefined}><dt>Working fiber {OPTICAL_CUT}</dt>
+              <dd>{network.spans.find((span) => span.id === OPTICAL_CUT)?.up ? 'Intact' : 'Cut'}</dd></div>
+            <div><dt>Backup</dt><dd>{switched ? 'In use' : backup ? (backup.state === 'up' ? 'Held' : 'Lost') : 'None held'}</dd></div>
+          </dl>
           {whyNotShorter && <p className="optical-why">{whyNotShorter}</p>}
           {view === 'provision' && <p className="optical-note">A slot is one narrow lane of color in the fiber. A signal needs the same free slots on every span it crosses.</p>}
           {view === 'provision' && inputs.strategy && (
@@ -197,27 +211,30 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
             <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
         </div>
-        <section id="optical-3d" className="notebook-cell drill-model-cell" aria-labelledby="optical-3d-title">
-          <div className="notebook-input">
-            <p className="notebook-prompt">Inspect the run</p>
-            <h3 id="optical-3d-title" tabIndex={-1}>Turn the network in 3D</h3>
-            <p>This model follows the selected drill step, including replay steps. Use Top view to check which links join each site.</p>
-          </div>
-          <ModelCell model={{ kind: 'network', network, active, focus: inspected?.path ?? backup?.path }} notes={<>
-            <strong>Output · 3D model, not a map</strong>
-            <span>Amber carries traffic, mint is highlighted for review, and a gap with × marks a cut. Positions and thicknesses are schematic. The drill readout gives the current route in words.</span>
-          </>} />
-        </section>
+        <RouteBoard rows={rows} rate={inputs.rate} selected={boardKey}
+          onSelect={(key) => setPicked(assessment ? (key === OPTICAL_CUT ? 'original' : key) : picked === key ? undefined : key)} />
+        <div className="optical-lower">
         <div className="optical-map signal-instrument">
           <p className="lab-kicker">Chesapeake mesh <span> / 2D schematic with span distances</span></p>
           <Topology network={network} lightpaths={active ? [active] : []}
-            focus={inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
+            focus={boardPath ?? inspected?.path ?? (view === 'start' ? [OPTICAL_CUT] : view === 'provision' ? backup?.path : undefined)}
             focusNodes={[OPTICAL_SERVICE.from, OPTICAL_SERVICE.to]} label="Modeled Chesapeake Wave mesh" signalLabels={SIGNAL_LABELS} />
           <p className="optical-note">{view === 'start' ? 'The amber rings mark the two service endpoints.'
             : switched ? '× marks the cut fiber. The amber line is the reserved path now carrying the service.'
               : view === 'cut' ? '× marks the cut fiber. The highlighted spans show the detour under review.'
                 : backup ? 'Amber carries the service. The other highlighted spans mark the idle backup.'
                   : 'The solid amber line carries the service.'}</p>
+        </div>
+        <section id="optical-3d" className="drill-model-cell" aria-labelledby="optical-3d-title">
+          <div>
+            <h3 id="optical-3d-title" tabIndex={-1}>Turn the network in 3D</h3>
+            <p>The same mesh from above, with span names. It follows the step and route you select.</p>
+          </div>
+          <ModelCell model={{ kind: 'network', network, active, focus: boardPath ?? inspected?.path ?? backup?.path, operator: true }} notes={<>
+            <strong>Output · 3D model, not a map</strong>
+            <span>Amber carries traffic, mint is the route under review, and a gap with × is the cut. Schematic positions.</span>
+          </>} />
+        </section>
         </div>
       </div>
 

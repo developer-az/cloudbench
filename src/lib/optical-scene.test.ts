@@ -6,13 +6,14 @@ describe('optical models', () => {
   it('keeps the signal path and raised control geometry while changing the selected equipment', () => {
     const coherent = equipmentGeometry('coherent');
     const control = equipmentGeometry('control');
-    expect(coherent.labels.find(({ text }) => text.startsWith('◆'))?.text).toBe('◆ 2 · Coherent');
-    expect(control.labels.find(({ text }) => text.startsWith('◆'))?.text).toBe('◆ Control');
+    const active = (scene: typeof coherent) => scene.labels.filter(({ tone }) => tone === 'active').map(({ text }) => text);
+    expect(active(coherent)).toEqual(['2 Into light']);
+    expect(active(control)).toEqual(['Software']);
     expect(control.faces.map(({ points }) => points)).toEqual(coherent.faces.map(({ points }) => points));
-    expect(control.labels.find(({ text }) => text === '◆ Control')!.point[1])
-      .toBeGreaterThan(control.labels.find(({ text }) => text === '2 · Coherent')!.point[1]);
-    expect(equipmentGeometry('line', 'coherent').labels.map(({ text }) => text))
-      .toEqual(['1 · Client', '★ 2 · Coherent', '◆ 3 · Line', 'Control']);
+    expect(control.labels.find(({ text }) => text === 'Software')!.point[1])
+      .toBeGreaterThan(control.labels.find(({ text }) => text === '2 Into light')!.point[1]);
+    expect(equipmentGeometry('line', { stage: 'coherent', year: '2016' }).labels.map(({ text }) => text))
+      .toEqual(['1 Data in', '2 Into light', '3 Onto fiber', 'Software', 'Changed in 2016']);
   });
   it('projects depth with perspective and changes the view when orbiting', () => {
     const camera = { yaw: 0, pitch: 0, zoom: 1 };
