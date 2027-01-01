@@ -78,12 +78,13 @@ describe('field act helpers', () => {
     expect(nokia.gbps).toBe(1200);
     expect(nokia.base.km).toBe(1000);
     expect(nokia.rival.km).toBe(118);
-    expect(nokia.sameBasis).toBe(true);
+    expect(nokia.base.basis).toBe('model');
+    expect(nokia.rival.basis).toBe('model');
 
     const cisco = headToHeadReach(FIELD_POINTS, 'cisco')!;
     expect(cisco.gbps).toBe(800);
-    expect(cisco.rival.basis).toBe('trial');
-    expect(cisco.sameBasis).toBe(false);
+    expect(cisco.rival).toMatchObject({ basis: 'trial', km: 1387 });
+    expect(cisco.base).toMatchObject({ basis: 'trial', km: 2104 });
 
     expect(headToHeadReach(FIELD_POINTS, 'huawei')).toBeNull();
     expect(headToHeadReach(FIELD_POINTS, 'zte')).toBeNull();

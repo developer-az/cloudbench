@@ -1,0 +1,7 @@
+traceroute to edge.example.test (203.0.113.99), 64 hops max, 52 byte packets
+ 1  gateway.lan (192.168.1.1)  1.255 ms  1.330 ms  1.105 ms
+ 2  first.example.test (198.51.100.10)  9.225 ms
+    second.example.test (198.51.100.11)  9.418 ms
+    198.51.100.12  9.670 ms
+ 3  * * *
+ 5  203.0.113.17  18.204 ms

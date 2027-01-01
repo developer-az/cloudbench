@@ -654,14 +654,12 @@ export function FieldAct() {
             ) : reach ? (
               <dl className="fa-h2h-cell">
                 <dt>Reach at {rateLabel(reach.gbps)}</dt>
-                <dd className="fa-h2h-value">{kmLabel(reach.rival.km ?? 0, reach.rival.atLeast)}</dd>
-                <dd className="fa-h2h-vs">Ciena {kmLabel(reach.base.km ?? 0)}</dd>
+                <dd className="fa-h2h-value">{kmLabel(reach.rival.km!, reach.rival.atLeast)}</dd>
+                <dd className="fa-h2h-vs">Ciena {kmLabel(reach.base.km!, reach.base.atLeast)}</dd>
                 <dd className="fa-h2h-note">
-                  {reach.sameBasis
+                  {reach.base.basis === 'model'
                     ? `Both from the ${BASIS_WORDS.model}s, at the highest rate both give a reach for.`
-                    : `${profile.name}: ${BASIS_WORDS[reach.rival.basis]}${
-                        reach.rival.date ? `, ${reach.rival.date}` : ''
-                      }. Ciena: ${BASIS_WORDS.model}. Different bases, so not a like-for-like test.`}
+                    : `${profile.name}: reported terrestrial trial (${reach.rival.date}). Ciena: reported terrestrial trial (${reach.base.date}). Different equipment and networks; no controlled winner.`}
                 </dd>
               </dl>
             ) : (
@@ -670,8 +668,7 @@ export function FieldAct() {
                 <dd className="fa-h2h-value is-missing">Not published</dd>
                 <dd className="fa-h2h-vs">Ciena {cienaAtTop?.km ? kmLabel(cienaAtTop.km) : 'not published'}</dd>
                 <dd className="fa-h2h-note">
-                  {profile.name} publishes no reach at any rate in these sources, so there is no common
-                  distance to compare.
+                  No shared rate with comparable evidence in these sources: neither a pair of planning tables nor a pair of terrestrial trials.
                 </dd>
               </dl>
             )}

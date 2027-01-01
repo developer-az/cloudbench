@@ -323,39 +323,28 @@ export function stepPath(
   return d;
 }
 
-const BASIS_RANK: Record<ReachBasis, number> = { model: 0, datasheet: 1, trial: 2, listed: 3 };
-
 export interface HeadToHeadReach {
   gbps: number;
   base: FieldPoint;
   rival: FieldPoint;
-  sameBasis: boolean;
 }
 
-/**
- * Reach at the highest rate where both vendors publish one. The baseline side uses its cost-model reach
- * table; the rival prefers a table, then a data sheet, then a trial. Null when the rival publishes no
- * reach at any rate the baseline also has.
- */
+/** Highest shared modeled rate, or matching terrestrial trials shown without ranking. */
 export function headToHeadReach(
   points: readonly FieldPoint[],
   rivalId: FieldVendorId,
   baseId: FieldVendorId = 'ciena',
 ): HeadToHeadReach | null {
-  const base = points.filter((p) => p.vendorId === baseId && p.basis === 'model' && p.km !== null);
-  const rival = points.filter((p) => p.vendorId === rivalId && p.km !== null);
-  const shared = [...new Set(rival.map((p) => p.gbps))]
-    .filter((gbps) => base.some((p) => p.gbps === gbps))
-    .sort((a, b) => b - a);
-  const gbps = shared[0];
-  if (gbps === undefined) return null;
-  const pick = (list: FieldPoint[]) =>
-    list
-      .filter((p) => p.gbps === gbps)
-      .sort((a, b) => BASIS_RANK[a.basis] - BASIS_RANK[b.basis] || (b.km ?? 0) - (a.km ?? 0))[0]!;
-  const basePoint = pick(base);
-  const rivalPoint = pick(rival);
-  return { gbps, base: basePoint, rival: rivalPoint, sameBasis: basePoint.basis === rivalPoint.basis };
+  for (const basis of ['model', 'trial'] as const) {
+    const eligible = points.filter((point) => point.km !== null && point.basis === basis
+      && (basis === 'model' || point.medium === 'terrestrial'));
+    const rivals = eligible.filter((point) => point.vendorId === rivalId).sort((a, b) => b.gbps - a.gbps);
+    for (const rival of rivals) {
+      const base = eligible.find((point) => point.vendorId === baseId && point.gbps === rival.gbps);
+      if (base) return { gbps: rival.gbps, base, rival };
+    }
+  }
+  return null;
 }
 
 /** One sentence comparing two published top rates. */

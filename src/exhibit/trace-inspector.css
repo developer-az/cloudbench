@@ -1,0 +1,91 @@
+.atlas-trace {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--control-line);
+  overflow-wrap: anywhere;
+}
+
+.atlas-trace > p, .atlas-trace form, .atlas-trace details {
+  max-width: 84ch;
+}
+
+.atlas-trace form { margin-block-start: var(--space-2); }
+.atlas-trace textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: 8px;
+  padding: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 monospace;
+  resize: vertical;
+}
+
+.atlas-trace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.atlas-trace-actions button {
+  min-height: var(--target);
+  padding-inline: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.atlas-trace-actions .trace-primary { background: var(--ink); color: var(--paper); }
+.atlas-trace-file input { display: block; max-width: 100%; }
+.trace-guide { max-width: 84ch; margin-block: var(--space-3); padding-block: var(--space-2); border-block: 1px solid var(--control-line); }
+.trace-guide select, #trace-command {
+  min-height: var(--target);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: 8px;
+}
+.trace-guide-steps { padding-inline-start: 1.4em; }
+.trace-guide-steps > li + li { margin-block-start: 12px; }
+#trace-command { flex: 1 1 24rem; min-width: 0; margin: 0; resize: none; overflow-wrap: anywhere; }
+.atlas-trace-result-title { scroll-margin-top: 76px; }
+.trace-sample-output { white-space: pre-wrap; }
+.trace-explainer { margin: var(--space-3) 0; max-width: 84ch; }
+.trace-explainer ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.trace-explainer li { padding: 12px; border-top: 2px solid var(--control-line); }
+.trace-explainer li span { display: block; margin-block-start: 4px; }
+.atlas-trace-schematic { margin: var(--space-3) 0; }
+.atlas-trace-schematic figcaption { max-width: 84ch; }
+.atlas-trace-result { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.trace-path { padding: 4px; }
+.trace-path-hops { list-style: none; margin: 0 0 0 8px; padding: 4px 4px 0 16px; border-inline-start: 2px dotted var(--control-line); max-height: 34rem; overflow: auto; }
+.trace-path-hops li + li { margin-block-start: 8px; }
+.trace-endpoint { margin: 0; padding: 8px 12px; background: var(--paper); border-inline-start: 3px solid var(--ink); }
+.trace-path-hops .trace-endpoint { margin-block-start: 8px; }
+.trace-hop {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: start;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.trace-hop[aria-pressed='true'] { box-shadow: inset 4px 0 var(--ink); background: var(--paper); }
+.trace-hop-title, .trace-hop-probes { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.trace-hop-title > span { font-size: .875rem; }
+.trace-hop-probes { margin-block-start: 4px; }
+.trace-reply { max-width: 100%; padding: 1px 5px; border: 1px solid var(--control-line); font-size: .875rem; overflow-wrap: anywhere; }
+:is(.trace-hop, .trace-reply)[data-unanswered] { border-style: dashed; }
+.atlas-trace-result .atlas-detail { min-height: 0; }
+.atlas-trace-gap { margin: 8px 0; padding: 4px 10px; border-block: 1px dotted var(--control-line); font-size: .875rem; }
+
+@media (max-width: 760px) {
+  .atlas-trace-result { grid-template-columns: minmax(0, 1fr); }
+  .trace-path-hops { max-height: 21rem; }
+  .trace-explainer ol { grid-template-columns: 1fr; gap: 0; }
+}
