@@ -22,7 +22,6 @@
 
 .bench-chapter {
   margin: 0 0 10px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -238,7 +237,6 @@
 }
 
 .bench-egress-num span {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -247,7 +245,6 @@
 .bench-fixed {
   margin: 0;
   padding-bottom: 12px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -469,7 +466,6 @@
   gap: 6px;
   flex: none;
   min-width: 52px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -504,7 +500,6 @@
 }
 
 .bench-target-name {
-  font-family: var(--mono);
   font-size: var(--text-small);
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -553,7 +548,6 @@
 }
 
 .bench-primary i {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
@@ -656,7 +650,6 @@
   margin: 0;
   padding-top: 9px;
   border-top: 1px solid rgb(from var(--n-900) r g b / 0.08);
-  font-family: var(--mono);
   font-size: var(--text-small);
   line-height: 1.65;
   letter-spacing: 0.01em;
@@ -668,7 +661,7 @@
   margin-right: 8px;
   font-size: inherit;
   font-weight: 500;
-  color: var(--n-500);
+  color: var(--muted);
 }
 
 .bench-sources a {
@@ -718,7 +711,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
   font-size: var(--text-small);
   font-weight: 500;
   line-height: 1.4;
@@ -771,7 +763,6 @@
 
 .bench-notes-label {
   margin: 10px 0 4px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -807,9 +798,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 18px;
-  max-width: 880px;
-  margin: 0 auto clamp(12px, 1.4vw, 16px);
-  padding: 0 4px;
 }
 
 .bench-live-head h3 {

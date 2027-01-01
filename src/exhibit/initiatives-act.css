@@ -16,7 +16,6 @@
 
 .init-chapter {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -182,7 +181,6 @@
 .init-sources,
 .init-loop-note {
   margin: 8px 0 0;
-  font-family: var(--mono);
   font-size: var(--text-small);
   line-height: 1.55;
   letter-spacing: 0.01em;
@@ -231,7 +229,6 @@
 .init-qam button small,
 .init-modes button small {
   margin-left: 6px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--init-amber);
@@ -271,7 +268,6 @@
   display: block;
   margin-top: 6px;
   max-width: 58ch;
-  font-family: var(--mono);
   font-size: var(--text-small);
   font-weight: 450;
   font-style: normal;
@@ -285,7 +281,6 @@
   padding-top: 8px;
   text-align: left;
   max-width: 58ch;
-  font-family: var(--mono);
   font-size: var(--text-small);
   font-weight: 450;
   letter-spacing: 0.01em;
@@ -415,7 +410,6 @@
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--n-0);
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 600;
   color: var(--ink);

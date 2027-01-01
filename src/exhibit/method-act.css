@@ -223,9 +223,9 @@
 }
 
 .method-glossary-controls button[aria-pressed='true'] {
-  background: var(--warm-light);
+  background: var(--on-scope);
   color: var(--n-900);
-  border-color: var(--warm-light);
+  border-color: var(--on-scope);
 }
 
 .method-empty {

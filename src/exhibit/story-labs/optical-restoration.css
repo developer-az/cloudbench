@@ -1,7 +1,5 @@
 .optical-drill {
   margin-block: var(--chapter-gap);
-  padding-block: var(--space-3);
-  border-top: 2px solid var(--signal);
   color: var(--ink);
 }
 

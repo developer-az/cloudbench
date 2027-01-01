@@ -7,7 +7,7 @@ the cloud on either end of it cost. It starts with a photo moving between two ph
 deep as transponders, modulation and network software for readers who want that. The site opens on one lit fiber between
 Virginia and Maryland that you can cut and restore, then follows the signal through thirteen chapters.
 
-![The opening page: How a photo becomes light](docs/cloudbench.png)
+![The opening page: light crossing a bundle of fibers from Ashburn to Columbia](docs/cloudbench.png)
 
 Contents: [Why](#why) · [What it does](#what-it-does) · [How to use it](#how-to-use-it) ·
 [How the model works](#how-the-model-works) · [Data and sources](#data-and-sources) ·

@@ -16,7 +16,6 @@
 
 .model-chapter {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -198,9 +197,9 @@
 }
 
 .model-term-opt input:checked + span {
-  color: var(--ink);
-  background: var(--signal-pale);
-  border-bottom-color: var(--signal-ink);
+  background: var(--ink);
+  color: var(--n-0);
+  border-bottom-color: var(--ink);
 }
 
 .model-term-opt input:focus-visible + span {
@@ -611,7 +610,6 @@
 
 .model-steps-note {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-small);
   color: var(--muted);
   text-align: right;
@@ -685,7 +683,6 @@
 
 .model-steps-empty {
   margin: 12px 0 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -693,7 +690,6 @@
 .model-caveat {
   max-width: 110ch;
   margin: 18px 0 0;
-  font-family: var(--mono);
   font-size: var(--text-small);
   line-height: 1.6;
   color: var(--muted);

@@ -165,8 +165,6 @@
 .opening-copy {
   position: absolute;
   inset: auto 0 0;
-  max-width: calc(var(--measure) + 240px);
-  margin-inline: auto;
   padding: 0 var(--gutter) clamp(24px, 4.5svh, 52px);
   pointer-events: none;
 }
@@ -248,6 +246,18 @@
   .opening-cities li[data-city='richmond'] { visibility: hidden; }
 }
 
+/* A phone on its side. */
+@media (max-height: 500px) and (min-width: 640px) {
+  .opening { min-height: 340px; }
+  .opening-cities { display: none; }
+  .opening h1 { font-size: clamp(1.9rem, 10.5svh, 2.8rem); }
+  .opening-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; margin-top: 10px; }
+  .opening-lede { font-size: var(--text-small); }
+  .opening-console > p { margin: 6px 0; font-size: var(--text-small); }
+  .button-light, .button-quiet { min-height: var(--target); }
+  .opening-play > * { flex: 0 1 auto; }
+}
+
 /* ── Ways in ── */
 
 .starts {
@@ -317,8 +327,8 @@
   overflow: hidden;
 }
 .model3d-viewport:active { cursor: grabbing; }
-.model3d-placeholder { display: grid; place-items: center; aspect-ratio: 640 / 328; margin: 0; color: var(--instrument-dim); cursor: default; }
-.model3d-viewport svg { display: block; width: 100%; user-select: none; }
+.model3d-placeholder { display: grid; place-items: center; aspect-ratio: 640 / 328; max-height: min(62vh, 480px); width: 100%; margin: 0; color: var(--instrument-dim); cursor: default; }
+.model3d-viewport svg { display: block; width: 100%; max-height: min(62vh, 480px); user-select: none; }
 .model3d-viewport text { fill: #fff; stroke: var(--n-950); stroke-width: 5px; paint-order: stroke; font: 620 19px var(--sans); pointer-events: none; }
 .model3d-viewport text[data-tone='active'] { fill: var(--amber-200); }
 .model3d-viewport text[data-tone='changed'] { fill: #c5d0ff; font-size: 17px; }

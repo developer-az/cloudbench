@@ -22,7 +22,6 @@
 
 .cost-chapter {
   margin: 0 0 10px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -83,7 +82,6 @@
 }
 
 .cost-label {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--muted);
@@ -105,7 +103,6 @@
 
 .cost-knob-value i {
   margin-left: 7px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-style: normal;
   color: var(--muted);
@@ -202,7 +199,6 @@
 
 .cost-total i {
   margin-left: 9px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
@@ -212,7 +208,6 @@
 .cost-provider {
   max-width: 32ch;
   margin: 0 0 3px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
@@ -304,7 +299,6 @@
 }
 
 .cost-key-name {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
   transition: color 0.18s ease;
@@ -434,7 +428,6 @@
 
 .cost-split-total i {
   margin-left: 10px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
@@ -444,7 +437,6 @@
 .cost-split-route {
   max-width: 60ch;
   margin: var(--space-2) 0 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   line-height: 1.6;
   color: var(--muted);
@@ -519,7 +511,6 @@
 .cost-job-meta {
   margin-top: auto;
   padding-top: 10px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -553,7 +544,6 @@
 .cost-mode button {
   padding: 4px 0;
   border-bottom: 1px solid transparent;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
   transition: color 0.18s ease, border-color 0.18s ease;
@@ -643,7 +633,6 @@
 
 .cost-readout-tag {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -663,7 +652,6 @@
 
 .cost-readout-region {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -679,7 +667,6 @@
 
 .cost-readout-figure i {
   margin-left: 6px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
@@ -688,7 +675,6 @@
 
 .cost-readout-meta {
   margin: 9px 0 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
@@ -714,7 +700,6 @@
 
 .cost-axis-note {
   position: absolute;
-  font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -738,7 +723,6 @@
 
 .cost-shared-note {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -749,7 +733,6 @@
   align-items: center;
   gap: 6px 18px;
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--muted);
 }
@@ -786,7 +769,6 @@
 .cost-caption {
   max-width: 62ch;
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
@@ -973,3 +955,5 @@
   .price-step-body { grid-template-columns: minmax(0, 1fr); }
   .price-step tbody th span { display: block; margin-inline-start: 22px; }
 }
+
+.cost :is(.cost-knob-value, .cost-total, .cost-split-total, .cost-readout-figure) i { letter-spacing: 0; }
