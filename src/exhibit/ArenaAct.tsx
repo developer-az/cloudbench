@@ -88,11 +88,14 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
             x={step === 5 ? 496 : x(km)} y="190" textAnchor={step === 5 ? 'end' : 'middle'}>{km.toLocaleString('en-US')}</text>;
         })}
         <text x="265" y="210" textAnchor="middle">Reach (km)</text>
+        {/* Each reach as light down its own fiber, A above and B below, so close results stay readable. */}
+        {aPoints.map((p) => <line key={`beam-${p.gbps}-${p.km}`} className="arena-beam-a" x1="55" x2={x(p.km)} y1={y(p.gbps) - 6} y2={y(p.gbps) - 6} />)}
+        {bPoints.map((p) => <line key={`beam-${p.gbps}-${p.km}`} className="arena-beam-b" x1="55" x2={x(p.km)} y1={y(p.gbps) + 6} y2={y(p.gbps) + 6} />)}
         {bPoints.map((p) => (
-          <rect key={`${p.gbps}-${p.km}`} className="arena-mark-b" x={x(p.km) - 8} y={y(p.gbps) - 8}
-            width="16" height="16" transform={`rotate(45 ${x(p.km)} ${y(p.gbps)})`} />
+          <rect key={`${p.gbps}-${p.km}`} className="arena-mark-b" x={x(p.km) - 5} y={y(p.gbps) + 1}
+            width="10" height="10" transform={`rotate(45 ${x(p.km)} ${y(p.gbps) + 6})`} />
         ))}
-        {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps)} r="6" />)}
+        {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps) - 6} r="5" />)}
       </svg>
       </div>
       <figcaption>

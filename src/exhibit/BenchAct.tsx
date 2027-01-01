@@ -210,7 +210,7 @@ export function BenchAct({ nearestNonce = 0 }: { nearestNonce?: number }) {
           <p className="bench-summary" aria-live="polite">
             {result.summary}
           </p>
-          {rows.length > 0 && <WorkshopFlow label="Rank order for the current use case · spacing is not a score" steps={
+          {rows.length > 0 && <WorkshopFlow lit={0} label="Rank order for the current use case · spacing is not a score" steps={
             rows.slice(0, 3).map(({ option }) => [`Rank ${option.rank} · ${option.provider}`, optionTarget(option).name])
           } />}
 

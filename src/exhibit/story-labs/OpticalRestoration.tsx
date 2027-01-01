@@ -38,7 +38,7 @@ export function OpticalRestoration({ request, debriefRequested }: {
       <header className="optical-drill-head">
         <SectionLabel id={OPTICAL_ID} className="lab-kicker" note="Modeled" />
         <h2 id="optical-drill-title">Keep Chesapeake Wave online.</h2>
-        <p>You’re on shift at Chesapeake Wave, a made-up operator. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
+        <p className="drill-deck">You’re on shift at Chesapeake Wave, a made-up operator. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
       </header>
       <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} debriefRequested={debriefRequested} />
     </div>

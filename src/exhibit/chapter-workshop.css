@@ -1,22 +1,25 @@
-.workshop-flow {
-  margin: var(--space-2) 0;
-  padding: 14px 0;
-  border-block: 1px solid var(--flow-line, var(--hairline));
-  color: var(--flow-ink, var(--ink));
-  font-size: .9375rem;
-}
-.workshop-flow figcaption { font-weight: 620; }
-.workshop-flow ol { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0 0; padding: 0; list-style: none; }
-.workshop-flow li { position: relative; flex: 1 1 100px; padding-inline-start: 16px; overflow-wrap: anywhere; }
+/* A short chain of facts, drawn as stops on one fiber. */
+.workshop-flow { margin: clamp(28px, 4vw, 48px) 0; }
+.workshop-flow figcaption { color: var(--flow-dim, var(--muted)); font-size: var(--text-note); }
+.workshop-flow ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 16px 0 0; padding: 0; list-style: none; }
+.workshop-flow li { position: relative; padding: 22px 20px 0 0; border-top: 2px solid var(--flow-line, var(--n-300)); overflow-wrap: anywhere; }
 .workshop-flow li::before {
-  content: ''; position: absolute; inset: .55em auto auto 1px; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--flow-ink, var(--ink));
+  content: ''; position: absolute; top: -8px; left: 0; width: 14px; height: 14px;
+  border: 2px solid var(--flow-ink, var(--ink)); border-radius: 50%; background: var(--flow-room, var(--room));
 }
-.workshop-flow li::after { content: ''; position: absolute; top: .74em; inset-inline-start: 8px; width: 5px; border-top: 1px solid var(--flow-ink, var(--ink)); }
+.workshop-flow li:last-child { border-color: transparent; }
+.workshop-flow [data-lit]::before { border-color: var(--amber-400); background: var(--amber-400); }
 .workshop-flow li span, .workshop-flow li strong { display: block; }
-.workshop-flow li span { color: var(--flow-dim, var(--muted)); }
+.workshop-flow li span { color: var(--flow-dim, var(--muted)); font-size: var(--text-note); }
+.workshop-flow li strong { margin-top: 2px; font-size: clamp(1.2rem, 1.9vw, 1.75rem); font-weight: 600; font-stretch: 108%; line-height: 1.15; letter-spacing: -.02em; }
 .workshop-flow a { color: var(--flow-ink, var(--ink)); }
-.exhibit :is(.lx, .method-act) .workshop-flow { --flow-ink: var(--on-scope); --flow-dim: var(--instrument-dim); --flow-line: var(--instrument-line); }
+.exhibit :is(.lx, .method-act) .workshop-flow { --flow-ink: var(--on-scope); --flow-dim: var(--instrument-dim); --flow-line: var(--instrument-line); --flow-room: var(--n-950); }
+@media (max-width: 640px) {
+  .workshop-flow ol { grid-auto-flow: row; }
+  .workshop-flow li { margin-left: 6px; padding: 0 0 20px 26px; border: 0; border-left: 2px solid var(--flow-line, var(--n-300)); }
+  .workshop-flow li:last-child { padding-bottom: 0; }
+  .workshop-flow li::before { top: 3px; left: -8px; }
+}
 .lab-sequence { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; font-size: .9375rem; border-bottom: 1px solid var(--hairline); }
 .lab-sequence a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--action); }
 .equipment-workshop header h3 { margin: 0; font-size: 1.25rem; }
@@ -67,6 +70,5 @@
 }
 .trace-window-body #trace-practice-output { background: var(--n-800); color: var(--n-0); }
 @media (max-width: 540px) {
-  .workshop-flow li { flex-basis: 100%; }
   .arena-plot-key .comparison-mark { width: 30px; height: 21px; }
 }

@@ -307,6 +307,9 @@ Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 
 - **Dark is where light is shown, white is where you read.** Amber always means the signal and red means a break.
   Every color, type size and space is a token in `src/styles.css`; chapters do not define their own.
+- **The story runs in the dark.** Everything from the opening through the drill sits in `.night`, which turns the same
+  tokens over. The page goes white where the reference chapters start.
+- **One fiber ties the chapters together.** `SectionLabel` draws it above every headline, and it lights as you scroll.
 - **One typeface.** Headlines use the wide end of the same variable font (Archivo, in `src/fonts`) that sets the
   text. IBM Plex Mono is for data and terminal output.
 - **The loading line is real.** `index.html` draws an unlit fiber before any script runs. It lights as the code, the

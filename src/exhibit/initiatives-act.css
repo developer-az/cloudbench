@@ -14,38 +14,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.init-chapter {
-  margin: 0;
-  font-size: var(--text-mini);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.init-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.init-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 620;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-}
-
-.init-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--n-700);
-  text-wrap: pretty;
-}
-
 .init-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -447,10 +415,9 @@
 @media (max-width: 980px) {
   .init-rail.choice-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .init-mast,
-  .init-layout,
-  .init-qam-stage,
-  .init-photos {
+.init-layout,
+.init-qam-stage,
+.init-photos {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -483,10 +450,6 @@
   .init-density,
   .init-loop {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .init-mast h2 {
-    font-size: clamp(2rem, 10vw, 2.6rem);
   }
 
   .init-photos img {

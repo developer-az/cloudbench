@@ -14,38 +14,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.story-chapter {
-  margin: 0;
-  font-size: var(--text-mini);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.story-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.story-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 620;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.story-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--n-700);
-  text-wrap: pretty;
-}
-
 /* ── Index and stage ────────────────────────────────────────────────────── */
 
 .story-layout {
@@ -196,14 +164,6 @@
     min-height: 0;
   }
 
-  .story-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .story-deck {
-    max-width: 56ch;
-  }
 }
 
 @media (max-width: 760px) {

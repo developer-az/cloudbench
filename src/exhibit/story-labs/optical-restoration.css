@@ -9,17 +9,11 @@
   color: var(--signal-ink);
 }
 
-.optical-drill-head h2,
 .optical-debrief h3 {
   margin: var(--space-1) 0 0;
   font-size: var(--text-title);
   line-height: 1.03;
   letter-spacing: -.04em;
-}
-
-.optical-drill-head > p:last-child {
-  max-width: 57ch;
-  margin: 12px 0 0;
 }
 
 .optical-drill h4 {
@@ -39,16 +33,16 @@
 .optical-timeline button {
   width: 100%;
   min-height: var(--target);
-  padding: 3px;
+  padding: 14px 12px 14px 0;
   border-top: 3px solid var(--control-line);
-  font-size: var(--text-small);
+  font-size: var(--text-deck);
   font-weight: 620;
-  text-align: center;
+  font-stretch: 108%;
+  text-align: left;
 }
 
 .optical-timeline button[aria-current] {
-  border-color: var(--action);
-  background: var(--action-pale);
+  border-color: var(--amber-300);
   color: var(--ink);
 }
 
@@ -90,7 +84,7 @@
 }
 
 .optical-map .chart-map {
-  max-width: 780px;
+  max-width: 860px;
   margin-inline: auto;
 }
 
@@ -373,3 +367,12 @@
 }
 
 .optical-why { margin: var(--space-2) 0 0; font-weight: 600; line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .optical-timeline button { padding-right: 4px; font-size: var(--text-note); }
+}
+
+/* The comparison opens like any other chapter. */
+.optical-debrief { display: grid; grid-template-columns: minmax(0, 1fr); }
+.optical-debrief > .guide-chapter { display: contents; }
+.optical-debrief > h3 { order: -1; max-width: 15ch; margin: 14px 0 24px; font-stretch: 122%; }

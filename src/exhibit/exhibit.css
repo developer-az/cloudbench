@@ -27,7 +27,7 @@
   --lx-rule: rgb(from var(--n-400) r g b / 0.27);
   background: var(--instrument-bg);
   color: var(--on-scope);
-  padding: clamp(60px, 6vw, 76px) 0 0;
+  padding: var(--chapter-gap) 0 0;
 }
 
 .lx::before {
@@ -44,16 +44,9 @@
 .lx-inner {
   position: relative;
   z-index: 2;
-  max-width: 1276px;
+  max-width: var(--measure);
   margin: 0 auto;
-  padding: 0 clamp(20px, 3.4vw, 48px);
-}
-
-.lx-chapter {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 620;
-  color: var(--signal-light);
+  padding: 0 var(--gutter);
 }
 
 .lx h2 {
@@ -63,22 +56,6 @@
   line-height: 0.92;
   letter-spacing: -0.045em;
   color: var(--on-scope);
-}
-
-.lx-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
-  align-items: end;
-  gap: clamp(20px, 3.4vw, 48px);
-}
-
-.lx-deck {
-  max-width: 46ch;
-  margin: 0 0 5px;
-  color: var(--lx-muted);
-  font-size: var(--text-note);
-  line-height: 1.5;
-  text-wrap: pretty;
 }
 
 /* The six stations are the first dark screen's main object. */
@@ -323,12 +300,6 @@
 .lx-focus .lx-detail {
   margin: 14px 0 0;
   max-width: none;
-}
-
-.lx-kicker {
-  font-size: var(--text-small);
-  font-weight: 620;
-  color: var(--signal-light);
 }
 
 .lx-figure {
@@ -788,16 +759,6 @@
     padding-top: 72px;
   }
 
-  .lx-head {
-    padding-top: 0;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .lx-deck {
-    margin-bottom: 0;
-  }
-
   .lx h2 {
     font-size: clamp(2.6rem, 12vw, 3.4rem);
   }
@@ -1060,7 +1021,7 @@
   min-height: var(--target);
   border-radius: var(--radius);
   background: var(--action);
-  color: var(--on-scope);
+  color: var(--on-action);
   font-size: var(--text-small);
   font-weight: 620;
   text-decoration: none;
@@ -1098,11 +1059,9 @@
 @keyframes signal-travel { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -100; } }
 
 /* Why a section follows the one before it, above that section's own name. */
-.exhibit .section-why { max-width: 72ch; text-wrap: pretty; margin: 0 0 var(--space-2); color: var(--chapter-copy, var(--muted)); font: 500 var(--text-deck)/1.5 var(--sans); letter-spacing: 0; text-transform: none; }
-.exhibit .lx .section-why { color: var(--instrument-dim); }
 
 .drill-chapter {
-  max-width: 1520px;
+  max-width: var(--measure);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -1110,17 +1069,6 @@
 .exhibit :is(.atlas-inner, .arena-inner, .cost-inner, .bench-inner, .model-inner, .fa-inner, .init-inner, .story-inner, .method-inner) {
   max-width: var(--measure);
   padding-inline: var(--gutter);
-}
-.exhibit :is(.atlas-chapter, .arena-kicker, .cost-chapter, .bench-chapter, .model-chapter, .fa-chapter, .init-chapter, .story-chapter, .method-chapter, .cw-kicker) {
-  color: var(--chapter-label, var(--action));
-  font: 620 var(--text-small)/1.4 var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.exhibit :is(.atlas-mast, .arena-mast, .cost-mast, .bench-mast, .model-mast, .fa-mast, .init-mast, .story-mast, .method-mast) h2,
-.exhibit .cw-heading {
-  font-size: var(--text-title);
-  line-height: 1.04;
 }
 .exhibit :is(.atlas-deck, .arena-deck, .cost-deck, .bench-deck, .model-deck, .fa-deck, .init-deck, .story-deck, .method-deck, .cw-deck) {
   color: var(--chapter-copy, var(--muted));
@@ -1191,7 +1139,6 @@
 }
 
 .exhibit :is(.lx, .arena-vs, .signal-instrument, .method-act) :is(select, button, a, summary):focus-visible { outline-color: var(--action-light); box-shadow: 0 0 0 2px var(--instrument-bg); }
-
 
 @media (prefers-reduced-motion: reduce) {
   .exhibit-beat-link, .signal-pulse { animation: none; transition: none; }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import showcaseRaw from '../data/ciena-showcase.json';
 import fieldNewsRaw from '../data/field-news.json';
@@ -46,16 +46,22 @@ const SIGNAL_STAGES = [
 type Stage = (typeof SIGNAL_STAGES)[number];
 const stageOf = (id: ShowcaseSignalStage | null) => SIGNAL_STAGES.find((item) => item.id === id);
 
+// Every wave repeats every 80 units and each drawing is 400 wide, so neighbours join up into one signal.
+const BITS = Array.from({ length: 7 }, (_, at) => `H${at * 80 - 80}V34h24V86h16V34h12V86h28`).join('');
+const WAVE = (half: number, height: number) => `M-80 60${Array.from({ length: Math.ceil(560 / half) }, (_, at) => `q${half / 2} ${at % 2 ? height : -height} ${half} 0`).join('')}`;
+const COLOURS = [[40, 84], [20, 62], [26.667, 40]] as const;
+
 /** What moves at each part: square steps are electrical bits, a smooth wave is light, dashes are instructions. */
 function StageArt({ id }: { id: Stage['id'] }) {
-  const bits = 'M4 24V10h12v14h10V10h8v14h14V10h10v14';
   return (
-    <svg className="signal-art" viewBox="0 0 120 34" aria-hidden="true" focusable="false">
-      {id === 'client' && <path className="is-data" d={`${bits}h10V10h12v14h10V10h10v14h12`} />}
-      {id === 'coherent' && <><path className="is-data" d="M4 24V10h10v14h9V10h8v14h12" />
-        <path className="is-box" d="M46 5h28v24H46z" /><path className="is-light" d="M78 17q5-14 10 0t10 0 10 0 8-4" /></>}
-      {id === 'line' && <><path className="is-fiber" d="M4 7h112M4 27h112" /><path className="is-light" d="M4 17q6-14 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" /></>}
-      {id === 'control' && <path className="is-control" d="M60 4v10M60 14H16v16M60 14h44v16M60 14v16" />}
+    <svg className="signal-art" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {(id === 'client' || id === 'coherent') && <svg width={id === 'client' ? 400 : 160} height="120" viewBox={`0 0 ${id === 'client' ? 400 : 160} 120`}>
+        <path className="is-data is-moving" d={`M-80 86${BITS}`} /></svg>}
+      {id === 'coherent' && <><svg x="240" width="160" height="120" viewBox="240 0 160 120"><path className="is-light is-moving" d={WAVE(40, 84)} /></svg>
+        <path className="is-box" d="M160 14h80v92h-80z" /><path className="is-beam" d="M184 60h32" /></>}
+      {id === 'line' && <><path className="is-fiber" d="M0 8h400M0 112h400" />
+        {COLOURS.map(([half, height], at) => <path key={half} className="is-light is-moving" data-colour={at} d={WAVE(half, height)} />)}</>}
+      {id === 'control' && <path className="is-control" d="M200 0v60M66 60h268M66 60v60M200 60v60M334 60v60" />}
     </svg>
   );
 }
@@ -64,17 +70,27 @@ function SignalStory({ picked, onPick, changed }: { picked: Stage['id']; onPick:
   const index = SIGNAL_STAGES.findIndex((item) => item.id === picked);
   const selected = SIGNAL_STAGES[index]!;
   const next = SIGNAL_STAGES[(index + 1) % SIGNAL_STAGES.length]!;
+  // The signal only moves while someone can see it.
+  const flow = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (!flow.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setLive(Boolean(entry?.isIntersecting)));
+    observer.observe(flow.current);
+    return () => observer.disconnect();
+  }, []);
   return (
     <section id="signal-story" className="signal-story equipment-workshop" aria-label="From data to light, step by step">
-      <div className="signal-flow" role="group" aria-label="Parts of the signal path">
+      <div className="signal-flow" ref={flow} data-live={live || undefined} role="group" aria-label="Parts of the signal path">
         {SIGNAL_STAGES.map((item, at) => (
           <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id} onClick={() => onPick(item.id)}>
-            <span><b aria-hidden="true">{item.id === 'control' ? 'S' : at + 1}</b> {item.step}</span>
             <StageArt id={item.id} />
+            <span><b aria-hidden="true">{item.id === 'control' ? 'S' : at + 1}</b> {item.step}</span>
             <small>{item.label}</small>
           </button>
         ))}
       </div>
+      <div className="signal-detail">
       <div className="signal-story-body">
         <div className="equipment-detail" aria-live="polite">
           <p className="signal-step">{selected.id === 'control' ? 'Separate from the data' : `Step ${index + 1} of 3`}</p>
@@ -97,6 +113,7 @@ function SignalStory({ picked, onPick, changed }: { picked: Stage['id']; onPick:
         <span>Separate blue blocks are data, the amber beam is light, and dashed lines are instructions.
           It shows what each part does, not a real chassis or rack.</span>
       </>} />
+      </div>
     </section>
   );
 }
