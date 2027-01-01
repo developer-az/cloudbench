@@ -16,6 +16,7 @@ export function Topology({
   focus = [],
   focusNodes = [],
   label = 'Optical mesh',
+  signalLabels,
 }: {
   network: Network;
   lightpaths?: Lightpath[];
@@ -24,9 +25,14 @@ export function Topology({
   /** Site ids to ring in amber, for example where a box sits. */
   focusNodes?: string[];
   label?: string;
+  /** Fixed label positions for the drill schematic, where the same six spans are always present. */
+  signalLabels?: { spans: Readonly<Record<string, readonly [number, number]>>; nodeLabelAbove: string };
 }) {
   const node = (id: string) => network.nodes.find((item) => item.id === id)!;
   const cut = network.spans.filter((span) => !span.up).map((span) => span.id);
+  const paper = signalLabels ? 'var(--instrument-bg)' : CHART.paper;
+  const nodeText = signalLabels ? 'var(--on-scope)' : CHART.navy;
+  const cutColor = signalLabels ? 'var(--signal-break)' : CHART.rust;
   // Offset a route sideways along each segment's perpendicular, so parallel lightpaths follow the
   // corners of the route instead of trailing a diagonal shadow.
   const offsetPoints = (pts: { x: number; y: number }[], d: number) =>
@@ -42,7 +48,7 @@ export function Topology({
       .join(' ');
   return (
     <svg
-      className="chart chart-map"
+      className={`chart chart-map${signalLabels ? ' chart-map--signal' : ''}`}
       viewBox="0 0 560 345"
       role="img"
       aria-label={`${label}: ${network.nodes.length} sites and ${network.spans.length} spans${cut.length ? `; ${cut.join(', ')} cut` : ''}${focus.length ? `; route ${focus.join(' then ')} highlighted` : ''}.`}
@@ -55,22 +61,31 @@ export function Topology({
         const mx = a.x + (z.x - a.x) * t;
         const my = a.y + (z.y - a.y) * t;
         const focused = focus.includes(span.id);
+        const spanColor = signalLabels ? '#758b81' : '#b3aa9a';
+        const focusColor = signalLabels ? '#c5b794' : CHART.ink;
         return (
           <g key={span.id}>
-            <line
-              x1={a.x}
-              y1={a.y}
-              x2={z.x}
-              y2={z.y}
-              stroke={!span.up ? CHART.rust : focused ? CHART.ink : '#b3aa9a'}
-              strokeWidth={focused ? 3 : 1.75}
-              strokeLinecap="round"
-              strokeDasharray={span.up ? undefined : '7 6'}
-            />
+            {signalLabels && !span.up ? (
+              <path className="signal-line is-cut"
+                d={`M${a.x} ${a.y} L${mx + (a.x - mx) * .15} ${my + (a.y - my) * .15} M${mx + (z.x - mx) * .15} ${my + (z.y - my) * .15} L${z.x} ${z.y}`} />
+            ) : (
+              <line
+                x1={a.x}
+                y1={a.y}
+                x2={z.x}
+                y2={z.y}
+                stroke={!span.up ? cutColor : focused ? focusColor : spanColor}
+                strokeWidth={focused ? 3 : 1.75}
+                strokeLinecap="round"
+                strokeDasharray={span.up ? undefined : '7 6'}
+              />
+            )}
             {!span.up && (
               <g>
-                <circle cx={mx} cy={my} r="10" fill={CHART.rustWash} stroke={CHART.rust} strokeWidth="1.75" />
-                <path d={`M${mx - 4.5} ${my - 4.5}l9 9M${mx + 4.5} ${my - 4.5}l-9 9`} stroke={CHART.rust} strokeWidth="1.75" strokeLinecap="round" />
+                <circle cx={mx} cy={my} r={signalLabels ? 12 : 10} fill={signalLabels ? paper : CHART.rustWash}
+                  stroke={cutColor} strokeWidth="1.75" />
+                <path d={`M${mx - 5} ${my - 5}l10 10M${mx + 5} ${my - 5}l-10 10`}
+                  stroke={cutColor} strokeWidth="2" strokeLinecap="round" />
               </g>
             )}
           </g>
@@ -81,6 +96,12 @@ export function Topology({
         const nodes = pathNodes(network, lp.from, lp.path).map(node);
         const points = offsetPoints(nodes, (index - (lightpaths.length - 1) / 2) * 4.5);
         const color = PATH_COLORS[index % PATH_COLORS.length];
+        if (signalLabels) return lp.state === 'up' ? (
+          <g key={`${lp.id}:${lp.path.join('-')}`}>
+            <polyline className="signal-line" points={points} />
+            <polyline className="signal-pulse" points={points} pathLength="100" />
+          </g>
+        ) : null;
         return (
           <g key={lp.id} opacity={lp.state === 'down' ? 0.7 : 1}>
             {/* A paper casing keeps a colored route crisp where it crosses the gray fiber. */}
@@ -111,18 +132,19 @@ export function Topology({
         const side = index % 2 === 0 ? 1 : -1;
         const lx = mx + (-gy / len) * 14 * side;
         const ly = my + (gx / len) * 14 * side;
+        const labelPoint = signalLabels?.spans[span.id];
         return (
           <text
             key={`label-${span.id}`}
             className="chart-mono"
-            x={span.up ? lx : mx}
-            y={span.up ? ly + 4 : my + 28}
+            x={labelPoint?.[0] ?? (span.up ? lx : mx)}
+            y={labelPoint?.[1] ?? (span.up ? ly + 4 : my + 28)}
             textAnchor="middle"
-            fontSize="11.5"
-            fill={span.up ? CHART.muted : CHART.rust}
+            fontSize={signalLabels ? 15 : 11.5}
+            fill={!span.up ? cutColor : signalLabels ? 'var(--instrument-dim)' : CHART.muted}
             paintOrder="stroke"
-            stroke={CHART.paper}
-            strokeWidth="4"
+            stroke={paper}
+            strokeWidth={signalLabels ? 8 : 4}
             strokeLinejoin="round"
           >
             {span.id} · {span.km} km{span.up ? '' : ' · cut'}
@@ -132,28 +154,30 @@ export function Topology({
 
       {network.nodes.map((site) => {
         const ringed = focusNodes.includes(site.id);
+        const ringColor = signalLabels ? 'var(--signal-core)' : CHART.amber;
+        const outline = signalLabels ? 'var(--instrument-dim)' : CHART.navy;
         return (
           <g key={site.id}>
             <circle
               cx={site.x}
               cy={site.y}
               r="19"
-              fill={CHART.paper}
-              stroke={ringed ? CHART.amber : CHART.navy}
+              fill={paper}
+              stroke={ringed ? ringColor : outline}
               strokeWidth={ringed ? 4 : 1.75}
             />
-            <text className="chart-mono" x={site.x} y={site.y + 4.5} textAnchor="middle" fontSize="11.5" fontWeight="600" fill={CHART.navy}>
+            <text className="chart-mono" x={site.x} y={site.y + 4.5} textAnchor="middle" fontSize={signalLabels ? 14 : 11.5} fontWeight="600" fill={nodeText}>
               {site.id}
             </text>
             <text
               x={site.x}
-              y={site.y + 38}
+              y={site.y + (signalLabels?.nodeLabelAbove === site.id ? -31 : 38)}
               textAnchor="middle"
-              fontSize="14.5"
+              fontSize={signalLabels ? 18 : 14.5}
               fontWeight="600"
-              fill={CHART.ink}
+              fill={signalLabels ? 'var(--on-scope)' : CHART.ink}
               paintOrder="stroke"
-              stroke={CHART.paper}
+              stroke={paper}
               strokeWidth="3.5"
               strokeLinejoin="round"
             >

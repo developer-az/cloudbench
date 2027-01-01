@@ -268,6 +268,8 @@ function SiteMarker({
     >
       <title>{site.label}</title>
       {selected && <circle className="atlas-marker-ring" cx={x} cy={y} r={r + 6} />}
+      {label && Math.hypot(label.x - x, label.y - y) > 32 &&
+        <line className="atlas-marker-leader" x1={x} y1={y} x2={label.x} y2={label.y + 4} />}
       {shape}
       {showLabel && label ? (
         <text className="atlas-marker-label" x={label.x} y={label.y} textAnchor={label.anchor}>
@@ -302,7 +304,11 @@ export function AtlasMap({
   const visible = new Set(sites.map((site) => site.id));
   const links = model.data.links.filter(
     (link) => visible.has(link.from) && visible.has(link.to) && linkVisible(link.kind, layers),
-  );
+  ).map((link) => {
+    const from = model.siteById.get(link.from)!;
+    const to = model.siteById.get(link.to)!;
+    return { ...link, from, to, parts: splitAtlasConnector(geometry, from, to, { greatCircle: true }) };
+  });
 
   const clusters =
     view === 'midatlantic'
@@ -326,6 +332,28 @@ export function AtlasMap({
     top: c.y - 22,
     bottom: c.y + 22,
   }));
+  if (view === 'midatlantic') {
+    for (const site of sites) {
+      const { x, y } = projectAtlasPoint(geometry, site.lon, site.lat);
+      const r = markerRadius(site.kind) + 4;
+      placedLabels.push({ left: x - r, right: x + r, top: y - r, bottom: y + r });
+    }
+    // Keep permanent labels off the dense Maryland routes as well as off the map pins.
+    for (const link of links) {
+      for (const { points } of link.parts) {
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1]!;
+          const b = points[i]!;
+          const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 10));
+          for (let j = 0; j <= steps; j++) {
+            const x = a.x + (b.x - a.x) * j / steps;
+            const y = a.y + (b.y - a.y) * j / steps;
+            placedLabels.push({ left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 });
+          }
+        }
+      }
+    }
+  }
 
   const alwaysLabelSites = sites
     .filter((site) => ALWAYS_LABEL.includes(site.kind) && !clusteredIds.has(site.id))
@@ -342,7 +370,9 @@ export function AtlasMap({
   const alwaysShowLabel = new Set<string>();
   const pinnedLabelSpot = new Map<string, LabelPlacement>();
   for (const { site, point } of alwaysLabelSites) {
-    const spot = labelSpot(point.x, point.y, site.label, bounds, placedLabels);
+    // Give the headquarters its own callout above the crossing of the Maryland corridors.
+    const hq = view === 'midatlantic' && site.id === 'ciena-fulton';
+    const spot = labelSpot(point.x + (hq ? 66 : 0), point.y - (hq ? 55 : 0), site.label, bounds, placedLabels);
     const rect = labelRect(spot, site.label);
     if (placedLabels.some((other) => rectsOverlap(rect, other, 3))) continue;
     placedLabels.push(rect);
@@ -350,11 +380,7 @@ export function AtlasMap({
     pinnedLabelSpot.set(site.id, spot);
   }
 
-  const pinnedLabelRects = Array.from(pinnedLabelSpot.entries()).flatMap(([id, spot]) => {
-    const site = sites.find((entry) => entry.id === id);
-    return site ? [labelRect(spot, site.label)] : [];
-  });
-  const labelAvoidBase = [...placedLabels, ...pinnedLabelRects];
+  const labelAvoidBase = placedLabels;
 
   const focusOrder = useMemo(() => {
     const targets: AtlasTarget[] = [];
@@ -427,14 +453,11 @@ export function AtlasMap({
       )}
 
       {links.map((link) => {
-        const from = model.siteById.get(link.from);
-        const to = model.siteById.get(link.to);
-        if (!from || !to) return null;
-        const parts = splitAtlasConnector(geometry, from, to, { greatCircle: true });
+        const { from, to, parts } = link;
         const selected = selection?.kind === 'link' && selection.id === link.id;
         const trial = link.kind === 'reported-trial';
         const kind = trial ? 'trial' : link.kind === 'measurement' ? 'measure' : 'corridor';
-        const className = `atlas-link atlas-link--${kind}${selected ? ' is-selected' : ''}`;
+        const className = `atlas-link atlas-link--${kind}${selected ? ' signal-line is-selected' : ''}`;
         const name = `${kind === 'measure' ? 'Measured TLS' : `Reported ${kind}`}: ${from.label} to ${to.label}`;
 
         return (
@@ -464,6 +487,10 @@ export function AtlasMap({
                 className={className}
                 points={part.points.map((p) => `${round(p.x)},${round(p.y)}`).join(' ')}
               />
+            ))}
+            {selected && parts.map((part, index) => (
+              <polyline key={`pulse-${index}`} className="signal-pulse" pathLength="100"
+                points={part.points.map((p) => `${round(p.x)},${round(p.y)}`).join(' ')} />
             ))}
             {trial &&
               (() => {

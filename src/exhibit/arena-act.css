@@ -1,9 +1,8 @@
-/* The Arena: leaderboard + pick-two comparator. Unnumbered on purpose — it is the
-   top-of-showroom benchmark moment, and the numbered acts below it stay the depth. */
+/* The Arena: leaderboard and pick-two comparator. */
 
 .arena {
   --arena-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --arena-ink-panel: #14110d;
+  --arena-ink-panel: var(--scope);
   padding: clamp(48px, 4.6vw, 64px) 0 clamp(44px, 4vw, 56px);
   scroll-margin-top: 24px;
 }
@@ -49,81 +48,65 @@
 }
 
 .arena-toggle {
-  display: inline-flex;
-  gap: 4px;
-  margin-top: clamp(20px, 2.2vw, 28px);
-  padding: 4px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.arena-toggle :is(button, a) {
-  display: inline-flex;
-  align-items: center;
-  text-align: center;
-  min-height: 36px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-family: var(--arena-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #4a443a;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.arena-toggle :is([aria-pressed='true'], [aria-current='true']) {
-  background: var(--arena-ink-panel);
-  color: #fdf8ee;
-}
-
-.arena-toggle :is(button, a):focus-visible {
-  outline: 1px solid var(--arena-ink-panel);
-  outline-offset: 2px;
+  margin-top: var(--space-2);
 }
 
 .arena-optical-chart {
-  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(18px, 3vw, 44px);
+  margin: var(--space-2) 0 0;
+}
+
+.arena-plot {
+  padding: var(--space-2);
+  border-radius: var(--radius);
+}
+.arena-plot-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+.arena-plot-key span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.arena-plot-key i { display: inline-block; width: 10px; height: 10px; }
+.arena-key-a { border-radius: 50%; background: #b7e4df; }
+.arena-key-b { background: var(--signal-light); transform: rotate(45deg); }
+
+@media (max-width: 820px) {
+  .arena-optical-chart { grid-template-columns: minmax(0, 1fr); }
+  .arena-plot { padding: var(--space-1); }
+  .arena-plot-key { margin: 4px 4px 12px; }
 }
 
 .arena-optical-chart svg {
   display: block;
   width: 100%;
-  max-width: 550px;
-  overflow: visible;
-  background: #faf6eb;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
 }
 
-.arena-optical-chart svg :is(line, path) { stroke: #b3a793; fill: none; }
-.arena-optical-chart svg text { font: 13px var(--arena-mono); fill: #554c3e; }
-.arena-mark-a { fill: #123858; stroke: #fff8e7; stroke-width: 1.2; }
-.arena-mark-b { fill: #e0ae65; stroke: #713e15; stroke-width: 1.2; }
-.arena-optical-chart .arena-reach-mark line { stroke: #14110d; }
-.arena-reach-mark rect { fill: #23353b; }
-.arena-optical-chart .arena-reach-mark text { fill: #fff7e7; font-size: 11px; font-weight: 600; }
-.arena-reach-verdict {
-  margin: 10px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 7px;
-  background: #f7f0e2;
-}
-.arena-reach-verdict ul { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+.arena-plot svg :is(line, path) { stroke: #8fa29682; fill: none; }
+.arena-plot svg text { font: 11px var(--arena-mono); fill: var(--instrument-dim); }
+.arena-mark-a { fill: #b7e4df; stroke: var(--instrument-bg); stroke-width: 1.4; }
+.arena-mark-b { fill: var(--signal-light); stroke: var(--instrument-bg); stroke-width: 1.4; }
+.arena-reach-verdict h4 { margin: 0; padding: 0 0 var(--space-1); font-size: var(--text-deck); }
+.arena-reach-verdict ul { padding: 0; margin: 0; list-style: none; }
 .arena-reach-verdict li {
   display: grid;
-  grid-template-columns: 6.5em minmax(0, 1fr);
+  grid-template-columns: 5.25em minmax(0, 1fr);
   gap: 8px;
-  font-size: 13px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-body);
 }
-#arena-reach { scroll-margin-top: 24px; }
+.arena-reach-verdict li > strong { color: var(--signal-ink); }
+.arena-reach-verdict li p { margin: 0; font-weight: 700; }
+.arena-reach-verdict small { display: block; color: var(--muted); font-size: var(--text-small); }
+.arena-plot-sources summary { font-weight: 700; }
 .arena-ownership { max-width: 62ch; }
-.arena-optical-chart figcaption p { margin: 6px 0 0; font-size: 13px; }
+.arena-ownership summary { border-top: var(--line-weight) solid var(--hairline); }
+.arena-plot-sources p { margin: 6px 0 0; font-size: 13px; }
 .arena-optical-chart figcaption a { margin-left: 5px; }
 .arena-optical-roster { margin-top: 16px; font-size: 13px; }
 .arena-optical-roster summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
@@ -132,17 +115,26 @@
 
 .arena-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
   gap: clamp(16px, 2vw, 24px);
   margin-top: clamp(16px, 2vw, 22px);
   align-items: start;
 }
+.arena-grid.arena-grid--optical { grid-template-columns: minmax(0, 1fr); }
 
 .arena-panel {
-  padding: clamp(18px, 2vw, 24px);
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.42);
+  padding: var(--space-2) 0;
+  border-top: var(--line-weight) solid var(--hairline);
+}
+
+.arena-panel.arena-vs {
+  padding: var(--space-2);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 500px) {
+  .arena-plot svg text { font-size: 17px; }
+  .arena-tick-extra { display: none; }
 }
 
 .arena-panel-head h3 {
@@ -318,10 +310,12 @@
 /* Head-to-head */
 
 .arena-vs {
-  background: var(--arena-ink-panel);
   border-color: var(--arena-ink-panel);
   color: #f3efe4;
 }
+.arena-optical-facts { padding: var(--space-2); }
+.arena-optical-facts .arena-table { table-layout: fixed; min-width: 0; }
+.arena-optical-facts .arena-table :is(td, th) { overflow-wrap: anywhere; }
 
 .arena-vs .arena-panel-head p {
   color: rgba(243, 239, 228, 0.72);
@@ -383,20 +377,18 @@
 .arena-swap {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: var(--target);
+  height: var(--target);
   margin-bottom: 2px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 50%;
   color: #fdf8ee;
   font-size: 16px;
   cursor: pointer;
-  transition: border-color 0.16s ease, transform 0.16s ease;
 }
 
 .arena-swap:hover {
   border-color: rgba(255, 255, 255, 0.55);
-  transform: rotate(180deg);
 }
 
 .arena-swap:focus-visible {
@@ -405,14 +397,13 @@
 }
 
 .arena-picks--optical :is(.arena-pick span, .arena-pick select, .arena-swap) { color: #342b1f; }
-.arena-picks--optical :is(.arena-pick select, .arena-swap) { border-color: #bdb39f; background: #fffaf0; }
-.arena-picks--optical .arena-pick select { appearance: auto; min-height: 44px; padding-right: 8px; }
-.arena-picks--optical .arena-swap { min-height: 42px; min-width: 42px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .arena-swap { transition: none; }
-  .arena-swap:hover { transform: none; }
+.arena-picks--optical :is(.arena-pick select, .arena-swap) {
+  border-color: var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
 }
+.arena-picks--optical .arena-pick select { appearance: auto; min-height: var(--target); padding-right: 8px; }
+.arena-picks--optical .arena-swap:hover { background: var(--signal-pale); }
 
 .arena-table-wrap {
   margin-top: 14px;

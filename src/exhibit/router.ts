@@ -23,16 +23,16 @@ export interface ExhibitAct {
   n: string;
 }
 
-/** The single numbered list of acts; every chapter label derives from it. */
+/** Reference chapters and their stable hashes. */
 export const EXHIBIT_ACTS: readonly ExhibitAct[] = ACT_DEFS.map((item, index) => ({
   ...item,
   n: String(index + 1).padStart(2, '0'),
 }));
 
-/** The chapter label shown at the head of an act, e.g. "03 / Bench". */
+/** The chapter label shown at the head of an act. */
 export function actChapterLabel(id: ExhibitActId): string {
   const item = EXHIBIT_ACTS.find((entry) => entry.id === id);
-  return item ? `${item.n} / ${item.label}` : '';
+  return item?.label ?? '';
 }
 export type StorySlug = (typeof CHAPTERS)[number]['slug'];
 export type AtlasViewRequest = 'world' | 'us' | 'midatlantic' | 'pacific';
@@ -109,8 +109,7 @@ const ALIASES: Record<string, ExhibitTarget> = {
   '#latency-test': act('exhibit-bench'),
   '#latency': act('exhibit-bench'),
   '#measure': act('exhibit-bench'),
-  // The Arena is an unnumbered showcase between the prologue and Light; it scrolls
-  // to its own element while the chapter machinery still belongs to the first act.
+  // Keep legacy Arena URLs mapped to the existing comparison, including its evidence view.
   '#arena': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
   '#arena-optical': { act: 'exhibit-light', scrollId: 'arena', arenaMode: 'optical' },
   [`#${ARENA_REACH_ID}`]: { act: 'exhibit-light', scrollId: ARENA_REACH_ID, arenaMode: 'optical' },

@@ -70,6 +70,7 @@
   display: flex;
   flex-direction: column;
 }
+.cost .cost-knobs h3 { margin-bottom: var(--space-2); }
 
 .cost-knob {
   padding: 8px 0 7px;
@@ -120,8 +121,8 @@
 .cost-range {
   display: block;
   width: 100%;
-  height: 22px;
-  margin: 9px 0 0;
+  height: var(--target);
+  margin: 0;
   padding: 0;
   background: transparent;
   appearance: none;
@@ -130,18 +131,18 @@
 }
 
 .cost-range::-webkit-slider-runnable-track {
-  height: 1px;
+  height: 3px;
   background: linear-gradient(
     to right,
-    var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.24) var(--fill, 0%) 100%
+    var(--signal-ink) 0 var(--fill, 0%),
+    var(--control-line) var(--fill, 0%) 100%
   );
 }
 
 .cost-range::-webkit-slider-thumb {
-  width: 13px;
-  height: 13px;
-  margin-top: -6px;
+  width: 21px;
+  height: 21px;
+  margin-top: -9px;
   border: 0;
   border-radius: 50%;
   background: var(--ink);
@@ -150,17 +151,17 @@
 }
 
 .cost-range::-moz-range-track {
-  height: 1px;
+  height: 3px;
   background: linear-gradient(
     to right,
-    var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.24) var(--fill, 0%) 100%
+    var(--signal-ink) 0 var(--fill, 0%),
+    var(--control-line) var(--fill, 0%) 100%
   );
 }
 
 .cost-range::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
+  width: 21px;
+  height: 21px;
   border: 0;
   border-radius: 50%;
   background: var(--ink);
@@ -197,7 +198,7 @@
 
 .cost-total {
   margin: 5px 0 0;
-  font-size: clamp(3.2rem, 7.4vw, 7.5rem);
+  font-size: clamp(2.25rem, 4.5vw, 4.5rem);
   font-weight: 500;
   line-height: 0.84;
   letter-spacing: -0.055em;
@@ -227,6 +228,7 @@
   text-align: right;
   text-wrap: pretty;
 }
+.cost-provider span { white-space: nowrap; }
 
 .cost-bill-visual {
   display: grid;
@@ -345,9 +347,10 @@
 /* ── The split ──────────────────────────────────────────────────────────── */
 
 .cost-split {
-  margin-top: clamp(22px, 2.2vw, 28px);
-  padding-top: clamp(14px, 1.4vw, 18px);
-  border-top: 1px solid var(--hairline);
+  margin-block: var(--space-3);
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: var(--radius);
+  background: var(--paper);
 }
 
 .cost-split-head {
@@ -367,11 +370,9 @@
 
 .cost-split-lesson {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9a6b2c;
+  font-size: var(--text-deck);
+  font-weight: 700;
+  color: var(--signal-ink);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -381,10 +382,7 @@
   flex-wrap: wrap;
   gap: 8px 28px;
   margin-top: 14px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -412,7 +410,7 @@
 
 .cost-split-bar {
   display: flex;
-  height: clamp(60px, 5.6vw, 76px);
+  height: clamp(18px, 3vw, 36px);
   margin-top: 12px;
   overflow: hidden;
   border-radius: 2px;
@@ -431,21 +429,13 @@
   display: block;
   height: 100%;
   min-width: 2px;
-  background: linear-gradient(90deg, #c98a3f 0%, var(--amber) 58%, #ffcd97 100%);
+  background: var(--signal);
   transition: width var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.cost-split-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 32px;
-  margin-top: 2px;
-}
-
 .cost-split-total {
-  margin: 0;
-  font-size: clamp(4.4rem, 8.6vw, 8.6rem);
+  margin: var(--space-1) 0 0;
+  font-size: clamp(3.05rem, 7.9vw, 7.4rem);
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.06em;
@@ -466,12 +456,12 @@
 
 .cost-split-route {
   max-width: 60ch;
-  margin: 0 0 5px;
+  margin: var(--space-2) 0 0;
   font-family: var(--cost-mono);
   font-size: 11px;
   line-height: 1.6;
   color: var(--muted);
-  text-align: right;
+  text-align: left;
   text-wrap: pretty;
 }
 
@@ -602,12 +592,13 @@
   position: relative;
   height: clamp(400px, 36vw, 500px);
   margin-top: 16px;
+  overflow: clip;
   cursor: crosshair;
 }
 
 .cost-field:focus-visible {
-  outline: 1px solid rgba(20, 17, 13, 0.5);
-  outline-offset: 6px;
+  outline: 2px solid var(--signal-ink);
+  outline-offset: 3px;
 }
 
 .cost-field-art {
@@ -913,11 +904,6 @@
   .cost-split-lesson,
   .cost-caption {
     text-align: left;
-  }
-
-  .cost-split-foot {
-    flex-direction: column;
-    gap: 10px;
   }
 
   .cost-split-total {

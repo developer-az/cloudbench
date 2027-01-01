@@ -61,7 +61,7 @@
 
 .lab-source {
   font-size: 11px;
-  color: #8a8378;
+  color: var(--muted);
 }
 
 .lab-foot {
@@ -741,7 +741,7 @@
   font-size: 9.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #8a7f6f;
+  color: var(--muted);
 }
 
 .lab-layer.is-shown {

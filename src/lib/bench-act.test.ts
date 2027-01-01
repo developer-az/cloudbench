@@ -163,12 +163,12 @@ describe('bench-act helpers', () => {
     expect(rows[1].delta).toBe('±0');
   });
 
-  it('derives chapter numbers from the act list', () => {
+  it('derives reader-facing chapter labels from the act list', () => {
     expect(EXHIBIT_ACTS.find((item) => item.id === 'exhibit-bench')?.label).toBe('Bench');
-    expect(actChapterLabel('exhibit-bench')).toBe('03 / Bench');
-    expect(actChapterLabel('exhibit-model')).toBe('04 / Model');
-    expect(actChapterLabel('exhibit-field')).toBe('05 / Field');
-    expect(actChapterLabel('exhibit-story')).toBe('08 / Learn');
-    expect(actChapterLabel('exhibit-method')).toBe('09 / Method');
+    expect(actChapterLabel('exhibit-bench')).toBe('Bench');
+    expect(actChapterLabel('exhibit-model')).toBe('Model');
+    expect(actChapterLabel('exhibit-field')).toBe('Field');
+    expect(actChapterLabel('exhibit-story')).toBe('Learn');
+    expect(actChapterLabel('exhibit-method')).toBe('Method');
   });
 });

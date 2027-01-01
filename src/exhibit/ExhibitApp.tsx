@@ -7,6 +7,7 @@ import { AtlasAct } from './AtlasAct';
 import type { AtlasRequest } from './AtlasAct';
 import { BenchAct } from './BenchAct';
 import { ChapterRail } from './ChapterRail';
+import { CienaWall } from './CienaWall';
 import { CostAct } from './CostAct';
 import { FieldAct } from './FieldAct';
 import { InitiativesAct } from './InitiativesAct';
@@ -19,28 +20,22 @@ import { Prologue } from './Prologue';
 import { ARENA_REACH_ID, resolveExhibitTarget } from './router';
 import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
 import { StoryAct } from './StoryAct';
+import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// A target is ready once it is laid out and not hidden inside a closed disclosure.
-const isReady = (el: HTMLElement) =>
-  el.getClientRects().length > 0 && el.closest('details:not([open])') === null;
-
 function focusInside(el: HTMLElement) {
   const heading =
-    el.matches('h2, h3, [tabindex]') ? el : el.querySelector<HTMLElement>('h2, h3, [tabindex="-1"]');
+    el.matches('h1, h2, h3, [tabindex]') ? el : el.querySelector<HTMLElement>('h1, h2, h3, [tabindex="-1"]');
   if (!heading) return;
   if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
 }
 
 export function ExhibitApp() {
-  const [contentsOpen, setContentsOpen] = useState(false);
-  // The sheet returns focus to whatever opened it, and a tap does not focus that trigger by itself.
-  const contentsOpener = useRef<HTMLElement | null>(null);
   const [atlasRequest, setAtlasRequest] = useState<AtlasRequest | null>(null);
   const [arenaMode, setArenaMode] = useState<ArenaMode>('optical');
   const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
@@ -52,6 +47,8 @@ export function ExhibitApp() {
     const token = ++scrollToken.current;
     if (target.act === 'exhibit-top') {
       window.scrollTo({ top: 0, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+      const opening = document.getElementById(target.scrollId);
+      if (opening && smooth) focusInside(opening);
       return;
     }
     // Chapters switch on the next render, so retry briefly until the anchor exists and is laid out.
@@ -59,7 +56,13 @@ export function ExhibitApp() {
       if (token !== scrollToken.current) return;
       const needsRender = target.scrollId === OPTICAL_DEBRIEF_ID || target.scrollId === ARENA_REACH_ID;
       const el = document.getElementById(target.scrollId) ?? (needsRender ? null : document.getElementById(target.act));
-      if (el && isReady(el)) {
+      // A deep link must still reach its content when the surrounding reference is folded.
+      let disclosure = el?.closest<HTMLDetailsElement>('details:not([open])');
+      while (disclosure) {
+        disclosure.open = true;
+        disclosure = disclosure.parentElement?.closest<HTMLDetailsElement>('details:not([open])') ?? null;
+      }
+      if (el?.getClientRects().length) {
         el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
         focusInside(el);
         return;
@@ -97,35 +100,6 @@ export function ExhibitApp() {
     };
   }, [apply]);
 
-  // Acts rise in as they enter the viewport. The prologue keeps its own arrival motion.
-  useEffect(() => {
-    if (reducedMotion()) return;
-    const root = document.querySelector('.exhibit');
-    const sections = Array.from(root?.querySelectorAll<HTMLElement>('section') ?? []);
-    if (!root || sections.length === 0) return;
-    root.classList.add('reveal-on');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in');
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.06, rootMargin: '0px 0px -8% 0px' },
-    );
-    for (const section of sections) {
-      const rect = section.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        section.classList.add('is-in');
-      } else {
-        io.observe(section);
-      }
-    }
-    return () => io.disconnect();
-  }, []);
-
   const nav = useMemo<ExhibitNav>(
     () => ({
       navigate: (hash: string) => {
@@ -141,22 +115,24 @@ export function ExhibitApp() {
   return (
     <ExhibitNavContext.Provider value={nav}>
       <div className="exhibit">
-        <Prologue
-          onContents={(trigger) => {
-            contentsOpener.current = trigger;
-            setContentsOpen(true);
-          }}
-        />
-        <ArenaAct kind={arenaMode} />
-        <LightAct vendors={vendors} />
-        <CostAct />
-        <BenchAct />
-        <ModelAct />
-        <FieldAct />
-        <InitiativesAct />
-        <AtlasAct request={atlasRequest} />
-        <StoryAct request={storyRequest} opticalRequest={opticalRequest} debriefRequested={debriefRequested} />
-        <MethodAct />
+        <ChapterRail />
+        <main>
+          <Prologue />
+          <CienaWall />
+          <AtlasAct request={atlasRequest} />
+          <ArenaAct kind={arenaMode} />
+          <div className="drill-chapter">
+            <OpticalRestoration request={opticalRequest} debriefRequested={debriefRequested} />
+          </div>
+          <CostAct />
+          <LightAct vendors={vendors} />
+          <BenchAct />
+          <ModelAct />
+          <FieldAct />
+          <InitiativesAct />
+          <StoryAct request={storyRequest} />
+          <MethodAct />
+        </main>
 
         <footer className="exhibit-foot">
           <span>Cloudbench · a cost model, not a quote</span>
@@ -165,7 +141,6 @@ export function ExhibitApp() {
           </a>
         </footer>
 
-        <ChapterRail open={contentsOpen} onOpenChange={setContentsOpen} openerRef={contentsOpener} />
       </div>
     </ExhibitNavContext.Provider>
   );

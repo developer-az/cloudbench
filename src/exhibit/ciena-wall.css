@@ -4,10 +4,14 @@
   /* The active era's accent reaches the stage; each era cell overrides it for its own marks. */
   --cw-accent: #b8782c;
 
-  margin-top: clamp(46px, 4.6vw, 62px);
-  padding-top: clamp(26px, 2.8vw, 34px);
-  border-top: 1px solid var(--hairline);
-  scroll-margin-top: 24px;
+  max-width: var(--measure);
+  margin: auto;
+  padding: var(--space-3) var(--gutter) var(--space-4);
+}
+
+.cw-head {
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--signal);
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -51,140 +55,60 @@
 
 .cw-rail {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 clamp(18px, 2.4vw, 40px);
-  margin-top: clamp(24px, 2.6vw, 34px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
-.cw-era {
+.cw-timeline { grid-column: 1 / -1; }
+.cw-timeline-label { margin: 0 0 var(--space-1); font-weight: 700; }
+.cw-timeline-label span { margin-left: var(--space-1); color: var(--muted); font: var(--text-small) var(--mono); }
+.cw-year {
   position: relative;
+  min-height: 48px;
   min-width: 0;
-  padding: 14px 0 12px;
+  padding: 13px 4px 4px;
+  border-top: 1px solid var(--control-line);
+  font: 500 var(--text-small) var(--mono);
+  color: var(--muted);
 }
-
-/* The era's rule carries its accent; an unselected era keeps it soft. */
-.cw-era::before {
+.cw-year::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--cw-accent);
-  opacity: 0.34;
-  transition: opacity 0.16s;
+  inset: -3px auto auto calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--control-line);
 }
-
-.cw-era.is-active::before {
-  opacity: 1;
-}
-
-.cw-era-btn {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  color: var(--muted);
-  cursor: pointer;
-  transition: color 0.16s;
-}
-
-.cw-era-btn:hover,
-.cw-era.is-active .cw-era-btn {
-  color: var(--ink);
-}
-
-.cw-era-range {
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.cw-era-name {
-  font-family: var(--story-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.cw-years {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 10px;
-}
-
-.cw-year {
-  padding: 7px 14px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: none;
-  font-family: var(--story-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  cursor: pointer;
-  transition: color 0.16s, background 0.16s, border-color 0.16s, box-shadow 0.16s;
-}
-
-.cw-year:hover {
-  color: var(--ink);
-  background: rgba(20, 17, 13, 0.06);
-}
-
-.cw-year.is-active {
-  color: var(--room);
-  background: var(--cw-accent, var(--ink));
-  border-color: var(--cw-accent, var(--ink));
-  box-shadow: 0 0 0 3px rgba(20, 17, 13, 0.1);
-}
-
-.cw-era.is-active .cw-era-range {
-  color: var(--ink);
-  font-weight: 600;
-}
+.cw-year:hover, .cw-year[aria-selected='true'] { color: var(--ink); background: var(--signal-pale); }
+.cw-year[aria-selected='true']::before { background: var(--signal-ink); }
 
 /* ── Milestone stage and the size block ─────────────────────────────────── */
 
 .cw-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
-  gap: 0 clamp(36px, 4.6vw, 64px);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: var(--space-3) var(--space-4);
   align-items: start;
   margin-top: clamp(24px, 2.6vw, 32px);
 }
 
-/* The stage and the revenue wall stay a pair; the news band takes a full-width row beneath. */
-.cw-stage {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
+.cw-reference {
+  margin-top: var(--space-3);
+  border-top: var(--line-weight) solid var(--hairline);
 }
 
-.cw-cutaway-column {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-}
+.cw-reference summary { font-weight: 700; }
+.cw-history, .cw-cutaway-column { min-width: 0; }
 
 .cw-cutaway {
   margin: 0;
   padding: clamp(14px, 2.2vw, 24px);
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: #faf5e9;
+  border: var(--line-weight) solid var(--hairline);
+  border-radius: var(--radius);
 }
 
-.cw-cutaway h4 {
-  margin: 5px 0;
+.cw-cutaway h3 {
+  margin: 0;
   font-size: 1.2rem;
 }
 
@@ -193,49 +117,58 @@
   margin: 5px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #514638;
+  color: var(--instrument-dim);
 }
 
 .cw-cutaway-svg {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  margin-top: 12px;
+  height: 100%;
   fill: none;
-  stroke: #554934;
-  stroke-width: 2;
+  pointer-events: none;
 }
 
-.cw-cutaway-svg rect { fill: #efe5d4; }
-.cw-cutaway-svg rect.is-active { fill: #eed198; stroke: #8f5615; }
-.cw-signal-control { stroke-dasharray: 4 4; }
-.cw-signal-run { stroke: #8f5615; stroke-width: 3px; }
-.cw-signal-chip { stroke: #473b2a; }
+.cw-signal-control { stroke: #a7b6aa; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 
 .cw-signal-stages {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template: 1fr 1fr / repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(7px, 1.7vw, 22px);
+  margin-top: var(--space-2);
+  min-height: 142px;
+  align-items: center;
 }
 
 .cw-signal-stages button {
-  min-height: 44px;
-  padding: 6px;
-  border: 1px solid #c4b394;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  grid-row: 2;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px;
+  border: 1px solid #a6b3a7;
+  border-radius: 3px;
+  background: var(--instrument-bg);
+  font: 700 var(--text-small)/1.2 Manrope, sans-serif;
 }
-
-.cw-signal-stages button[aria-pressed='true'] {
-  background: #49331d;
-  color: #fff7e8;
-  border-color: #49331d;
-}
+.cw-signal-stages [data-stage='client'] { grid-column: 1; }
+.cw-signal-stages [data-stage='coherent'] { grid-column: 2; }
+.cw-signal-stages [data-stage='line'] { grid-column: 3; }
+.cw-signal-stages [data-stage='control'] { grid-area: 1 / 2; border-style: dashed; }
+.cw-signal-stages button i { width: 17px; height: 6px; border-block: 1px solid currentColor; }
+.cw-signal-stages [data-stage='coherent'] i { width: 8px; height: 8px; border: 1px solid currentColor; transform: rotate(45deg); }
+.cw-signal-stages [data-stage='line'] i { border-radius: 5px; border: 1px solid currentColor; }
+.cw-signal-stages button:hover { border-color: var(--signal-light); }
+.cw-signal-stages [aria-pressed='true'] { background: var(--signal-light); color: var(--ink); border-color: var(--signal-light); }
 
 .cw-signal-detail {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid #8a9b916e;
 }
 
 .cw-cutaway .cw-signal-links {
@@ -244,6 +177,7 @@
   gap: 6px 14px;
   margin-top: 10px;
 }
+.cw-signal-links a { color: var(--signal-light); }
 
 .cw-stage-inner {
   transition: opacity 0.17s ease, transform 0.17s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -254,25 +188,6 @@
   transform: translateY(8px);
 }
 
-.cw-stage-era {
-  margin: 0;
-  font-family: var(--story-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.cw-stage-year {
-  margin: 14px 0 0;
-  font-size: clamp(6.9rem, 8.2vw, 8.4rem);
-  font-weight: 500;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  color: var(--cw-accent, var(--ink));
-  font-variant-numeric: tabular-nums;
-}
-
 .cw-stage-title {
   margin: 18px 0 0;
   font-size: clamp(1.5rem, 2.1vw, 1.85rem);
@@ -281,6 +196,8 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
+
+.cw-stage-title span { color: var(--signal-ink); }
 
 .cw-stage-text {
   max-width: 58ch;
@@ -823,8 +740,6 @@
 }
 
 .cw-size {
-  grid-column: 1 / -1;
-  grid-row: 3;
   min-width: 0;
   max-width: 620px;
   margin-top: clamp(24px, 4vw, 48px);
@@ -948,20 +863,6 @@
     max-width: 56ch;
   }
 
-  .cw-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 38px;
-  }
-
-  /* One column: the source order is stage, news, revenue. */
-  .cw-stage,
-  .cw-cutaway-column,
-  .cw-size,
-  .crn {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
   /* The grid gap already separates the stacked blocks. */
   .crn {
     margin-top: 0;
@@ -984,29 +885,8 @@
 }
 
 @media (max-width: 760px) {
-  /* Four stacked era rows beat a scrolling strip: every year mark stays a real target. */
-  .cw-rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 12px;
-  }
-
-  .cw-era {
-    padding: 12px 0 14px;
-  }
-
-  .cw-years {
-    gap: 2px;
-  }
-
-  .cw-year {
-    min-height: 44px;
-    padding: 7px 5px;
-    font-size: 13px;
-  }
-
-  .cw-stage-year {
-    font-size: clamp(3.4rem, 12vw, 5.2rem);
-  }
+  .cw-body { grid-template-columns: minmax(0, 1fr); }
+  .cw-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 5px; }
 
   /* The news detail reads top to bottom, above the fold of its own section. */
   .crn-kicker {

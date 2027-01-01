@@ -66,76 +66,11 @@
   gap: 6px;
 }
 
-/* The rail stays in reach while the stage scrolls, so its column is navigation, not void. */
 @media (min-width: 901px) {
   .init-rail {
     position: sticky;
-    top: 24px;
+    top: var(--anchor-gap);
   }
-}
-
-.init-pillar {
-  position: relative;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 8px;
-  width: 100%;
-  padding: 13px 14px 13px 30px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  text-align: left;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  cursor: pointer;
-}
-
-.init-pillar span {
-  font-family: var(--init-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.init-pillar::before {
-  content: '';
-  position: absolute;
-  left: 13px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(20, 17, 13, 0.22);
-  transform: translateY(-50%);
-  transition: background 0.16s, transform 0.16s;
-}
-
-.init-pillar {
-  transition:
-    color var(--dur-fast, 140ms) ease,
-    background 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.init-pillar:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.6);
-  border-color: var(--hairline);
-}
-
-.init-pillar.is-active {
-  color: var(--ink);
-  background: #fffdf8;
-  border-color: rgba(20, 17, 13, 0.28);
-  box-shadow: 0 4px 14px rgba(20, 17, 13, 0.06);
-}
-
-.init-pillar.is-active::before {
-  background: var(--init-amber);
-  transform: translateY(-50%) scale(1.35);
 }
 
 @keyframes init-stage-in {
@@ -250,7 +185,7 @@
 .init-photos figcaption,
 .init-sources {
   font-size: 10.5px;
-  color: #8a8378;
+  color: var(--muted);
 }
 
 .init-photos figcaption a,
@@ -547,6 +482,8 @@
 }
 
 @media (max-width: 980px) {
+  .init-rail.choice-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .init-mast,
   .init-layout,
   .init-qam-stage,
@@ -606,7 +543,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .init-pillar,
   .init-loop a {
     transition: none;
   }
