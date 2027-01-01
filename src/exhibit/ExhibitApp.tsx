@@ -24,6 +24,7 @@ import { StoryAct } from './StoryAct';
 import { OpticalRestoration } from './story-labs/OpticalRestoration';
 import './exhibit.css';
 import './signal-guide.css';
+import './notebook.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 
@@ -141,7 +142,7 @@ export function ExhibitApp() {
 
   return (
     <ExhibitNavContext.Provider value={nav}>
-      <div className="exhibit">
+      <div className="exhibit notebook">
         <ChapterRail onRead={onRead} />
         <main>
           <Prologue resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />

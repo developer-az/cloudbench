@@ -107,6 +107,20 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
         </div>
       </div>
       </header>
+      <aside className="notebook-outline" aria-label="Notebook outline">
+        <p className="notebook-outline-title">Notebook outline</p>
+        <nav aria-label="All notebook chapters">
+          <ol>
+            {stops.map((stop, index) => (
+              <li key={stop.id}>
+                <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}>
+                  <span aria-hidden="true">{String(index).padStart(2, '0')}</span>{stop.label}
+                </ExhibitLink>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
     </>
   );
 }
