@@ -13,7 +13,7 @@ import { CienaWall } from './CienaWall';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
-import type { AtlasViewRequest, StorySlug } from './router';
+import type { StorySlug } from './router';
 import { CienaLab } from './story-labs/CienaLab';
 import { CompareLab } from './story-labs/CompareLab';
 import { HandoffLab } from './story-labs/HandoffLab';
@@ -169,10 +169,7 @@ const CHAPTER_VIEWS: ChapterView[] = [
 
 const tabId = (slug: string) => `story-tab-${slug}`;
 
-function labFor(
-  slug: string,
-  onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void,
-): ReactNode {
+function labFor(slug: string): ReactNode {
   switch (slug) {
     case ciena.slug:
       return <CienaLab titles={TITLES} />;
@@ -183,7 +180,7 @@ function labFor(
     case joins.slug:
       return <JoinsLab />;
     case light.slug:
-      return <LightLab onOpenAtlas={onOpenAtlas} />;
+      return <LightLab />;
     case incident.slug:
       return <IncidentLab />;
     case pipelineModule.slug:
@@ -196,11 +193,9 @@ function labFor(
 }
 
 export function StoryAct({
-  onOpenAtlas,
   request,
   opticalRequest,
 }: {
-  onOpenAtlas?: (target: string, view?: AtlasViewRequest) => void;
   /** A `#learn-*` deep link opens its chapter; the nonce re-opens it on a repeat request. */
   request?: { slug: StorySlug; nonce: number } | null;
   opticalRequest?: { hash: string; nonce: number } | null;
@@ -250,16 +245,23 @@ export function StoryAct({
         <header className="story-head">
           <p className="story-chapter">{actChapterLabel('exhibit-story')}</p>
           <div className="story-mast">
-            <h2 id="story-title">The story behind the numbers.</h2>
+            <h2 id="story-title">Try running an optical link.</h2>
             <p className="story-deck">
-              Eight chapters from the Learn view: the chip that makes light, the rack it lives in, the
-              cut that tests it, and the people who keep it running.
+              Start with the modeled Chesapeake service. See the spectrum it needs, cut the working span, and inspect what it takes to restore traffic.
             </p>
           </div>
           <ExhibitLink hash={OPTICAL_HASH} className="optical-feature-link">
             <span>Featured optical lab</span> Run the Chesapeake restoration drill <span aria-hidden="true">↘</span>
           </ExhibitLink>
+          <nav className="exhibit-next" aria-label="Continue from Learn">
+            <ExhibitLink hash="#learn-chapters">Browse all Learn labs</ExhibitLink>
+            <ExhibitLink hash="#atlas-mbc-chain-east">See Maryland fiber in Atlas</ExhibitLink>
+            <ExhibitLink hash="#arena-optical">Compare rate and reach in Arena</ExhibitLink>
+            <ExhibitLink hash="#cost">Estimate the link and cloud costs</ExhibitLink>
+          </nav>
         </header>
+
+        <OpticalRestoration request={opticalRequest} />
 
         <div className="story-layout">
           <div className="story-index">
@@ -310,7 +312,7 @@ export function StoryAct({
               <h3 className="story-title">{chapter.title}</h3>
               <p className="story-plain">{chapter.plain}</p>
 
-              {labFor(chapter.slug, onOpenAtlas)}
+              {labFor(chapter.slug)}
 
               <p className="story-excerpt">{chapter.excerpt}</p>
               <p className="story-madeup">
@@ -340,8 +342,7 @@ export function StoryAct({
           </article>
         </div>
 
-        <OpticalRestoration request={opticalRequest} />
-        <CienaWall onOpenAtlas={onOpenAtlas} />
+        <CienaWall />
       </div>
     </section>
   );

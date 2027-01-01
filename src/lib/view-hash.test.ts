@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXHIBIT_ACTS, resolveExhibitTarget } from '../exhibit/router';
+import { ATLAS_LINK_VIEWS, EXHIBIT_ACTS, resolveExhibitTarget } from '../exhibit/router';
+import atlasData from '../data/atlas-sites.json';
 import { CHAPTERS, LEARN_HASHES } from './chapters';
 
 describe('resolveExhibitTarget', () => {
@@ -32,6 +33,8 @@ describe('resolveExhibitTarget', () => {
     ['#wire', 'exhibit-model', 'exhibit-model'],
     ['#showcase', 'exhibit-story', 'exhibit-company'],
     ['#showcase-timeline', 'exhibit-story', 'exhibit-company'],
+    ['#exhibit-company', 'exhibit-story', 'exhibit-company'],
+    ['#learn-chapters', 'exhibit-story', 'story-panel'],
     ['#glossary-title', 'exhibit-method', 'method-glossary'],
     ['#method-sandbox', 'exhibit-model', 'exhibit-model'],
     ['#sources-title', 'exhibit-method', 'method-sources'],
@@ -39,6 +42,8 @@ describe('resolveExhibitTarget', () => {
     ['#arena', 'exhibit-light', 'arena'],
     ['#leaderboard', 'exhibit-light', 'arena'],
     ['#head-to-head', 'exhibit-light', 'arena'],
+    ['#arena-optical', 'exhibit-light', 'arena'],
+    ['#arena-cloud', 'exhibit-light', 'arena'],
     ['#not-a-view', 'exhibit-top', 'exhibit-top'],
     ['#%', 'exhibit-top', 'exhibit-top'],
   ])('routes "%s" to %s (%s)', (hash, act, scrollId) => {
@@ -73,6 +78,21 @@ describe('resolveExhibitTarget', () => {
   it('switches the Atlas to the Mid-Atlantic view for regional deep links', () => {
     expect(resolveExhibitTarget('#atlas-midatlantic')).toMatchObject({ act: 'exhibit-atlas', atlasView: 'midatlantic' });
     expect(resolveExhibitTarget('#maryland-dc').atlasView).toBe('midatlantic');
+  });
+
+  it('selects the right Arena mode, including the prior cloud bookmarks', () => {
+    expect(resolveExhibitTarget('#arena-optical').arenaMode).toBe('optical');
+    for (const hash of ['#arena-cloud', '#leaderboard', '#head-to-head']) {
+      expect(resolveExhibitTarget(hash).arenaMode).toBe('cloud');
+    }
+  });
+
+  it('opens shareable Atlas routes in the proper map view', () => {
+    for (const [id, view] of Object.entries(ATLAS_LINK_VIEWS)) {
+      expect(atlasData.links.some((link) => link.id === id), id).toBe(true);
+      expect(resolveExhibitTarget(`#atlas-${id}`)).toMatchObject({ atlasLink: id, atlasView: view });
+    }
+    expect(resolveExhibitTarget('#atlas-unknown').atlasLink).toBeUndefined();
   });
 
   it('lists nine numbered acts in order with unique hashes and ids', () => {

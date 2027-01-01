@@ -16,7 +16,7 @@ import { ExhibitNavContext } from './nav';
 import type { ExhibitNav } from './nav';
 import { Prologue } from './Prologue';
 import { resolveExhibitTarget } from './router';
-import type { AtlasViewRequest, ExhibitTarget, StorySlug } from './router';
+import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
 import { StoryAct } from './StoryAct';
 import './exhibit.css';
 
@@ -41,6 +41,7 @@ export function ExhibitApp() {
   // The sheet returns focus to whatever opened it, and a tap does not focus that trigger by itself.
   const contentsOpener = useRef<HTMLElement | null>(null);
   const [atlasRequest, setAtlasRequest] = useState<AtlasRequest | null>(null);
+  const [arenaMode, setArenaMode] = useState<ArenaMode>('optical');
   const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
   const [opticalRequest, setOpticalRequest] = useState<{ hash: string; nonce: number } | null>(null);
   const scrollToken = useRef(0);
@@ -67,9 +68,12 @@ export function ExhibitApp() {
 
   const apply = useCallback(
     (target: ExhibitTarget, smooth: boolean) => {
-      const { storySlug, atlasView, opticalHash } = target;
+      const { storySlug, atlasView, atlasLink, opticalHash, arenaMode } = target;
       if (storySlug) setStoryRequest((current) => ({ slug: storySlug, nonce: (current?.nonce ?? 0) + 1 }));
-      if (atlasView) setAtlasRequest((current) => ({ view: atlasView, nonce: (current?.nonce ?? 0) + 1 }));
+      if (target.act === 'exhibit-atlas') {
+        setAtlasRequest((current) => ({ target: atlasLink, view: atlasView ?? 'world', nonce: (current?.nonce ?? 0) + 1 }));
+      }
+      if (arenaMode) setArenaMode(arenaMode);
       if (opticalHash) setOpticalRequest((current) => ({ hash: opticalHash, nonce: (current?.nonce ?? 0) + 1 }));
       scrollTo(target, smooth);
     },
@@ -130,14 +134,6 @@ export function ExhibitApp() {
     [apply],
   );
 
-  const openAtlas = useCallback(
-    (target: string, view?: AtlasViewRequest) => {
-      setAtlasRequest((current) => ({ target, view, nonce: (current?.nonce ?? 0) + 1 }));
-      scrollTo({ act: 'exhibit-atlas', scrollId: 'exhibit-atlas' }, true);
-    },
-    [scrollTo],
-  );
-
   return (
     <ExhibitNavContext.Provider value={nav}>
       <div className="exhibit">
@@ -147,15 +143,15 @@ export function ExhibitApp() {
             setContentsOpen(true);
           }}
         />
-        <ArenaAct />
-        <LightAct vendors={vendors} onOpenAtlas={openAtlas} />
+        <ArenaAct kind={arenaMode} />
+        <LightAct vendors={vendors} />
         <CostAct />
         <BenchAct />
         <ModelAct />
         <FieldAct />
         <InitiativesAct />
         <AtlasAct request={atlasRequest} />
-        <StoryAct onOpenAtlas={openAtlas} request={storyRequest} opticalRequest={opticalRequest} />
+        <StoryAct request={storyRequest} opticalRequest={opticalRequest} />
         <MethodAct />
 
         <footer className="exhibit-foot">

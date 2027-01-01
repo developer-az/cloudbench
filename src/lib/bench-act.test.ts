@@ -168,7 +168,7 @@ describe('bench-act helpers', () => {
     expect(actChapterLabel('exhibit-bench')).toBe('03 / Bench');
     expect(actChapterLabel('exhibit-model')).toBe('04 / Model');
     expect(actChapterLabel('exhibit-field')).toBe('05 / Field');
-    expect(actChapterLabel('exhibit-story')).toBe('08 / Story');
+    expect(actChapterLabel('exhibit-story')).toBe('08 / Learn');
     expect(actChapterLabel('exhibit-method')).toBe('09 / Method');
   });
 });

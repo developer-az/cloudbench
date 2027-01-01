@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent as ReactFocusEvent } from 'react';
 import { hoverOpen, isMouse, useHoverPanel } from './hoverIntent';
+import { useExhibitNav } from './nav';
 import { EXHIBIT_ACTS } from './router';
 
 const STOPS = EXHIBIT_ACTS;
-
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function ChapterRail({
   open,
@@ -17,6 +16,7 @@ export function ChapterRail({
   /** The control that opened the sheet, so closing can put focus back on it. */
   openerRef: { current: HTMLElement | null };
 }) {
+  const { navigate } = useExhibitNav();
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
@@ -168,29 +168,16 @@ export function ChapterRail({
 
   const hover = useHoverPanel({ open: menuOpen, onOpenChange: setMenuOpen });
 
-  const go = (id: string, index: number) => {
+  const go = (index: number) => {
     const hash = STOPS[index]?.hash;
-    if (hash && hash !== window.location.hash) {
-      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
-    }
+    if (!hash) return;
     pinRef.current = { index, until: Date.now() + 1500 };
     setActive(index);
     setMenuOpen(false);
     setPreview(null);
     onOpenChange(false);
     // The sheet locks body scroll, so wait for its cleanup before moving the page.
-    window.setTimeout(() => {
-      const target = document.getElementById(id);
-      target?.scrollIntoView({
-        behavior: reduced() ? 'auto' : 'smooth',
-        block: 'start',
-      });
-      // The act heading takes focus so the keyboard reader lands in the chapter, not on <body>.
-      const heading = target?.querySelector<HTMLElement>('h2');
-      if (!heading) return;
-      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-      heading.focus({ preventScroll: true });
-    }, 80);
+    window.setTimeout(() => navigate(hash), 80);
   };
 
   const closeIfBlurred = (related: EventTarget | null) => {
@@ -232,7 +219,7 @@ export function ChapterRail({
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       const next = (active + (event.key === 'ArrowRight' ? 1 : -1) + STOPS.length) % STOPS.length;
-      go(STOPS[next]!.id, next);
+      go(next);
     }
   };
 
@@ -311,7 +298,7 @@ export function ChapterRail({
                     setMenuCursor(index);
                   }}
                   onBlur={() => setPreview(null)}
-                  onClick={() => go(stop.id, index)}
+                   onClick={() => go(index)}
                 >
                   <span className="rail-menu-n">{stop.n}</span>
                   <span className="rail-menu-label">{stop.label}</span>
@@ -375,7 +362,7 @@ export function ChapterRail({
                   ref={index === 0 ? sheetFirstRef : undefined}
                   type="button"
                   className="sheet-row"
-                  onClick={() => go(stop.id, index)}
+                   onClick={() => go(index)}
                 >
                   <span className="sheet-n">{stop.n}</span>
                   <span className="sheet-text">

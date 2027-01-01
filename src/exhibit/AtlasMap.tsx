@@ -386,7 +386,8 @@ export function AtlasMap({
     <svg
       className="atlas-svg"
       viewBox={`${x0} ${y0} ${width} ${height}`}
-      role="img"
+      role="group"
+      aria-label={`${VIEW_TITLE[view]} map of the Atlas`}
       tabIndex={0}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') moveFocus(event, 1);
@@ -432,21 +433,24 @@ export function AtlasMap({
         const parts = splitAtlasConnector(geometry, from, to, { greatCircle: true });
         const selected = selection?.kind === 'link' && selection.id === link.id;
         const trial = link.kind === 'reported-trial';
-        const className = `atlas-link atlas-link--${trial ? 'trial' : 'measure'}${selected ? ' is-selected' : ''}`;
-        const tabIndex = focusOrder.findIndex((t) => t.kind === 'link' && t.id === link.id) + 1;
+        const kind = trial ? 'trial' : link.kind === 'measurement' ? 'measure' : 'corridor';
+        const className = `atlas-link atlas-link--${kind}${selected ? ' is-selected' : ''}`;
+        const name = `${kind === 'measure' ? 'Measured TLS' : `Reported ${kind}`}: ${from.label} to ${to.label}`;
 
         return (
           <g
             key={link.id}
             role="button"
-            tabIndex={tabIndex > 0 ? tabIndex : 0}
+            tabIndex={0}
+            aria-label={name}
+            aria-pressed={selected}
             onFocus={() => onHover({ kind: 'link', id: link.id })}
             onClick={() => onSelect({ kind: 'link', id: link.id })}
             onKeyDown={(event) => activateTarget(event, () => onSelect({ kind: 'link', id: link.id }))}
             onPointerEnter={() => onHover({ kind: 'link', id: link.id })}
             onPointerLeave={() => onHover(null)}
           >
-            <title>{trial ? 'Reported trial, schematic' : `Measurement to ${to.label}`}</title>
+            <title>{name}</title>
             {parts.map((part, index) => (
               <polyline
                 key={`hit-${index}`}
@@ -496,7 +500,6 @@ export function AtlasMap({
           const placement =
             pinnedLabelSpot.get(site.id) ??
             (hoverOnly ? labelSpot(point.x, point.y, site.label, bounds, labelAvoidBase) : undefined);
-          const tabIndex = focusOrder.findIndex((t) => t.kind === 'site' && t.id === site.id) + 1;
           return (
             <SiteMarker
               key={site.id}
@@ -508,7 +511,7 @@ export function AtlasMap({
               hovered={hoveredSite}
               showLabel={showLabel}
               labelPlacement={placement}
-              tabIndex={tabIndex > 0 ? tabIndex : 0}
+              tabIndex={0}
               onKeyFocus={() => onHover({ kind: 'site', id: site.id })}
               onEnter={() => onHover({ kind: 'site', id: site.id })}
               onLeave={() => onHover(null)}
@@ -521,7 +524,6 @@ export function AtlasMap({
         const selected = selection?.kind === 'cluster' && selection.id === cluster.id;
         const hovered = hover?.kind === 'cluster' && hover.id === cluster.id;
         const showName = selected || hovered;
-        const tabIndex = focusOrder.findIndex((t) => t.kind === 'cluster' && t.id === cluster.id) + 1;
         const nameSpot = showName
           ? labelSpot(cluster.x, cluster.y, cluster.label, bounds, labelAvoidBase)
           : null;
@@ -530,7 +532,7 @@ export function AtlasMap({
             key={cluster.id}
             className={`atlas-cluster${selected ? ' is-selected' : ''}${hovered ? ' is-hover' : ''}`}
             role="button"
-            tabIndex={tabIndex > 0 ? tabIndex : 0}
+            tabIndex={0}
             onClick={() => onSelect({ kind: 'cluster', id: cluster.id })}
             onKeyDown={(event) => activateTarget(event, () => onSelect({ kind: 'cluster', id: cluster.id }))}
             onPointerEnter={() => onHover({ kind: 'cluster', id: cluster.id })}
@@ -564,7 +566,6 @@ export function AtlasMap({
           const placement =
             pinnedLabelSpot.get(site.id) ??
             labelSpot(point.x, point.y, site.label, bounds, labelAvoidBase);
-          const tabIndex = focusOrder.findIndex((t) => t.kind === 'site' && t.id === site.id) + 1;
           return (
             <g key={site.id} pointerEvents={clusteredIds.has(site.id) ? 'none' : undefined}>
               <SiteMarker
@@ -576,7 +577,7 @@ export function AtlasMap({
                 hovered={hover?.kind === 'site' && hover.id === site.id}
                 showLabel={showLabel}
                 labelPlacement={placement}
-                tabIndex={tabIndex > 0 ? tabIndex : 0}
+                 tabIndex={0}
                 onKeyFocus={() => onHover({ kind: 'site', id: site.id })}
                 onEnter={() => onHover({ kind: 'site', id: site.id })}
                 onLeave={() => onHover(null)}

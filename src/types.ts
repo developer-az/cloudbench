@@ -449,7 +449,10 @@ export interface ShowcaseSource {
 }
 
 export interface ShowcaseStat { value: string; label: string; note: string; sourceIds: string[]; }
-export interface ShowcaseTimelineEntry { year: string; title: string; text: string; change: string; sourceIds: string[]; }
+export type ShowcaseSignalStage = 'client' | 'coherent' | 'line' | 'control';
+export interface ShowcaseTimelineEntry {
+  year: string; title: string; text: string; change: string; stage: ShowcaseSignalStage | null; sourceIds: string[];
+}
 export interface ShowcasePrinciple { title: string; quote: string; attribution: string; practice: string; sourceIds: string[]; }
 export interface ShowcaseSegment { label: string; value: number; percent: number; sourceIds: string[]; }
 export interface ShowcaseFact { label: string; value: string; note: string; sourceIds: string[]; }

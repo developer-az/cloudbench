@@ -5,6 +5,7 @@ import {
   compareOptical,
   latestCienaNews,
   opticalContenders,
+  opticalReach,
   verdict,
 } from './arena';
 
@@ -48,20 +49,29 @@ describe('compareCloud', () => {
 });
 
 describe('opticalContenders and compareOptical', () => {
-  it('sorts by top rate and keeps unpublished reach as null', () => {
+  it('sorts by listed rate without using unrelated reach to break ties', () => {
     const rows = opticalContenders();
-    expect(rows.map((r) => r.id)).toEqual(['ciena', 'zte', 'cisco', 'nokia', 'infinera', 'huawei']);
-    expect(rows.find((r) => r.id === 'huawei')!.maxReachKm).toBeNull();
-    expect(rows.find((r) => r.id === 'ciena')!.reachAt800Km).toBe(2000);
+    expect(rows.map((r) => r.id)).toEqual(['ciena', 'zte', 'cisco', 'huawei', 'infinera', 'nokia']);
   });
 
-  it('scores no win where reach is unpublished on either side', () => {
+  it('scores only a matching modeled rate, and does not compare Ciena 1.6T with Nokia 1.2T', () => {
     const rows = opticalContenders();
     const ciena = rows.find((r) => r.id === 'ciena')!;
-    const huawei = rows.find((r) => r.id === 'huawei')!;
-    const cmp = compareOptical(ciena, huawei);
-    expect(cmp.find((r) => r.label.startsWith('Reach at'))!.winner).toBeNull();
-    expect(cmp.find((r) => r.label === 'Top published rate')!.winner).toBe('a');
+    const nokia = rows.find((r) => r.id === 'nokia')!;
+    const cmp = compareOptical(ciena, nokia, 'model');
+    expect(cmp.find((r) => r.label === 'Reach at 1.6 Tb/s')).toMatchObject({ a: '100 km', b: 'Not modeled', winner: null });
+    expect(cmp.find((r) => r.label === 'Reach at 800 Gb/s')).toMatchObject({ a: '2,000 km', b: '2,019 km', winner: 'b' });
+    expect(cmp.find((r) => r.label === 'Top listed rate')?.winner).toBeNull();
+  });
+
+  it('excludes subsea and model figures in the terrestrial lens, marking missing trials without a winner', () => {
+    const [ciena, cisco, nokia] = ['ciena', 'cisco', 'nokia'].map((id) => opticalContenders().find((item) => item.id === id)!);
+    const points = opticalReach('terrestrial');
+    expect(points.every((point) => point.basis === 'trial' && point.medium === 'terrestrial')).toBe(true);
+    expect(points.some((point) => point.km === 16_608)).toBe(false);
+    const cmp = compareOptical(ciena!, cisco!, 'terrestrial');
+    expect(cmp.find((r) => r.label === 'Reach at 800 Gb/s')).toMatchObject({ a: '2,104 km', b: '1,387 km', winner: null });
+    expect(compareOptical(ciena!, nokia!, 'terrestrial').find((r) => r.label === 'Reach at 800 Gb/s')?.b).toBe('Not reported here');
   });
 });
 

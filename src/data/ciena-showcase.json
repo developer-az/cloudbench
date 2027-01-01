@@ -28,84 +28,96 @@
       "year": "1992",
       "title": "A different name, one bet.",
       "text": "Ciena is founded on 8 November as HydraLite, to squeeze more television channels onto cable. It becomes Ciena in 1994, named by its first CEO, Patrick Nettles.",
-      "change": "The company starts with a way to put more signals on the same glass.",
+      "change": "HydraLite set out to carry more signals on existing fiber. The milestone marks the design goal; the commercial wavelength system came later.",
+      "stage": "line",
       "sourceIds": ["milestones"]
     },
     {
       "year": "1996",
       "title": "The first 16-channel system.",
       "text": "Ciena introduces MultiWave 1600, the first commercially available 16-channel DWDM platform. Sprint becomes its first customer.",
-      "change": "Many colors of light share one glass strand, so one fiber carries far more.",
+      "change": "Separate channels could share a strand as different wavelengths. An operator could add capacity without adding a strand for every channel.",
+      "stage": "line",
       "sourceIds": ["milestones"]
     },
     {
       "year": "1997",
       "title": "A record IPO.",
       "text": "Ciena goes public in the largest venture-backed IPO of a startup at the time, with a first-day valuation of $3.4 billion.",
-      "change": "Ciena goes from a young, investor-funded company to one anyone can buy a share of.",
+      "change": "The IPO changed how Ciena was financed. This milestone does not introduce a new wavelength, switch or fiber system.",
+      "stage": null,
       "sourceIds": ["milestones"]
     },
     {
       "year": "2001",
       "title": "Survival, and a new CEO.",
       "text": "The telecom bubble bursts. Gary Smith becomes CEO, and Ciena launches CoreDirector, its first intelligent optical core switch.",
-      "change": "The company narrows to what it does best and keeps investing through the downturn.",
+      "change": "CoreDirector gave operators an intelligent switch in the core for directing transport circuits between paths.",
+      "stage": "line",
       "sourceIds": ["milestones", "gary-bio"]
     },
     {
       "year": "2008",
       "title": "Packet meets optical.",
       "text": "Ciena acquires World Wide Packets, the basis for its entry into packet and Ethernet networking.",
-      "change": "The box starts to switch traffic as well as carry it.",
+      "change": "The acquisition brought Ethernet switching to the client side of the path, where packet traffic is grouped and handed off to transport.",
+      "stage": "client",
       "sourceIds": ["milestones"]
     },
     {
       "year": "2010",
       "title": "Global scale from Nortel.",
       "text": "Ciena acquires Nortel's Metro Ethernet Networks business, adding global reach and the packet-optical base.",
-      "change": "A focused specialist becomes a global supplier.",
-      "sourceIds": ["milestones", "lightreading-2018"]
+      "change": "The purchase expanded Ciena’s packet-optical portfolio. The 6500 family illustrates where a common platform can host transport, optical switching and line functions.",
+      "stage": "line",
+      "sourceIds": ["milestones", "lightreading-2018", "6500"]
     },
     {
       "year": "2015",
       "title": "Software becomes a business.",
       "text": "Ciena buys Cyan and creates the Blue Planet brand, adding multi-vendor inventory, orchestration and assurance software.",
-      "change": "The company now sells the layer that runs the network, not only the glass.",
+      "change": "Blue Planet extended service inventory and orchestration across vendors, above the individual devices carrying the light.",
+      "stage": "control",
       "sourceIds": ["milestones", "ciena-cyan", "blueplanet"]
     },
     {
       "year": "2016",
       "title": "Programmable light.",
-      "text": "WaveLogic Ai is unveiled with tunable capacity from 100G to 400G in 50G steps and reach up to 14,000 km.",
-      "change": "A card in the box can swap speed for distance, set by software.",
+      "text": "Ciena unveils WaveLogic Ai with programmable line rates from 100 to 400 Gb/s in 50 Gb/s steps.",
+      "change": "A coherent card could be set to a line rate that fit the route. The same hardware could trade capacity for reach.",
+      "stage": "coherent",
       "sourceIds": ["milestones"]
     },
     {
       "year": "2017",
       "title": "A software-defined optical layer.",
       "text": "Ciena unveils Liquid Spectrum, pairing WaveLogic Ai optics, Blue Planet software and a programmable photonic layer, so an operator can tune capacity and availability instead of rebuilding the line.",
-      "change": "Software turns raw capacity into something the operator can plan, change and restore.",
+      "change": "Liquid Spectrum connected optical telemetry and tunable hardware so operators could make capacity and service changes using software.",
+      "stage": "control",
       "sourceIds": ["liquid-spectrum-2017"]
     },
     {
       "year": "2023",
       "title": "1.6 Tb/s on one wavelength.",
-      "text": "Ciena announces WaveLogic 6, the first 1.6 Tb/s single-carrier coherent solution, with 800G across the longest links and 800G pluggables.",
-      "change": "The sixth generation doubles the top speed and uses less power and space for the same data.",
+      "text": "Ciena announces WaveLogic 6 Extreme at up to 1.6 Tb/s on one carrier and WaveLogic 6 Nano with 800 Gb/s pluggable options.",
+      "change": "Where the route supports the higher line rate, more client traffic can fit into one wavelength. The top rate is Ciena’s product claim, not a reach promise.",
+      "stage": "coherent",
       "sourceIds": ["wl6-pr", "wavelogic6"]
     },
     {
       "year": "2025",
       "title": "AI changes the customer mix.",
       "text": "Ciena closes the $270 million Nubis acquisition for co-packaged optics and reports $4.77 billion in revenue, with two cloud providers among its top five customers.",
-      "change": "Data centers, not just phone and internet companies, become a growing market.",
+      "change": "Nubis brings technologies for shorter links inside AI data centers, where optics can move closer to the switch chip. Those links sit upstream of the long-haul path.",
+      "stage": "client",
       "sourceIds": ["nubis", "sec-fy2025", "ten-k"]
     },
     {
       "year": "2026",
-      "title": "25 years, and the optical data center.",
+      "title": "800 Gb/s across the Pacific.",
       "text": "Gary Smith marks 25 years as CEO. Ciena and Meta report 800G over 16,608 km on a transpacific cable.",
-      "change": "Optical networking is being pulled inside the AI data center.",
+      "change": "The participants report one coherent carrier crossing a 16,608 km subsea system. That demonstrates a result on this route, not a reach specification for every link.",
+      "stage": "line",
       "sourceIds": ["gary-25", "meta-800g"]
     }
   ],
@@ -205,6 +217,7 @@
   "sources": [
     { "id": "nubis-completion", "label": "Ciena Form 8-K: completion of the Nubis acquisition", "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025044494/cien-20251007.htm", "published": "7 October 2025", "readOn": "2026-12-09", "supports": "Ciena completed the acquisition of Nubis Communications on 7 October 2025." },
     { "id": "ciena-internet2", "label": "Ciena and Internet2 reach industry record for longest terrestrial 800G coherent pluggable link", "url": "https://www.ciena.com/about/newsroom/press-releases/ciena-and-internet2-reach-industry-record-for-longest-terrestrial-800-gbs-coherent-pluggable-link", "published": "17 November 2026", "readOn": "2026-12-09", "supports": "800 Gb/s over 2,104 km on a live production loop from the SC26 show floor in Chicago to Kansas City and back, using WaveLogic 6 Nano pluggables." },
+    { "id": "waveserver", "label": "Ciena Waveserver", "url": "https://www.ciena.com/products/waveserver", "published": "Living page", "readOn": "2026-12-03", "supports": "Waveserver is a compact platform for optical transport and data center interconnect, accepting client signals and hosting coherent line interfaces." },
     { "id": "milestones", "label": "25 Big Milestones from our 25 Years at Ciena", "url": "https://www.ciena.com/insights/articles/25-Big-Milestones-from-our-25-Years-at-Ciena.html", "published": "12 December 2017", "readOn": "2026-12-05", "supports": "Founding, MultiWave 1600, IPO, CoreDirector, World Wide Packets, Nortel, Cyan, WaveLogic Ai." },
     { "id": "gary-bio", "label": "Gary B. Smith, Ciena leadership profile", "url": "https://ciena.com/about/leadership/gary-smith.html", "published": "Living page", "readOn": "2026-12-05", "supports": "People-first, best-of-breed values; the 2001 downturn; long-term focus; challenge-and-disrupt culture." },
     { "id": "gary-25", "label": "25 years of reinvention: A conversation with Ciena CEO Gary Smith", "url": "https://ciena.com/insights/blog/2026/25-years-of-reinvention-a-conversation-with-ciena-ceo-gary-smith", "published": "4 May 2026", "readOn": "2026-12-05", "supports": "25 years as CEO, acquisitions and cultural fit, long-term decisions, AI and the optical data center." },
