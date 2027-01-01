@@ -4,78 +4,150 @@
 .mac-film p { margin-block: 6px 10px; }
 .mac-film-view { margin: 0; }
 .mac-desktop {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: clamp(300px, 48vw, 390px);
-  border: 1px solid #3b5364;
-  border-radius: 8px;
+  position: relative; isolation: isolate; overflow: hidden; height: 410px;
+  border: 1px solid #3b5364; border-radius: 10px; color: #14232b; font-size: .875rem; user-select: none;
   background:
     radial-gradient(ellipse at 82% 117%, #55a6cc 0 27%, transparent 28%),
     radial-gradient(ellipse at 77% 112%, #5272af 0 43%, transparent 44%),
     radial-gradient(ellipse at 31% 122%, #715c91 0 50%, transparent 51%),
     #254564;
-  color: #14232b;
-  font-size: .875rem;
 }
-.mac-menu {
-  display: flex; gap: 12px; align-items: center; min-height: 27px; padding: 2px 10px;
-  background: #e6eef6; font-size: .75rem; font-weight: 550;
+.mac-desktop > * { position: absolute; }
+.mac-menu { inset: 0 0 auto; z-index: 6; display: flex; gap: 12px; align-items: center; height: 26px; padding: 0 10px; background: #e6eef6f2; font-size: .75rem; }
+.mac-menu span[data-on] { margin-inline: -5px; padding: 1px 5px; border-radius: 4px; background: #2f6fd6; color: #fff; }
+.mac-menu > :last-child { margin-inline-start: auto; }
+.mac-window {
+  width: min(600px, calc(100% - 20px)); border: 1px solid #0003; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 34px #0007;
+  transition: opacity 200ms, transform 260ms cubic-bezier(.2, .9, .3, 1);
 }
-.mac-menu span:last-child { margin-inline-start: auto; }
-.mac-wallpaper-label { position: absolute; inset: 42% 0 auto; text-align: center; color: white; font-weight: 700; }
-.mac-spotlight {
-  width: min(465px, calc(100% - 24px)); margin: 62px auto 0; border-radius: 12px; padding: 12px 14px;
-  background: #f6f8fa; outline: 1px solid #abc2dc; font-size: clamp(1rem, 3vw, 1.4rem);
-}
-.mac-spotlight b { margin-inline-end: 6px; font-size: 1.3em; }
-.mac-spotlight p { margin: 10px 0 0; padding: 8px; border-radius: 6px; background: #cbe0f8; font-size: .9375rem; }
-.mac-spotlight kbd { display: inline-block; margin-inline-end: 5px; padding: 1px 5px; border-radius: 3px; color: #fff; background: #19252f; }
-.mac-spotlight small { margin-inline-start: 5px; }
-.mac-caret { display: inline-block; width: 2px; height: 1em; background: currentColor; vertical-align: text-bottom; }
-.mac-window { position: relative; width: min(570px, calc(100% - 24px)); margin: 23px auto 0; border: 1px solid #93a3b0; border-radius: 8px; overflow: hidden; }
-.mac-titlebar { display: flex; gap: 5px; align-items: center; min-height: 28px; padding: 4px 8px; background: #e6e9ec; }
-.mac-titlebar i { width: 10px; height: 10px; border-radius: 50%; background: #ca4144; }
-.mac-titlebar i:nth-child(2) { background: #e2a42a; }
-.mac-titlebar i:nth-child(3) { background: #438c4e; }
-.mac-titlebar span { flex: 1; text-align: center; font-size: .8125rem; }
-.mac-shell {
-  min-height: 150px; padding: 9px; background: #101820; color: #eff8ff;
-  font: clamp(.71rem, 1.8vw, .9rem)/1.42 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap;
-}
+.mac-browser { top: 38px; left: max(8px, 7%); height: 306px; background: #fff; }
+.mac-terminal { top: 50px; left: max(12px, 15%); height: 286px; display: flex; flex-direction: column; background: #101820; }
+.mac-window[data-back] { box-shadow: 0 4px 12px #0005; }
+.mac-window[data-back] .mac-titlebar i { background: #b9c0c6; }
+.mac-terminal[data-closed] { opacity: 0; transform: translateY(70px) scale(.55); }
+.mac-titlebar { display: flex; gap: 6px; align-items: center; height: 28px; padding: 0 9px; background: #e6e9ec; }
+.mac-titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #ec6a5e; }
+.mac-titlebar i:nth-child(2) { background: #f4be4f; }
+.mac-titlebar i:nth-child(3) { background: #61c554; }
+.mac-titlebar span { flex: 1; margin-inline-end: 45px; text-align: center; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.mac-shell { flex: 1; padding: 8px 9px; color: #eff8ff; font: clamp(.69rem, 1.7vw, .84rem)/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+.mac-shell > div { min-height: 1.5em; }
+.mac-shell mark { background: #3f638b; color: #fff; }
 .mac-prompt { color: #a9e3c2; }
-.mac-shell [data-highlight] { background: #bddbff; color: #102039; }
-.mac-browser-content { display: grid; gap: 4px; padding: 8px; background: #fff; }
-.mac-browser-content pre {
-  margin: 0; padding: 4px; border: 1px solid #8ba5b2; background: #f0f6f8;
-  font: clamp(.7rem, 1.7vw, .85rem)/1.35 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+.mac-caret { display: inline-block; width: .55em; height: 1.1em; margin-block: -.1em; background: #c9d6de; vertical-align: text-bottom; }
+.mac-caret--line { width: 2px; background: #2f6fd6; }
+.mac-page { position: relative; height: calc(100% - 28px); padding: 12px 14px; }
+.mac-page > strong { display: block; font-size: 1.05rem; }
+.mac-page > div { position: absolute; inset: 42px 14px 10px; transition: opacity 220ms; }
+.mac-page > div[data-hidden] { opacity: 0; }
+.mac-page pre {
+  height: 142px; margin: 4px 0 9px; padding: 7px; overflow: hidden; border: 1px solid #748a94; border-radius: 6px; background: #fff;
+  font: clamp(.66rem, 1.6vw, .8rem)/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.mac-demo-button { width: fit-content; padding-inline: 5px; background: #175966; color: white; }
-.mac-demo-hops { display: flex; flex-wrap: wrap; gap: 4px; }
-.mac-demo-hops > * { padding: 4px; border: 1px solid #657f8c; font-size: .75rem; }
-.mac-demo-hops b { border-style: dashed; color: #104f60; background: #dceef0; }
-.mac-demo-detail { padding: 4px; background: #eff4f6; }
-.mac-dock { position: absolute; inset: auto auto 8px 12px; display: flex; gap: 5px; border-radius: 7px; padding: 4px; background: #d6e5f2; }
-.mac-dock i { display: grid; place-items: center; width: 24px; height: 23px; border-radius: 5px; background: #12344d; color: white; font-style: normal; }
-.mac-cursor { position: absolute; width: 22px; height: 29px; z-index: 1; pointer-events: none; transition: top 180ms, left 180ms; }
-.mac-keystroke {
-  position: absolute; inset: auto 8px 8px auto; padding: 4px 7px; border-radius: 5px;
-  color: white; background: #14232b; font: 700 .75rem var(--mono);
+.mac-page pre[data-focus] { border-color: #175966; box-shadow: 0 0 0 2px #17596655; }
+.mac-page b { display: inline-block; padding: 7px 12px; border-radius: 6px; background: #175966; color: #fff; }
+.mac-page b[data-down], .mac-hops span[data-down] { filter: brightness(.8); transform: scale(.97); }
+.mac-hops { display: grid; gap: 5px; margin-top: 7px; }
+.mac-hops span { padding: 5px 9px; border: 1px solid #748a94; border-radius: 6px; font-size: .8125rem; }
+.mac-hops span:nth-child(2) { border-style: dashed; }
+.mac-hops span[data-on] { border: 2px solid #175966; padding: 4px 8px; background: #dceef0; }
+.mac-hop-detail { margin: 7px 0 0 !important; padding: 7px 9px; border-radius: 6px; background: #eff4f6; line-height: 1.35; opacity: 0; transition: opacity 220ms; }
+.mac-hop-detail[data-on] { opacity: 1; }
+.mac-spotlight {
+  top: 86px; left: 50%; z-index: 3; width: min(460px, calc(100% - 28px)); margin-inline-start: calc(min(460px, 100% - 28px) / -2); overflow: hidden;
+  border: 1px solid #fff9; border-radius: 14px; background: #f3f6f9f7; box-shadow: 0 18px 44px #0008; transition: opacity 140ms, transform 180ms;
+}
+.mac-spotlight[data-closed] { opacity: 0; transform: scale(.96); }
+.mac-spotlight > div { display: flex; align-items: center; min-height: 50px; padding: 0 14px; font-size: 1.3rem; }
+.mac-spotlight svg { width: 20px; margin-inline-end: 10px; }
+.mac-spotlight em { color: #66757f; font-style: normal; }
+.mac-spotlight p { display: flex; align-items: center; gap: 9px; margin: 0 7px 7px; padding: 7px 9px; border-radius: 8px; background: #2f6fd6; color: #fff; font-size: .9375rem; }
+.mac-spotlight p small { margin-inline-start: auto; }
+.mac-app { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #16222b; color: #fff; font: 700 .8rem var(--mono); }
+.mac-app[data-app='finder'] { background: linear-gradient(90deg, #43a5f0 50%, #e8f3fb 50%); }
+.mac-app[data-app='safari'] { background: radial-gradient(circle, #fff 0 18%, #2f7fe0 20% 100%); }
+.mac-dock { bottom: 7px; left: 50%; z-index: 1; display: flex; gap: 7px; padding: 5px 8px; border-radius: 13px; background: #dbe8f3bb; transform: translateX(-50%); }
+.mac-dock > span { position: relative; }
+.mac-dock > span[data-open]::after { content: ''; position: absolute; bottom: -4px; left: 13px; width: 4px; height: 4px; border-radius: 50%; background: #14232b; }
+.mac-dock > span[data-bounce] { animation: mac-bounce 420ms ease-out 2 alternate; }
+@keyframes mac-bounce { to { transform: translateY(-13px); } }
+.mac-switcher { top: 50%; left: 50%; z-index: 4; display: flex; gap: 12px; padding: 16px; border-radius: 18px; background: #e3ebf2ee; box-shadow: 0 14px 34px #0007; transform: translate(-50%, -50%); transition: opacity 120ms; }
+.mac-switcher[data-closed] { opacity: 0; }
+.mac-switcher > span { display: grid; justify-items: center; gap: 5px; width: 78px; padding: 9px 4px 6px; border-radius: 11px; font-size: .8125rem; font-weight: 600; }
+.mac-switcher > span[data-on] { background: #0002; }
+.mac-switcher .mac-app { width: 46px; height: 46px; border-radius: 12px; font-size: 1.1rem; }
+.mac-cursor { top: 0; left: 0; z-index: 7; width: 20px; height: 27px; margin: -2px 0 0 -2px; overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 2px #0008); will-change: transform; }
+.mac-cursor circle { fill: #ffc77d66; stroke: #ffb04d; stroke-width: 2; }
+.mac-keys { right: 10px; bottom: 54px; z-index: 5; display: flex; align-items: center; gap: 5px; padding: 6px; border-radius: 10px; background: #0d1a22e6; transition: opacity 160ms; }
+.mac-keys[data-closed] { opacity: 0; }
+.mac-keys kbd { min-width: 32px; padding: 6px 9px; border-radius: 6px; background: #f5f8fa; box-shadow: 0 3px 0 #8b9aa4; color: #14232b; font: 700 .875rem system-ui, sans-serif; text-align: center; }
+.mac-keys kbd[data-down] { background: #ffc77d; box-shadow: 0 1px 0 #8b6a3a; transform: translateY(2px); }
+.mac-progress { height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--hairline); }
+.mac-progress i { display: block; height: 100%; background: var(--action); transform-origin: left; }
+@media (max-width: 620px) {
+  .mac-browser { left: 5px; width: calc(100% - 16px); }
+  .mac-terminal { left: 11px; width: calc(100% - 16px); }
+  .mac-shell { padding-inline: 7px; }
+  .mac-menu > [data-extra] { display: none; }
+  .mac-page > div { inset-inline: 10px; }
+  .mac-page { padding-inline: 10px; }
 }
 .mac-film-view figcaption { margin-block: 8px; min-height: 4.5em; line-height: 1.45; }
 .mac-film-view figcaption strong { display: block; }
 .mac-film-controls [aria-disabled='true'] { opacity: .53; cursor: default; }
 
-.atlas-place-jump {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
-  padding: 8px 12px; border: 1px solid var(--control-line); border-radius: var(--radius);
+.atlas-find { position: relative; margin-top: var(--space-2); }
+.atlas-find label { display: block; margin-bottom: 4px; font-weight: 700; }
+.atlas-find-box { position: relative; max-width: 620px; }
+.atlas-find input {
+  width: 100%; min-height: 50px; padding: 8px 14px; font: inherit; font-size: 1rem;
+  border: 2px solid var(--action); border-radius: var(--radius); background: var(--paper); color: var(--ink);
 }
-.atlas-place-jump label { font-weight: 700; }
-.atlas-place-jump select {
-  min-height: var(--target); min-width: 0; max-width: 100%; padding-inline: 8px;
-  border: 1px solid var(--control-line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit;
+.atlas-find input::placeholder { color: var(--muted); opacity: 1; }
+.atlas-find-list {
+  position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 5; max-height: min(330px, 46vh); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--control-line); border-radius: var(--radius); background: var(--paper); box-shadow: 0 10px 28px #17283233;
 }
-.atlas-place-jump span { flex-basis: 100%; font-size: .875rem; }
+.atlas-find-list p { margin: 0; padding: 8px 14px 4px; color: var(--muted); font-size: var(--text-small); font-weight: 700; }
+.atlas-find-list [role='option'] { display: grid; align-content: center; min-height: var(--target); padding: 6px 14px; cursor: pointer; }
+.atlas-find-list [role='option']:is(:hover, [aria-selected='true']) { background: var(--action-pale); }
+.atlas-find-list [aria-selected='true'] { box-shadow: inset 3px 0 var(--action); }
+.atlas-find-list small { color: var(--muted); font-size: var(--text-small); }
+.atlas-find-count { position: absolute; top: 2px; inset-inline-start: 11.5rem; color: var(--muted); font-size: var(--text-small); }
+
+.atlas-figure { scroll-margin-block: var(--anchor-gap, 76px) 12px; border: 1px solid var(--control-line); overflow: hidden; }
+.atlas-regions, .atlas-zoom { display: flex; gap: 4px; padding: 6px; background: #f4f8f8; }
+.atlas-zoom { align-items: center; padding-top: 0; }
+.atlas-regions button { flex: 1 1 auto; }
+.atlas-zoom button:last-child { margin-inline-start: auto; }
+.atlas-zoom output { min-width: 3.4em; text-align: center; font: 500 .875rem var(--mono); }
+.exhibit :is(.atlas-regions, .atlas-zoom, .atlas-status) button {
+  min-width: var(--target); min-height: var(--target); padding: 4px 10px; border: 1px solid var(--control-line); border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); font-size: var(--text-small); font-weight: 700;
+}
+.exhibit .atlas-regions button[aria-pressed='true'] { border-color: var(--action); background: var(--action); color: var(--on-scope); }
+.exhibit .atlas-zoom button:is([aria-label='Zoom in'], [aria-label='Zoom out']) { font-size: 1.3rem; line-height: 1; }
+.exhibit .atlas-zoom button[aria-disabled='true'] { border-color: var(--hairline); color: var(--muted); cursor: default; }
+.exhibit :is(.atlas-regions, .atlas-zoom, .atlas-status) button:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; }
+.atlas-status { min-height: 118px; padding: 10px 14px 12px; background: var(--paper); border-inline-start: 4px solid transparent; }
+.atlas-status[data-selected='true'] { border-color: var(--action); }
+.atlas-status p { margin: 0; line-height: 1.4; }
+.atlas-status .atlas-status-title { font-size: 1.15rem; font-weight: 700; padding-block: 2px; }
+.exhibit .atlas-status-title:focus { outline: 2px solid var(--action); outline-offset: 0; border-radius: 3px; }
+.notebook .atlas-stage { padding-top: 0; border-top: 0; }
+.atlas-status > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.atlas-stage > .atlas-credit { border-radius: var(--radius); }
+.atlas-active-label rect { stroke: #ffc77d; stroke-width: 2; }
+@media (min-width: 961px) {
+  .atlas-stage { grid-template-rows: auto 1fr; }
+  .atlas-stage > .atlas-panel { grid-area: 1 / 2 / span 2; }
+  .atlas-status-evidence { display: none; }
+}
+@media (max-width: 420px) {
+  .exhibit .atlas-regions button { padding-inline: 5px; }
+  .exhibit .atlas-zoom button { padding-inline: 6px; white-space: nowrap; }
+  .atlas-zoom output { min-width: 2.7em; }
+}
 .atlas-cluster .atlas-cluster-dot { fill: #d5f6ef; stroke: #0c5262; stroke-width: 2; }
 .atlas-cluster .atlas-cluster-count { fill: #142b32; }
 .atlas-marker-shape { stroke-width: 2.25px; }
@@ -93,4 +165,4 @@
 .equipment-rate-gauge { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
 .equipment-rate-gauge i { height: 12px; border: 1px solid var(--control-line); border-radius: 2px; }
 .equipment-rate-gauge [data-filled] { background: var(--action); }
-@media (prefers-reduced-motion: reduce) { .mac-cursor { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mac-desktop * { transition: none !important; animation: none !important; } }

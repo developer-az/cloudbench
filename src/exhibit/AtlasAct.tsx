@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import computeRaw from '../data/compute.json';
 import geometryRaw from '../data/atlas-geometry.json';
 import indexRaw from '../data/index.json';
@@ -20,10 +20,12 @@ import type {
   MarketInput,
 } from '../lib/atlas';
 import { AtlasMap, siteVisible } from './AtlasMap';
+import { AtlasSearch } from './AtlasSearch';
+import type { AtlasEntry } from './atlas-search';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
 import { ATLAS_LINK_VIEWS } from './router';
-import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
+import type { AtlasFrame, AtlasLayerState, AtlasTarget } from './AtlasMap';
 import { SERVICE_KM } from '../lib/story-price';
 import { TraceInspector } from './TraceInspector';
 import './atlas-act.css';
@@ -100,6 +102,44 @@ const PRECISION_HINT: Record<AtlasPrecision, string> = {
   'regional-display-point': 'display point',
 };
 
+/** What a pin does and does not tell you, in one line beside the map. */
+const PRECISION_MEANING: Record<AtlasPrecision, string> = {
+  address: 'The pin marks the published address, rounded slightly.',
+  campus: 'The pin marks the campus, not one building.',
+  city: 'The pin stands in for the city, not an exact site.',
+  state: 'The pin stands in for the whole state, not an exact site.',
+  country: 'The pin stands in for the country, not an exact site.',
+  'regional-display-point': 'The pin is a display point for the region, not a building.',
+};
+const LINK_MEANING: Record<AtlasLink['kind'], string> = {
+  'middle-mile': 'A source reports this network. The line joins stand-in points; it is not the cable’s path.',
+  'subsea-corridor': 'A source reports this corridor. The line joins stand-in points; it is not the cable’s path.',
+  'reported-trial': 'The participants reported this trial. The line joins stand-in points; it is not the fiber’s path.',
+  measurement: 'Connection time was measured between these places. The line is not the path the traffic took.',
+};
+
+const SITE_IDS = Object.fromEntries(VIEWS.map(({ id }) =>
+  [id, new Set(sitesInView(id, model.geometry.views[id], model.data.sites).map((site) => site.id))])) as Record<AtlasViewId, Set<string>>;
+const holds = (view: AtlasViewId, ids: string[]) => ids.every((id) => SITE_IDS[view].has(id));
+/** The closest region map that shows all of these places. */
+const closestView = (ids: string[]): AtlasViewId =>
+  (['midatlantic', 'us', 'pacific', 'world'] as const).find((view) => holds(view, ids)) ?? 'world';
+/** A group opens on the map that shows most of it, so one stray city does not hold the zoom back. The list keeps them all. */
+const groupView = (ids: string[], from: AtlasViewId): AtlasViewId => {
+  const here = ids.filter((id) => SITE_IDS.midatlantic.has(id));
+  return from !== 'pacific' && here.length >= ids.length * .65 ? 'midatlantic' : closestView(ids);
+};
+/** The crowded middle of a group: what the regional map zooms to, leaving outliers for the list. */
+const groupCore = (ids: string[], view: AtlasViewId): string[] => {
+  const sites = ids.flatMap((id) => SITE_IDS[view].has(id) ? [model.siteById.get(id)!] : []);
+  if (view !== 'midatlantic' || sites.length < 6) return ids;
+  const middle = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+  const [lat, lon] = [middle(sites.map((site) => site.lat)), middle(sites.map((site) => site.lon))];
+  const away = (site: AtlasSite) => Math.hypot(site.lat - lat, (site.lon - lon) * .78);
+  return sites.sort((a, b) => away(a) - away(b)).slice(0, Math.ceil(sites.length * .7)).map((site) => site.id);
+};
+const broaderView = (view: AtlasViewId): AtlasViewId | null => view === 'midatlantic' ? 'us' : view === 'world' ? null : 'world';
+
 // UTC keeps a late-evening snapshot on the date it was measured.
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -121,6 +161,26 @@ function placeOf(site: AtlasSite): string {
 function endpointName(site: AtlasSite): string {
   return site.label.replace(/\s*\(.*\)$/, '');
 }
+
+function routeName(link: AtlasLink): string {
+  const [from, to] = [model.siteById.get(link.from), model.siteById.get(link.to)];
+  return from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
+}
+
+const ENTRIES: AtlasEntry[] = [
+  ...model.data.links.map((link) => {
+    const ends = [link.from, link.to].map((id) => model.siteById.get(id)!);
+    const featured = FEATURED_ROUTES.find((route) => route.id === link.id)?.label;
+    return {
+      kind: 'link' as const, id: link.id, label: featured ? `${featured}: ${routeName(link)}` : routeName(link), hint: LINK_KIND[link.kind],
+      text: ends.map((site) => `${site.label} ${site.operator}`).join(' '),
+    };
+  }).sort((a, b) => Number(!a.label.includes(':')) - Number(!b.label.includes(':'))),
+  ...model.data.sites.map((site) => ({
+    kind: 'site' as const, id: site.id, label: site.label, hint: `${KIND_WORDS[site.kind]} · ${PRECISION_HINT[site.precision]}`,
+    text: `${site.operator} ${site.publicAddress ?? ''}`,
+  })).sort((a, b) => a.label.localeCompare(b.label)),
+];
 
 function measurementForSite(siteId: string): AtlasMeasurement | null {
   const link = model.data.links.find((item) => item.kind === 'measurement' && item.to === siteId);
@@ -309,16 +369,15 @@ function LinkDetail({ link }: { link: AtlasLink }) {
 function ClusterDetail({ group, onPick }: { group: Extract<AtlasTarget, { kind: 'cluster' }>; onPick: (id: string) => void }) {
   return (
     <>
-      <p className="atlas-detail-kind">Cluster</p>
+      <p className="atlas-detail-kind">Nearby places</p>
       <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
-        {group.label}
+        {group.ids.length} places in this group
       </h3>
-      <p className="atlas-detail-operator">{group.ids.length} sites</p>
       <p className="atlas-detail-note">
-        One hit target on the map. Each site stays selectable here.
+        These places sit close together. Choose one by name here, or use the pins now spread out on the map.
       </p>
       <div className="atlas-cluster-list">
-        {group.ids.map((id) => {
+        {[...group.ids].sort((a, b) => model.siteById.get(a)!.label.localeCompare(model.siteById.get(b)!.label)).map((id) => {
           const site = model.siteById.get(id);
           if (!site) return null;
           return (
@@ -346,7 +405,7 @@ function EmptyDetail() {
         Choose a location.
       </h3>
       <p className="atlas-detail-note">
-        Pick a route above, a line on the map, or a location below. The detail names the evidence and how precisely the endpoints are known.
+        Search by name, or choose a pin or a line on the map. The evidence, its sources and how exact each pin is appear here.
       </p>
     </>
   );
@@ -364,7 +423,7 @@ function SiteRow({ site, active, onSelect }: { site: AtlasSite; active: boolean;
   );
 }
 
-function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean; onSelect: () => void }) {
+function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean; onSelect: (event?: MouseEvent) => void }) {
   const from = model.siteById.get(link.from);
   const to = model.siteById.get(link.to);
   const measurement = model.measurements.find((item) => item.linkId === link.id);
@@ -377,8 +436,8 @@ function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean;
   </>;
 
   return Object.hasOwn(ATLAS_LINK_VIEWS, link.id)
-    ? <ExhibitLink className="atlas-row" hash={`#atlas-${link.id}`} aria-current={active || undefined}>{content}</ExhibitLink>
-    : <button type="button" className="atlas-row" aria-pressed={active} onClick={onSelect}>{content}</button>;
+    ? <ExhibitLink className="atlas-row" hash={`#atlas-${link.id}`} aria-current={active || undefined} onClick={onSelect}>{content}</ExhibitLink>
+    : <button type="button" className="atlas-row" aria-pressed={active} onClick={() => onSelect()}>{content}</button>;
 }
 
 /** A request from elsewhere in the exhibit: select a link or site, switch view, or both. */
@@ -388,18 +447,20 @@ export interface AtlasRequest {
   nonce: number;
 }
 
+/** One state of the map: the region, what is chosen, and what the map is fitted to. */
+type AtlasPlace = { view: AtlasViewId; selection: AtlasTarget | null; frame: AtlasFrame };
+
 export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
-  const [view, setView] = useState<AtlasViewId>('world');
+  const [place, setPlace] = useState<AtlasPlace>({ view: 'world', selection: null, frame: {} });
+  const [past, setPast] = useState<AtlasPlace[]>([]);
+  const { view, selection, frame } = place;
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
-  const [selection, setSelection] = useState<AtlasTarget | null>(null);
-  const [frameSelection, setFrameSelection] = useState(false);
   const [hover, setHover] = useState<AtlasTarget | null>(null);
   const [announce, setAnnounce] = useState('');
 
   const geometry = model.geometry.views[view];
   const visibleSites = sitesInView(view, geometry, model.data.sites);
   const shownSites = visibleSites.filter((site) => siteVisible(site, layers));
-  const pickableSites = [...shownSites].sort((a, b) => a.label.localeCompare(b.label));
   const visible = new Set(visibleSites.map((site) => site.id));
   const visibleLinks = model.data.links.filter(
     (link) => visible.has(link.from) && visible.has(link.to),
@@ -416,16 +477,13 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const outside = model.data.sites.length - visibleSites.length;
 
-  const keepSelection = (target: AtlasTarget, nextView: AtlasViewId): boolean => {
-    const nextGeometry = model.geometry.views[nextView];
-    const ids = new Set(
-      sitesInView(nextView, nextGeometry, model.data.sites).map((site) => site.id),
-    );
-    if (target.kind === 'cluster') return false;
-    if (target.kind === 'site') return ids.has(target.id);
-    return model.data.links.some(
-      (link) => link.id === target.id && ids.has(link.from) && ids.has(link.to),
-    );
+  const viewLabel = VIEWS.find((item) => item.id === view)!.label;
+
+  /** Every change of place goes through here, so Back can undo it. */
+  const go = (next: AtlasPlace) => {
+    setPast((stack) => [...stack.slice(-19), place]);
+    setPlace(next);
+    setHover(null);
   };
 
   const announceFor = (target: AtlasTarget): string => {
@@ -446,11 +504,34 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     return `Selected ${LINK_KIND[link.kind].toLowerCase()}, ${ends}.`;
   };
 
-  const select = (target: AtlasTarget, reveal = false) => {
-    if (reveal) focusDetail.current = true;
-    setSelection(target);
-    setFrameSelection(target.kind === 'link');
+  /** A tap on the map: a pin keeps the map still, a route or a numbered group is brought into view. */
+  const select = (target: AtlasTarget) => {
+    if (target.kind === 'cluster') {
+      const nextView = groupView(target.ids, view);
+      go({ view: nextView, selection: target, frame: { sites: groupCore(target.ids, nextView) } });
+    } else go({ view, selection: target, frame: target.kind === 'link' ? { link: target.id } : frame });
     setAnnounce(announceFor(target));
+  };
+
+  /** A choice made by name: move the map to it, then bring the map and its summary on screen. */
+  const show = (kind: 'site' | 'link', id: string) => {
+    const link = kind === 'link' ? model.linkById.get(id) : undefined;
+    const ids = link ? [link.from, link.to] : [id];
+    const nextView = (link && ATLAS_LINK_VIEWS[id]) ?? closestView(ids);
+    if (link || !siteVisible(model.siteById.get(id)!, layers)) setLayers(DEFAULT_LAYERS);
+    revealMap.current = true;
+    go({ view: nextView, selection: { kind, id }, frame: link ? { link: id } : { sites: [id] } });
+    setAnnounce(announceFor({ kind, id }));
+  };
+  /** Route links keep a real address, but choosing one from beside the map does not jump back to the chapter title. */
+  const showRoute = (id: string) => (event?: MouseEvent) => {
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) return;
+    event?.preventDefault();
+    const hash = `#atlas-${id}`;
+    if (event && hash !== window.location.hash) {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+    }
+    show('link', id);
   };
 
   const requestNonce = request?.nonce;
@@ -458,43 +539,64 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     if (!request) return;
     const linkView = request.target ? ATLAS_LINK_VIEWS[request.target] : undefined;
     const nextView = request.view ?? linkView;
-    if (nextView) setView(nextView);
-    setHover(null);
-    setFrameSelection(Boolean(request.target && linkView));
-    if (!request.target || !linkView) {
-      if (nextView) {
-        setSelection(null);
-        setAnnounce(`View changed to ${VIEWS.find((item) => item.id === nextView)!.label}.`);
-      }
-      return;
+    if (request.target && linkView) {
+      setLayers(DEFAULT_LAYERS);
+      const target: AtlasTarget = { kind: 'link', id: request.target };
+      go({ view: nextView ?? linkView, selection: target, frame: { link: request.target } });
+      setAnnounce(announceFor(target));
+    } else if (nextView) {
+      go({ view: nextView, selection: null, frame: {} });
+      setAnnounce(`View changed to ${VIEWS.find((item) => item.id === nextView)!.label}.`);
     }
-    setLayers(DEFAULT_LAYERS);
-    const target: AtlasTarget = { kind: 'link', id: request.target };
-    setSelection(target);
-    setAnnounce(announceFor(target));
+    // The page arriving is not a step to go back to.
+    if (!arrived.current) setPast([]);
+    arrived.current = true;
     // Keyed on the nonce so a repeat request for the same target re-selects it.
   }, [requestNonce]);
 
   const chooseView = (next: AtlasViewId) => {
-    if (next === view && !frameSelection) return;
-    setFrameSelection(false);
-    setView(next);
+    const ids = selection?.kind === 'site' ? [selection.id]
+      : selection?.kind === 'link' ? [model.linkById.get(selection.id)!].flatMap((link) => [link.from, link.to]) : null;
+    const kept = ids && holds(next, ids) ? selection : null;
+    go({ view: next, selection: kept, frame: {} });
+    setAnnounce(`Showing all of ${VIEWS.find((item) => item.id === next)!.label}.${selection && !kept ? ' Selection cleared.' : ''}`);
+  };
+  const back = () => {
+    const last = past.at(-1);
+    if (!last) return;
+    setPast(past.slice(0, -1));
+    setPlace(last);
     setHover(null);
-    if (selection && !keepSelection(selection, next)) {
-      setSelection(null);
-      setAnnounce(`View changed to ${VIEWS.find((item) => item.id === next)!.label}. Selection cleared.`);
-    }
+    setAnnounce(last.selection ? announceFor(last.selection) : `Back to ${VIEWS.find((item) => item.id === last.view)!.label}.`);
   };
 
-  // The picked button unmounts with the cluster list, so focus moves to the new detail heading.
-  const focusDetail = useRef(false);
+  // After a choice by name, focus the summary under the map and make sure the map itself is on screen.
+  const arrived = useRef(false);
+  const revealMap = useRef(false);
   useEffect(() => {
-    if (!focusDetail.current) return;
-    focusDetail.current = false;
+    if (!revealMap.current) return;
+    revealMap.current = false;
+    document.getElementById('atlas-status-title')?.focus({ preventScroll: true });
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.atlas-figure')?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'instant' });
+  }, [place]);
+
+  const readEvidence = () => {
     const title = document.getElementById('atlas-detail-title');
     title?.focus({ preventScroll: true });
     title?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [selection]);
+  };
+
+  const status = (() => {
+    const site = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
+    const link = selection?.kind === 'link' ? model.linkById.get(selection.id) : undefined;
+    if (site) return { kind: KIND_WORDS[site.kind], title: site.label, text: PRECISION_MEANING[site.precision] };
+    if (link) return { kind: LINK_KIND[link.kind], title: routeName(link), text: LINK_MEANING[link.kind] };
+    if (selection?.kind === 'cluster') {
+      return { kind: 'Nearby places', title: `${selection.ids.length} places close together`, text: 'Choose a name in the list, or a pin on the map. A number still on the map zooms in further.' };
+    }
+    return { kind: `${viewLabel} · ${shownSites.length} places`, title: 'Nothing selected', text: 'A pin is one place. A line is a route. A number is several places close together: choose it to zoom in.' };
+  })();
 
   const detail = (() => {
     if (!selection) return <EmptyDetail />;
@@ -502,10 +604,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
       return (
         <ClusterDetail
           group={selection}
-          onPick={(id) => {
-            focusDetail.current = true;
-            select({ kind: 'site', id });
-          }}
+          onPick={(id) => show('site', id)}
         />
       );
     }
@@ -538,53 +637,41 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           </div>
         </header>
 
+        <AtlasSearch entries={ENTRIES} onPick={(entry) => show(entry.kind, entry.id)}
+          selected={selection && selection.kind !== 'cluster' ? status.title : ''} />
         <nav className="atlas-controls atlas-routes" aria-label="Featured routes">
-          <span>Featured routes</span>
+          <span>Or start with a real route</span>
           {FEATURED_ROUTES.map((route) => (
-            <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`}
+            <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`} onClick={showRoute(route.id)}
               aria-current={isLinkSelected(route.id) || undefined}>{route.label}</ExhibitLink>
           ))}
         </nav>
 
-        <p className="atlas-story">
-          <strong>The story’s route is modeled, not real.</strong> Its {SERVICE_KM} km of fiber from Ashburn to Columbia is made up
-          for this page. <ExhibitLink hash="#atlas-midatlantic">See it on the Mid-Atlantic map</ExhibitLink> as an amber line
-          marked “modeled”. The featured routes above are real and reported by the sources named beside each one.
-        </p>
-
-        <div className="atlas-controls atlas-views choice-strip" role="group" aria-label="Map view">
-          <span>Map view</span>
-          {VIEWS.map((item) => (
-            <button key={item.id} type="button" className="atlas-switch" aria-pressed={view === item.id}
-              onClick={() => chooseView(item.id)}>{item.label}</button>
-          ))}
-        </div>
-        <div className="atlas-place-jump">
-          <label htmlFor="atlas-place-jump">Find a place on this map</label>
-          <select id="atlas-place-jump" value={selection?.kind === 'site' && pickableSites.some((site) => site.id === selection.id) ? selection.id : ''}
-            onChange={(event) => { if (event.target.value) select({ kind: 'site', id: event.target.value }, true); }}>
-            <option value="" disabled>Choose a place by name</option>
-            {pickableSites.map((site) => <option key={site.id} value={site.id}>{site.label}</option>)}
-          </select>
-          <span>Numbered pins group nearby places. Open one to choose by name.</span>
-        </div>
         <div className="atlas-stage">
-          <figure className="atlas-figure signal-instrument">
-            <div className="atlas-map">
-              <AtlasMap view={view} layers={layers} model={model} selection={selection} frameSelection={frameSelection} hover={hover}
-                onSelect={select} onHover={setHover} />
+          <div className="atlas-figure">
+            <div className="atlas-regions" role="group" aria-label="Map view">
+              {VIEWS.map((item) => (
+                <button key={item.id} type="button" aria-pressed={view === item.id}
+                  onClick={() => chooseView(item.id)}>{item.label}</button>
+              ))}
             </div>
-            <figcaption className="atlas-credit">
-              <div className="atlas-keyset">
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS (connection time)</span>
-                {view === 'midatlantic' && <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-modeled" d="M1 5H25" /></svg> Story’s route (modeled, not real)</span>}
-              </div>
-              Every line is schematic. Base map:{' '}
-              <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.
-            </figcaption>
-          </figure>
+            <div className="atlas-map">
+              <AtlasMap view={view} layers={layers} model={model} selection={selection} frame={frame} hover={hover}
+                onSelect={select} onHover={setHover} onWhole={() => chooseView(view)}
+                onBroader={broaderView(view) ? () => chooseView(broaderView(view)!) : undefined}>
+                <button type="button" aria-label="Back to the previous map" aria-disabled={!past.length} onClick={back}>← Back</button>
+              </AtlasMap>
+            </div>
+            <div className="atlas-status" data-selected={Boolean(selection)}>
+              <p className="atlas-detail-kind">{status.kind}</p>
+              <p className="atlas-status-title" id="atlas-status-title" tabIndex={-1}>{status.title}</p>
+              <p>{status.text}</p>
+              {selection && <div>
+                {selection.kind !== 'cluster' && <button type="button" className="atlas-status-evidence" onClick={readEvidence}>Evidence and sources ↓</button>}
+                <button type="button" onClick={() => { go({ view, selection: null, frame }); setAnnounce('Selection cleared.'); }}>Clear selection</button>
+              </div>}
+            </div>
+          </div>
 
           <aside className="atlas-panel">
             <div className="atlas-detail">{detail}</div>
@@ -610,7 +697,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                       const next = { ...layers, [key]: !layers[key] };
                       const selectedSite = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
                       if (selection?.kind === 'cluster' || (selectedSite && !siteVisible(selectedSite, next))) {
-                        setSelection(null);
+                        setPlace({ view, selection: null, frame });
                         setAnnounce('Map layers changed. Selection cleared.');
                       }
                       setLayers(next);
@@ -634,7 +721,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => select({ kind: 'site', id: site.id })}
+                        onSelect={() => show('site', site.id)}
                       />
                     ))}
                   </div>
@@ -648,7 +735,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => select({ kind: 'site', id: site.id })}
+                        onSelect={() => show('site', site.id)}
                       />
                     ))}
                   </div>
@@ -662,7 +749,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => select({ kind: 'site', id: site.id })}
+                        onSelect={() => show('site', site.id)}
                       />
                     ))}
                   </div>
@@ -676,7 +763,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={link.id}
                         link={link}
                         active={isLinkSelected(link.id)}
-                        onSelect={() => select({ kind: 'link', id: link.id })}
+                        onSelect={showRoute(link.id)}
                       />
                     ))}
                   </div>
@@ -690,7 +777,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={link.id}
                         link={link}
                         active={isLinkSelected(link.id)}
-                        onSelect={() => select({ kind: 'link', id: link.id })}
+                        onSelect={showRoute(link.id)}
                       />
                     ))}
                     {trialSites.map((site) => (
@@ -698,7 +785,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => select({ kind: 'site', id: site.id })}
+                        onSelect={() => show('site', site.id)}
                       />
                     ))}
                   </div>
@@ -710,7 +797,23 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               </div>
             </details>
           </aside>
+          <div className="atlas-credit signal-instrument">
+            <div className="atlas-keyset">
+              <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
+              <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
+              <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS (connection time)</span>
+              {view === 'midatlantic' && <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-modeled" d="M1 5H25" /></svg> Story’s route (modeled, not real)</span>}
+            </div>
+            Every line is schematic. Drag the map with a mouse or two fingers; scrolling still moves the page. Base map:{' '}
+            <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.
+          </div>
         </div>
+
+        <p className="atlas-story">
+          <strong>The story’s route is modeled, not real.</strong> Its {SERVICE_KM} km of fiber from Ashburn to Columbia is made up
+          for this page. <ExhibitLink hash="#atlas-midatlantic">See it on the Mid-Atlantic map</ExhibitLink> as an amber line
+          marked “modeled”. The featured routes above are real and reported by the sources named beside each one.
+        </p>
 
         <p className="atlas-live" role="status" aria-live="polite">
           {announce}
