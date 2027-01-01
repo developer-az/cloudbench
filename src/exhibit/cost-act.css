@@ -1,7 +1,6 @@
 /* 02 / Cost — the ledger room. Paper, ink, and one amber bar. */
 
 .cost {
-  --cost-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --cost-aws: #c2410c;
   --cost-azure: #1d4ed8;
   --cost-gcp: #0f766e;
@@ -23,11 +22,9 @@
 
 .cost-chapter {
   margin: 0 0 10px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -42,7 +39,7 @@
 .cost-mast h2 {
   margin: 0;
   font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
+  font-weight: 620;
   line-height: 0.92;
   letter-spacing: -0.045em;
 }
@@ -52,7 +49,7 @@
   margin: 0 0 4px;
   font-size: 17px;
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
   text-wrap: pretty;
 }
 
@@ -86,11 +83,9 @@
 }
 
 .cost-label {
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -110,11 +105,9 @@
 
 .cost-knob-value i {
   margin-left: 7px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-style: normal;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -209,20 +202,18 @@
 
 .cost-total i {
   margin-left: 9px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-provider {
   max-width: 32ch;
   margin: 0 0 3px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
   text-align: right;
@@ -258,27 +249,27 @@
 
 .cost-band.is-functions,
 .cost-key-dot.is-functions {
-  background: #ecd6b4;
+  background: var(--n-200);
 }
 
 .cost-band.is-storage,
 .cost-key-dot.is-storage {
-  background: #dcb279;
+  background: var(--amber-300);
 }
 
 .cost-band.is-postgres,
 .cost-key-dot.is-postgres {
-  background: #b9863f;
+  background: var(--amber-600);
 }
 
 .cost-band.is-egress,
 .cost-key-dot.is-egress {
-  background: #7d5a2d;
+  background: var(--amber-700);
 }
 
 .cost-band.is-compute,
 .cost-key-dot.is-compute {
-  background: #221a11;
+  background: var(--n-900);
 }
 
 .cost-keys {
@@ -313,10 +304,8 @@
 }
 
 .cost-key-name {
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
   transition: color 0.18s ease;
 }
@@ -338,9 +327,9 @@
 .cost-explain {
   min-height: 3em;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-note);
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
   text-wrap: pretty;
 }
 
@@ -371,7 +360,7 @@
 .cost-split-lesson {
   margin: 0;
   font-size: var(--text-deck);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--signal-ink);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -393,7 +382,7 @@
 }
 
 .cost-split-legend b {
-  font-size: 15px;
+  font-size: var(--text-note);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -405,7 +394,7 @@
 }
 
 .cost-key-dot.is-glass {
-  background: #d99340;
+  background: var(--amber-400);
 }
 
 .cost-split-bar {
@@ -413,8 +402,8 @@
   height: clamp(18px, 3vw, 36px);
   margin-top: 12px;
   overflow: hidden;
-  border-radius: 2px;
-  background: rgba(20, 17, 13, 0.06);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-900) r g b / 0.06);
 }
 
 .cost-split-cloud {
@@ -445,20 +434,18 @@
 
 .cost-split-total i {
   margin-left: 10px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-split-route {
   max-width: 60ch;
   margin: var(--space-2) 0 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.6;
   color: var(--muted);
   text-align: left;
@@ -496,21 +483,13 @@
   letter-spacing: -0.02em;
 }
 
-.cost-job-n {
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.16em;
-  color: #b9afa0;
-}
-
 .cost-job-who {
   min-height: 3.6em;
   max-width: 34ch;
   margin: 7px 0 0;
-  font-size: 15px;
+  font-size: var(--text-note);
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .cost-job-total {
@@ -528,8 +507,8 @@
   height: 12px;
   margin-top: 12px;
   overflow: hidden;
-  border-radius: 2px;
-  background: rgba(20, 17, 13, 0.06);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-900) r g b / 0.06);
 }
 
 .cost-job-bar .cost-split-cloud,
@@ -540,9 +519,8 @@
 .cost-job-meta {
   margin-top: auto;
   padding-top: 10px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
@@ -561,9 +539,9 @@
 
 .cost-market-lede {
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: var(--text-note);
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .cost-mode {
@@ -575,10 +553,8 @@
 .cost-mode button {
   padding: 4px 0;
   border-bottom: 1px solid transparent;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
   transition: color 0.18s ease, border-color 0.18s ease;
 }
@@ -610,7 +586,7 @@
 }
 
 .cost-grid {
-  stroke: rgba(20, 17, 13, 0.1);
+  stroke: rgb(from var(--n-900) r g b / 0.1);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
@@ -640,7 +616,7 @@
 }
 
 .cost-leader {
-  stroke: rgba(20, 17, 13, 0.34);
+  stroke: rgb(from var(--n-900) r g b / 0.34);
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }
@@ -667,16 +643,14 @@
 
 .cost-readout-tag {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
 .cost-readout-group {
   font-weight: 400;
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .cost-readout-name {
@@ -689,8 +663,8 @@
 
 .cost-readout-region {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
@@ -705,26 +679,24 @@
 
 .cost-readout-figure i {
   margin-left: 6px;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .cost-readout-meta {
   margin: 9px 0 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
 }
 
 .cost-tick {
   position: absolute;
-  font-family: var(--cost-mono);
+  font-family: var(--mono);
   font-size: 11px;
   line-height: 1;
   color: var(--muted);
@@ -742,7 +714,7 @@
 
 .cost-axis-note {
   position: absolute;
-  font-family: var(--cost-mono);
+  font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -766,9 +738,8 @@
 
 .cost-shared-note {
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
@@ -778,16 +749,13 @@
   align-items: center;
   gap: 6px 18px;
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
 .cost-legend-total {
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -818,8 +786,8 @@
 .cost-caption {
   max-width: 62ch;
   margin: 0;
-  font-family: var(--cost-mono);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.55;
   color: var(--muted);
   text-align: right;
@@ -889,8 +857,7 @@
   }
 
   .cost-key-name {
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-size: var(--text-mini);
   }
 
   .cost-split-head,
@@ -989,11 +956,11 @@
 .price-step h4 { margin: 0; font-size: 1rem; }
 .price-step strong { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .price-step small { font-size: 1rem; font-weight: 500; letter-spacing: 0; }
-.price-step-bar { display: flex; gap: 3px; grid-column: 1 / -1; height: 14px; background: #83968b2e; }
+.price-step-bar { display: flex; gap: 3px; grid-column: 1 / -1; height: 14px; background: rgb(from var(--n-400) r g b / 0.18); }
 .price-step :is(.price-step-bar span, th i) { background: var(--signal-light); }
-.price-step :is(.price-step-bar span, th i)[data-backup] { background: repeating-linear-gradient(135deg, #b5c6bc 0 4px, #6f857a 4px 8px); }
+.price-step :is(.price-step-bar span, th i)[data-backup] { background: repeating-linear-gradient(135deg, var(--n-300) 0 4px, var(--n-500) 4px 8px); }
 .price-step table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
-.price-step :is(th, td) { padding: 10px 0; border-top: 1px solid #83968b73; text-align: end; }
+.price-step :is(th, td) { padding: 10px 0; border-top: 1px solid rgb(from var(--n-400) r g b / 0.45); text-align: end; }
 .price-step thead th { border: 0; color: var(--instrument-dim); font-size: var(--text-small); }
 .price-step th:first-child { text-align: start; }
 .price-step th span { color: var(--instrument-dim); font-weight: 500; white-space: nowrap; }

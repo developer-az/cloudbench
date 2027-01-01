@@ -232,7 +232,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           </div>
           <ModelCell model={{ kind: 'network', network, active, focus: boardPath ?? inspected?.path ?? backup?.path, operator: true }} notes={<>
             <strong>Output · 3D model, not a map</strong>
-            <span>Amber carries traffic, mint is the route under review, and a gap with × is the cut. Schematic positions.</span>
+            <span>Amber carries traffic, blue is the route under review, and a gap with × is the cut. Schematic positions.</span>
           </>} />
         </section>
         </div>

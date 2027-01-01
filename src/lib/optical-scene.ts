@@ -58,9 +58,9 @@ export function project(point: Point3, camera: Camera): Point3 {
   return [320 + ax * scale, 164 - ay * scale, depth];
 }
 
-const COATING = ['#674281', '#8559a0', '#a878c4'];
-const CLADDING = ['#166368', '#208b89', '#5fc4b7'];
-const CORE = ['#aa6925', '#d88a35', '#ffca76'];
+const COATING = ['#4d448c', '#6a60b4', '#8a7fd0'];
+const CLADDING = ['#2c5273', '#47779f', '#8ab6d9'];
+const CORE = ['#c76a12', '#ff9d33', '#ffd08a'];
 const LIGHT = ['#fff8c8', '#fff3a5'];
 
 export function fiberFaces(lit: boolean): Face[] {
@@ -73,10 +73,10 @@ export function fiberFaces(lit: boolean): Face[] {
   ];
 }
 
-const IDLE = ['#344d58', '#577681', '#7a9aa3'];
-const GUIDE = ['#357a68', '#439e89', '#6ad4b7'];
-const CUT = ['#9a3b40', '#d26063', '#ff8c86'];
-const SITE = ['#5e4677', '#9373b0', '#d7b9f2'];
+const IDLE = ['#2d3544', '#4a556a', '#76829a'];
+const GUIDE = ['#3c5f9e', '#5d86d1', '#a3c0ff'];
+const CUT = ['#9c2a20', '#e04a3c', '#ff8a7d'];
+const SITE = ['#5b6579', '#97a2b8', '#e3e8f2'];
 
 export function equipmentGeometry(selected: EquipmentStage | null, changed?: { stage: EquipmentStage; year: string }) {
   const units = [

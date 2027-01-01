@@ -16,8 +16,8 @@
 
 .lab-name {
   margin: 0;
-  font-weight: 700;
-  color: #4a443a;
+  font-weight: 620;
+  color: var(--n-700);
 }
 
 .lab-madeup {
@@ -25,13 +25,13 @@
   max-width: 68ch;
   font-size: var(--text-small);
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .lab-madeup-tag {
   margin-right: 8px;
-  font-weight: 700;
-  color: #8a5a1e;
+  font-weight: 620;
+  color: var(--amber-700);
 }
 
 .lab-hint,
@@ -40,9 +40,9 @@
 .lab-status {
   margin: 12px 0 0;
   max-width: 70ch;
-  font-size: 12px;
+  font-size: var(--text-mini);
   line-height: 1.55;
-  color: #3d372e;
+  color: var(--n-700);
 }
 
 .lab-source {
@@ -66,11 +66,11 @@
 }
 
 .lab-link {
-  font-size: 12.5px;
+  font-size: var(--text-small);
   font-weight: 600;
   text-align: left;
   text-decoration: underline;
-  text-decoration-color: rgba(20, 17, 13, 0.35);
+  text-decoration-color: rgb(from var(--n-900) r g b / 0.35);
   text-underline-offset: 3px;
 }
 
@@ -89,10 +89,10 @@
 .lab .lab-tasks li {
   border-top: 0;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.4);
-  font-size: 12.5px;
+  background: rgb(from var(--n-0) r g b / 0.4);
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
@@ -117,7 +117,7 @@
 .lab-copy {
   margin: 8px 0 0;
   max-width: 66ch;
-  color: #2f2a23;
+  color: var(--n-800);
   line-height: 1.5;
 }
 
@@ -125,8 +125,8 @@
   display: block;
   margin-bottom: 6px;
   font-size: var(--text-small);
-  font-weight: 700;
-  color: #4a443a;
+  font-weight: 620;
+  color: var(--n-700);
 }
 
 .lab-controls,
@@ -157,7 +157,7 @@
 .lab-step {
   border: 1px solid var(--hairline);
   background: transparent;
-  color: #3d372e;
+  color: var(--n-700);
 }
 
 .lab-seg-btn,
@@ -167,7 +167,7 @@
   border: 0;
   border-bottom: 2px solid var(--hairline);
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s, border-color 0.16s, color 0.16s;
@@ -175,7 +175,7 @@
 
 .lab-seg-btn:hover,
 .lab-modes button:hover {
-  border-color: rgba(20, 17, 13, 0.45);
+  border-color: rgb(from var(--n-900) r g b / 0.45);
   color: var(--ink);
 }
 
@@ -189,16 +189,16 @@
 .lab-toggle[aria-pressed='true'],
 .lab-span[aria-pressed='true'],
 .lab-step[aria-pressed='true'] {
-  background: #14110d;
-  border-color: #14110d;
-  color: #f3f0e9;
+  background: var(--n-900);
+  border-color: var(--n-900);
+  color: var(--n-100);
 }
 
 .lab-btn,
 .lab-toggle {
   padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: var(--radius);
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s, border-color 0.16s, color 0.16s;
@@ -210,7 +210,7 @@
 
 .lab-btn:hover:not(:disabled),
 .lab-toggle:hover {
-  border-color: rgba(20, 17, 13, 0.45);
+  border-color: rgb(from var(--n-900) r g b / 0.45);
   color: var(--ink);
 }
 
@@ -232,13 +232,13 @@
   align-items: flex-start;
   margin-top: 12px;
   max-width: 62ch;
-  font-size: 14px;
-  color: #2f2a23;
+  font-size: var(--text-note);
+  color: var(--n-800);
 }
 
 .lab-check input {
   margin-top: 3px;
-  accent-color: #14110d;
+  accent-color: var(--n-900);
 }
 
 .lab-split {
@@ -279,10 +279,10 @@
 .lab-figcap {
   margin: 8px 0 0;
   max-width: 62ch;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10.5px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.5;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-stats {
@@ -301,38 +301,36 @@
 
 .lab-stat dt {
   order: 2;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6b6455;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-stat dd {
   order: 1;
   margin: 0;
   font-size: clamp(1.45rem, 2.4vw, 1.9rem);
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.035em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #14110d;
+  color: var(--n-900);
 }
 
 .lab-stat dd.is-warn {
-  color: #a5432f;
+  color: var(--alarm);
 }
 
 .lab-stat-of {
   font-size: 0.78em;
   font-weight: 500;
   letter-spacing: 0;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-num {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12.5px;
+  font-family: var(--mono);
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -346,42 +344,40 @@
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--hairline);
-  font-size: 11.5px;
+  font-size: var(--text-mini);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .lab-fit.is-ok {
-  border-color: rgba(11, 53, 88, 0.28);
-  background: rgba(11, 53, 88, 0.06);
-  color: #0b3558;
+  border-color: rgb(from var(--ink) r g b / 0.28);
+  background: rgb(from var(--ink) r g b / 0.06);
+  color: var(--ink);
 }
 
 .lab-fit.is-bad {
-  border-color: rgba(165, 67, 47, 0.3);
-  background: rgba(165, 67, 47, 0.06);
-  color: #8a3a28;
+  border-color: rgb(from var(--alarm) r g b / 0.3);
+  background: rgb(from var(--alarm) r g b / 0.06);
+  color: var(--alarm);
 }
 
 .lab-badge {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   white-space: nowrap;
 }
 
 .lab-badge.is-good {
   background: rgba(63, 127, 116, 0.12);
-  color: #2f635a;
+  color: var(--n-600);
 }
 
 .lab-badge.is-bad {
-  background: rgba(165, 67, 47, 0.1);
-  color: #8a3a28;
+  background: rgb(from var(--alarm) r g b / 0.1);
+  color: var(--alarm);
 }
 
 /* ── Compare: a wide stage under a short brief ─────────────────────────── */
@@ -416,16 +412,16 @@
 .lab-distance-rate {
   margin: 4px 0 0;
   font-size: clamp(1.6rem, 2.8vw, 2.1rem);
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.035em;
   line-height: 1;
 }
 
 .lab-distance-who {
   margin: 5px 0 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.45;
-  color: #3d372e;
+  color: var(--n-700);
 }
 
 .lab-vendor-grid {
@@ -444,15 +440,15 @@
 }
 
 .lab-vendor-card .lab-vendor-name {
-  font-size: 15px;
+  font-size: var(--text-note);
 }
 
 .lab-vendor-platform {
   margin: 2px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   letter-spacing: 0.03em;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-select select,
@@ -461,13 +457,13 @@
   max-width: 280px;
   font: inherit;
   color: inherit;
-  background: #fbfaf6;
+  background: var(--n-50);
   border: 1px solid var(--hairline);
   padding: 6px 8px;
 }
 
 .lab-range input[type='range'] {
-  accent-color: #14110d;
+  accent-color: var(--n-900);
   border: 0;
   background: transparent;
   padding: 0;
@@ -477,17 +473,17 @@
   width: 100%;
   margin-top: 14px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .lab-table caption {
   caption-side: bottom;
   padding-top: 8px;
   text-align: left;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.45;
-  color: #3d372e;
+  color: var(--n-700);
 }
 
 .lab-table th,
@@ -500,25 +496,23 @@
 
 .lab-table th {
   padding-bottom: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6b6455;
+  color: var(--n-600);
   vertical-align: bottom;
 }
 
 .lab-table td {
-  font-size: 13.5px;
+  font-size: var(--text-small);
 }
 
 .lab-table tr.is-picked td {
-  background: #efe4d2;
+  background: var(--n-100);
 }
 
 .lab-table tr.is-bad td {
-  background: #f1ddd6;
+  background: var(--n-200);
 }
 
 /* Rate values never break between number and unit. */
@@ -542,7 +536,7 @@
 }
 
 .lab-table tr.is-preview td {
-  background: rgba(184, 120, 44, 0.1);
+  background: rgb(from var(--amber-400) r g b / 0.1);
 }
 
 .lab-cell-btn {
@@ -555,19 +549,19 @@
 
 .lab-cell-btn:hover {
   text-decoration: underline;
-  text-decoration-color: rgba(20, 17, 13, 0.4);
+  text-decoration-color: rgb(from var(--n-900) r g b / 0.4);
   text-underline-offset: 3px;
 }
 
 .lab-code {
   margin: 14px 0 0;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow-x: auto;
-  background: #14110d;
-  color: #f3f0e9;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  background: var(--n-900);
+  color: var(--n-100);
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -595,7 +589,7 @@
 .lab-total.is-wrong .lab-total-strike {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
-  color: #8a3a28;
+  color: var(--alarm);
 }
 
 .lab-total--delta {
@@ -607,7 +601,7 @@
 
 .lab-total-num.is-delta {
   font-size: clamp(1.5rem, 3vw, 2.05rem);
-  color: #8a3a28;
+  color: var(--alarm);
 }
 
 .lab-query {
@@ -621,18 +615,16 @@
   align-items: center;
   gap: 8px;
   margin: 14px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b6455;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-query-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #b8782c;
+  background: var(--amber-600);
 }
 
 .lab-query .lab-code {
@@ -642,7 +634,7 @@
 
 .lab-query .lab-note {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--text-mini);
 }
 
 .lab-block-head {
@@ -672,7 +664,7 @@
 
 .lab-source a {
   font-weight: 500;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-source a:hover {
@@ -705,13 +697,13 @@
 }
 
 .lab-layer:hover {
-  background: rgba(184, 120, 44, 0.06);
+  background: rgb(from var(--amber-400) r g b / 0.06);
 }
 
 .lab-layer-n {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
-  color: #4a443a;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
+  color: var(--n-700);
 }
 
 .lab-layer-name {
@@ -719,32 +711,30 @@
 }
 
 .lab-layer-count {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11.5px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 600;
   line-height: 1.35;
-  color: #14110d;
+  color: var(--n-900);
   text-align: right;
 }
 
 .lab-layer-kind {
   grid-column: 2;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
 .lab-layer.is-shown {
   padding-left: 8px;
-  box-shadow: inset 3px 0 0 #b8782c;
-  background: rgba(184, 120, 44, 0.08);
+  box-shadow: inset 3px 0 0 var(--amber-600);
+  background: rgb(from var(--amber-400) r g b / 0.08);
 }
 
 .lab-layer.is-shown .lab-layer-name {
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 620;
 }
 
 .lab-products {
@@ -769,7 +759,7 @@
 
 .lab-product-name {
   margin: 0;
-  font-weight: 700;
+  font-weight: 620;
 }
 
 .lab-product-spec,
@@ -778,8 +768,8 @@
 .lab-gear,
 .lab-explored {
   margin: 4px 0 0;
-  color: #3d372e;
-  font-size: 14px;
+  color: var(--n-700);
+  font-size: var(--text-note);
   line-height: 1.45;
 }
 
@@ -803,12 +793,12 @@
 
 .lab-step-n,
 .lab-step-label {
-  font-size: 12px;
+  font-size: var(--text-mini);
 }
 
 .lab-step-n {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
 }
 
 .lab-trip {
@@ -830,13 +820,13 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .lab-spot {
   position: absolute;
-  border: 1px solid #b8782c;
-  background: rgba(184, 120, 44, 0.16);
+  border: 1px solid var(--amber-600);
+  background: rgb(from var(--amber-400) r g b / 0.16);
 }
 
 .lab-spot span {
@@ -845,48 +835,45 @@
   top: calc(100% + 4px);
   max-width: 28ch;
   padding: 2px 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.3;
-  color: #14110d;
-  background: #f3f0e9;
+  color: var(--n-900);
+  background: var(--n-100);
 }
 
 .lab-photo-cap,
 .lab-exchange,
 .lab-ladder,
-.lab-tasks,
-.lab-vendors {
+.lab-tasks {
   margin: 8px 0 0;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.45;
-  color: #3d372e;
+  color: var(--n-700);
 }
 
 .lab-photo-cap {
-  font-size: 11.5px;
-  color: #6b6455;
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-exchange,
 .lab-ladder,
-.lab-tasks,
-.lab-vendors {
+.lab-tasks {
   list-style: none;
 }
 
 .lab-exchange li,
 .lab-ladder li,
-.lab-tasks li,
-.lab-vendors li {
+.lab-tasks li {
   padding: 6px 0;
   border-top: 1px solid var(--hairline);
 }
 
 .lab-ladder li.is-here {
-  font-weight: 700;
-  color: #14110d;
+  font-weight: 620;
+  color: var(--n-900);
 }
 
 /* Message exchange reads as two voices, not one paragraph. */
@@ -894,20 +881,20 @@
   margin-top: 6px;
   padding: 8px 11px;
   border-top: 0;
-  border-radius: 8px;
-  background: rgba(20, 17, 13, 0.045);
-  font-size: 12.5px;
+  border-radius: var(--radius);
+  background: rgb(from var(--n-900) r g b / 0.045);
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
 .lab-exchange li.is-you {
-  background: rgba(11, 53, 88, 0.07);
+  background: rgb(from var(--ink) r g b / 0.07);
 }
 
 .lab-exchange .lab-label {
   display: inline;
   margin: 0 6px 0 0;
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 /* The six layers as a ladder with a rung at each level. */
@@ -924,8 +911,8 @@
   padding: 6px 0 6px 18px;
   border-top: 0;
   border-bottom: 1px solid var(--hairline);
-  font-size: 12px;
-  color: #6b6455;
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-ladder li::before {
@@ -936,62 +923,61 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d8d1c4;
+  background: var(--n-200);
   transform: translateY(-50%);
 }
 
 .lab-ladder li.is-here {
-  color: #14110d;
+  color: var(--n-900);
 }
 
 .lab-ladder li.is-here::before {
-  background: #b8782c;
-  box-shadow: 0 0 0 3px rgba(184, 120, 44, 0.16);
+  background: var(--amber-600);
+  box-shadow: 0 0 0 3px rgb(from var(--amber-400) r g b / 0.16);
 }
 
 .lab-envelope {
   margin-top: 7px;
   padding: 9px 12px;
-  border: 1px solid rgba(20, 17, 13, 0.22);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(from var(--n-900) r g b / 0.22);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-0) r g b / 0.4);
 }
 
 .lab-envelope.is-depth-1 {
-  background: rgba(184, 120, 44, 0.055);
+  background: rgb(from var(--amber-400) r g b / 0.055);
 }
 
 .lab-envelope.is-depth-2 {
-  background: rgba(11, 53, 88, 0.045);
+  background: rgb(from var(--ink) r g b / 0.045);
 }
 
 .lab-envelope.is-depth-3 {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgb(from var(--n-0) r g b / 0.55);
 }
 
 .lab-envelope.is-fresh {
-  border-color: #b8782c;
-  box-shadow: 0 0 0 3px rgba(184, 120, 44, 0.14);
+  border-color: var(--amber-600);
+  box-shadow: 0 0 0 3px rgb(from var(--amber-400) r g b / 0.14);
 }
 
 .lab-envelope-label {
   display: block;
   margin-bottom: 2px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
 }
 
 .lab-envelope-label small {
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .lab-payload {
   margin-top: 7px;
   padding: 9px 12px;
-  border-radius: 6px;
-  background: #efe4d2;
-  font-size: 13px;
+  border-radius: var(--radius);
+  background: var(--n-100);
+  font-size: var(--text-small);
   font-weight: 600;
 }
 
@@ -1006,7 +992,7 @@
 
 .lab-vendor-name {
   margin: 0;
-  font-weight: 700;
+  font-weight: 620;
 }
 
 .lab-span-list {
@@ -1021,26 +1007,26 @@
   align-items: baseline;
   width: 100%;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-small);
   cursor: pointer;
   transition: background 0.16s, border-color 0.16s;
 }
 
 .lab-span:hover {
-  border-color: rgba(20, 17, 13, 0.4);
-  background: rgba(255, 255, 255, 0.5);
+  border-color: rgb(from var(--n-900) r g b / 0.4);
+  background: rgb(from var(--n-0) r g b / 0.5);
 }
 
 .lab-span.is-preview {
-  border-color: rgba(184, 120, 44, 0.55);
-  background: rgba(184, 120, 44, 0.1);
+  border-color: rgb(from var(--amber-400) r g b / 0.55);
+  background: rgb(from var(--amber-400) r g b / 0.1);
 }
 
 .lab-span small {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
 }
 
 .lab-alarms {
@@ -1059,9 +1045,9 @@
 .lab-alarms li {
   padding: 6px 0;
   border-top: 1px solid var(--hairline);
-  font-size: 13.5px;
+  font-size: var(--text-small);
   line-height: 1.4;
-  color: #2f2a23;
+  color: var(--n-800);
 }
 
 /* ── Handoff: two clocks and a shared workday, as type ────────────────── */
@@ -1084,36 +1070,35 @@
   min-width: 0;
   padding: 12px 13px;
   border: 1px solid var(--hairline);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.42);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-0) r g b / 0.42);
 }
 
 .lab-clock.is-focus {
-  border-color: rgba(184, 120, 44, 0.5);
-  background: rgba(184, 120, 44, 0.06);
+  border-color: rgb(from var(--amber-400) r g b / 0.5);
+  background: rgb(from var(--amber-400) r g b / 0.06);
 }
 
 .lab-clock-who {
   margin: 0;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: 620;
   letter-spacing: -0.01em;
 }
 
 .lab-clock-who span {
   display: block;
   margin: 3px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 400;
-  letter-spacing: 0.04em;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-clock-time {
   margin: 10px 0 0;
   font-size: clamp(1.55rem, 2.7vw, 2rem);
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -1121,12 +1106,10 @@
 
 .lab-clock-day {
   margin-left: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-clock-state {
@@ -1134,18 +1117,16 @@
   align-items: center;
   gap: 6px;
   margin: 9px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #6b6455;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #8a8378;
+  background: var(--n-500);
 }
 
 .lab-clock-state.is-on .lab-dot {
@@ -1153,7 +1134,7 @@
 }
 
 .lab-clock--gap {
-  background: rgba(20, 17, 13, 0.035);
+  background: rgb(from var(--n-900) r g b / 0.035);
 }
 
 .lab-verdict {
@@ -1178,23 +1159,23 @@
 }
 
 .lab-date {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 15px;
+  font-family: var(--mono);
+  font-size: var(--text-note);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .lab-date.is-wrong {
-  color: #8a3a28;
+  color: var(--alarm);
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
 }
 
 .lab-verdict-note {
   width: 100%;
-  font-size: 11.5px;
+  font-size: var(--text-mini);
   line-height: 1.45;
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 /* ── Incident: cause, count, and the alarms it explains ───────────────── */
@@ -1214,22 +1195,20 @@
 
 .lab-alarm-num {
   font-size: 1.85rem;
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.035em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .lab-alarm-stat.is-quiet .lab-alarm-num {
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-alarm-cap {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b6455;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
+  color: var(--n-600);
 }
 
 .lab-alarms li {
@@ -1241,22 +1220,20 @@
   flex: none;
   min-width: 62px;
   margin-right: 8px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
 }
 
 .lab-sev.is-critical {
-  color: #a5432f;
+  color: var(--alarm);
 }
 
 .lab-sev.is-major {
-  color: #8a5a1e;
+  color: var(--amber-700);
 }
 
 .lab-sev.is-minor {
-  color: #6b6455;
+  color: var(--n-600);
 }
 
 .lab-empty {
@@ -1265,10 +1242,10 @@
   align-items: flex-start;
   margin-top: 18px;
   padding: 16px 18px;
-  border: 1px dashed rgba(20, 17, 13, 0.24);
-  border-radius: 10px;
-  color: #4a443a;
-  font-size: 13.5px;
+  border: 1px dashed rgb(from var(--n-900) r g b / 0.24);
+  border-radius: var(--radius);
+  color: var(--n-700);
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 
@@ -1283,7 +1260,7 @@
   height: 8px;
   margin-top: 6px;
   border-radius: 50%;
-  border: 1.5px dashed #8a7f6f;
+  border: 1.5px dashed var(--n-500);
 }
 
 @media (max-width: 800px) {
@@ -1406,5 +1383,5 @@
   .chart-map .chart-mono { font-size: 17px; }
   .chart-map--signal text { font-size: 22px; }
   .chart-map--signal .chart-mono { font-size: 20px; }
-  .chart-map g .chart-mono { font-size: 15px; }
+  .chart-map g .chart-mono { font-size: var(--text-note); }
 }

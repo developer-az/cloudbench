@@ -85,7 +85,7 @@ export function Spectrum({
                 : o >= 0
                   ? PATH_COLORS[o % PATH_COLORS.length]
                   : busy
-                    ? '#d9d0bd'
+                    ? '#d8dde6'
                     : CHART.paper;
               const stroke = !span.up ? CHART.rust : o >= 0 ? CHART.paper : CHART.grid;
               return <rect key={slot} x={x} y={y} width={CELL - 2} height={ROW - 6} rx="2.5" fill={fill} stroke={stroke} strokeWidth="1" />;
@@ -119,7 +119,7 @@ export function Spectrum({
           y="1"
           width={place.width * CELL + 2}
           height={rows.length * ROW}
-          fill="#b8782c"
+          fill="#c87a10"
           fillOpacity="0.14"
           stroke={CHART.amber}
           strokeWidth="1.5"

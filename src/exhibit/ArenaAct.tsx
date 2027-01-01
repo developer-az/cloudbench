@@ -27,9 +27,9 @@ const PROVIDER_COLOR: Record<string, string> = {
 };
 
 const VENDOR_COLOR: Record<string, string> = {
-  ciena: '#0b3558',
-  nokia: '#b8782c',
-  infinera: '#6e4a22',
+  ciena: '#1f3a68',
+  nokia: '#4a63c9',
+  infinera: '#7c6cc4',
   cisco: '#2f6f73',
   huawei: '#a3402e',
   zte: '#5f7a3a',
@@ -230,7 +230,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                         <span className="arena-name">
                           <i
                             className="arena-dot"
-                            style={{ background: PROVIDER_COLOR[c.provider] ?? '#6e675c' }}
+                            style={{ background: PROVIDER_COLOR[c.provider] ?? '#535d70' }}
                             aria-hidden="true"
                           />
                           <ProviderMark name={c.provider} />{c.provider} {c.instance}

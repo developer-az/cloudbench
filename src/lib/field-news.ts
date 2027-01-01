@@ -56,10 +56,10 @@ export type NewsVisualKind = 'reach' | 'revenue' | 'vendor' | 'schematic' | 'loc
 
 /** The four eras of the company wall; the accents step from ink to the room's amber. */
 export const CIENA_ERAS = [
-  { from: 1992, to: 2000, range: '1992-2000', name: 'Founding', accent: '#14110d' },
-  { from: 2001, to: 2010, range: '2001-2010', name: 'Survival and scale', accent: '#5a4a33' },
-  { from: 2015, to: 2017, range: '2015-2017', name: 'Software', accent: '#8a6134' },
-  { from: 2023, to: 2026, range: '2023-2026', name: 'AI', accent: '#b8782c' },
+  { from: 1992, to: 2000, range: '1992-2000', name: 'Founding', accent: '#10141d' },
+  { from: 2001, to: 2010, range: '2001-2010', name: 'Survival and scale', accent: '#3b4454' },
+  { from: 2015, to: 2017, range: '2015-2017', name: 'Software', accent: '#8a4f00' },
+  { from: 2023, to: 2026, range: '2023-2026', name: 'AI', accent: '#c87a10' },
 ] as const;
 
 const linkById = new Map(atlasRaw.links.map((link) => [link.id, link]));

@@ -1,35 +1,50 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import vendorsRaw from '../data/optical.json';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { bootDone, bootLit, firstOpening } from '../lib/boot';
 import { OPTICAL_DEBRIEF_ID } from '../lib/optical-restoration';
 import { loadPlace, nextPlace, savePlace } from '../lib/resume';
-import type { OpticalVendor } from '../types';
-import { ArenaAct } from './ArenaAct';
-import { AtlasAct } from './AtlasAct';
 import type { AtlasRequest } from './AtlasAct';
-import { BenchAct } from './BenchAct';
 import { ChapterRail } from './ChapterRail';
-import { CienaWall } from './CienaWall';
-import { CostAct } from './CostAct';
-import { FieldAct } from './FieldAct';
-import { InitiativesAct } from './InitiativesAct';
-import { LightAct } from './LightAct';
-import { MethodAct } from './MethodAct';
-import { ModelAct } from './ModelAct';
 import { ExhibitNavContext } from './nav';
 import type { ExhibitNav } from './nav';
 import { Prologue } from './Prologue';
 import { ARENA_REACH_ID, NEAREST_CLOUD_ID, REFERENCE_STOPS, resolveExhibitTarget, STORY_STOPS } from './router';
 import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
-import { StoryAct } from './StoryAct';
-import { OpticalRestoration } from './story-labs/OpticalRestoration';
-import './exhibit.css';
-import './signal-guide.css';
-import './notebook.css';
-import './chapter-workshop.css';
-import './watch-and-locate.css';
-import './signal-and-board.css';
+import './shell.css';
 
-const vendors = vendorsRaw as OpticalVendor[];
+// The opening renders first; the chapters, their data and their styles follow in one piece. They download at
+// once, but wait for the entrance to finish (or for the first sign of a reader) before taking the main thread.
+const ENTRANCE_MS = 1700;
+const loadChapters = () => import('./Sections');
+let openChapters = () => {};
+const entranceOver = new Promise<void>((resolve) => { openChapters = resolve; });
+const Sections = lazy(() => {
+  const chapters = loadChapters();
+  return Promise.all([chapters, entranceOver]).then(([module]) => module);
+});
+
+class ChaptersFallback extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { bootDone(); }
+  render() {
+    return this.state.failed
+      ? <div className="chapters-pending" role="alert"><p>The chapters did not load. Check your connection, then <a href="">reload the page</a>.</p></div>
+      : this.props.children;
+  }
+}
+
+const SCROLL_KEY = 'cloudbench:scroll';
+/** Where a reload or a return from another site should put the reader back, when no link says otherwise. */
+function savedScroll(): number {
+  try {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (window.location.hash || !entry || entry.type === 'navigate') return 0;
+    return Number(window.sessionStorage.getItem(SCROLL_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
 
 const STOPS = [...STORY_STOPS, ...REFERENCE_STOPS];
 
@@ -52,9 +67,48 @@ export function ExhibitApp() {
   const [nearestNonce, setNearestNonce] = useState(0);
   const [place, setPlace] = useState(() => loadPlace(STOPS.map((stop) => stop.id)));
   const scrollToken = useRef(0);
+  const ready = useRef(false);
+  const [back] = useState(savedScroll);
+  // A link into a chapter, or a return to one, skips the opening's entrance.
+  const [intro] = useState(() => !back && resolveExhibitTarget(window.location.hash).act === 'exhibit-top' && firstOpening());
 
   const onRead = useCallback((id: string) => setPlace((saved) => nextPlace(saved, id, 'exhibit-top')), []);
   useEffect(() => { if (place) savePlace(place); }, [place]);
+
+  const onReady = useCallback(() => {
+    ready.current = true;
+    if (!back) return;
+    window.scrollTo(0, back);
+    bootDone();
+  }, [back]);
+
+  useEffect(() => {
+    if (!intro) { openChapters(); return; }
+    const timer = window.setTimeout(openChapters, ENTRANCE_MS);
+    const events = ['wheel', 'touchstart', 'keydown', 'click'] as const;
+    events.forEach((name) => window.addEventListener(name, openChapters, { once: true, passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, openChapters));
+    };
+  }, [intro]);
+
+  // At the top, the page is ready once the opening and its type are. Slow type never holds it for long.
+  useEffect(() => {
+    bootLit(80);
+    if (back || resolveExhibitTarget(window.location.hash).act !== 'exhibit-top') return;
+    let over = false;
+    const finish = () => { if (!over) { over = true; bootDone(); } };
+    void Promise.all([document.fonts.load("650 80px 'Archivo'"), document.fonts.load("450 16px 'Archivo'")]).then(finish, finish);
+    const timer = window.setTimeout(finish, 900);
+    return () => { over = true; window.clearTimeout(timer); };
+  }, [back]);
+
+  useEffect(() => {
+    const keep = () => { try { window.sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); } catch { /* a convenience */ } };
+    window.addEventListener('pagehide', keep);
+    return () => window.removeEventListener('pagehide', keep);
+  }, []);
 
   const scrollTo = useCallback((target: ExhibitTarget, smooth: boolean) => {
     const token = ++scrollToken.current;
@@ -68,7 +122,7 @@ export function ExhibitApp() {
     const tick = (attempt: number) => {
       if (token !== scrollToken.current) return;
       const needsRender = target.scrollId === OPTICAL_DEBRIEF_ID || target.scrollId === ARENA_REACH_ID;
-      const el = document.getElementById(target.scrollId) ?? (needsRender ? null : document.getElementById(target.act));
+      const el = !ready.current ? null : document.getElementById(target.scrollId) ?? (needsRender ? null : document.getElementById(target.act));
       // A deep link must still reach its content when the surrounding reference is folded.
       let disclosure = el?.closest<HTMLDetailsElement>('details:not([open])');
       while (disclosure) {
@@ -78,6 +132,7 @@ export function ExhibitApp() {
       if (el?.getClientRects().length) {
         const land = () => el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
         land();
+        bootDone();
         focusInside(el);
         // On a cold load, wrapping in earlier chapters can shift the anchor as the fonts arrive.
         if (!smooth && document.fonts.status === 'loading') {
@@ -89,7 +144,10 @@ export function ExhibitApp() {
         }
         return;
       }
-      if (attempt < 40) window.setTimeout(() => tick(attempt + 1), 25);
+      // Until the chapters are in the page there is nothing to count against.
+      if (!ready.current) window.setTimeout(() => tick(0), 50);
+      else if (attempt < 40) window.setTimeout(() => tick(attempt + 1), 25);
+      else bootDone();
     };
     tick(0);
   }, []);
@@ -145,33 +203,24 @@ export function ExhibitApp() {
 
   return (
     <ExhibitNavContext.Provider value={nav}>
-      <div className="exhibit notebook">
+      <div className="exhibit">
         <ChapterRail onRead={onRead} />
         <main>
-          <Prologue resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />
-          <CienaWall />
-          <AtlasAct request={atlasRequest} />
-          <ArenaAct kind={arenaMode} />
-          <div className="drill-chapter">
-            <OpticalRestoration request={opticalRequest} debriefRequested={debriefRequested} />
-          </div>
-          <CostAct />
-          <LightAct vendors={vendors} />
-          <BenchAct nearestNonce={nearestNonce} />
-          <ModelAct />
-          <FieldAct />
-          <InitiativesAct />
-          <StoryAct request={storyRequest} />
-          <MethodAct />
+          <Prologue intro={intro} resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />
+          <ChaptersFallback>
+            <Suspense fallback={<div className="chapters-pending"><p role="status">Loading the chapters</p></div>}>
+              <Sections atlasRequest={atlasRequest} arenaMode={arenaMode} storyRequest={storyRequest}
+                opticalRequest={opticalRequest} debriefRequested={debriefRequested} nearestNonce={nearestNonce} onReady={onReady} />
+            </Suspense>
+          </ChaptersFallback>
         </main>
 
         <footer className="exhibit-foot">
-          <span>Cloudbench · a cost model, not a quote</span>
+          <span>CloudBench. A cost model, not a quote.</span>
           <a href="https://github.com/developer-az/cloudbench" target="_blank" rel="noreferrer">
-            Source
+            Source on GitHub
           </a>
         </footer>
-
       </div>
     </ExhibitNavContext.Provider>
   );
