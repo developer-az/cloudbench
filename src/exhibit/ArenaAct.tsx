@@ -53,6 +53,9 @@ const opticalName = (contender: OpticalContender) =>
 
 const acquisitionSource = sourceFor('nokia-infinera');
 
+/** Width over height of each maker's logo file. */
+const LOGO_RATIO: Record<string, number> = { ciena: 3.15, nokia: 4.25, infinera: 4.78, cisco: 1.89, huawei: 6.17, zte: 2.79 };
+
 function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContender; basis: OpticalBasis }) {
   const points = opticalReach(basis);
   const x = (km: number) => 55 + 420 * km / maxKm;
@@ -73,7 +76,7 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
         </div>
       <svg viewBox="0 0 510 224" role="img" aria-labelledby="arena-chart-title arena-chart-description">
         <title id="arena-chart-title">Rate per wavelength versus reach</title>
-        <desc id="arena-chart-description">{opticalName(a)} uses circles; {opticalName(b)} uses diamonds. Exact reaches and the comparison are in the text beside the plot.</desc>
+        <desc id="arena-chart-description">{opticalName(a)} uses circles; {opticalName(b)} uses diamonds. Each mark carries its maker’s logo. Exact reaches and the comparison are in the text beside the plot.</desc>
         <text x="55" y="15">Rate per wavelength</text>
         {comparisons.map(({ rate }) => (
           <g key={rate}>
@@ -88,14 +91,21 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
             x={step === 5 ? 496 : x(km)} y="190" textAnchor={step === 5 ? 'end' : 'middle'}>{km.toLocaleString('en-US')}</text>;
         })}
         <text x="265" y="210" textAnchor="middle">Reach (km)</text>
-        {/* Each reach as light down its own fiber, A above and B below, so close results stay readable. */}
-        {aPoints.map((p) => <line key={`beam-${p.gbps}-${p.km}`} className="arena-beam-a" x1="55" x2={x(p.km)} y1={y(p.gbps) - 6} y2={y(p.gbps) - 6} />)}
-        {bPoints.map((p) => <line key={`beam-${p.gbps}-${p.km}`} className="arena-beam-b" x1="55" x2={x(p.km)} y1={y(p.gbps) + 6} y2={y(p.gbps) + 6} />)}
-        {bPoints.map((p) => (
-          <rect key={`${p.gbps}-${p.km}`} className="arena-mark-b" x={x(p.km) - 5} y={y(p.gbps) + 1}
-            width="10" height="10" transform={`rotate(45 ${x(p.km)} ${y(p.gbps) + 6})`} />
-        ))}
-        {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps) - 6} r="5" />)}
+        {/* Each reach as light down its own fiber, A above and B below, with the maker's logo riding at the end of it. */}
+        {[{ side: 'a', vendor: a.id, points: aPoints, dy: -9 }, { side: 'b', vendor: b.id, points: bPoints, dy: 9 }].map(({ side, vendor, points: reaches, dy }) => {
+          const wide = Math.min(38, 11 * (LOGO_RATIO[vendor] ?? 3));
+          return reaches.map((p) => {
+            const [px, py] = [x(p.km), y(p.gbps) + dy];
+            const left = px + wide + 20 > 508 ? px - wide - 18 : px + 8;
+            return <g key={`${side}-${p.gbps}-${p.km}`}>
+              <line className={`arena-beam-${side}`} x1="55" x2={px} y1={py} y2={py} />
+              {side === 'a' ? <circle className="arena-mark-a" cx={px} cy={py} r="4.5" />
+                : <rect className="arena-mark-b" x={px - 4.5} y={py - 4.5} width="9" height="9" transform={`rotate(45 ${px} ${py})`} />}
+              <rect className="arena-logo" x={left} y={py - 7.5} width={wide + 8} height="15" rx="4" />
+              <image href={`${import.meta.env.BASE_URL}logos/${vendor}.svg`} x={left + 4} y={py - 5.5} width={wide} height="11" />
+            </g>;
+          });
+        })}
       </svg>
       </div>
       <figcaption>
@@ -111,8 +121,8 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
                 <div>
                   {winner === 'tie' ? <p>Tie at {kmLabel(av[0]!.km)}.</p> : <>
                     {winner && <p>{opticalName(winner === 'a' ? a : b)} reaches {kmLabel(Math.abs(av[0]!.km - bv[0]!.km))} farther.</p>}
-                    <small>{opticalName(a)}: {av.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
-                    <small>{opticalName(b)}: {bv.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
+                    <small><ProviderMark name={a.id} vendor />{opticalName(a)}: {av.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
+                    <small><ProviderMark name={b.id} vendor />{opticalName(b)}: {bv.map(p => kmLabel(p.km, p.atLeast)).join(' / ') || (basis === 'model' ? 'Not modeled' : 'Not reported here')}</small>
                   </>}
                 </div>
               </li>

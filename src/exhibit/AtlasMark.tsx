@@ -17,11 +17,16 @@ const PATHS: Record<PlaceSymbol, string> = {
 };
 export const SymbolPath = ({ symbol }: { symbol: PlaceSymbol }) => <path className="place-symbol" d={PATHS[symbol]} />;
 
-/** A logo where the operator has one, otherwise the plain symbol; then a flag where the country is settled. Names always follow in text. */
+/** One organization's logo, or its initials where there is no logo file. */
+export const OrgMark = ({ logo, letters }: { logo?: Logo; letters?: string }) => logo
+  ? <img className="place-logo" src={logoFile(logo)} alt="" width={Math.round(Math.min(52, 20 * LOGO_SHAPE[logo]))} height={20} loading="lazy" decoding="async" />
+  : letters ? <b className="place-letters" aria-hidden="true">{letters}</b> : null;
+
+/** A logo or initials where one organization runs the place, otherwise the plain symbol; then a flag where the country is settled. Names always follow in text. */
 export function PlaceMarks({ mark }: { mark: PlaceMark }) {
   return (
     <span className="place-marks">
-      {mark.logo ? <img className="place-logo" src={logoFile(mark.logo)} alt="" width={Math.round(Math.min(52, 20 * LOGO_SHAPE[mark.logo]))} height={20} loading="lazy" decoding="async" />
+      {mark.logo || mark.letters ? <OrgMark {...mark} />
         : <svg viewBox="0 0 16 16" aria-hidden="true"><SymbolPath symbol={mark.symbol} /></svg>}
       {mark.country && <img className="place-flag" src={flagFile(mark.country)} alt="" title={COUNTRY_NAMES[mark.country]} width={20} height={15} loading="lazy" decoding="async" />}
     </span>

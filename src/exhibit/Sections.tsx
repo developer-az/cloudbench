@@ -34,6 +34,9 @@ export interface SectionsProps {
   onReady: () => void;
 }
 
+/** The page passes from dark to light and back gradually, never at a hard edge. */
+const Daybreak = ({ to }: { to: 'day' | 'night' }) => <div className="daybreak" data-to={to} aria-hidden="true" />;
+
 /** Every chapter after the opening. They arrive together, so a link never lands on a page that is still growing above it. */
 export default function Sections(props: SectionsProps) {
   const { onReady } = props;
@@ -48,13 +51,17 @@ export default function Sections(props: SectionsProps) {
           <OpticalRestoration request={props.opticalRequest} debriefRequested={props.debriefRequested} />
         </div>
       </div>
+      <Daybreak to="day" />
       <CostAct />
+      <Daybreak to="night" />
       <LightAct vendors={vendors} />
+      <Daybreak to="day" />
       <BenchAct nearestNonce={props.nearestNonce} />
       <ModelAct />
       <FieldAct />
       <InitiativesAct />
       <StoryAct request={props.storyRequest} />
+      <Daybreak to="night" />
       <MethodAct />
     </>
   );

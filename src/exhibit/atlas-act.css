@@ -523,7 +523,7 @@
 @media (max-width: 760px) {
   .atlas-svg { height: 400px; }
   .atlas-routes { gap: 0 12px; }
-  .atlas-routes span { width: 100%; padding-top: 5px; }
+  .atlas-routes > span { width: 100%; padding-top: 5px; }
   .atlas-routes a { font-size: var(--text-small); }
 
 }

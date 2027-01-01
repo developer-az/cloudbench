@@ -32,7 +32,7 @@
   transition: background var(--dur-med), color var(--dur-med);
 }
 .chapter-bar[data-over='dark'] { background: #07090e; box-shadow: 0 1px var(--instrument-line); }
-.chapter-bar[data-over='light'] { background: var(--n-0); color: var(--ink); box-shadow: 0 1px var(--hairline); }
+.chapter-bar[data-over='light'] { background: var(--room); color: var(--ink); box-shadow: 0 1px var(--hairline); }
 .chapter-bar[data-open] { background: var(--n-950); color: var(--on-scope); box-shadow: 0 1px var(--instrument-line); }
 .exhibit .chapter-bar :is(a, button):focus-visible { outline-color: currentColor; box-shadow: none; }
 

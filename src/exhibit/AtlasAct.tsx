@@ -20,8 +20,8 @@ import type {
   MarketInput,
 } from '../lib/atlas';
 import { AtlasMap, siteVisible } from './AtlasMap';
-import { PlaceMarks, SymbolPath } from './AtlasMark';
-import { COUNTRY_NAMES, placeMark, SYMBOL_WORDS, type PlaceSymbol } from './atlas-marks';
+import { OrgMark, PlaceMarks, SymbolPath } from './AtlasMark';
+import { COUNTRY_NAMES, LINK_MARKS, orgOf, ORGS, placeMark, SYMBOL_WORDS, type OrgId, type PlaceSymbol } from './atlas-marks';
 import { AtlasSearch } from './AtlasSearch';
 import type { AtlasEntry } from './atlas-search';
 import { ExhibitLink } from './nav';
@@ -168,6 +168,12 @@ function routeName(link: AtlasLink): string {
   const [from, to] = [model.siteById.get(link.from), model.siteById.get(link.to)];
   return from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
 }
+
+/** The logos of everyone the route's source names. */
+const LinkMarks = ({ id }: { id: string }) => {
+  const marks = LINK_MARKS[id] ?? (model.linkById.get(id)?.kind === 'measurement' ? [{ logo: 'aws' as const }] : undefined);
+  return marks ? <span className="place-marks">{marks.map((mark, i) => <OrgMark key={i} {...mark} />)}</span> : null;
+};
 
 const countryOf = (site: AtlasSite) => {
   const { country } = placeMark(site);
@@ -437,7 +443,8 @@ function LinkRow({ link, active, onSelect }: { link: AtlasLink; active: boolean;
   const label = from && to ? `${from.label} → ${to.label}` : 'Link';
   const hint = measurement ? `${measurement.medianMs} ms measured median` : LINK_KIND[link.kind];
   const content = <>
-    <span className="atlas-row-mark" aria-hidden="true" />
+    <LinkMarks id={link.id} />
+    {!LINK_MARKS[link.id] && !measurement && <span className="atlas-row-mark" aria-hidden="true" />}
     <span className="atlas-row-label">{label}</span>
     <span className="atlas-row-hint">{hint}</span>
   </>;
@@ -455,19 +462,19 @@ export interface AtlasRequest {
 }
 
 /** One state of the map: the region, what is chosen, and what the map is fitted to. */
-type AtlasPlace = { view: AtlasViewId; selection: AtlasTarget | null; frame: AtlasFrame };
+type AtlasPlace = { view: AtlasViewId; selection: AtlasTarget | null; frame: AtlasFrame; org?: OrgId };
 
 export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   const [place, setPlace] = useState<AtlasPlace>({ view: 'world', selection: null, frame: {} });
   const [past, setPast] = useState<AtlasPlace[]>([]);
-  const { view, selection, frame } = place;
+  const { view, selection, frame, org } = place;
   const [layers, setLayers] = useState<AtlasLayerState>(DEFAULT_LAYERS);
   const [hover, setHover] = useState<AtlasTarget | null>(null);
   const [announce, setAnnounce] = useState('');
 
   const geometry = model.geometry.views[view];
   const visibleSites = sitesInView(view, geometry, model.data.sites);
-  const shownSites = visibleSites.filter((site) => siteVisible(site, layers));
+  const shownSites = visibleSites.filter((site) => siteVisible(site, layers, org));
   const visible = new Set(visibleSites.map((site) => site.id));
   const visibleLinks = model.data.links.filter(
     (link) => visible.has(link.from) && visible.has(link.to),
@@ -511,12 +518,38 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     return `Selected ${LINK_KIND[link.kind].toLowerCase()}, ${ends}.`;
   };
 
+  const isSelected = (kind: 'site' | 'link', id: string) => selection?.kind === kind && selection.id === id;
+  /** Letting go keeps the map where it is, and takes a route's address out of the address bar. */
+  const clear = () => {
+    if (!selection) return;
+    if (/^#atlas-./.test(window.location.hash)) {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#exhibit-atlas`);
+    }
+    go({ ...place, selection: null });
+    setAnnounce('Selection cleared.');
+  };
+  /** Show one organization's places, or everyone's again. */
+  const chooseOrg = (next?: OrgId) => {
+    if (!next) {
+      go({ view, selection, frame: {} });
+      setAnnounce('Showing every organization.');
+      return;
+    }
+    const ids = model.data.sites.filter((site) => orgOf(site) === next).map((site) => site.id);
+    const nextView = closestView(ids);
+    setLayers(DEFAULT_LAYERS);
+    go({ view: nextView, selection: null, frame: { sites: ids }, org: next });
+    setAnnounce(`Showing ${ids.length} ${ids.length === 1 ? 'place' : 'places'} for ${ORGS.find(({ id }) => id === next)!.name}.`);
+  };
+
   /** A tap on the map: a pin keeps the map still, a route or a numbered group is brought into view. */
   const select = (target: AtlasTarget) => {
+    // A second tap lets go.
+    if (target.kind !== 'cluster' && isSelected(target.kind, target.id)) return clear();
     if (target.kind === 'cluster') {
       const nextView = groupView(target.ids, view);
-      go({ view: nextView, selection: target, frame: { sites: groupCore(target.ids, nextView) } });
-    } else go({ view, selection: target, frame: target.kind === 'link' ? { link: target.id } : frame });
+      go({ view: nextView, selection: target, frame: { sites: groupCore(target.ids, nextView) }, org });
+    } else go({ view, selection: target, frame: target.kind === 'link' ? { link: target.id } : frame, org });
     setAnnounce(announceFor(target));
   };
 
@@ -525,15 +558,17 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     const link = kind === 'link' ? model.linkById.get(id) : undefined;
     const ids = link ? [link.from, link.to] : [id];
     const nextView = (link && ATLAS_LINK_VIEWS[id]) ?? closestView(ids);
+    const keptOrg = org && ids.every((each) => orgOf(model.siteById.get(each)!) === org) ? org : undefined;
     if (link || !siteVisible(model.siteById.get(id)!, layers)) setLayers(DEFAULT_LAYERS);
     revealMap.current = true;
-    go({ view: nextView, selection: { kind, id }, frame: link ? { link: id } : { sites: [id] } });
+    go({ view: nextView, selection: { kind, id }, frame: link ? { link: id } : { sites: [id] }, org: keptOrg });
     setAnnounce(announceFor({ kind, id }));
   };
   /** Route links keep a real address, but choosing one from beside the map does not jump back to the chapter title. */
   const showRoute = (id: string) => (event?: MouseEvent) => {
     if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) return;
     event?.preventDefault();
+    if (isSelected('link', id)) return clear();
     const hash = `#atlas-${id}`;
     if (event && hash !== window.location.hash) {
       window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
@@ -565,7 +600,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     const ids = selection?.kind === 'site' ? [selection.id]
       : selection?.kind === 'link' ? [model.linkById.get(selection.id)!].flatMap((link) => [link.from, link.to]) : null;
     const kept = ids && holds(next, ids) ? selection : null;
-    go({ view: next, selection: kept, frame: {} });
+    go({ view: next, selection: kept, frame: {}, org });
     setAnnounce(`Showing all of ${VIEWS.find((item) => item.id === next)!.label}.${selection && !kept ? ' Selection cleared.' : ''}`);
   };
   const back = () => {
@@ -598,11 +633,15 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     const site = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
     const link = selection?.kind === 'link' ? model.linkById.get(selection.id) : undefined;
     if (site) return { mark: placeMark(site), kind: [KIND_WORDS[site.kind], countryOf(site)].filter(Boolean).join(' · '), title: site.label, text: PRECISION_MEANING[site.precision] };
-    if (link) return { kind: LINK_KIND[link.kind], title: routeName(link), text: LINK_MEANING[link.kind] };
+    if (link) return { link: link.id, kind: LINK_KIND[link.kind], title: routeName(link), text: LINK_MEANING[link.kind] };
     if (selection?.kind === 'cluster') {
       return { kind: 'Nearby places', title: `${selection.ids.length} places close together`, text: 'Choose a name in the list, or a pin on the map. A number still on the map zooms in further.' };
     }
-    return { kind: `${viewLabel} · ${shownSites.length} places`, title: 'Nothing selected', text: 'A pin is one place. A line is a route. A number is several places close together: choose it to zoom in.' };
+    if (org) {
+      const { name } = ORGS.find(({ id }) => id === org)!;
+      return { kind: `${viewLabel} · ${shownSites.length} ${shownSites.length === 1 ? 'place' : 'places'}`, title: `Only ${name}`, text: 'Choose a pin for its evidence. Choose Everyone above the map to bring the rest back.' };
+    }
+    return { kind: `${viewLabel} · ${shownSites.length} places`, title: 'Nothing selected', text: 'A pin is one place. A line is a route. A number is several places close together: choose it to zoom in. Choose something again, press Escape or click the empty map to let it go.' };
   })();
 
   const detail = (() => {
@@ -625,6 +664,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const isSiteSelected = (id: string) =>
     selection?.kind === 'site' && selection.id === id;
+  const pickRow = (id: string) => isSiteSelected(id) ? clear() : show('site', id);
   const isLinkSelected = (id: string) =>
     selection?.kind === 'link' && selection.id === id;
 
@@ -650,9 +690,17 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           <span>Or start with a real route</span>
           {FEATURED_ROUTES.map((route) => (
             <ExhibitLink key={route.id} className="atlas-switch" hash={`#atlas-${route.id}`} onClick={showRoute(route.id)}
-              aria-current={isLinkSelected(route.id) || undefined}>{route.label}</ExhibitLink>
+              aria-current={isLinkSelected(route.id) || undefined}><LinkMarks id={route.id} /> {route.label}{isLinkSelected(route.id) && <span aria-hidden="true"> ×</span>}</ExhibitLink>
           ))}
         </nav>
+
+        <div className="atlas-orgs" role="group" aria-label="Show one organization on the map">
+          <button type="button" aria-pressed={!org} onClick={() => { if (org) chooseOrg(); }}>Everyone</button>
+          {ORGS.map(({ id, name, logo, letters }) => (
+            <button key={id} type="button" aria-pressed={org === id} aria-label={name} title={name}
+              onClick={() => chooseOrg(org === id ? undefined : id)}><OrgMark logo={logo} letters={letters} /></button>
+          ))}
+        </div>
 
         <div className="atlas-stage">
           <div className="atlas-figure">
@@ -664,24 +712,34 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
             </div>
             <div className="atlas-map">
               <AtlasMap view={view} layers={layers} model={model} selection={selection} frame={frame} hover={hover}
-                onSelect={select} onHover={setHover} onWhole={() => chooseView(view)}
+                onSelect={select} onClear={clear} org={org} onHover={setHover} onWhole={() => chooseView(view)}
                 onBroader={broaderView(view) ? () => chooseView(broaderView(view)!) : undefined}>
                 <button type="button" aria-label="Back to the previous map" aria-disabled={!past.length} onClick={back}>← Back</button>
               </AtlasMap>
             </div>
             <div className="atlas-status" data-selected={Boolean(selection)}>
-              <p className="atlas-detail-kind">{'mark' in status && status.mark && <PlaceMarks mark={status.mark} />} {status.kind}</p>
+              <p className="atlas-detail-kind">{'mark' in status && status.mark && <PlaceMarks mark={status.mark} />}{'link' in status && status.link && <LinkMarks id={status.link} />} {status.kind}</p>
               <p className="atlas-status-title" id="atlas-status-title" tabIndex={-1}>{status.title}</p>
               <p>{status.text}</p>
               {selection && <div>
                 {selection.kind !== 'cluster' && <button type="button" className="atlas-status-evidence" onClick={readEvidence}>Evidence and sources ↓</button>}
-                <button type="button" onClick={() => { go({ view, selection: null, frame }); setAnnounce('Selection cleared.'); }}>Clear selection</button>
+                <button type="button" className="atlas-clear" onClick={() => {
+                  clear();
+                  // The button is about to leave the page, so focus waits on the line that says what happened.
+                  document.getElementById('atlas-status-title')?.focus({ preventScroll: true });
+                }}>Clear selection <span aria-hidden="true">×</span></button>
               </div>}
             </div>
           </div>
 
           <aside className="atlas-panel">
-            <div className="atlas-detail">{detail}</div>
+            <div className="atlas-detail">
+              {selection && <button type="button" className="atlas-detail-close" aria-label="Clear selection and close this panel" onClick={() => {
+                clear();
+                document.getElementById('atlas-detail-title')?.focus({ preventScroll: true });
+              }}>×</button>}
+              {detail}
+            </div>
             <ExhibitLink className="exhibit-beat-link" hash="#arena-optical">
               Compare rate and reach <span aria-hidden="true">→</span>
             </ExhibitLink>
@@ -704,7 +762,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                       const next = { ...layers, [key]: !layers[key] };
                       const selectedSite = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
                       if (selection?.kind === 'cluster' || (selectedSite && !siteVisible(selectedSite, next))) {
-                        setPlace({ view, selection: null, frame });
+                        setPlace({ ...place, selection: null });
                         setAnnounce('Map layers changed. Selection cleared.');
                       }
                       setLayers(next);
@@ -728,7 +786,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => show('site', site.id)}
+                        onSelect={() => pickRow(site.id)}
                       />
                     ))}
                   </div>
@@ -742,7 +800,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => show('site', site.id)}
+                        onSelect={() => pickRow(site.id)}
                       />
                     ))}
                   </div>
@@ -756,7 +814,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => show('site', site.id)}
+                        onSelect={() => pickRow(site.id)}
                       />
                     ))}
                   </div>
@@ -792,7 +850,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                         key={site.id}
                         site={site}
                         active={isSiteSelected(site.id)}
-                        onSelect={() => show('site', site.id)}
+                        onSelect={() => pickRow(site.id)}
                       />
                     ))}
                   </div>
@@ -816,7 +874,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                 <svg viewBox="0 0 16 16" aria-hidden="true"><SymbolPath symbol={symbol} /></svg> {SYMBOL_WORDS[symbol]}
               </li>)}
             </ul>
-            A logo marks that company’s own office or cloud region and implies no endorsement (<a href="https://github.com/developer-az/cloudbench/blob/main/public/logos/README.md" target="_blank" rel="noreferrer">logo files</a>).
+            A logo shows who a place is listed under, or who took part in a trial, and implies no endorsement (<a href="https://github.com/developer-az/cloudbench/blob/main/public/logos/README.md" target="_blank" rel="noreferrer">logo files</a>). MBC is initials, not a logo.
             Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noreferrer">flag-icons</a>.
             Every line is schematic. Drag the map with a mouse or two fingers; scrolling still moves the page. Base map:{' '}
             <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.

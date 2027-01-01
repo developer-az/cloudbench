@@ -30,44 +30,46 @@ export function TraceGuide({ onPracticePaste }: { onPracticePaste: (output: stri
   return (
     <section className="trace-guide" aria-labelledby="trace-guide-title">
       <h4 id="trace-guide-title">Run your own trace</h4>
-      <p>On a phone? Try the sample above, or paste or import a trace saved on a computer.</p>
+      <p className="trace-lede">On a phone? Try the sample above, or paste or import a trace saved on a computer.</p>
       <MacTraceWalkthrough onInspect={onPracticePaste} />
-      <label htmlFor="trace-os">Your computer’s operating system</label>{' '}
-      <select id="trace-os" value={os} onChange={(event) => {
-        setOS(event.target.value as keyof typeof SYSTEMS);
-        setMessage('');
-      }}>
-        {Object.keys(SYSTEMS).map((name) => <option key={name}>{name}</option>)}
-      </select>
-      <TracePractice key={os} os={os} onPaste={onPracticePaste} />
-      <ol className="trace-guide-steps">
-        <li><strong>Open a terminal.</strong> {open}</li>
-        <li>
-          <strong>Run one command.</strong> Copy the line, paste it into the terminal, then press <kbd>Enter</kbd>.
-          <p><label htmlFor="trace-command">Command for {os} · CloudBench preview</label></p>
-          <div className="atlas-trace-actions">
-            <textarea id="trace-command" ref={commandBox} rows={2} value={command} readOnly onFocus={(event) => event.target.select()} />
-            <button type="button" onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(command);
-                setMessage('Command copied. Paste it into your terminal and press Enter.');
-              } catch {
-                commandBox.current?.focus();
-                commandBox.current?.select();
-                setMessage('Command selected. Press Ctrl+C (Windows/Linux) or ⌘C (Mac) to copy it.');
-              }
-            }}>Copy command</button>
-          </div>
-          <p role="status">{message}</p>
-          {os === 'Linux' && <p>If it says “command not found,” look for the <code>traceroute</code> package in your distribution’s package manager, or ask your administrator. You can use the sample without installing anything.</p>}
-          <details className="atlas-list">
-            <summary>Command options and other destinations</summary>
-            <p>{tool} To use another destination, replace only the last word with a hostname or IP address you’re authorized to trace. Leave out <code>https://</code> and any page path. A web host can work in your browser even if its routers don’t answer traceroute.</p>
-          </details>
-        </li>
-        <li><strong>Wait for the prompt to return.</strong> Rows can arrive slowly. Asterisks mean no reply before the timeout. To stop early, press <kbd>Ctrl+C</kbd> in the terminal; you can still inspect the partial output.</li>
-        <li><strong>Copy the output, then paste it below.</strong> Select from the destination header (<code>{os === 'Windows' ? 'Tracing route to…' : 'traceroute to…'}</code>) through the last hop, including timeout rows. Copy using the terminal’s Copy menu or shortcut. Back here, paste into <strong>Traceroute output</strong> and choose <strong>Inspect trace</strong>, or save the output as plain text and import it.</li>
-      </ol>
+      <div className="trace-run">
+        <fieldset id="trace-os" className="trace-os">
+          <legend>Your computer’s operating system</legend>
+          {(Object.keys(SYSTEMS) as TraceOS[]).map((name) => <label key={name}>
+            <input type="radio" name="trace-os" value={name} checked={os === name} onChange={() => { setOS(name); setMessage(''); }} />
+            <span>{name}</span>
+          </label>)}
+        </fieldset>
+        <ol className="trace-guide-steps">
+          <li><strong>Open a terminal.</strong> <p>{open}</p></li>
+          <li data-wide>
+            <strong>Run one command.</strong> <p>Copy the line, paste it into the terminal, then press <kbd>Enter</kbd>.</p>
+            <div className="trace-command">
+              <label htmlFor="trace-command">Command for {os} · CloudBench preview</label>
+              <textarea id="trace-command" ref={commandBox} rows={3} value={command} readOnly spellCheck={false} onFocus={(event) => event.target.select()} />
+              <button type="button" onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(command);
+                  setMessage('Command copied. Paste it into your terminal and press Enter.');
+                } catch {
+                  commandBox.current?.focus();
+                  commandBox.current?.select();
+                  setMessage('Command selected. Press Ctrl+C (Windows/Linux) or ⌘C (Mac) to copy it.');
+                }
+              }}>Copy command</button>
+            </div>
+            <p role="status">{message}</p>
+            {os === 'Linux' && <p>If it says “command not found,” look for the <code>traceroute</code> package in your distribution’s package manager, or ask your administrator. You can use the sample without installing anything.</p>}
+            <details className="atlas-list">
+              <summary>Command options and other destinations</summary>
+              <p>{tool} To use another destination, replace only the last word with a hostname or IP address you’re authorized to trace. Leave out <code>https://</code> and any page path. A web host can work in your browser even if its routers don’t answer traceroute.</p>
+            </details>
+          </li>
+          <li><strong>Wait for the prompt to return.</strong> <p>Rows can arrive slowly. Asterisks mean no reply before the timeout. To stop early, press <kbd>Ctrl+C</kbd> in the terminal; you can still inspect the partial output.</p></li>
+          <li><strong>Copy the output, then paste it in the box above.</strong> <p>Select from the destination header (<code>{os === 'Windows' ? 'Tracing route to…' : 'traceroute to…'}</code>) through the last hop, including timeout rows. Copy using the terminal’s Copy menu or shortcut. Back here, paste into <strong>Traceroute output</strong> and choose <strong>Inspect trace</strong>, or save the output as plain text and import it.</p></li>
+        </ol>
+        <TracePractice key={os} os={os} onPaste={onPracticePaste} />
+      </div>
     </section>
   );
 }
