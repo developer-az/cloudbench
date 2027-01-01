@@ -7,6 +7,7 @@ import { carryTable, winnersAt } from '../../lib/compare';
 import { formatRate } from '../../lib/joins';
 import type { LearnCompareModule, OpticalVendor, VendorSnapshot } from '../../types';
 import { LabHead, LabStatus, Seg, SourceLine } from './shared';
+import { ProviderMark } from '../ProviderMark';
 
 const data = compareRaw as unknown as LearnCompareModule;
 const priced = opticalRaw as OpticalVendor[];
@@ -110,6 +111,7 @@ export function CompareLab() {
                   <li key={vendor.id}>
                     <span className="chart-swatch" style={{ background: VENDOR_COLORS[vendor.id] }} aria-hidden="true" />
                     <span>
+                      <ProviderMark name={vendor.id} vendor />{' '}
                       <strong>{vendor.name}</strong> {vendor.platform}
                     </span>
                   </li>
@@ -180,7 +182,7 @@ export function CompareLab() {
             {profiles.map((profile) => (
               <li key={profile.id} className="lab-vendor-card">
                 <p className="lab-vendor-name">
-                  <Swatch id={profile.id} />
+                  <Swatch id={profile.id} /> <ProviderMark name={profile.id} vendor />
                   {profile.name}
                 </p>
                 <p className="lab-vendor-platform">{profile.platform}</p>
@@ -210,7 +212,7 @@ export function CompareLab() {
             {profiles.map((profile) => (
               <li key={profile.id} className="lab-vendor-card">
                 <p className="lab-vendor-name">
-                  <Swatch id={profile.id} />
+                  <Swatch id={profile.id} /> <ProviderMark name={profile.id} vendor />
                   {profile.name}
                 </p>
                 {(data.software[profile.id] ?? []).map((product) => {

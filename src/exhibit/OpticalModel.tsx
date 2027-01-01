@@ -1,8 +1,8 @@
 import { useId, useRef, useState } from 'react';
-import { fiberFaces, networkGeometry, project, type Camera, type Face, type Label } from '../lib/optical-scene';
+import { equipmentGeometry, fiberFaces, networkGeometry, project, type Camera, type EquipmentStage, type Face, type Label } from '../lib/optical-scene';
 import type { Lightpath, Network } from '../lib/rwa';
 
-export type OpticalModelProps = { kind: 'fiber' } | {
+export type OpticalModelProps = { kind: 'fiber' } | { kind: 'equipment'; selected: EquipmentStage | null; milestone: EquipmentStage | null } | {
   kind: 'network';
   network: Network;
   active?: Lightpath;
@@ -11,6 +11,7 @@ export type OpticalModelProps = { kind: 'fiber' } | {
 
 const FIBER_CAMERA = { yaw: -.47, pitch: .23, zoom: 1.15 };
 const NETWORK_CAMERA = { yaw: -.28, pitch: .72, zoom: 1.08 };
+const EQUIPMENT_CAMERA = { yaw: -.25, pitch: .24, zoom: 1.02 };
 const limit = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 function ModelView({ title, faces, labels, initial, detailView, detailLabel }: {
@@ -99,6 +100,11 @@ export default function OpticalModel(props: OpticalModelProps) {
         </dl>
       </>
     );
+  }
+  if (props.kind === 'equipment') {
+    const { faces, labels } = equipmentGeometry(props.selected, props.milestone);
+    return <ModelView title="3D optical equipment and signal flow" faces={faces} labels={labels}
+      initial={EQUIPMENT_CAMERA} detailView={{ yaw: 0, pitch: 0, zoom: 1.05 }} detailLabel="Follow signal left to right" />;
   }
   const { faces, labels, cut, carrying } = networkGeometry(props.network, props.active, props.focus);
   return (

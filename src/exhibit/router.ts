@@ -106,6 +106,7 @@ const act = (id: ExhibitActId, scrollId: string = id): ExhibitTarget => ({ act: 
 const ALIASES: Record<string, ExhibitTarget> = {
   '#trace-inspector': act('exhibit-atlas', 'trace-inspector'),
   '#trace-input': act('exhibit-atlas', 'trace-input'),
+  '#trace-practice': act('exhibit-atlas', 'trace-practice'),
   '#fiber-3d': act('exhibit-light', 'fiber-3d'),
   '#optical-3d': act('exhibit-story', 'optical-3d'),
   '#exhibit': TOP,

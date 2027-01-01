@@ -24,6 +24,8 @@ import { BenchLatency } from './BenchLatency';
 import { ExhibitLink } from './nav';
 import { NEAREST_CLOUD_ID } from './router';
 import { SectionLabel } from './SectionLabel';
+import { CloudMarkSources, ProviderMark } from './ProviderMark';
+import { WorkshopFlow } from './WorkshopFlow';
 import './BenchAct.css';
 
 const CITIES = cityOptions();
@@ -33,7 +35,7 @@ const CASE_PILLS = USE_CASES.map((item) => ({ id: item.id, label: USE_CASE_LABEL
 function ProviderBadge({ provider }: { provider: Provider }) {
   return (
     <span className={`bench-badge bench-badge--${provider.toLowerCase()}`}>
-      <i aria-hidden="true" />
+      <ProviderMark name={provider} />
       {provider}
     </span>
   );
@@ -208,6 +210,9 @@ export function BenchAct({ nearestNonce = 0 }: { nearestNonce?: number }) {
           <p className="bench-summary" aria-live="polite">
             {result.summary}
           </p>
+          {rows.length > 0 && <WorkshopFlow label="Rank order for the current use case · spacing is not a score" steps={
+            rows.slice(0, 3).map(({ option }) => [`Rank ${option.rank} · ${option.provider}`, optionTarget(option).name])
+          } />}
 
           {isPlacement && (
             <p className="bench-measured">
@@ -369,6 +374,7 @@ export function BenchAct({ nearestNonce = 0 }: { nearestNonce?: number }) {
             <p>Same regions, from your own connection.</p>
           </div>
           <BenchLatency />
+          <CloudMarkSources />
         </section>
         <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>

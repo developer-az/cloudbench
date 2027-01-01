@@ -288,6 +288,11 @@ export function StoryAct({
             aria-labelledby={tabId(chapter.slug)}
           >
             <div className={`story-body${fresh ? ' is-fresh' : ''}`}>
+              <nav className="lab-sequence" aria-label="Lab sequence">
+                <span>Lab {active + 1} of {CHAPTER_VIEWS.length}</span>
+                {active > 0 && <ExhibitLink hash={`#learn-${CHAPTER_VIEWS[active - 1]!.slug}`}>← Previous lab</ExhibitLink>}
+                {active < CHAPTER_VIEWS.length - 1 && <ExhibitLink hash={`#learn-${CHAPTER_VIEWS[active + 1]!.slug}`}>Next lab →</ExhibitLink>}
+              </nav>
               <h3 className="story-title">{chapter.title}</h3>
               <p className="story-plain">{chapter.plain}</p>
 

@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { fiberFaces, networkGeometry, project } from './optical-scene';
+import { equipmentGeometry, fiberFaces, networkGeometry, project } from './optical-scene';
 import { OPTICAL_DEFAULT, opticalBackup, runOptical } from './optical-restoration';
 
 describe('optical models', () => {
+  it('keeps the signal path and raised control geometry while changing the selected equipment', () => {
+    const coherent = equipmentGeometry('coherent');
+    const control = equipmentGeometry('control');
+    expect(coherent.labels.find(({ text }) => text.startsWith('◆'))?.text).toBe('◆ 2 · Coherent');
+    expect(control.labels.find(({ text }) => text.startsWith('◆'))?.text).toBe('◆ Control');
+    expect(control.faces.map(({ points }) => points)).toEqual(coherent.faces.map(({ points }) => points));
+    expect(control.labels.find(({ text }) => text === '◆ Control')!.point[1])
+      .toBeGreaterThan(control.labels.find(({ text }) => text === '2 · Coherent')!.point[1]);
+    expect(equipmentGeometry('line', 'coherent').labels.map(({ text }) => text))
+      .toEqual(['1 · Client', '★ 2 · Coherent', '◆ 3 · Line', 'Control']);
+  });
   it('projects depth with perspective and changes the view when orbiting', () => {
     const camera = { yaw: 0, pitch: 0, zoom: 1 };
     expect(project([90, 20, 150], camera)[0]).toBeGreaterThan(project([90, 20, -150], camera)[0]);

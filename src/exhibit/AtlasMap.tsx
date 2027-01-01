@@ -171,7 +171,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   };
 
   return (
-    <svg ref={svg} className="atlas-svg" data-overview={worldOverview ? 'world' : undefined}
+    <svg ref={svg} className="atlas-svg" data-overview={worldOverview ? 'world' : undefined} data-inspecting={selection?.kind}
       viewBox={`0 0 ${width} ${height}`} role="group"
       aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
       <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>
@@ -185,12 +185,13 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
         </g>
       </g>
 
-      {drawnLinks.map((link) => (
+      {[...drawnLinks.filter((link) => link !== route), ...drawnLinks.filter((link) => link === route)].map((link) => (
         <g key={link.id} {...interactive('link', link.id, link.name)}>
           {link.parts.map((part, index) => {
             const points = pointList(part.points.map(toScreen));
             return <g key={index}>
               <polyline className="atlas-link-hit" points={points} />
+              {link === route && <polyline className="atlas-selected-halo" points={points} />}
               <polyline className={`atlas-link atlas-link--${link.kind}${link === route ? ' is-selected' : ''}`} points={points} />
             </g>;
           })}
@@ -216,6 +217,10 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
             {shape === 'square' ? <rect className="atlas-marker-shape" x={x - 4} y={y - 4} width="8" height="8" />
               : shape === 'diamond' ? <path className="atlas-marker-shape" d={`M${x} ${y - 5}l5 5 -5 5 -5 -5Z`} />
                 : <circle className={`atlas-marker-shape${shape === 'ring' ? ' atlas-marker-shape--open' : ''}`} cx={x} cy={y} r="4.5" />}
+            {endpoints.has(site.id) && <g className="atlas-endpoint-tag" aria-hidden="true">
+              <circle cx={x} cy={y} r="10" />
+              <text x={x} y={y + 4} textAnchor="middle">{site.id === route?.from ? 'A' : 'B'}</text>
+            </g>}
           </g>
         );
       })}

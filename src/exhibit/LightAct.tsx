@@ -8,6 +8,7 @@ import type { OpticalVendor } from '../types';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { ModelCell } from './ModelCell';
+import { WorkshopFlow } from './WorkshopFlow';
 import { SectionLabel } from './SectionLabel';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
@@ -180,6 +181,11 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
             ))}
           </div>
 
+          <WorkshopFlow label={`Photo path · stop ${activeIndex + 1} of ${stations.length}`} steps={[
+            ['Previous', stations[activeIndex - 1]?.name ?? 'Photo starts here'],
+            ['Selected stop', activeStation.name],
+            ['Next', stations[activeIndex + 1]?.name ?? 'Photo arrives here'],
+          ]} />
           <div className="lx-meter">
             <div className="lx-total">
               <span className="lx-kicker">Light in fibre, one way</span>
