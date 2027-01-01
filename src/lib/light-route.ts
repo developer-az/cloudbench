@@ -22,13 +22,13 @@ const layout = (a: Point, c: Point, b: Point, r: Point, bend: readonly [Point, P
   detour: [[a, low[0], low[1], r], [r, low[2], low[3], c]],
   idle: [
     [c, [(c[0] + b[0]) / 2 + .02, c[1]], [b[0], b[1] - .05], b],
-    [r, [r[0] + .14, r[1]], [b[0] - .04, b[1] + .16], b],
+    [r, [r[0] + .1, r[1] + .01], [b[0] - .02, b[1] + .14], b],
   ],
 });
 
 // index.html repeats the two `working` curves for the loading line. light-route.test.ts keeps them equal.
-export const WIDE = layout([.09, .4], [.8, .2], [.93, .36], [.6, .53],
-  [[.3, .5], [.52, .08]], [[.2, .56], [.42, .58], [.72, .5], [.78, .38]]);
+export const WIDE = layout([.09, .4], [.8, .2], [.93, .36], [.74, .5],
+  [[.3, .5], [.52, .08]], [[.2, .49], [.48, .52], [.81, .47], [.82, .33]]);
 export const TALL = layout([.13, .3], [.76, .15], [.9, .27], [.56, .42],
   [[.34, .4], [.5, .08]], [[.18, .41], [.36, .45], [.72, .4], [.76, .3]]);
 export const TALL_QUERY = '(max-width: 760px)';
