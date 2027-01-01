@@ -95,6 +95,8 @@
   cursor: default;
 }
 
+.optical-timeline--protected { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .optical-workspace,
 .optical-inspection {
   display: grid;
@@ -184,6 +186,23 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.optical-strategy {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #c9bea9;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.optical-strategy input { margin: 4px 0 0; accent-color: #182d33; }
+.optical-strategy strong,
+.optical-strategy small { display: block; }
+.optical-strategy small { margin-top: 4px; color: #5d5547; }
+.optical-reservation { padding: 8px 10px; border-left: 3px solid #98601e; background: #f8edda; }
 
 .optical-inputs {
   display: grid;
@@ -325,9 +344,63 @@
   font-size: 14px;
 }
 
+.optical-debrief {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #c9bea9;
+  scroll-margin-top: 24px;
+}
+
+.optical-debrief > p:not(.lab-kicker) { max-width: 68ch; }
+
+.optical-tradeoff {
+  margin: 16px 0 0;
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 12px;
+  background: #182d33;
+  color: #fff7e7;
+}
+
+.optical-tradeoff figcaption { margin-bottom: 12px; font-size: 14px; }
+
+.optical-tradeoff-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.optical-tradeoff-row {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #698184;
+  border-radius: 8px;
+}
+
+.optical-tradeoff-row[data-chosen] { border-color: #ffc787; }
+.optical-tradeoff-row .lab-kicker { margin-top: 4px; color: #f1c58b; }
+.optical-tradeoff-row dl { display: grid; gap: 12px; margin: 12px 0 0; }
+.optical-tradeoff-row dt { color: #e2dccd; font-size: 13px; }
+.optical-tradeoff-row dd { margin: 2px 0 0; }
+.optical-tradeoff-row small { display: block; color: #e2dccd; }
+
+.optical-slot-cells {
+  display: grid;
+  gap: 4px;
+  max-width: 260px;
+  margin: 8px 0;
+}
+
+.optical-slot-cells span { aspect-ratio: 1; border: 1px solid #698184; border-radius: 2px; }
+.optical-slot-cells [data-slot='working'] { background: #a6cbd1; }
+.optical-slot-cells [data-slot='reserved'] {
+  border-color: #ffc787;
+  background: repeating-linear-gradient(135deg, #ffc787 0 3px, #70491f 3px 5px);
+}
+
 @media (max-width: 740px) {
   .optical-drill .optical-workspace,
-  .optical-inspection.has-options {
+  .optical-inspection.has-options,
+  .optical-tradeoff-rows {
     grid-template-columns: minmax(0, 1fr);
   }
 }

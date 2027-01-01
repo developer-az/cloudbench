@@ -8,7 +8,7 @@ import joinsRaw from '../data/learn-joins.json';
 import lightRaw from '../data/learn-light.json';
 import pipelineRaw from '../data/learn-pipeline.json';
 import tripRaw from '../data/learn-trip.json';
-import { OPTICAL_HASH } from '../lib/optical-restoration';
+import { OPTICAL_DEBRIEF_HASH, OPTICAL_HASH } from '../lib/optical-restoration';
 import { CienaWall } from './CienaWall';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
@@ -195,10 +195,12 @@ function labFor(slug: string): ReactNode {
 export function StoryAct({
   request,
   opticalRequest,
+  debriefRequested,
 }: {
   /** A `#learn-*` deep link opens its chapter; the nonce re-opens it on a repeat request. */
   request?: { slug: StorySlug; nonce: number } | null;
   opticalRequest?: { hash: string; nonce: number } | null;
+  debriefRequested: boolean;
 }) {
   const [active, setActive] = useState(0);
   const requestNonce = request?.nonce;
@@ -255,13 +257,14 @@ export function StoryAct({
           </ExhibitLink>
           <nav className="exhibit-next" aria-label="Continue from Learn">
             <ExhibitLink hash="#learn-chapters">Browse all Learn labs</ExhibitLink>
+            <ExhibitLink hash={OPTICAL_DEBRIEF_HASH}>See the backup tradeoff</ExhibitLink>
             <ExhibitLink hash="#atlas-mbc-chain-east">See Maryland fiber in Atlas</ExhibitLink>
             <ExhibitLink hash="#arena-optical">Compare rate and reach in Arena</ExhibitLink>
             <ExhibitLink hash="#cost">Estimate the link and cloud costs</ExhibitLink>
           </nav>
         </header>
 
-        <OpticalRestoration request={opticalRequest} />
+        <OpticalRestoration request={opticalRequest} debriefRequested={debriefRequested} />
 
         <div className="story-layout">
           <div className="story-index">

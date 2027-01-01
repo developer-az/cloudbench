@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import vendorsRaw from '../data/optical.json';
+import { OPTICAL_DEBRIEF_ID } from '../lib/optical-restoration';
 import type { OpticalVendor } from '../types';
 import { ArenaAct } from './ArenaAct';
 import { AtlasAct } from './AtlasAct';
@@ -44,6 +45,7 @@ export function ExhibitApp() {
   const [arenaMode, setArenaMode] = useState<ArenaMode>('optical');
   const [storyRequest, setStoryRequest] = useState<{ slug: StorySlug; nonce: number } | null>(null);
   const [opticalRequest, setOpticalRequest] = useState<{ hash: string; nonce: number } | null>(null);
+  const [debriefRequested, setDebriefRequested] = useState(false);
   const scrollToken = useRef(0);
 
   const scrollTo = useCallback((target: ExhibitTarget, smooth: boolean) => {
@@ -55,7 +57,8 @@ export function ExhibitApp() {
     // Chapters switch on the next render, so retry briefly until the anchor exists and is laid out.
     const tick = (attempt: number) => {
       if (token !== scrollToken.current) return;
-      const el = document.getElementById(target.scrollId) ?? document.getElementById(target.act);
+      const el = document.getElementById(target.scrollId) ??
+        (target.scrollId === OPTICAL_DEBRIEF_ID ? null : document.getElementById(target.act));
       if (el && isReady(el)) {
         el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
         focusInside(el);
@@ -75,6 +78,7 @@ export function ExhibitApp() {
       }
       if (arenaMode) setArenaMode(arenaMode);
       if (opticalHash) setOpticalRequest((current) => ({ hash: opticalHash, nonce: (current?.nonce ?? 0) + 1 }));
+      setDebriefRequested(target.scrollId === OPTICAL_DEBRIEF_ID);
       scrollTo(target, smooth);
     },
     [scrollTo],
@@ -151,7 +155,7 @@ export function ExhibitApp() {
         <FieldAct />
         <InitiativesAct />
         <AtlasAct request={atlasRequest} />
-        <StoryAct request={storyRequest} opticalRequest={opticalRequest} />
+        <StoryAct request={storyRequest} opticalRequest={opticalRequest} debriefRequested={debriefRequested} />
         <MethodAct />
 
         <footer className="exhibit-foot">

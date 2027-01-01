@@ -35,6 +35,7 @@ describe('resolveExhibitTarget', () => {
     ['#showcase-timeline', 'exhibit-story', 'exhibit-company'],
     ['#exhibit-company', 'exhibit-story', 'exhibit-company'],
     ['#learn-chapters', 'exhibit-story', 'story-panel'],
+    ['#optical-debrief', 'exhibit-story', 'optical-debrief'],
     ['#glossary-title', 'exhibit-method', 'method-glossary'],
     ['#method-sandbox', 'exhibit-model', 'exhibit-model'],
     ['#sources-title', 'exhibit-method', 'method-sources'],
@@ -67,6 +68,7 @@ describe('resolveExhibitTarget', () => {
     '#optical-restoration',
     '#optical-restoration?%',
     '#optical-restoration?v=1&rate=800&load=clear&steps=provision.cut.restore',
+    '#optical-restoration?v=2&strategy=reserve&rate=800&load=clear&steps=provision.cut',
   ])('routes %s to the drill and preserves the replay record', (hash) => {
     expect(resolveExhibitTarget(hash)).toEqual({
       act: 'exhibit-story',

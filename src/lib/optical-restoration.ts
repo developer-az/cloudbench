@@ -1,9 +1,12 @@
-import { act, initialState, type Network, type RateOption, type SimState } from './rwa';
+import { act, candidates, initialState, record, type Network, type RateOption, type SimState } from './rwa';
 
 export const OPTICAL_ID = 'optical-restoration';
 export const OPTICAL_HASH = `#${OPTICAL_ID}`;
 export const OPTICAL_SERVICE = { id: 'CW-080', from: 'ASH', to: 'COL' };
 export const OPTICAL_CUT = 'L1';
+export const OPTICAL_DEBRIEF_ID = 'optical-debrief';
+export const OPTICAL_DEBRIEF_HASH = `#${OPTICAL_DEBRIEF_ID}`;
+const BACKUP_ID = `${OPTICAL_SERVICE.id}-backup`;
 
 // Replay v1 pins these synthetic inputs. Add a new version if the fixture or action policy changes.
 export const OPTICAL_RATES: readonly RateOption[] = [
@@ -20,11 +23,14 @@ export const OPTICAL_LOADS = {
 export interface OpticalInputs {
   rate: 800 | 400;
   load: keyof typeof OPTICAL_LOADS;
+  /** Omitted for the original wait-until-cut strategy and v1 replays. */
+  strategy?: 'reserve';
 }
 
 export const OPTICAL_DEFAULT: OpticalInputs = { rate: 800, load: 'clear' };
 export const OPTICAL_STAGES = ['start', 'provision', 'cut', 'restore'] as const;
 export type OpticalStage = (typeof OPTICAL_STAGES)[number];
+type OpticalFrames = Partial<Record<OpticalStage, SimState>>;
 
 const slots = 16;
 const occupied = (...free: number[]) =>
@@ -56,18 +62,46 @@ function baseline(load: OpticalInputs['load']): Network {
   };
 }
 
+export const opticalBackup = (frame: SimState | undefined) => frame?.lightpaths.find((path) => path.id === BACKUP_ID);
+
+function reserveBackup(frame: SimState): SimState {
+  const working = frame.lightpaths[0]!;
+  const rate = OPTICAL_RATES.find((item) => item.gbps === working.gbps)!;
+  // The RWA record holds spectrum and tracks span health; only the drill identifies which path carries traffic.
+  const trial = act(frame, {
+    type: 'provision',
+    request: { ...OPTICAL_SERVICE, gbps: working.gbps, id: BACKUP_ID, avoid: working.path },
+  }, OPTICAL_RATES);
+  const backup = opticalBackup(trial);
+  const reachable = backup ? [] : candidates(frame.network, working.from, working.to, [rate], rate.gbps)
+    .filter((option) => !option.path.some((id) => working.path.includes(id)) && option.reachRate);
+  const longest = Math.max(0, ...reachable.map((option) => option.longestGap));
+  const message = backup
+    ? `Reserved slots ${backup.start}–${backup.start + backup.width - 1} on ${backup.path.join(' + ')}. The backup is not carrying traffic.`
+    : reachable.length
+      ? `No full-rate backup fits. The best shared gap on a reachable, separate route is ${longest} of the ${rate.slots} required slots. Nothing was held.`
+      : 'No separate route reaches the far end at the requested rate. Nothing was held.';
+  return { ...trial, message, log: record(frame.log, { actor: 'software', text: message }) };
+}
+
 /** Re-run only completed actions. A stage is empty if the engine could not perform it. */
-export function runOptical(inputs: OpticalInputs, stage: OpticalStage): Partial<Record<OpticalStage, SimState>> {
+export function runOptical(inputs: OpticalInputs, stage: OpticalStage): OpticalFrames {
   const start = initialState(baseline(inputs.load));
-  const frames: Partial<Record<OpticalStage, SimState>> = { start };
+  const frames: OpticalFrames = { start };
   if (stage === 'start') return frames;
 
-  const provision = act(start, { type: 'provision', request: { ...OPTICAL_SERVICE, gbps: inputs.rate } }, OPTICAL_RATES);
-  if (!provision.lightpaths.length) return frames;
+  const working = act(start, { type: 'provision', request: { ...OPTICAL_SERVICE, gbps: inputs.rate } }, OPTICAL_RATES);
+  if (!working.lightpaths.length) return frames;
+  const provision = inputs.strategy === 'reserve' ? reserveBackup(working) : working;
   frames.provision = provision;
   if (stage === 'provision' || !provision.lightpaths[0]?.path.includes(OPTICAL_CUT)) return frames;
 
   const failed = act(provision, { type: 'fail', spanId: OPTICAL_CUT }, OPTICAL_RATES);
+  if (opticalBackup(failed)?.state === 'up') {
+    const message = 'The reserved path survived. The model switches the service to its held slots without finding new capacity; no switchover time is simulated.';
+    frames.cut = { ...failed, message, log: record(failed.log, { actor: 'software', text: message }) };
+    return frames;
+  }
   const cut = act(failed, { type: 'detect' }, OPTICAL_RATES);
   frames.cut = cut;
   if (stage === 'restore' && cut.proposals.length) {
@@ -76,20 +110,37 @@ export function runOptical(inputs: OpticalInputs, stage: OpticalStage): Partial<
   return frames;
 }
 
-export function opticalReplayHash(inputs: OpticalInputs, stage: OpticalStage): string {
-  const actions = OPTICAL_STAGES.slice(1, OPTICAL_STAGES.indexOf(stage) + 1).join('.');
-  return `${OPTICAL_HASH}?v=1&rate=${inputs.rate}&load=${inputs.load}&steps=${actions}`;
+export function opticalOutcome(frames: OpticalFrames) {
+  const working = frames.provision!.lightpaths[0]!;
+  const backup = opticalBackup(frames.provision);
+  const standby = opticalBackup(frames.cut);
+  const switched = standby?.state === 'up' ? standby : undefined;
+  const restored = frames.restore?.lightpaths[0];
+  return {
+    working,
+    backup,
+    atCut: switched?.gbps ?? 0,
+    after: switched?.gbps ?? restored?.gbps ?? 0,
+    outcome: switched ? 'Switched to reserved path' : restored ? 'Restored on new allocation' : 'Service remained down',
+  };
 }
 
-/** The small, ordered v1 record encodes inputs and intent, never a supplied route or result. */
+export function opticalReplayHash(inputs: OpticalInputs, stage: OpticalStage): string {
+  const actions = OPTICAL_STAGES.slice(1, OPTICAL_STAGES.indexOf(stage) + 1).join('.');
+  const version = inputs.strategy === 'reserve' ? 'v=2&strategy=reserve' : 'v=1';
+  return `${OPTICAL_HASH}?${version}&rate=${inputs.rate}&load=${inputs.load}&steps=${actions}`;
+}
+
+/** Both versions encode inputs and intent, never a supplied route or result. */
 export function parseOpticalReplay(hash: string): { inputs: OpticalInputs; stage: OpticalStage } | null {
-  const match = /^\?v=1&rate=(800|400)&load=(clear|fragmented|saturated)&steps=(provision(?:\.cut(?:\.restore)?)?)?$/
+  const match = /^\?(?:v=1|v=2&strategy=(reserve))&rate=(800|400)&load=(clear|fragmented|saturated)&steps=(provision(?:\.cut(?:\.restore)?)?)?$/
     .exec(hash.startsWith(OPTICAL_HASH) ? hash.slice(OPTICAL_HASH.length) : '');
   if (!match || match[0].length !== hash.length - OPTICAL_HASH.length) return null;
   const inputs: OpticalInputs = {
-    rate: match[1] === '800' ? 800 : 400,
-    load: match[2] as OpticalInputs['load'],
+    rate: match[2] === '800' ? 800 : 400,
+    load: match[3] as OpticalInputs['load'],
+    ...(match[1] ? { strategy: 'reserve' } : {}),
   };
-  const stage = OPTICAL_STAGES[match[3]?.split('.').length ?? 0]!;
+  const stage = OPTICAL_STAGES[match[4]?.split('.').length ?? 0]!;
   return runOptical(inputs, stage)[stage] ? { inputs, stage } : null;
 }
