@@ -51,6 +51,7 @@ export function TraceInspector() {
         }}>Try the sample trace</button>
         <span>Illustrative data, not a live measurement.</span>
       </div>
+      <ExhibitLink className="trace-input-link trace-watch-link" hash="#trace-practice">Watch the Mac walkthrough <span aria-hidden="true">↓</span></ExhibitLink>{' '}
       <ExhibitLink className="trace-input-link" hash="#trace-input">Already have a trace? Paste or import it <span aria-hidden="true">↓</span></ExhibitLink>
       <TraceGuide onPracticePaste={(output) => {
         revision.current++;

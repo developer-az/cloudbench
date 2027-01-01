@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { TracePractice, type TraceOS } from './TracePractice';
+import { MacTraceWalkthrough } from './MacTraceWalkthrough';
 
 const HOST = 'cloudbench-git-feat-trace-inspector-developer-azs-projects.vercel.app';
 const SYSTEMS = {
@@ -30,6 +31,7 @@ export function TraceGuide({ onPracticePaste }: { onPracticePaste: (output: stri
     <section className="trace-guide" aria-labelledby="trace-guide-title">
       <h4 id="trace-guide-title">Run your own trace</h4>
       <p>On a phone? Try the sample above, or paste or import a trace saved on a computer.</p>
+      <MacTraceWalkthrough onInspect={onPracticePaste} />
       <label htmlFor="trace-os">Your computer’s operating system</label>{' '}
       <select id="trace-os" value={os} onChange={(event) => {
         setOS(event.target.value as keyof typeof SYSTEMS);

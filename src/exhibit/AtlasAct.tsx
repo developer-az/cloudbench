@@ -19,7 +19,7 @@ import type {
   LatencyInput,
   MarketInput,
 } from '../lib/atlas';
-import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
+import { AtlasMap, siteVisible } from './AtlasMap';
 import { ExhibitLink } from './nav';
 import { SectionLabel } from './SectionLabel';
 import { ATLAS_LINK_VIEWS } from './router';
@@ -306,11 +306,7 @@ function LinkDetail({ link }: { link: AtlasLink }) {
   );
 }
 
-const clusterById = (id: string) => ATLAS_CLUSTER_GROUPS.find((group) => group.id === id);
-
-function ClusterDetail({ id: groupId, onPick }: { id: string; onPick: (id: string) => void }) {
-  const group = clusterById(groupId);
-  if (!group) return <EmptyDetail />;
+function ClusterDetail({ group, onPick }: { group: Extract<AtlasTarget, { kind: 'cluster' }>; onPick: (id: string) => void }) {
   return (
     <>
       <p className="atlas-detail-kind">Cluster</p>
@@ -333,6 +329,7 @@ function ClusterDetail({ id: groupId, onPick }: { id: string; onPick: (id: strin
               onClick={() => onPick(id)}
             >
               {site.label}
+              <small>{PRECISION_WORDS[site.precision]}</small>
             </button>
           );
         })}
@@ -401,15 +398,17 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const geometry = model.geometry.views[view];
   const visibleSites = sitesInView(view, geometry, model.data.sites);
+  const shownSites = visibleSites.filter((site) => siteVisible(site, layers));
+  const pickableSites = [...shownSites].sort((a, b) => a.label.localeCompare(b.label));
   const visible = new Set(visibleSites.map((site) => site.id));
   const visibleLinks = model.data.links.filter(
     (link) => visible.has(link.from) && visible.has(link.to),
   );
 
-  const officeSites = visibleSites.filter((site) => site.kind === 'hq' || site.kind === 'office');
-  const regionSites = visibleSites.filter((site) => site.kind === 'cloud-region');
-  const modelSites = visibleSites.filter((site) => site.kind === 'model-origin' || site.kind === 'measurement-vantage');
-  const trialSites = visibleSites.filter((site) => site.kind === 'trial-proxy');
+  const officeSites = shownSites.filter((site) => site.kind === 'hq' || site.kind === 'office');
+  const regionSites = shownSites.filter((site) => site.kind === 'cloud-region');
+  const modelSites = shownSites.filter((site) => site.kind === 'model-origin' || site.kind === 'measurement-vantage');
+  const trialSites = shownSites.filter((site) => site.kind === 'trial-proxy');
   const measurementLinks = visibleLinks.filter((link) => link.kind === 'measurement');
   const trialLinks = visibleLinks.filter(
     (link) => link.kind === 'reported-trial' || link.kind === 'subsea-corridor' || link.kind === 'middle-mile',
@@ -422,7 +421,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     const ids = new Set(
       sitesInView(nextView, nextGeometry, model.data.sites).map((site) => site.id),
     );
-    if (target.kind === 'cluster') return clusterById(target.id)?.ids.every((id) => ids.has(id)) ?? false;
+    if (target.kind === 'cluster') return false;
     if (target.kind === 'site') return ids.has(target.id);
     return model.data.links.some(
       (link) => link.id === target.id && ids.has(link.from) && ids.has(link.to),
@@ -431,8 +430,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
 
   const announceFor = (target: AtlasTarget): string => {
     if (target.kind === 'cluster') {
-      const group = clusterById(target.id);
-      return group ? `Selected ${group.ids.length} sites in ${group.label}.` : '';
+      return `Opened ${target.ids.length} places: ${target.label}.`;
     }
     if (target.kind === 'site') {
       const site = model.siteById.get(target.id);
@@ -448,7 +446,8 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     return `Selected ${LINK_KIND[link.kind].toLowerCase()}, ${ends}.`;
   };
 
-  const select = (target: AtlasTarget) => {
+  const select = (target: AtlasTarget, reveal = false) => {
+    if (reveal) focusDetail.current = true;
     setSelection(target);
     setFrameSelection(target.kind === 'link');
     setAnnounce(announceFor(target));
@@ -492,7 +491,9 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   useEffect(() => {
     if (!focusDetail.current) return;
     focusDetail.current = false;
-    document.getElementById('atlas-detail-title')?.focus();
+    const title = document.getElementById('atlas-detail-title');
+    title?.focus({ preventScroll: true });
+    title?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [selection]);
 
   const detail = (() => {
@@ -500,7 +501,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     if (selection.kind === 'cluster') {
       return (
         <ClusterDetail
-          id={selection.id}
+          group={selection}
           onPick={(id) => {
             focusDetail.current = true;
             select({ kind: 'site', id });
@@ -558,6 +559,15 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               onClick={() => chooseView(item.id)}>{item.label}</button>
           ))}
         </div>
+        <div className="atlas-place-jump">
+          <label htmlFor="atlas-place-jump">Find a place on this map</label>
+          <select id="atlas-place-jump" value={selection?.kind === 'site' && pickableSites.some((site) => site.id === selection.id) ? selection.id : ''}
+            onChange={(event) => { if (event.target.value) select({ kind: 'site', id: event.target.value }, true); }}>
+            <option value="" disabled>Choose a place by name</option>
+            {pickableSites.map((site) => <option key={site.id} value={site.id}>{site.label}</option>)}
+          </select>
+          <span>Numbered pins group nearby places. Open one to choose by name.</span>
+        </div>
         <div className="atlas-stage">
           <figure className="atlas-figure signal-instrument">
             <div className="atlas-map">
@@ -596,7 +606,15 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
                     type="button"
                     className="atlas-layer"
                     aria-pressed={layers[key]}
-                    onClick={() => setLayers((current) => ({ ...current, [key]: !current[key] }))}
+                    onClick={() => {
+                      const next = { ...layers, [key]: !layers[key] };
+                      const selectedSite = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
+                      if (selection?.kind === 'cluster' || (selectedSite && !siteVisible(selectedSite, next))) {
+                        setSelection(null);
+                        setAnnounce('Map layers changed. Selection cleared.');
+                      }
+                      setLayers(next);
+                    }}
                   >
                     {label}
                   </button>
@@ -605,7 +623,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
             </details>
 
             <details className="atlas-list">
-              <summary>{`Locations in this view (${visibleSites.length})`}</summary>
+              <summary>{`Locations in this view (${shownSites.length})`}</summary>
 
               <div className="atlas-list-body">
                 {officeSites.length > 0 && (

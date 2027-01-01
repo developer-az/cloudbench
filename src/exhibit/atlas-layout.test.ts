@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { atlasCamera, atlasLabel } from './atlas-layout';
+import { atlasCamera, atlasLabel, atlasPinGroups } from './atlas-layout';
 
 describe('Atlas screen layout', () => {
+  it('groups overlapping tap areas transitively without moving the underlying coordinates', () => {
+    const pins = [15, 47, 83, 140].map((x) => ({ point: { x, y: 30 } }));
+    expect(atlasPinGroups(pins)).toEqual([pins.slice(0, 3), pins.slice(3)]);
+    expect(atlasPinGroups(pins, 20)).toEqual(pins.map((pin) => [pin]));
+  });
   it('fits both endpoints inside a phone frame and zooms a local route', () => {
     const geometry = [0, 0, 1000, 500] as const;
     const route = [{ x: 810, y: 50 }, { x: 850, y: 115 }];
