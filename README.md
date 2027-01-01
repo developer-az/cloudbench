@@ -4,7 +4,8 @@
 
 Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
 the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
-deep as transponders, modulation and network software for readers who want that. A Ciena showcase page tells the company's story on one page, and it is the view the site opens on.
+deep as transponders, modulation and network software for readers who want that. The site opens on one lit fiber between
+Virginia and Maryland that you can cut and restore, then follows the signal through thirteen chapters.
 
 ![The opening page: How a photo becomes light](docs/cloudbench.png)
 
@@ -301,6 +302,18 @@ method pages load only when opened.
 
 Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 `.github/workflows/pages.yml`.
+
+## Design
+
+- **Dark is where light is shown, white is where you read.** Amber always means the signal and red means a break.
+  Every color, type size and space is a token in `src/styles.css`; chapters do not define their own.
+- **One typeface.** Headlines use the wide end of the same variable font (Archivo, in `src/fonts`) that sets the
+  text. IBM Plex Mono is for data and terminal output.
+- **The loading line is real.** `index.html` draws an unlit fiber before any script runs. It lights as the code, the
+  page and the type arrive, then opens into the scene, which uses the same curve (`src/lib/light-route.ts`).
+  It never waits longer than loading does, and the entrance plays once per tab.
+- **The opening loads first.** `src/exhibit/Sections.tsx` holds every other chapter and arrives as one piece, so a
+  deep link never lands on a page that is still growing above it.
 
 ## Roadmap
 

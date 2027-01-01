@@ -286,7 +286,7 @@
 }
 .start:is(:hover, :focus-visible)::before { transform: none; }
 .start strong { display: block; font-size: 1.3125rem; font-weight: 620; font-stretch: 110%; line-height: 1.25; letter-spacing: -.015em; }
-.start span { display: block; max-width: 52ch; margin-top: 4px; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.start span { display: block; max-width: 52ch; text-wrap: pretty; margin-top: 4px; color: var(--muted); font-size: 1rem; line-height: 1.45; }
 .starts-more { margin: 0; padding-top: 20px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: var(--text-note); }
 .starts-model {
   display: grid;

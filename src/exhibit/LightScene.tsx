@@ -60,18 +60,20 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
     const pointer = { x: -999, y: -999, pull: 0, over: false };
     const opened = performance.now();
     let width = 0, height = 0, frame = 0, visible = true, last = 0, burst = 0;
+    // A slow machine gets fewer strands rather than a slow page.
+    let lite = false, slow = 0;
     let bundle: Strand[] = [], lean: Strand[] = [], sparks: Spark[] = [];
     state.since = opened - (intro ? 0 : 10_000);
 
     const size = () => {
       const box = node.getBoundingClientRect();
-      const scale = Math.min(window.devicePixelRatio || 1, tall.matches ? 2 : 1.75);
+      const scale = lite ? 1 : Math.min(window.devicePixelRatio || 1, tall.matches ? 2 : 1.75);
       width = box.width; height = box.height;
       node.width = Math.round(width * scale); node.height = Math.round(height * scale);
       bloom.width = Math.max(1, Math.round(width / 7)); bloom.height = Math.max(1, Math.round(height / 7));
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      bundle = strands(tall.matches ? 20 : 34);
-      lean = strands(tall.matches ? 9 : 14);
+      bundle = strands(lite ? 14 : tall.matches ? 20 : 34);
+      lean = strands(lite || tall.matches ? 9 : 14);
     };
 
     /** One strand as screen points. They meet at each city and open up between them. */
@@ -115,7 +117,7 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
     const glow = (x: number, y: number, radius: number, color: string, alpha: number) => {
       if (alpha <= .01) return;
       const fill = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      fill.addColorStop(0, `rgba(${color},${alpha})`); fill.addColorStop(.35, `rgba(${color},${alpha * .28})`); fill.addColorStop(1, `rgba(${color},0)`);
+      for (let i = 0; i <= 10; i++) fill.addColorStop(i / 10, `rgba(${color},${alpha * (1 - i / 10) ** 3.2})`);
       ctx.fillStyle = fill; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     };
 
@@ -126,7 +128,11 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
       const time = quiet ? 0 : now;
       const opening = quiet || !intro ? 1 : ease((now - opened) / 1500);
       const spread = (tall.matches ? 40 : Math.min(112, width * .078)) * opening;
-      const delta = Math.min(40, now - last); last = now;
+      const passed = now - last, delta = Math.min(40, passed); last = now;
+      if (!lite && !quiet && passed < 1000) {
+        slow = passed > 30 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 24) { lite = true; size(); }
+      }
       pointer.pull += ((pointer.over && !quiet ? 1 : 0) - pointer.pull) * .08;
 
       ctx.clearRect(0, 0, width, height);
@@ -201,8 +207,8 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
         burst = state.since;
         const [x, y] = spot(pointOn(scene.working, cutAt));
         sparks = Array.from({ length: 46 }, () => {
-          const angle = Math.random() * Math.PI * 2, force = .05 + Math.random() * .34;
-          return { x, y, vx: Math.cos(angle) * force, vy: Math.sin(angle) * force - .08, life: 1 };
+          const angle = Math.random() * Math.PI * 2, force = .04 + Math.random() * .3;
+          return { x, y, vx: Math.cos(angle) * force, vy: Math.sin(angle) * force - .05, life: 1 };
         });
       }
       if (at === 2) {
@@ -211,7 +217,7 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
       }
       sparks = sparks.filter((spark) => spark.life > 0);
       for (const spark of sparks) {
-        spark.vy += .0005 * delta; spark.x += spark.vx * delta; spark.y += spark.vy * delta; spark.life -= delta / 1100;
+        const drag = .996 ** delta; spark.vx *= drag; spark.vy = spark.vy * drag + .0004 * delta; spark.x += spark.vx * delta; spark.y += spark.vy * delta; spark.life -= delta / 1100;
         ctx.strokeStyle = `rgba(255,190,110,${clamp(spark.life)})`; ctx.lineWidth = 1.4; ctx.beginPath();
         ctx.moveTo(spark.x, spark.y); ctx.lineTo(spark.x - spark.vx * 26, spark.y - spark.vy * 26); ctx.stroke();
       }
