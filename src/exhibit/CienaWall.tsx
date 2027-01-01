@@ -17,10 +17,10 @@ const newsSources = [...data.sources, ...fieldNews.sources.filter((s) => !data.s
 // Mirrors the four eras the legacy showcase defines (src/pages/CienaShowcase.tsx). The accents step
 // from ink to the room's amber where the old showcase stepped through four blues.
 const ERAS = [
-  { from: 1992, to: 2000, range: '1992-2000', name: 'Founding', accent: '#14110d' },
-  { from: 2001, to: 2010, range: '2001-2010', name: 'Survival and scale', accent: '#5a4a33' },
-  { from: 2015, to: 2017, range: '2015-2017', name: 'Software', accent: '#8a6134' },
-  { from: 2023, to: 2026, range: '2023-2026', name: 'AI', accent: '#b8782c' },
+  { from: 1992, to: 2000, range: '1992-2000', name: 'Founding', accent: '#10141d' },
+  { from: 2001, to: 2010, range: '2001-2010', name: 'Survival and scale', accent: '#3b4454' },
+  { from: 2015, to: 2017, range: '2015-2017', name: 'Software', accent: '#8a4f00' },
+  { from: 2023, to: 2026, range: '2023-2026', name: 'AI', accent: '#c87a10' },
 ] as const;
 
 const ERA_GROUPS = ERAS.map((era) => ({
@@ -94,7 +94,7 @@ function SignalStory({ picked, onPick, changed }: { picked: Stage['id']; onPick:
       </div>
       <ModelCell model={{ kind: 'equipment', selected: picked, changed }} notes={<>
         <strong>The same path in 3D</strong>
-        <span>Separate mint blocks are data, the amber beam is light, and dashed lines are instructions.
+        <span>Separate blue blocks are data, the amber beam is light, and dashed lines are instructions.
           It shows what each part does, not a real chassis or rack.</span>
       </>} />
     </section>
@@ -122,11 +122,11 @@ function RateExample() {
 const REVENUE = data.company.revenue;
 // Optical dominates at 100% strength; the four smaller lines step down in ink density.
 const TINTS = [
-  'rgba(20, 17, 13, 0.92)',
-  'rgba(20, 17, 13, 0.6)',
-  'rgba(20, 17, 13, 0.45)',
-  'rgba(20, 17, 13, 0.3)',
-  'rgba(20, 17, 13, 0.17)',
+  'rgba(16, 20, 29, 0.92)',
+  'rgba(16, 20, 29, 0.6)',
+  'rgba(16, 20, 29, 0.45)',
+  'rgba(16, 20, 29, 0.3)',
+  'rgba(16, 20, 29, 0.17)',
 ];
 // The revenue total and the optical share already head the bar; these four are the rest of the size.
 const SIZE_STATS = [2, 3, 4, 5].map((index) => data.stats[index]!);

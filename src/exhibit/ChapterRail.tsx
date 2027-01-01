@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExhibitLink, useExhibitNav } from './nav';
+import { ExhibitLink } from './nav';
 import { NEAREST_CLOUD_ID, REFERENCE_STOPS, STORY_STOPS } from './router';
 
 const story = STORY_STOPS;
@@ -49,88 +49,64 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
     return () => window.clearTimeout(timer);
   }, [active, onRead]);
 
+  // Progress through the page, drawn as light along the bar.
+  const progress = step / (stops.length - 1);
   const close = () => setOpen(false);
   const dismiss = () => {
     close();
     contentsButton.current?.focus();
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+
+  const entry = (stop: (typeof stops)[number], sub?: { hash: string; label: string }) => (
+    <li key={stop.id}>
+      <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined} onClick={close}>
+        <span aria-hidden="true">{String(stops.indexOf(stop)).padStart(2, '0')}</span>{stop.label}
+      </ExhibitLink>
+      {sub && <ExhibitLink className="chapter-sub" hash={sub.hash} onClick={close}>{sub.label}</ExhibitLink>}
+    </li>
+  );
+
   return (
-    <>
-      <header className="chapter-bar" ref={header} onKeyDown={(event) => {
-        if (open && event.key === 'Escape') dismiss();
-      }}>
-        <ExhibitLink className="exhibit-brand" hash="#exhibit" aria-label="CloudBench home">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 21 6M3 12l9-6m0 12 9-6" /></svg><span>CloudBench</span>
-        </ExhibitLink>
-        <nav className="chapter-route" aria-label="Chapter navigation">
-          <span className="chapter-position" aria-label={step ? `Chapter ${step} of ${stops.length - 1}` : 'Opening'}>
-            {String(step).padStart(2, '0')} / {stops.length - 1}
-          </span>
-          <ChapterPicker active={active.hash} />
-          <ExhibitLink className="chapter-next" hash={next?.hash ?? '#exhibit'} aria-label={next ? `Next: ${next.label}` : 'Back to opening'}>
-            {next ? 'Next' : 'Top'} <span aria-hidden="true">{next ? '↓' : '↑'}</span>
-          </ExhibitLink>
-        </nav>
+    <header className="chapter-bar" ref={header} data-over-light={step > 0 || undefined} data-open={open || undefined}
+      onKeyDown={(event) => { if (open && event.key === 'Escape') dismiss(); }}
+      onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close(); }}>
+      <ExhibitLink className="exhibit-brand" hash="#exhibit" aria-label="CloudBench home" onClick={close}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15C8 20 14 4 22 9" /><circle cx="2.6" cy="15.3" r="2.1" /><circle cx="21.4" cy="8.8" r="2.1" /></svg><span>CloudBench</span>
+      </ExhibitLink>
+      <nav className="chapter-route" aria-label="Chapter navigation">
         <button type="button" className="chapter-toggle" ref={contentsButton} aria-expanded={open}
           aria-controls="exhibit-contents" onClick={() => setOpen(!open)}>
-          <span aria-hidden="true">☰</span> <span className="chapter-toggle-label">Contents</span>
+          {step > 0 && <span className="chapter-position" aria-hidden="true">{String(step).padStart(2, '0')}</span>}
+          <span className="chapter-toggle-label">{step ? active.label : 'Chapters'}</span>
+          <span className="visually-hidden">{step ? `, chapter ${step} of ${stops.length - 1}. All chapters` : ''}</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" /></svg>
         </button>
-      <div id="exhibit-contents" className="chapter-dialog" aria-labelledby="contents-title" hidden={!open}>
-        <div className="chapter-sheet">
-          <header>
-            <h2 id="contents-title">Explore CloudBench</h2>
-            <button className="chapter-toggle" type="button" onClick={dismiss}>Close</button>
-          </header>
-          <nav aria-label="Exhibit contents">
-            <div>
-              <h3>Follow the signal</h3>
-              <ol>
-                {story.map((stop) => <li key={stop.id}>
-                  <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
-                    onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
-                  {stop.id === 'exhibit-atlas' && <ExhibitLink className="chapter-sub" hash="#trace-inspector" onClick={close}>Trace your connection<span aria-hidden="true">→</span></ExhibitLink>}
-                </li>)}
-              </ol>
-            </div>
-            <div>
-              <h3>Explore on your own</h3>
-              <ul>
-                {reference.map((stop) => <li key={stop.id}>
-                  <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
-                    onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
-                  {stop.id === 'exhibit-bench' && <ExhibitLink className="chapter-sub" hash={`#${NEAREST_CLOUD_ID}`} onClick={close}>Nearest cloud to a city<span aria-hidden="true">→</span></ExhibitLink>}
-                </li>)}
-              </ul>
-            </div>
-          </nav>
-        </div>
-      </div>
-      </header>
-      <aside className="notebook-outline" aria-label="Notebook outline">
-        <p className="notebook-outline-title">Notebook outline</p>
-        <nav aria-label="All notebook chapters">
-          <ol>
-            {stops.map((stop, index) => (
-              <li key={stop.id}>
-                <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}>
-                  <span aria-hidden="true">{String(index).padStart(2, '0')}</span>{stop.label}
-                </ExhibitLink>
-              </li>
-            ))}
-          </ol>
+        <ExhibitLink className="chapter-next" hash={next?.hash ?? '#exhibit'} onClick={close} aria-label={next ? `Next: ${next.label}` : 'Back to opening'}>
+          {next ? 'Next' : 'Top'} <span aria-hidden="true">{next ? '↓' : '↑'}</span>
+        </ExhibitLink>
+      </nav>
+      <div className="chapter-progress" aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
+      <div id="exhibit-contents" className="chapter-sheet" hidden={!open}>
+        <nav aria-label="Exhibit contents">
+          <div>
+            <h2>Follow the signal</h2>
+            <ol>{[stops[0]!, ...story].map((stop) => entry(stop, stop.id === 'exhibit-atlas' ? { hash: '#trace-inspector', label: 'Trace your connection' } : undefined))}</ol>
+          </div>
+          <div>
+            <h2>Explore on your own</h2>
+            <ol>{reference.map((stop) => entry(stop, stop.id === 'exhibit-bench' ? { hash: `#${NEAREST_CLOUD_ID}`, label: 'Nearest cloud to a city' } : undefined))}</ol>
+          </div>
         </nav>
-      </aside>
-    </>
-  );
-}
-
-function ChapterPicker({ active }: { active: string }) {
-  const { navigate } = useExhibitNav();
-  return (
-    <select className="chapter-picker" aria-label="Jump to chapter" value={active}
-      onChange={(event) => navigate(event.target.value)}>
-      {stops.map(({ id, hash, label }) => <option key={id} value={hash}>{label}</option>)}
-    </select>
+      </div>
+    </header>
   );
 }

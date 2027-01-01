@@ -1,0 +1,96 @@
+/* Chapter furniture: how every section opens, its controls, and the panels inside it. */
+
+/* ── Chapter heads ── */
+
+.exhibit .guide-chapter { margin-bottom: clamp(28px, 4vw, 56px); }
+.guide-chapter-mark { display: flex; align-items: baseline; gap: 12px; padding-top: 14px; border-top: 2px solid var(--chapter-label, var(--ink)); }
+.guide-chapter-mark > span { color: var(--chapter-label, var(--ink)); font: 500 var(--text-note) var(--mono); }
+.exhibit .guide-chapter-mark p { margin: 0; color: var(--chapter-label, var(--ink)); font: 620 var(--text-note)/1.35 var(--sans); }
+.exhibit .guide-chapter .section-why { max-width: 60ch; margin: 8px 0 0; font: 400 var(--text-deck)/1.45 var(--sans); }
+.exhibit :is(.lx, .method-act) .guide-chapter { --chapter-label: var(--signal-light); }
+.exhibit :is(.cw-mast, .atlas-mast, .arena-mast, .cost-mast, .bench-mast, .model-mast, .fa-mast, .init-mast, .story-mast, .method-mast) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2) clamp(24px, 5vw, 88px);
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+.exhibit :is(.cw-deck, .atlas-deck, .arena-deck, .cost-deck, .bench-deck, .model-deck, .fa-deck, .init-deck, .story-deck, .method-deck) {
+  max-width: 62ch;
+  margin: 0 0 .3em;
+  line-height: 1.5;
+}
+.exhibit main :is(.cw-heading, .lx-head h2, [class$='-mast'] h2, .optical-drill h2) {
+  max-width: 16ch;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-title);
+  font-weight: 620;
+  font-stretch: 120%;
+  line-height: .98;
+  letter-spacing: -.04em;
+}
+.exhibit main h3 { font-weight: 620; font-stretch: 108%; letter-spacing: -.02em; }
+@media (max-width: 860px) {
+  .exhibit :is(.cw-mast, .atlas-mast, .arena-mast, .cost-mast, .bench-mast, .model-mast, .fa-mast, .init-mast, .story-mast, .method-mast) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Controls ── */
+
+.exhibit .choice-strip:not(.quiet-tabs) { gap: 6px; }
+.exhibit .choice-strip:not(.quiet-tabs) > :is(a, button) {
+  border: 1px solid var(--n-300);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font: 560 var(--text-small)/1.35 var(--sans);
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.exhibit .choice-strip:not(.quiet-tabs) > :is(a, button):hover { border-color: var(--ink); background: var(--paper); }
+.exhibit .choice-strip:not(.quiet-tabs) > :is([aria-current='true'], [aria-pressed='true'], [aria-selected='true']) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--n-0);
+}
+.exhibit .choice-strip:not(.quiet-tabs) > :is([aria-current='true'], [aria-pressed='true'], [aria-selected='true']) * { color: inherit; }
+
+.notebook-run {
+  min-height: 48px;
+  padding: 8px 20px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--on-scope);
+  font-weight: 620;
+  transition: background var(--dur-fast);
+}
+.notebook-run:is(:hover, [aria-pressed='true']) { background: var(--action-hover); }
+.exhibit main :is(select, textarea, input:not([type='range'], [type='checkbox'], [type='radio'], [type='file'])) { border-radius: var(--radius); font-family: var(--sans); }
+.exhibit main textarea { font-family: var(--mono); }
+:where(.exhibit) input { accent-color: var(--ink); }
+
+/* ── Panels ── */
+
+.notebook-cell { margin-block: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--panel); color: var(--ink); }
+.notebook-input, .notebook-output { margin: 0; padding: clamp(18px, 2.4vw, 32px); }
+.notebook-input { padding-bottom: 0; }
+.exhibit .notebook-input :is(h2, h3) { max-width: none; margin: 0 0 6px; color: var(--ink); font: 620 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--sans); }
+.notebook-input p { margin: 0; }
+.notebook-input .notebook-prompt { margin-bottom: 6px; color: var(--muted); font-size: var(--text-note); }
+.exhibit :is(.atlas-views, .arena-picks, .bench-cases, .model-dials, .atlas-trace form, .optical-controls) {
+  padding: clamp(14px, 1.8vw, 24px);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.exhibit :is(.atlas-views, .arena-picks) { margin-block: 10px; }
+.exhibit .arena-vs .arena-picks :is(.arena-pick span, select, .arena-swap) { color: var(--ink); }
+.exhibit .arena-vs .arena-picks :is(select, .arena-swap) { border-color: var(--control-line); background: var(--paper); }
+.exhibit .arena-vs .arena-picks :is(select, .arena-swap):focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.exhibit :is(.model-sheet, .fa-stage, .story-panel, .init-stage) { padding-block-start: var(--space-2); border-block-start: 1px solid var(--hairline); }
+.exhibit .drill-model-cell { margin-block: 0; }
+.exhibit .fiber-cell { margin-block-start: var(--space-4); }
+.fiber-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px 24px; margin: 20px 0 0; }
+.fiber-key div { padding-top: 10px; border-top: 3px solid #8a7fd0; }
+.fiber-key div:nth-child(2) { border-color: #5f8fb8; }
+.fiber-key div:nth-child(3) { border-color: var(--amber-400); }
+.fiber-key dt { font-weight: 620; }
+.fiber-key dd { margin: 0; color: var(--muted); font-size: var(--text-note); }

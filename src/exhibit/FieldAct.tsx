@@ -41,9 +41,9 @@ const X_MINOR = [200, 500, 2_000, 5_000, 20_000];
 // logoRatio is each wordmark's width / height, so every logo gets about the same ink area on the wall.
 // nudge offsets overlapping model steps by a couple of pixels so each trace stays visible.
 const VENDOR_STYLE: Record<FieldVendorId, { color: string; dash?: string; logoRatio: number; nudge: number }> = {
-  ciena: { color: '#0b3558', logoRatio: 3.15, nudge: 0 },
-  nokia: { color: '#b8782c', logoRatio: 4.25, nudge: -2 },
-  infinera: { color: '#6e4a22', dash: '6 4', logoRatio: 4.78, nudge: 2 },
+  ciena: { color: '#1f3a68', logoRatio: 3.15, nudge: 0 },
+  nokia: { color: '#4a63c9', logoRatio: 4.25, nudge: -2 },
+  infinera: { color: '#7c6cc4', dash: '6 4', logoRatio: 4.78, nudge: 2 },
   cisco: { color: '#2f6f73', logoRatio: 1.89, nudge: 0 },
   huawei: { color: '#a3402e', logoRatio: 6.17, nudge: 0 },
   zte: { color: '#5f7a3a', logoRatio: 2.79, nudge: 0 },

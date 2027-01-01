@@ -1,10 +1,10 @@
 .method-act {
   --chapter-label: var(--signal-light);
-  --chapter-copy: #d8d0c4;
+  --chapter-copy: var(--n-200);
   padding: clamp(56px, 4.6vw, 62px) 0 clamp(64px, 5vw, 80px);
   scroll-margin-top: 24px;
   background: var(--instrument-bg);
-  color: #e8e4dc;
+  color: var(--n-200);
 }
 
 .method-inner {
@@ -22,7 +22,7 @@
 .method-chapter {
   margin: 0;
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--signal-light);
 }
 
@@ -37,7 +37,7 @@
 .method-mast h2 {
   margin: 0;
   font-size: clamp(2.2rem, 3.8vw, 3rem);
-  color: #f3f0e9;
+  color: var(--n-100);
   line-height: 0.95;
   letter-spacing: -0.04em;
 }
@@ -47,7 +47,7 @@
   max-width: 42ch;
   font-size: 16px;
   line-height: 1.5;
-  color: #b5aea3;
+  color: var(--n-400);
   text-wrap: pretty;
 }
 
@@ -96,8 +96,8 @@
   height: clamp(210px, 28vw, 340px);
   object-fit: cover;
   object-position: center 42%;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  border: 1px solid rgb(from var(--n-0) r g b / 0.18);
 }
 
 .method-plate figcaption {
@@ -108,11 +108,11 @@
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #c5bdb0;
+  color: var(--n-300);
 }
 
 .method-plate figcaption a {
-  color: #c5bdb0;
+  color: var(--n-300);
 }
 
 .method-block {
@@ -129,9 +129,9 @@
 .method-lead {
   margin: 0 0 18px;
   max-width: 54ch;
-  font-size: 15px;
+  font-size: var(--text-note);
   line-height: 1.55;
-  color: #b5aea3;
+  color: var(--n-400);
 }
 
 .method-lead a {
@@ -162,7 +162,7 @@
   gap: 5px;
   align-content: start;
   padding: 10px 0;
-  border-top: 1px solid #879a995c;
+  border-top: 1px solid rgb(from var(--n-400) r g b / 0.36);
 }
 
 .method-excluded {
@@ -176,24 +176,24 @@
 
 .method-excluded li {
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgb(from var(--n-0) r g b / 0.14);
   border-radius: 999px;
-  color: #c5bdb0;
+  color: var(--n-300);
   font-size: var(--text-small);
   line-height: 1.4;
 }
 
 .method-list dt {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #f3f0e9;
+  font-size: var(--text-note);
+  font-weight: 620;
+  color: var(--n-100);
 }
 
 .method-list dd {
   margin: 0;
   font-size: var(--text-body);
-  color: #c5bdb0;
+  color: var(--n-300);
   line-height: 1.48;
 }
 
@@ -207,32 +207,30 @@
 .method-glossary-controls input {
   flex: 1 1 200px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 4px;
-  background: rgba(8, 12, 16, 0.6);
+  border: 1px solid rgb(from var(--n-0) r g b / 0.18);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-950) r g b / 0.6);
   color: inherit;
   font: inherit;
 }
 
 .method-glossary-controls button {
   padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  font-size: 12px;
+  border: 1px solid rgb(from var(--n-0) r g b / 0.2);
+  border-radius: var(--radius);
+  font-size: var(--text-mini);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .method-glossary-controls button[aria-pressed='true'] {
   background: var(--warm-light);
-  color: #14110d;
+  color: var(--n-900);
   border-color: var(--warm-light);
 }
 
 .method-empty {
   margin: 8px 0 0;
-  color: #c8c0b4;
+  color: var(--n-300);
 }
 
 .method-glossary {
@@ -245,8 +243,8 @@
   break-inside: avoid;
   margin-bottom: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  border: 1px solid rgb(from var(--n-0) r g b / 0.1);
+  border-radius: var(--radius);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -285,17 +283,17 @@
 
 .method-glossary div.is-hot {
   border-color: var(--amber);
-  background: rgba(255, 178, 100, 0.08);
+  background: rgb(from var(--amber-400) r g b / 0.08);
 }
 
 .method-glossary dt {
   margin: 0;
-  font-weight: 700;
+  font-weight: 620;
 }
 
 .method-glossary dd {
   margin: 6px 0 0;
-  color: #b5aea3;
+  color: var(--n-400);
   line-height: 1.45;
 }
 
@@ -303,7 +301,7 @@
   display: block;
   margin-top: 6px;
   font-size: var(--text-small);
-  color: #c8c0b4;
+  color: var(--n-300);
 }
 
 .method-sources {
@@ -318,8 +316,8 @@
 .method-sources a {
   display: block;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
+  border: 1px solid rgb(from var(--n-0) r g b / 0.12);
+  border-radius: var(--radius);
   text-decoration: none;
   color: inherit;
 }
@@ -331,7 +329,7 @@
 .method-sources span {
   display: block;
   font-size: var(--text-small);
-  color: #9a9488;
+  color: var(--n-400);
   margin-top: 4px;
 }
 

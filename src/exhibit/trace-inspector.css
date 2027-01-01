@@ -10,7 +10,7 @@
 }
 
 .atlas-trace form { margin-block-start: var(--space-2); }
-.trace-input-link { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); color: var(--action); font-weight: 700; }
+.trace-input-link { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); color: var(--action); font-weight: 620; }
 #trace-input { scroll-margin-top: var(--anchor-gap); margin: 0 0 var(--space-1); }
 .atlas-trace textarea {
   display: block;
