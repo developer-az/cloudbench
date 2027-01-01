@@ -37,23 +37,23 @@ export function actChapterLabel(id: ExhibitActId): string {
 
 /** The story, in page order. The contents list and each section's own label read their names from here. */
 export const STORY_STOPS = [
+  { id: OPTICAL_ID, hash: OPTICAL_HASH, label: 'Fiber-cut drill' },
+  { id: OPTICAL_DEBRIEF_ID, hash: OPTICAL_DEBRIEF_HASH, label: 'Backup comparison' },
   { id: 'exhibit-company', hash: '#showcase', label: 'From data to light' },
   { id: 'exhibit-atlas', hash: '#atlas-mbc-chain-east', label: actChapterLabel('exhibit-atlas') },
   { id: 'arena', hash: '#arena-optical', label: 'Speed and distance' },
-  { id: OPTICAL_ID, hash: OPTICAL_HASH, label: 'Fiber-cut drill' },
-  { id: OPTICAL_DEBRIEF_ID, hash: OPTICAL_DEBRIEF_HASH, label: 'Backup comparison' },
   { id: 'exhibit-cost', hash: '#cost', label: actChapterLabel('exhibit-cost') },
 ] as const;
 export const REFERENCE_STOPS = EXHIBIT_ACTS.filter((item) => item.id !== 'exhibit-atlas' && item.id !== 'exhibit-cost');
 export type SectionId = (typeof STORY_STOPS)[number]['id'] | (typeof ACT_DEFS)[number]['id'];
 
 const WHY: Record<SectionId, string> = {
-  'exhibit-company': 'The service starts as ordinary data. First, equipment has to turn it into light.',
+  'exhibit-company': 'That service started as ordinary data. Before it could travel, equipment had to turn it into light.',
   'exhibit-atlas': 'Once the data is light, it needs a fiber route to travel along.',
   arena: 'A route only works if the signal can cover its distance at the speed you need.',
-  [OPTICAL_ID]: 'You have seen the equipment, the routes and the limits. Now run a service yourself.',
+  [OPTICAL_ID]: 'The opening showed one cut from the outside. Now you run the service.',
   [OPTICAL_DEBRIEF_ID]: 'A cut can be handled two ways: search for a path afterward, or keep one ready. Compare them.',
-  'exhibit-cost': 'Keeping a backup ready also costs money. Here is what the link would cost each way.',
+  'exhibit-cost': 'Equipment, routes and distance all cost money, and so does a backup. Here is what the drill’s link would cost.',
   'exhibit-light': 'The story ends here. The rest of the page looks closer, starting with one photo’s trip.',
   'exhibit-bench': 'The photo ends its trip in a cloud. Next, choose which cloud suits a job.',
   'exhibit-model': 'Fiber joins those clouds. Change the distance to see what a private link would cost.',

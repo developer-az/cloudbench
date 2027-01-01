@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExhibitLink } from './nav';
+import { Preview, PREVIEWS } from './Preview';
 import { NEAREST_CLOUD_ID, REFERENCE_STOPS, STORY_STOPS } from './router';
 
 const story = STORY_STOPS;
@@ -13,6 +14,8 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   /** The bar is clear over the opening, then takes the colour of the chapter under it. */
   const [over, setOver] = useState<'dark' | 'light'>();
+  /** The entry being pointed at, whose preview shows beside the list. */
+  const [look, setLook] = useState<string>();
   const header = useRef<HTMLElement>(null);
   const contentsButton = useRef<HTMLButtonElement>(null);
   const step = stops.findIndex((stop) => stop.id === active.id);
@@ -73,12 +76,15 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
+  const peek = (hash: string) => ({ onPointerEnter: () => setLook(hash), onFocus: () => setLook(hash) });
+  const shown = look && PREVIEWS[look] ? look : PREVIEWS[active.hash] ? active.hash : story[0].hash;
+
   const entry = (stop: (typeof stops)[number], sub?: { hash: string; label: string }) => (
     <li key={stop.id}>
-      <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined} onClick={close}>
+      <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined} onClick={close} {...peek(stop.hash)}>
         <span aria-hidden="true">{String(stops.indexOf(stop)).padStart(2, '0')}</span>{stop.label}
       </ExhibitLink>
-      {sub && <ExhibitLink className="chapter-sub" hash={sub.hash} onClick={close}>{sub.label}</ExhibitLink>}
+      {sub && <ExhibitLink className="chapter-sub" hash={sub.hash} onClick={close} {...peek(sub.hash)}>{sub.label}</ExhibitLink>}
     </li>
   );
 
@@ -111,6 +117,10 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
           <div>
             <h2>Explore on your own</h2>
             <ol>{reference.map((stop) => entry(stop, stop.id === 'exhibit-bench' ? { hash: `#${NEAREST_CLOUD_ID}`, label: 'Nearest cloud to a city' } : undefined))}</ol>
+          </div>
+          <div className="chapter-look" aria-hidden="true">
+            {open && <Preview key={shown} hash={shown} live />}
+            <p>{PREVIEWS[shown]!.text}</p>
           </div>
         </nav>
       </div>

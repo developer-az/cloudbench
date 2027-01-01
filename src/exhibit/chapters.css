@@ -170,3 +170,30 @@
   background: linear-gradient(#07090e, #0c111b 14%, #1a2233 30%, #3a4358 46%, #77788a 62%, #b9adab 75%, #e6d8c9 86%, var(--day) 100%);
 }
 .daybreak[data-to='night'] { transform: scaleY(-1); }
+
+/* From the cable in the photo down to the one strand the model shows. */
+.cable { margin: var(--space-3) 0 0; padding-inline: clamp(18px, 2.4vw, 32px); }
+.cable-photo { position: relative; }
+.cable-photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.cable-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cable-photo path { fill: none; stroke: #fff; stroke-width: 1.6; }
+.cable-photo ellipse { fill: none; stroke: var(--amber-300); stroke-width: 3; }
+.cable-photo b { position: absolute; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 999px; background: #07090e; color: #fff; font-size: .9375rem; font-weight: 620; white-space: nowrap; transform: translate(-50%, -50%); }
+.cable-photo b[data-n='1'] { transform: translate(-22%, -50%); }
+.cable-photo b[data-n='4'] { background: var(--amber-300); color: #07090e; transform: translate(-60%, -50%); }
+.cable i { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #07090e; font: 600 .8125rem/1 var(--mono); }
+.cable-photo b[data-n='4'] i { background: #07090e; color: var(--amber-300); }
+.cable ol { counter-reset: cable; display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.cable li { counter-increment: cable; padding-top: 12px; border-top: 2px solid var(--control-line); }
+.cable li strong { display: block; font-size: 1.125rem; }
+.cable li strong::before { content: counter(cable) ' '; color: var(--muted); font-family: var(--mono); font-weight: 500; }
+.cable li span { color: var(--n-700); line-height: 1.5; }
+.cable li[data-model] { border-color: var(--amber-300); }
+.cable li[data-model] strong { color: var(--amber-300); }
+.cable li[data-model] strong::before { color: inherit; }
+.cable figcaption { margin-top: 14px; color: var(--muted); font-size: .875rem; }
+@media (min-width: 700px) { .cable ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+@media (max-width: 700px) {
+  .cable-photo b { padding: 0; background: none; font-size: 0; gap: 0; }
+  .cable-photo b[data-n='4'] { background: none; }
+}

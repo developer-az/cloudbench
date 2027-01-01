@@ -7,6 +7,7 @@ import type { AtlasRequest } from './AtlasAct';
 import { BenchAct } from './BenchAct';
 import { CienaWall } from './CienaWall';
 import { CostAct } from './CostAct';
+import { Explore } from './Explore';
 import { FieldAct } from './FieldAct';
 import { InitiativesAct } from './InitiativesAct';
 import { LightAct } from './LightAct';
@@ -44,12 +45,13 @@ export default function Sections(props: SectionsProps) {
   return (
     <>
       <div className="night">
-        <CienaWall />
-        <AtlasAct request={props.atlasRequest} />
-        <ArenaAct kind={props.arenaMode} />
         <div className="drill-chapter">
           <OpticalRestoration request={props.opticalRequest} debriefRequested={props.debriefRequested} />
         </div>
+        <Explore />
+        <CienaWall />
+        <AtlasAct request={props.atlasRequest} />
+        <ArenaAct kind={props.arenaMode} />
       </div>
       <Daybreak to="day" />
       <CostAct />

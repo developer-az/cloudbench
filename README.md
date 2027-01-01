@@ -5,7 +5,7 @@
 Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
 the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
 deep as transponders, modulation and network software for readers who want that. The site opens on one lit fiber between
-Virginia and Maryland that you can cut and restore, then follows the signal through thirteen chapters.
+Virginia and Maryland that you can cut and restore, hands you the full drill, then follows the signal through thirteen chapters.
 
 ![The opening page: light crossing a bundle of fibers from Ashburn to Columbia](docs/cloudbench.png)
 
@@ -307,8 +307,12 @@ Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 
 - **Dark is where light is shown, white is where you read.** Amber always means the signal and red means a break.
   Every color, type size and space is a token in `src/styles.css`; chapters do not define their own.
-- **The story runs in the dark.** Everything from the opening through the drill sits in `.night`, which turns the same
-  tokens over. The page goes white where the reference chapters start.
+- **The story runs in the dark.** Everything from the opening through the reach comparison sits in `.night`, which
+  turns the same tokens over. The page fades to a soft white where the cost chapter starts.
+- **Look before you jump.** The cards after the drill and the Chapters menu play a short recording of the place they
+  open (`src/exhibit/Preview.tsx`, files in `public/previews`). A recording downloads only when someone points at it,
+  and stays a still picture with reduced motion or data saving on. They are captures of this page, so record them
+  again when a chapter's look changes.
 - **One fiber ties the chapters together.** `SectionLabel` draws it above every headline, and it lights as you scroll.
 - **One typeface.** Headlines use the wide end of the same variable font (Archivo, in `src/fonts`) that sets the
   text. IBM Plex Mono is for data and terminal output.

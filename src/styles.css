@@ -120,9 +120,11 @@
   --dur-slow: 700ms;
 }
 
-/* The night half: from the opening through the drill, where the page is about light.
+/* The night half: from the opening through the reach comparison, where the page is about light.
    The same names turn over, so every control and panel follows without rules of its own. */
 .night {
+  /* Keeps the first section's margin inside, so no daylight shows between it and the opening. */
+  display: flow-root;
   color-scheme: dark;
 
   --n-0: #07090e;
