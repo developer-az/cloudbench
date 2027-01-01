@@ -27,6 +27,7 @@ import './signal-guide.css';
 import './notebook.css';
 import './chapter-workshop.css';
 import './watch-and-locate.css';
+import './signal-and-board.css';
 
 const vendors = vendorsRaw as OpticalVendor[];
 

@@ -20,6 +20,8 @@ import type {
   MarketInput,
 } from '../lib/atlas';
 import { AtlasMap, siteVisible } from './AtlasMap';
+import { PlaceMarks, SymbolPath } from './AtlasMark';
+import { COUNTRY_NAMES, placeMark, SYMBOL_WORDS, type PlaceSymbol } from './atlas-marks';
 import { AtlasSearch } from './AtlasSearch';
 import type { AtlasEntry } from './atlas-search';
 import { ExhibitLink } from './nav';
@@ -167,6 +169,11 @@ function routeName(link: AtlasLink): string {
   return from && to ? `${endpointName(from)} → ${endpointName(to)}` : 'Route';
 }
 
+const countryOf = (site: AtlasSite) => {
+  const { country } = placeMark(site);
+  return country ? COUNTRY_NAMES[country] : '';
+};
+
 const ENTRIES: AtlasEntry[] = [
   ...model.data.links.map((link) => {
     const ends = [link.from, link.to].map((id) => model.siteById.get(id)!);
@@ -178,7 +185,7 @@ const ENTRIES: AtlasEntry[] = [
   }).sort((a, b) => Number(!a.label.includes(':')) - Number(!b.label.includes(':'))),
   ...model.data.sites.map((site) => ({
     kind: 'site' as const, id: site.id, label: site.label, hint: `${KIND_WORDS[site.kind]} · ${PRECISION_HINT[site.precision]}`,
-    text: `${site.operator} ${site.publicAddress ?? ''}`,
+    text: `${site.operator} ${site.publicAddress ?? ''} ${countryOf(site)}`, mark: placeMark(site),
   })).sort((a, b) => a.label.localeCompare(b.label)),
 ];
 
@@ -262,7 +269,7 @@ function SiteDetail({ site }: { site: AtlasSite }) {
 
   return (
     <>
-      <p className="atlas-detail-kind">{KIND_WORDS[site.kind]}</p>
+      <p className="atlas-detail-kind"><PlaceMarks mark={placeMark(site)} /> {KIND_WORDS[site.kind]}</p>
       <h3 className="atlas-detail-title" id="atlas-detail-title" tabIndex={-1}>
         {site.label}
       </h3>
@@ -387,8 +394,8 @@ function ClusterDetail({ group, onPick }: { group: Extract<AtlasTarget, { kind: 
               className="atlas-cluster-btn"
               onClick={() => onPick(id)}
             >
-              {site.label}
-              <small>{PRECISION_WORDS[site.precision]}</small>
+              <PlaceMarks mark={placeMark(site)} />
+              <span>{site.label}<small>{PRECISION_WORDS[site.precision]}</small></span>
             </button>
           );
         })}
@@ -414,7 +421,7 @@ function EmptyDetail() {
 function SiteRow({ site, active, onSelect }: { site: AtlasSite; active: boolean; onSelect: () => void }) {
   return (
     <button type="button" className="atlas-row" aria-pressed={active} onClick={onSelect}>
-      <span className="atlas-row-mark" aria-hidden="true" />
+      <PlaceMarks mark={placeMark(site)} />
       <span className="atlas-row-label">{site.label}</span>
       <span className="atlas-row-hint">
         {`${KIND_HINT[site.kind]} · ${PRECISION_HINT[site.precision]}`}
@@ -590,7 +597,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
   const status = (() => {
     const site = selection?.kind === 'site' ? model.siteById.get(selection.id) : undefined;
     const link = selection?.kind === 'link' ? model.linkById.get(selection.id) : undefined;
-    if (site) return { kind: KIND_WORDS[site.kind], title: site.label, text: PRECISION_MEANING[site.precision] };
+    if (site) return { mark: placeMark(site), kind: [KIND_WORDS[site.kind], countryOf(site)].filter(Boolean).join(' · '), title: site.label, text: PRECISION_MEANING[site.precision] };
     if (link) return { kind: LINK_KIND[link.kind], title: routeName(link), text: LINK_MEANING[link.kind] };
     if (selection?.kind === 'cluster') {
       return { kind: 'Nearby places', title: `${selection.ids.length} places close together`, text: 'Choose a name in the list, or a pin on the map. A number still on the map zooms in further.' };
@@ -663,7 +670,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               </AtlasMap>
             </div>
             <div className="atlas-status" data-selected={Boolean(selection)}>
-              <p className="atlas-detail-kind">{status.kind}</p>
+              <p className="atlas-detail-kind">{'mark' in status && status.mark && <PlaceMarks mark={status.mark} />} {status.kind}</p>
               <p className="atlas-status-title" id="atlas-status-title" tabIndex={-1}>{status.title}</p>
               <p>{status.text}</p>
               {selection && <div>
@@ -804,6 +811,13 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS (connection time)</span>
               {view === 'midatlantic' && <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-modeled" d="M1 5H25" /></svg> Story’s route (modeled, not real)</span>}
             </div>
+            <ul className="atlas-symbols" aria-label="Pin symbols">
+              {(Object.keys(SYMBOL_WORDS) as PlaceSymbol[]).map((symbol) => <li key={symbol}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><SymbolPath symbol={symbol} /></svg> {SYMBOL_WORDS[symbol]}
+              </li>)}
+            </ul>
+            A logo marks that company’s own office or cloud region and implies no endorsement (<a href="https://github.com/developer-az/cloudbench/blob/main/public/logos/README.md" target="_blank" rel="noreferrer">logo files</a>).
+            Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noreferrer">flag-icons</a>.
             Every line is schematic. Drag the map with a mouse or two fingers; scrolling still moves the page. Base map:{' '}
             <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.
           </div>

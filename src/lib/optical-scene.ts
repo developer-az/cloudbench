@@ -3,7 +3,7 @@ import type { Lightpath, Network } from './rwa';
 export type Point3 = readonly [number, number, number];
 export type Camera = { yaw: number; pitch: number; zoom: number };
 export type Face = { points: Point3[]; color: string };
-export type Label = { point: Point3; text: string };
+export type Label = { point: Point3; text: string; tone?: 'active' | 'changed' | 'span' };
 export type EquipmentStage = 'client' | 'coherent' | 'line' | 'control';
 
 const mix = (a: Point3, b: Point3, t: number): Point3 =>
@@ -78,21 +78,22 @@ const GUIDE = ['#357a68', '#439e89', '#6ad4b7'];
 const CUT = ['#9a3b40', '#d26063', '#ff8c86'];
 const SITE = ['#5e4677', '#9373b0', '#d7b9f2'];
 
-export function equipmentGeometry(selected: EquipmentStage | null, milestone?: EquipmentStage | null) {
+export function equipmentGeometry(selected: EquipmentStage | null, changed?: { stage: EquipmentStage; year: string }) {
   const units = [
-    { id: 'client', point: [-170, -32, 0], size: [50, 21, 33], text: '1 · Client' },
-    { id: 'coherent', point: [0, -32, 0], size: [38, 16, 27], text: '2 · Coherent' },
-    { id: 'line', point: [170, -32, 0], size: [44, 34, 38], text: '3 · Line' },
-    { id: 'control', point: [0, 83, -10], size: [61, 11, 34], text: 'Control' },
+    { id: 'client', point: [-170, -32, 0], size: [50, 21, 33], text: '1 Data in' },
+    { id: 'coherent', point: [0, -32, 0], size: [38, 16, 27], text: '2 Into light' },
+    { id: 'line', point: [170, -32, 0], size: [44, 34, 38], text: '3 Onto fiber' },
+    { id: 'control', point: [0, 83, -10], size: [61, 11, 34], text: 'Software' },
   ] as const;
   const faces = units.flatMap(({ point, size, id }) => [
     ...box(point, size, id === selected ? SITE : IDLE),
-    ...box([point[0], point[1] + size[1] + 3, point[2]], [size[0] * .7, 2, size[2] * .7], id === milestone || id === selected ? LIGHT : GUIDE),
+    ...box([point[0], point[1] + size[1] + 3, point[2]], [size[0] * .7, 2, size[2] * .7], id === selected ? LIGHT : GUIDE),
   ]);
-  faces.push(...cylinder([-240, -32, 0], [-220, -32, 0], 4, GUIDE, 8));
-  faces.push(...cylinder([-120, -32, 0], [-38, -32, 0], 4, GUIDE, 8));
+  // Data is a row of separate tall and short blocks; light is one unbroken beam that carries on past the last unit.
+  const bits = [-264, -252, -240, -110, -98, -86, -74, -62, -50];
+  bits.forEach((x, i) => faces.push(...box([x, i % 3 === 1 ? -38 : -32, 0], [3.5, i % 3 === 1 ? 4 : 10, 5], GUIDE)));
   faces.push(...cylinder([38, -32, 0], [126, -32, 0], 4, CORE, 8));
-  faces.push(...cylinder([214, -32, 0], [240, -32, 0], 4, CORE, 8));
+  faces.push(...cylinder([214, -32, 0], [262, -32, 0], 4, CORE, 8));
   // Separate and interrupt the management paths: they are not carrying traffic.
   for (const x of [-170, 0, 170]) {
     const start: Point3 = [0, 70, -19];
@@ -101,12 +102,14 @@ export function equipmentGeometry(selected: EquipmentStage | null, milestone?: E
   }
   const labels: Label[] = units.map(({ id, point, size, text }) => ({
     point: [point[0], point[1] + size[1] + 23, point[2]],
-    text: (id === milestone ? '★ ' : '') + (id === selected ? '◆ ' : '') + text,
+    text, ...(id === selected && { tone: 'active' as const }),
   }));
+  const part = units.find(({ id }) => id === changed?.stage);
+  if (part) labels.push({ point: [part.point[0], part.point[1] - part.size[1] - 38, part.point[2]], text: `Changed in ${changed!.year}`, tone: 'changed' });
   return { faces, labels };
 }
 
-export function networkGeometry(network: Network, active?: Lightpath, focus: readonly string[] = []) {
+export function networkGeometry(network: Network, active?: Lightpath, focus: readonly string[] = [], spanNames = false) {
   const faces: Face[] = [];
   const labels: Label[] = [];
   const nodes = new Map(network.nodes.map((node) =>
@@ -124,6 +127,11 @@ export function networkGeometry(network: Network, active?: Lightpath, focus: rea
     } else {
       const lit = carrying.has(span.id);
       faces.push(...cylinder(a, b, lit ? 6 : 3.5, lit ? CORE : focus.includes(span.id) ? GUIDE : IDLE, 8));
+      if (spanNames) {
+        // L5 and L6 cross at the middle, so names sit off center.
+        const p = mix(a, b, span.id === 'L5' ? .26 : span.id === 'L6' ? .3 : .5);
+        labels.push({ point: [p[0], p[1] + 12, p[2]], text: span.id, tone: 'span' });
+      }
     }
   }
   for (const node of network.nodes) {

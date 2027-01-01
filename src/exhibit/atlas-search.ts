@@ -1,3 +1,5 @@
+import type { PlaceMark } from './atlas-marks';
+
 export interface AtlasEntry {
   kind: 'site' | 'link';
   id: string;
@@ -5,6 +7,7 @@ export interface AtlasEntry {
   hint: string;
   /** Everything the entry can be found by. */
   text: string;
+  mark?: PlaceMark;
 }
 
 const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

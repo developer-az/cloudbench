@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  OPTICAL_DEFAULT, OPTICAL_RATES, opticalBackup, opticalOutcome, opticalReplayHash, parseOpticalReplay, runOptical,
+  OPTICAL_DEFAULT, OPTICAL_RATES, opticalBackup, opticalOutcome, opticalReplayHash, parseOpticalReplay, routeBoard, runOptical,
   type OpticalInputs, type OpticalStage,
 } from './optical-restoration';
 import { assessRestoration, commonFree, fitsAt, longestRun, spanById } from './rwa';
@@ -121,5 +121,24 @@ describe('Chesapeake optical restoration drill', () => {
       .toBe('#optical-restoration?v=1&rate=800&load=clear&steps=provision.cut.restore');
     expect(parseOpticalReplay('#optical-restoration?v=2&strategy=reserve&rate=800&load=clear&steps=provision.cut.restore')).toBeNull();
     expect(parseOpticalReplay('#optical-restoration?v=2&rate=800&load=clear&steps=provision.cut')).toBeNull();
+  });
+
+  it('shows every route with one verdict that agrees with what the controller did', () => {
+    const board = (inputs: OpticalInputs, stage: OpticalStage) => routeBoard(runOptical(inputs, stage)[stage]!, inputs.rate);
+    const states = (rows: ReturnType<typeof board>) => Object.fromEntries(rows.map((row) => [row.path.join('+'), row.state]));
+    expect(board(OPTICAL_DEFAULT, 'start').map((row) => row.km)).toEqual([80, 130, 390, 440, 560]);
+    expect(states(board(OPTICAL_DEFAULT, 'provision')).L1).toBe('carrying');
+    const cut = states(board(OPTICAL_DEFAULT, 'cut'));
+    expect(cut).toMatchObject({ L1: 'cut', 'L3+L6': 'pick' });
+    expect(states(board(OPTICAL_DEFAULT, 'restore'))).toMatchObject({ L1: 'cut', 'L3+L6': 'carrying' });
+    const reserve: OpticalInputs = { ...OPTICAL_DEFAULT, strategy: 'reserve' };
+    expect(states(board(reserve, 'provision'))).toMatchObject({ L1: 'carrying', 'L3+L6': 'held' });
+    expect(states(board(reserve, 'cut'))).toMatchObject({ L1: 'cut', 'L3+L6': 'carrying' });
+    for (const rate of [800, 400] as const) for (const load of ['clear', 'fragmented', 'saturated'] as const) {
+      const frames = runOptical({ rate, load }, 'restore');
+      const rows = routeBoard(frames.cut!, rate);
+      expect(rows.filter((row) => row.state === 'pick').map((row) => row.path)).toEqual(frames.cut!.proposals.map((item) => item.chosen.path));
+      for (const row of rows) if (row.place) expect(row.free.slice(row.place.start, row.place.start + row.place.width).every(Boolean)).toBe(true);
+    }
   });
 });

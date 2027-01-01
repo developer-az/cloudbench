@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { PlaceMarks } from './AtlasMark';
 import { searchAtlas, type AtlasEntry } from './atlas-search';
 
 const GROUPS = [['link', 'Routes'], ['site', 'Places']] as const;
@@ -56,7 +57,8 @@ export function AtlasSearch({ entries, selected, onPick }: {
               {items.map((entry) => {
                 const index = results.indexOf(entry);
                 return <div key={entry.id} id={`atlas-option-${index}`} role="option" aria-selected={index === active} onClick={() => pick(entry)}>
-                  <strong>{entry.label}</strong><small>{entry.hint}</small>
+                  {entry.mark ? <PlaceMarks mark={entry.mark} /> : <span className="place-marks"><svg viewBox="0 0 16 16" aria-hidden="true"><path className="place-symbol" d="M4 8h8M2.8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6M13.2 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6" /></svg></span>}
+                  <span><strong>{entry.label}</strong><small>{entry.hint}</small></span>
                 </div>;
               })}
             </div>;

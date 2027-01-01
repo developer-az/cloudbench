@@ -2,16 +2,19 @@ import { useId, useRef, useState } from 'react';
 import { equipmentGeometry, fiberFaces, networkGeometry, project, type Camera, type EquipmentStage, type Face, type Label } from '../lib/optical-scene';
 import type { Lightpath, Network } from '../lib/rwa';
 
-export type OpticalModelProps = { kind: 'fiber' } | { kind: 'equipment'; selected: EquipmentStage | null; milestone: EquipmentStage | null } | {
+export type OpticalModelProps = { kind: 'fiber' } | { kind: 'equipment'; selected: EquipmentStage | null; changed?: { stage: EquipmentStage; year: string } } | {
   kind: 'network';
   network: Network;
   active?: Lightpath;
   focus?: readonly string[];
+  /** The drill's working view: from above, with every span named. */
+  operator?: boolean;
 };
 
 const FIBER_CAMERA = { yaw: -.47, pitch: .23, zoom: 1.15 };
 const NETWORK_CAMERA = { yaw: -.28, pitch: .72, zoom: 1.08 };
-const EQUIPMENT_CAMERA = { yaw: -.25, pitch: .24, zoom: 1.02 };
+const OPERATOR_CAMERA = { yaw: .12, pitch: 1.2, zoom: .98 };
+const EQUIPMENT_CAMERA = { yaw: -.16, pitch: .24, zoom: 1.16 };
 const limit = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 function ModelView({ title, faces, labels, initial, detailView, detailLabel }: {
@@ -65,9 +68,9 @@ function ModelView({ title, faces, labels, initial, detailView, detailLabel }: {
         <svg viewBox="0 0 640 328" aria-hidden="true" focusable="false">
           {polygons.map(({ index, color, points }) => <polygon key={index} fill={color}
             points={points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')} />)}
-          {labels.map(({ point, text }) => {
+          {labels.map(({ point, text, tone }) => {
             const [x, y] = project(point, camera);
-            return <text key={text} x={x} y={y} textAnchor="middle">{text}</text>;
+            return <text key={text} data-tone={tone} x={x} y={y} textAnchor="middle">{text}</text>;
           })}
         </svg>
       </div>
@@ -102,14 +105,14 @@ export default function OpticalModel(props: OpticalModelProps) {
     );
   }
   if (props.kind === 'equipment') {
-    const { faces, labels } = equipmentGeometry(props.selected, props.milestone);
+    const { faces, labels } = equipmentGeometry(props.selected, props.changed);
     return <ModelView title="3D optical equipment and signal flow" faces={faces} labels={labels}
       initial={EQUIPMENT_CAMERA} detailView={{ yaw: 0, pitch: 0, zoom: 1.05 }} detailLabel="Follow signal left to right" />;
   }
-  const { faces, labels, cut, carrying } = networkGeometry(props.network, props.active, props.focus);
+  const { faces, labels, cut, carrying } = networkGeometry(props.network, props.active, props.focus, props.operator);
   return (
     <>
-      <ModelView title="3D modeled fiber network" faces={faces} labels={labels} initial={NETWORK_CAMERA}
+      <ModelView title="3D modeled fiber network" faces={faces} labels={labels} initial={props.operator ? OPERATOR_CAMERA : NETWORK_CAMERA}
         detailView={{ yaw: 0, pitch: Math.PI / 2, zoom: 1.15 }} detailLabel="Top view" />
       <p className="model3d-state" role="status">
         {carrying.length ? `Carrying traffic: ${carrying.join(' → ')}.` : 'No spans carrying traffic.'}

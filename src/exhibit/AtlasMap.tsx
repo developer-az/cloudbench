@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { atlasEvidenceConnector, graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasKind, AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
+import { flagFile, logoFile, SymbolPath } from './AtlasMark';
+import { LOGO_SHAPE, placeMark } from './atlas-marks';
 import { atlasCamera, atlasLabel, atlasPinGroups, manualCamera, MAX_ZOOM, moveCamera, type Camera, type ManualCamera, type Rect } from './atlas-layout';
 
 const KNOWN: AtlasKind[] = ['hq', 'office', 'cloud-region', 'measurement-vantage', 'model-origin', 'trial-proxy'];
@@ -25,9 +27,6 @@ const MARYLAND_FIBER_IDS = new Set([
   'noaa-suitland', 'noaa-silver-spring', 'noaa-college-park', 'noaa-mclean', 'dc-corridor', 'ciena-fulton', 'ciena-hanover',
 ]);
 const VIEW_TITLE = { world: 'World', us: 'United States', midatlantic: 'Mid-Atlantic', pacific: 'Pacific' };
-const MARKERS: Record<AtlasKind, 'circle' | 'ring' | 'diamond' | 'square'> = {
-  hq: 'circle', office: 'ring', 'cloud-region': 'square', 'model-origin': 'ring', 'measurement-vantage': 'diamond', 'trial-proxy': 'diamond',
-};
 
 export function siteVisible(site: AtlasSite, layers: AtlasLayerState): boolean {
   const flags = [];
@@ -234,7 +233,18 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
     };
   });
   const clusteredIds = new Set(clusters.flatMap((cluster) => cluster.ids));
-  const markers = sites.filter((site) => !clusteredIds.has(site.id));
+  const pins = sites.filter((site) => !clusteredIds.has(site.id));
+  const taken = [...pins, ...clusters];
+  const markers = pins.map((site) => {
+    const mark = placeMark(site);
+    // A logo needs elbow room to stay readable; in a tight spot the plain symbol stands in and the lists keep the logo.
+    const logoWidth = mark.logo ? Math.min(44, 14 * LOGO_SHAPE[mark.logo]) : 0;
+    const chosen = selection?.kind === 'site' && selection.id === site.id;
+    const room = chosen || taken.every((other) => other.id === site.id
+      || Math.abs(other.point.x - site.point.x) > logoWidth / 2 + 24 || Math.abs(other.point.y - site.point.y) > 24);
+    const logo = mark.logo && mark.logo !== 'gcp' && room ? mark.logo : undefined;
+    return { ...site, mark, logo, half: logo ? logoWidth / 2 + 5 : 10 };
+  }).sort((a, b) => Number(a.id === selection?.id) - Number(b.id === selection?.id));
   const drawnLinks = links.filter((link) => inFrame.has(link.from) || inFrame.has(link.to));
 
   // The story's made-up service bows away from the measured line that joins the same two cities.
@@ -243,7 +253,7 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
     ? { from: ashburn, to: columbia, bend: { x: (ashburn.x + columbia.x) / 2 - (columbia.y - ashburn.y) * -.25, y: (ashburn.y + columbia.y) / 2 + (columbia.x - ashburn.x) * -.25 } }
     : null;
 
-  const occupied: Rect[] = [...markers.map(({ point }) => boxAt(point, 7)), ...clusters.map(({ point }) => boxAt(point, 14))];
+  const occupied: Rect[] = [...markers.map(({ point, half }) => ({ x: point.x - half, y: point.y - 10, w: half * 2, h: 20 })), ...clusters.map(({ point }) => boxAt(point, 14))];
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
@@ -251,8 +261,9 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
   const active = [...markers, ...clusters].filter((item) => item.id === selection?.id || item.id === hover?.id);
   const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active]));
   const labels: { item: (typeof labeled)[number]; box: NonNullable<ReturnType<typeof atlasLabel>>; leader: Rect }[] = [];
+  const flagOf = (item: (typeof labeled)[number]) => 'mark' in item && item.mark.country !== 'us' ? item.mark.country : undefined;
   for (const item of labeled) {
-    const box = atlasLabel(item.point, item.label, width, height, occupied, labels);
+    const box = atlasLabel(item.point, item.label, width, height, occupied, labels, undefined, flagOf(item) && 24);
     if (!box) continue;
     occupied.push(box);
     labels.push({ item, box, leader: box.leader });
@@ -260,7 +271,7 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
   for (const item of [...clusters, ...markers]) {
     const group = 'ids' in item;
     if (labeled.includes(item) || (group && item.ids.length > 6)) continue;
-    const box = atlasLabel(item.point, shortName(item.label), width, height, occupied, labels, group ? 34 : 14);
+    const box = atlasLabel(item.point, shortName(item.label), width, height, occupied, labels, group ? 34 : 14, flagOf(item) && 24);
     if (!box) continue;
     occupied.push(box);
     labels.push({ item, box, leader: box.leader });
@@ -355,15 +366,18 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
       ))}
       {markers.map((site) => {
         const { x, y } = site.point;
-        const shape = MARKERS[site.kind];
         return (
           <g key={site.id} className="atlas-marker" data-endpoint={endpoints.has(site.id)}
             {...interactive({ kind: 'site', id: site.id }, site.label)}>
             <circle className="atlas-marker-hit" cx={x} cy={y} r="22" />
-            <circle className="atlas-marker-ring" cx={x} cy={y} r="11" />
-            {shape === 'square' ? <rect className="atlas-marker-shape" x={x - 6} y={y - 6} width="12" height="12" />
-              : shape === 'diamond' ? <path className="atlas-marker-shape" d={`M${x} ${y - 7}l7 7 -7 7 -7 -7Z`} />
-                : <circle className={`atlas-marker-shape${shape === 'ring' ? ' atlas-marker-shape--open' : ''}`} cx={x} cy={y} r="6" />}
+            <rect className="atlas-marker-ring" x={x - site.half - 4} y={y - 14} width={site.half * 2 + 8} height="28" rx="14" />
+            {site.logo ? <>
+              <rect className="atlas-pin" x={x - site.half} y={y - 10} width={site.half * 2} height="20" rx="5" />
+              <image href={logoFile(site.logo)} x={x - site.half + 5} y={y - 7} width={site.half * 2 - 10} height="14" />
+            </> : <>
+              <circle className="atlas-pin" cx={x} cy={y} r="10" />
+              <svg x={x - 7} y={y - 7} width="14" height="14" viewBox="0 0 16 16"><SymbolPath symbol={site.mark.symbol} /></svg>
+            </>}
             {endpoints.has(site.id) && <g className="atlas-endpoint-tag" aria-hidden="true">
               <circle cx={x} cy={y} r="10" />
               <text x={x} y={y + 4} textAnchor="middle">{site.id === route?.from ? 'A' : 'B'}</text>
@@ -376,8 +390,9 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
         {labels.map(({ item, box }) => (
           <g key={item.id} className={endpoints.has(item.id) ? 'atlas-endpoint-label' : labeled.includes(item) ? 'atlas-active-label' : undefined}>
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="3" />
+            {flagOf(item) && <image href={flagFile(flagOf(item)!)} x={box.x + 7} y={box.y + 6} width="18" height="13.5" />}
             <text className="atlas-marker-label" x={box.x + 7} y={box.y + 16}>
-              {box.lines.map((line, index) => <tspan key={index} x={box.x + 7} dy={index ? 17 : 0}>{line}</tspan>)}
+              {box.lines.map((line, index) => <tspan key={index} x={box.x + 7 + (flagOf(item) ? 24 : 0)} dy={index ? 17 : 0}>{line}</tspan>)}
             </text>
           </g>
         ))}

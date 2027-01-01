@@ -14,8 +14,13 @@ of its owner. The files are the Wikimedia Commons / Wikipedia copies, used for i
 | `aws.svg` | https://commons.wikimedia.org/wiki/File:Amazon_Web_Services_Logo.svg |
 | `azure.svg` | https://commons.wikimedia.org/wiki/File:Microsoft_Azure.svg |
 | `gcp.svg` | https://commons.wikimedia.org/wiki/File:Google_Cloud_logo.svg |
+| `microsoft.svg` | https://commons.wikimedia.org/wiki/File:Microsoft_logo.svg |
+| `google.svg` | https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg |
 
 Cloud marks are the named Wikimedia Commons SVGs, downloaded 2026-12-31, used only for vendor
 identification. No affiliation or endorsement is implied. See each file page for its rights
 and trademark notices. The optical comparison uses the same local marks and attribution
 as the Equipment makers chapter.
+
+The Atlas uses these marks on the operator's own offices and cloud regions. Organizations without a
+local mark (NOAA, Maryland Broadband Cooperative, interconnection hubs) get a plain symbol instead.
