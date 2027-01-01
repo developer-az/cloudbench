@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { atlasEvidenceConnector, graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasKind, AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
-import { atlasCamera, atlasLabel, type Rect } from './atlas-layout';
+import { atlasCamera, atlasLabel, atlasPinGroups, type Rect } from './atlas-layout';
 
 export const ATLAS_CLUSTER_GROUPS = [
   {
@@ -12,7 +12,8 @@ export const ATLAS_CLUSTER_GROUPS = [
   { id: 'seattle-redmond', label: 'Seattle / Redmond', ids: ['aws-seattle', 'microsoft-redmond'] },
 ];
 
-export type AtlasTarget = { kind: 'site' | 'link' | 'cluster'; id: string };
+export type AtlasTarget = { kind: 'site' | 'link'; id: string } |
+  { kind: 'cluster'; id: string; ids: string[]; label: string };
 
 export type AtlasLayerState = {
   cloud: boolean;
@@ -31,7 +32,7 @@ const MARKERS: Record<AtlasKind, 'circle' | 'ring' | 'diamond' | 'square'> = {
   hq: 'circle', office: 'ring', 'cloud-region': 'square', 'model-origin': 'ring', 'measurement-vantage': 'diamond', 'trial-proxy': 'diamond',
 };
 
-function siteVisible(site: AtlasSite, layers: AtlasLayerState): boolean {
+export function siteVisible(site: AtlasSite, layers: AtlasLayerState): boolean {
   const flags = [];
   if (site.kind === 'hq' || site.kind === 'office') flags.push(layers.vendorOffices);
   if (site.kind === 'cloud-region') flags.push(layers.cloud);
@@ -58,7 +59,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   selection: AtlasTarget | null;
   frameSelection: boolean;
   hover: AtlasTarget | null;
-  onSelect: (target: AtlasTarget) => void;
+  onSelect: (target: AtlasTarget, reveal?: boolean) => void;
   onHover: (target: AtlasTarget | null) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -101,13 +102,17 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height,
   );
   const inFrame = new Set(sites.map((site) => site.id));
-  const clusters = view === 'midatlantic' ? [] : ATLAS_CLUSTER_GROUPS.filter((group) =>
-    group.ids.every((id) => inFrame.has(id) && !endpoints.has(id) && !(selection?.kind === 'site' && selection.id === id)),
-  ).map((group) => {
-    const points = sites.filter((site) => group.ids.includes(site.id)).map((site) => site.point);
+  const clusters = atlasPinGroups(sites.filter((site) => !endpoints.has(site.id)
+    && !(selection?.kind === 'site' && selection.id === site.id))).filter((group) => group.length > 1).map((group) => {
+    const ids = group.map((site) => site.id).sort();
+    const name = ATLAS_CLUSTER_GROUPS.find((area) => ids.every((id) => area.ids.includes(id)))?.label;
+    const points = group.map((site) => site.point);
     return {
-      ...group,
-      point: { x: points.reduce((sum, p) => sum + p.x, 0) / points.length, y: points.reduce((sum, p) => sum + p.y, 0) / points.length },
+      kind: 'cluster' as const, id: ids.join(':'), ids, label: name ?? 'Nearby map locations',
+      point: {
+        x: Math.max(23, Math.min(width - 23, points.reduce((sum, p) => sum + p.x, 0) / points.length)),
+        y: Math.max(23, Math.min(height - 23, points.reduce((sum, p) => sum + p.y, 0) / points.length)),
+      },
     };
   });
   const clusteredIds = new Set(clusters.flatMap((cluster) => cluster.ids));
@@ -115,7 +120,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   const drawnLinks = links.filter((link) => inFrame.has(link.from) || inFrame.has(link.to));
 
   // The story's made-up service bows away from the measured line that joins the same two cities.
-  const [ashburn, columbia] = ['ashburn', 'columbia'].map((id) => markers.find((site) => site.id === id)?.point);
+  const [ashburn, columbia] = ['ashburn', 'columbia'].map((id) => sites.find((site) => site.id === id)?.point);
   const modeled = view === 'midatlantic' && ashburn && columbia
     ? { from: ashburn, to: columbia, bend: { x: (ashburn.x + columbia.x) / 2 - (columbia.y - ashburn.y) * -.25, y: (ashburn.y + columbia.y) / 2 + (columbia.x - ashburn.x) * -.25 } }
     : null;
@@ -137,7 +142,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   const focusOrder: AtlasTarget[] = [
     ...drawnLinks.map(({ id }) => ({ kind: 'link' as const, id })),
     ...markers.map(({ id }) => ({ kind: 'site' as const, id })),
-    ...clusters.map(({ id }) => ({ kind: 'cluster' as const, id })),
+    ...clusters,
   ];
   const moveFocus = (event: KeyboardEvent<SVGSVGElement>) => {
     const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
@@ -150,9 +155,9 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     onSelect(next);
     event.preventDefault();
   };
-  const interactive = (kind: AtlasTarget['kind'], id: string, name: string) => {
-    const target = { kind, id };
-    const select = () => onSelect(target);
+  const interactive = (target: AtlasTarget, name: string) => {
+    const { kind, id } = target;
+    const select = () => onSelect(target, kind === 'cluster');
     return {
       role: 'button', tabIndex: 0, 'aria-label': name,
       'aria-pressed': selection?.kind === kind && selection.id === id,
@@ -160,14 +165,6 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
       onPointerEnter: () => onHover(target), onPointerLeave: () => onHover(null),
       onClick: select, onKeyDown: (event: KeyboardEvent) => selectOnKey(event, select),
     };
-  };
-  const nearestSite = (event: MouseEvent<SVGGElement>): AtlasTarget => {
-    const box = svg.current!.getBoundingClientRect();
-    const x = (event.clientX - box.left) * width / box.width;
-    const y = (event.clientY - box.top) * height / box.height;
-    const distance = (point: Point) => Math.hypot(point.x - x, point.y - y);
-    const nearest = markers.reduce((best, site) => distance(site.point) < distance(best.point) ? site : best);
-    return { kind: 'site', id: nearest.id };
   };
 
   return (
@@ -186,7 +183,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
       </g>
 
       {[...drawnLinks.filter((link) => link !== route), ...drawnLinks.filter((link) => link === route)].map((link) => (
-        <g key={link.id} {...interactive('link', link.id, link.name)}>
+        <g key={link.id} {...interactive({ kind: 'link', id: link.id }, link.name)}>
           {link.parts.map((part, index) => {
             const points = pointList(part.points.map(toScreen));
             return <g key={index}>
@@ -205,18 +202,24 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
         </g>
       )}
 
+      {clusters.map((cluster) => (
+        <g key={cluster.id} className="atlas-marker atlas-cluster" {...interactive(cluster, `${cluster.label}: ${cluster.ids.length} places. Open list.`)}>
+          <circle className="atlas-marker-hit" cx={cluster.point.x} cy={cluster.point.y} r="23" />
+          <circle className="atlas-cluster-dot" cx={cluster.point.x} cy={cluster.point.y} r="17" />
+          <text className="atlas-cluster-count" x={cluster.point.x} y={cluster.point.y + 4}>{cluster.ids.length}</text>
+        </g>
+      ))}
       {markers.map((site) => {
         const { x, y } = site.point;
         const shape = MARKERS[site.kind];
         return (
-          <g key={site.id} className="atlas-marker" data-endpoint={endpoints.has(site.id)} {...interactive('site', site.id, site.label)}
-            onClick={(event) => onSelect(event.detail ? nearestSite(event) : { kind: 'site', id: site.id })}
-            onPointerMove={(event) => { if (event.pointerType === 'mouse') onHover(nearestSite(event)); }}>
+          <g key={site.id} className="atlas-marker" data-endpoint={endpoints.has(site.id)}
+            {...interactive({ kind: 'site', id: site.id }, site.label)}>
             <circle className="atlas-marker-hit" cx={x} cy={y} r="22" />
-            <circle className="atlas-marker-ring" cx={x} cy={y} r="9" />
-            {shape === 'square' ? <rect className="atlas-marker-shape" x={x - 4} y={y - 4} width="8" height="8" />
-              : shape === 'diamond' ? <path className="atlas-marker-shape" d={`M${x} ${y - 5}l5 5 -5 5 -5 -5Z`} />
-                : <circle className={`atlas-marker-shape${shape === 'ring' ? ' atlas-marker-shape--open' : ''}`} cx={x} cy={y} r="4.5" />}
+            <circle className="atlas-marker-ring" cx={x} cy={y} r="11" />
+            {shape === 'square' ? <rect className="atlas-marker-shape" x={x - 6} y={y - 6} width="12" height="12" />
+              : shape === 'diamond' ? <path className="atlas-marker-shape" d={`M${x} ${y - 7}l7 7 -7 7 -7 -7Z`} />
+                : <circle className={`atlas-marker-shape${shape === 'ring' ? ' atlas-marker-shape--open' : ''}`} cx={x} cy={y} r="6" />}
             {endpoints.has(site.id) && <g className="atlas-endpoint-tag" aria-hidden="true">
               <circle cx={x} cy={y} r="10" />
               <text x={x} y={y + 4} textAnchor="middle">{site.id === route?.from ? 'A' : 'B'}</text>
@@ -224,13 +227,6 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
           </g>
         );
       })}
-      {clusters.map((cluster) => (
-        <g key={cluster.id} className="atlas-marker atlas-cluster" {...interactive('cluster', cluster.id, cluster.label)}>
-          <circle className="atlas-marker-hit" cx={cluster.point.x} cy={cluster.point.y} r="22" />
-          <circle className="atlas-cluster-dot" cx={cluster.point.x} cy={cluster.point.y} r="13" />
-          <text className="atlas-cluster-count" x={cluster.point.x} y={cluster.point.y + 4}>{cluster.ids.length}</text>
-        </g>
-      ))}
 
       <g className="atlas-labels" aria-hidden="true">
         {labels.map(({ item, box }) => (

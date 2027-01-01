@@ -27,7 +27,7 @@ export function TracePractice({ os, onPaste }: { os: TraceOS; onPaste: (output: 
     if (step > 0 && step < 4) screen.current?.focus({ preventScroll: true });
   }, [step]);
   return (
-    <section id="trace-practice" className="trace-practice" aria-labelledby="trace-practice-title">
+    <section className="trace-practice" aria-labelledby="trace-practice-title">
       <h5 id="trace-practice-title" tabIndex={-1}>Practice on {os}</h5>
       <p>Sandbox · Sample output, no shell or network access. This does not open apps or run commands on your computer.</p>
       <ol className="trace-practice-steps" aria-label="Practice progress">

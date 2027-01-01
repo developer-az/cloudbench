@@ -45,6 +45,7 @@ const SIGNAL_STAGES = [
 
 function SignalCutaway({ stage, year }: { stage: ShowcaseSignalStage | null; year: string }) {
   const [picked, setPicked] = useState<ShowcaseSignalStage | null>(stage);
+  const [historicalRate, setHistoricalRate] = useState(100);
   const selected = SIGNAL_STAGES.find((item) => item.id === picked);
   return (
     <section className="cw-cutaway equipment-workshop" aria-label="Equipment workshop">
@@ -53,6 +54,21 @@ function SignalCutaway({ stage, year }: { stage: ShowcaseSignalStage | null; yea
         <p><strong>{year} milestone:</strong> {SIGNAL_STAGES.find((item) => item.id === stage)?.label ?? 'No change to this signal path'}.
           {' '}The 3D model illustrates functions, not that year’s chassis or rack.</p>
       </header>
+      <ol className="equipment-then-now" aria-label="From historical evidence to the modern model">
+        <li><strong>Then · {year}</strong><span>Pick a year above to see what changed.</span></li>
+        <li><strong>Now · where it fits</strong><span>Find ★ on the modern model, then pick a part below to inspect it.</span></li>
+      </ol>
+      {year === '2016' && <figure className="equipment-rate-example">
+        <figcaption><strong>Try the 2016 rate settings</strong> · WaveLogic Ai's reported settings, not a reach model</figcaption>
+        <label htmlFor="cw-historical-rate">Line rate <output htmlFor="cw-historical-rate">{historicalRate} Gb/s</output></label>
+        <input id="cw-historical-rate" type="range" min={100} max={400} step={50} value={historicalRate}
+          onChange={(event) => setHistoricalRate(Number(event.target.value))} />
+        <div className="equipment-rate-gauge" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, index) => <i key={index} data-filled={(index + 1) * 50 <= historicalRate || undefined} />)}
+        </div>
+        <p>Each block represents 50 Gb/s of line rate, not a wavelength slot. A higher setting carries more data;
+          an operator might choose a lower rate for a longer route. The historical source does not give a reach for each setting.</p>
+      </figure>}
       <div className="choice-strip" role="group" aria-label="Signal path stages">
         {SIGNAL_STAGES.map((item) => (
           <button key={item.id} type="button" data-stage={item.id} aria-pressed={picked === item.id}

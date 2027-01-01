@@ -1,6 +1,25 @@
 type Point = { x: number; y: number };
 export type Rect = Point & { w: number; h: number };
 
+/** Join overlapping tap targets in screen pixels, independent of map scale or geography. */
+export function atlasPinGroups<T extends { point: Point }>(pins: readonly T[], gap = 46): T[][] {
+  const waiting = new Set(pins);
+  const groups: T[][] = [];
+  for (const pin of waiting) {
+    waiting.delete(pin);
+    const group = [pin];
+    for (const member of group) {
+      for (const next of waiting) {
+        if (Math.hypot(next.point.x - member.point.x, next.point.y - member.point.y) >= gap) continue;
+        waiting.delete(next);
+        group.push(next);
+      }
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
 /** Fit the route in screen space without changing the projection or stretching the map. */
 export function atlasCamera([x, y, w, h]: readonly [number, number, number, number], width: number, height: number, route: readonly Point[]) {
   const baseScale = Math.min(width / w, height / h);
