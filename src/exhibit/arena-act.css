@@ -104,6 +104,25 @@
 .arena-optical-chart svg text { font: 13px var(--arena-mono); fill: #554c3e; }
 .arena-mark-a { fill: #123858; stroke: #fff8e7; stroke-width: 1.2; }
 .arena-mark-b { fill: #e0ae65; stroke: #713e15; stroke-width: 1.2; }
+.arena-optical-chart .arena-reach-mark line { stroke: #14110d; }
+.arena-reach-mark rect { fill: #23353b; }
+.arena-optical-chart .arena-reach-mark text { fill: #fff7e7; font-size: 11px; font-weight: 600; }
+.arena-reach-verdict {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: #f7f0e2;
+}
+.arena-reach-verdict ul { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+.arena-reach-verdict li {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+}
+#arena-reach { scroll-margin-top: 24px; }
+.arena-ownership { max-width: 62ch; }
 .arena-optical-chart figcaption p { margin: 6px 0 0; font-size: 13px; }
 .arena-optical-chart figcaption a { margin-left: 5px; }
 .arena-optical-roster { margin-top: 16px; font-size: 13px; }

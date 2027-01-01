@@ -140,22 +140,30 @@ export function compareCloud(a: CloudContender, b: CloudContender): CompareRow[]
   ];
 }
 
-export function compareOptical(a: OpticalContender, b: OpticalContender, basis: OpticalBasis): CompareRow[] {
+export function opticalRateComparisons(a: OpticalContender, b: OpticalContender, basis: OpticalBasis) {
   const points = opticalReach(basis);
   const rates = [...new Set(points.map((point) => point.gbps))].sort((a, b) => b - a);
   const reach = (id: FieldVendorId, rate: number) =>
-    points.filter((point) => point.vendorId === id && point.gbps === rate).map((point) => point.km);
+    points.filter((point) => point.vendorId === id && point.gbps === rate);
+  return rates.map((rate) => {
+    const av = reach(a.id, rate);
+    const bv = reach(b.id, rate);
+    let winner: RowWinner = null;
+    if (basis === 'model' && a.id !== b.id && av.length === 1 && bv.length === 1 && !av[0]!.atLeast && !bv[0]!.atLeast) {
+      const diff = av[0]!.km - bv[0]!.km;
+      winner = diff === 0 ? 'tie' : diff > 0 ? 'a' : 'b';
+    }
+    return { rate, av, bv, winner };
+  });
+}
+
+export function compareOptical(a: OpticalContender, b: OpticalContender, basis: OpticalBasis): CompareRow[] {
   const missing = basis === 'model' ? 'Not modeled' : 'Not reported here';
+  const text = (points: KnownReach[]) => points.map((p) => kmLabel(p.km, p.atLeast)).join(' / ') || missing;
   return [
-    ...rates.map((rate): CompareRow => {
-      const av = reach(a.id, rate);
-      const bv = reach(b.id, rate);
-      const label = `Reach at ${rateLabel(rate)}`;
-      if (basis === 'model' && av.length === 1 && bv.length === 1) {
-        return scored(label, av[0]!, bv[0]!, true, kmLabel(av[0]!), kmLabel(bv[0]!));
-      }
-      return { label, a: av.map((km) => kmLabel(km)).join(' / ') || missing, b: bv.map((km) => kmLabel(km)).join(' / ') || missing, winner: null };
-    }),
+    ...opticalRateComparisons(a, b, basis).map(({ rate, av, bv, winner }) => ({
+      label: `Reach at ${rateLabel(rate)}`, a: text(av), b: text(bv), winner,
+    })),
     { label: 'Top listed rate', a: rateLabel(a.maxGbps), b: rateLabel(b.maxGbps), winner: null },
     { label: 'Platform', a: a.platform, b: b.platform, winner: null },
     { label: 'Ownership', a: a.ownership, b: b.ownership, winner: null },

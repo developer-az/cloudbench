@@ -16,7 +16,7 @@ import { ModelAct } from './ModelAct';
 import { ExhibitNavContext } from './nav';
 import type { ExhibitNav } from './nav';
 import { Prologue } from './Prologue';
-import { resolveExhibitTarget } from './router';
+import { ARENA_REACH_ID, resolveExhibitTarget } from './router';
 import type { ArenaMode, ExhibitTarget, StorySlug } from './router';
 import { StoryAct } from './StoryAct';
 import './exhibit.css';
@@ -57,8 +57,8 @@ export function ExhibitApp() {
     // Chapters switch on the next render, so retry briefly until the anchor exists and is laid out.
     const tick = (attempt: number) => {
       if (token !== scrollToken.current) return;
-      const el = document.getElementById(target.scrollId) ??
-        (target.scrollId === OPTICAL_DEBRIEF_ID ? null : document.getElementById(target.act));
+      const needsRender = target.scrollId === OPTICAL_DEBRIEF_ID || target.scrollId === ARENA_REACH_ID;
+      const el = document.getElementById(target.scrollId) ?? (needsRender ? null : document.getElementById(target.act));
       if (el && isReady(el)) {
         el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
         focusInside(el);

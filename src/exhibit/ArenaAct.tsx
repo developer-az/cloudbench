@@ -5,13 +5,15 @@ import {
   compareOptical,
   latestCienaNews,
   opticalContenders,
+  opticalRateComparisons,
   opticalReach,
   verdict,
 } from '../lib/arena';
 import type { CloudContender, OpticalBasis, OpticalContender } from '../lib/arena';
 import { formatUsdNano } from '../lib/cloud-bench';
-import { rateLabel, rateShort, sourcesFor } from '../lib/field-act';
+import { kmLabel, rateLabel, rateShort, sourceFor, sourcesFor } from '../lib/field-act';
 import { ExhibitLink } from './nav';
+import { ARENA_REACH_ID } from './router';
 import type { ArenaMode } from './router';
 import './arena-act.css';
 
@@ -41,21 +43,31 @@ const byInstance = (list: CloudContender[], id: string) =>
 const byVendor = (list: OpticalContender[], id: string) =>
   list.find((c) => c.id === id) ?? list[0]!;
 
+const opticalName = (contender: OpticalContender) =>
+  contender.id === 'nokia' || contender.id === 'infinera'
+    ? `${contender.name} ${contender.platform.split(' · ')[0]}`
+    : contender.name;
+
+const acquisitionSource = sourceFor('nokia-infinera');
+
 function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContender; basis: OpticalBasis }) {
   const points = opticalReach(basis);
   const x = (km: number) => 51 + 324 * km / maxKm;
-  const y = (rate: number) => 180 - 150 * rate / maxRate;
+  const y = (rate: number) => 180 - 138 * rate / maxRate;
   const maxKm = Math.ceil(Math.max(5000, ...points.map(({ km }) => km)) / 1000) * 1000;
   const maxRate = Math.max(1600, ...points.map(({ gbps }) => gbps));
   const aPoints = points.filter((p) => p.vendorId === a.id);
   const bPoints = points.filter((p) => p.vendorId === b.id);
+  const comparisons = opticalRateComparisons(a, b, basis);
+  const visible = comparisons.filter(({ av, bv }) => av.length || bv.length);
+  const same = a.id === b.id;
   return (
     <figure className="arena-optical-chart">
       <svg viewBox="0 0 398 222" role="img" aria-labelledby="arena-chart-title arena-chart-description">
         <title id="arena-chart-title">Rate per wavelength versus reach</title>
-        <desc id="arena-chart-description">A is {a.name}, shown with circles; B is {b.name}, shown with diamonds. Exact values and missing figures appear in the comparison table.</desc>
+        <desc id="arena-chart-description">A is {opticalName(a)}, shown with circles; B is {opticalName(b)}, shown with diamonds. In the planning model, badges mark the farther platform or a tie at the same rate. The text below explains the results.</desc>
         <text x="51" y="15">Rate per wavelength</text>
-        {[400, 800, 1200, 1600].map((rate) => (
+        {comparisons.map(({ rate }) => (
           <g key={rate}>
             <line x1="51" x2="375" y1={y(rate)} y2={y(rate)} />
             <text x="43" y={y(rate) + 4} textAnchor="end">{rateShort(rate)}</text>
@@ -72,11 +84,45 @@ function OpticalChart({ a, b, basis }: { a: OpticalContender; b: OpticalContende
             width="12" height="12" transform={`rotate(45 ${x(p.km)} ${y(p.gbps)})`} />
         ))}
         {aPoints.map((p) => <circle key={`${p.gbps}-${p.km}`} className="arena-mark-a" cx={x(p.km)} cy={y(p.gbps)} r="5.5" />)}
+        {visible.map(({ rate, av, bv, winner }) => {
+          if (!winner) return null;
+          const [point] = winner === 'b' ? bv : av;
+          const mark = winner === 'tie' ? 'Tie' : `${winner.toUpperCase()} farther`;
+          const px = x(point!.km);
+          const badgeOffset = Math.min(360, Math.max(38, px)) - px;
+          return (
+            <g key={rate} className="arena-reach-mark" transform={`translate(${px} ${y(rate) - 17})`}>
+              <line y1="6" y2="10" />
+              <rect x={badgeOffset - 36} y="-7" width="72" height="14" rx="3" />
+              <text x={badgeOffset} y="3.5" textAnchor="middle">{mark}</text>
+            </g>
+          );
+        })}
       </svg>
       <figcaption>
+        <div className="arena-reach-verdict" aria-live="polite">
+          {same ? <p><strong>Same platform selected.</strong> Pick a different platform to compare reach.</p>
+            : basis === 'terrestrial' ? <p><strong>No controlled winner.</strong> These trial outcomes were reported on different networks and equipment. Missing trials do not count against a platform.</p>
+              : visible.length === 0 ? <p><strong>No comparable reach.</strong> Neither platform has a reach figure in this model.</p>
+                : <ul aria-label="Modeled reach by rate">
+                  {visible.map(({ rate, av, bv, winner }) => {
+                    const leader = winner === 'a' ? a : b;
+                    const difference = winner ? Math.abs(av[0]!.km - bv[0]!.km) : 0;
+                    return (
+                      <li key={rate}>
+                        <strong>{rateLabel(rate)}</strong>
+                        <span>{winner === 'tie' ? `Tie at ${kmLabel(av[0]!.km)}.`
+                          : winner ? `${opticalName(leader)} reaches ${kmLabel(difference)} farther.`
+                            : av.length && bv.length ? 'No single comparable reach for both platforms.'
+                              : `No comparison: ${opticalName(av.length ? b : a)} has no modeled reach at this rate.`}</span>
+                      </li>
+                    );
+                  })}
+                </ul>}
+        </div>
         {[{ contender: a, points: aPoints, side: 'A' }, { contender: b, points: bPoints, side: 'B' }].map((entry) => (
           <p key={entry.side}>
-            <strong>{entry.side === 'A' ? '●' : '◆'} {entry.side} · {entry.contender.name}</strong>{' '}
+            <strong>{entry.side === 'A' ? '●' : '◆'} {entry.side} · {opticalName(entry.contender)}</strong>{' '}
             {entry.points.length
               ? sourcesFor([...new Set(entry.points.flatMap((p) => p.sourceIds))]).map((source) => (
                 <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{basis === 'model' ? 'Model reference' : source.label}</a>
@@ -108,8 +154,8 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
   const bOpt = byVendor(optical, optB);
 
   const rows = kind === 'cloud' ? compareCloud(aCloud, bCloud) : compareOptical(aOpt, bOpt, basis);
-  const nameA = kind === 'cloud' ? `${aCloud.provider} ${aCloud.instance}` : aOpt.name;
-  const nameB = kind === 'cloud' ? `${bCloud.provider} ${bCloud.instance}` : bOpt.name;
+  const nameA = kind === 'cloud' ? `${aCloud.provider} ${aCloud.instance}` : opticalName(aOpt);
+  const nameB = kind === 'cloud' ? `${bCloud.provider} ${bCloud.instance}` : opticalName(bOpt);
 
   // Two-tap VS setup: the next tap fills A, the tap after fills B, alternating.
   // (Setting A to the current B is allowed transiently; the verdict says to pick two.)
@@ -200,16 +246,16 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
               </p>
             </article>
           ) : (
-            <article className="arena-panel" aria-labelledby="arena-board-title">
+            <article className="arena-panel" id={ARENA_REACH_ID} aria-labelledby="arena-board-title">
               <div className="arena-panel-head">
                 <h3 id="arena-board-title">How far at a given rate?</h3>
-                <p>Each mark is one rate and reach pair. A missing point is not zero reach.</p>
+                <p>In the planning model, look for a farther or tie badge on each rate that both platforms share.</p>
               </div>
               <div className="arena-picks arena-picks--optical">
                 <label className="arena-pick">
                   <span>Contender A</span>
                   <select value={aOpt.id} onChange={(e) => { setOptA(e.target.value); setPickStage('b'); }}>
-                    {optical.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                     {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
                 <button type="button" className="arena-swap" aria-label="Swap contenders"
@@ -217,10 +263,15 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 <label className="arena-pick">
                   <span>Contender B</span>
                   <select value={bOpt.id} onChange={(e) => { setOptB(e.target.value); setPickStage('a'); }}>
-                    {optical.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                     {optical.map((c) => <option key={c.id} value={c.id}>{opticalName(c)}</option>)}
                   </select>
                 </label>
               </div>
+              <p className="arena-note arena-ownership">
+                <strong>Nokia owns Infinera.</strong> Nokia completed the acquisition on 28 February 2025.
+                PSE-6s (1830 PSS) and legacy Infinera ICE7 (GX G42) are separate platforms in this comparison.{' '}
+                <a href={acquisitionSource.url} target="_blank" rel="noreferrer">Nokia’s Form 6-K</a>
+              </p>
               <div className="arena-toggle" role="group" aria-label="Optical evidence basis">
                 <button type="button" aria-pressed={basis === 'model'} onClick={() => setBasis('model')}>Planning model</button>
                 <button type="button" aria-pressed={basis === 'terrestrial'} onClick={() => setBasis('terrestrial')}>Reported trials</button>
@@ -242,7 +293,7 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                       <button className={`arena-row${c.id === optA ? ' is-a' : ''}${c.id === optB ? ' is-b' : ''}`}
                         type="button" onClick={() => pickOptical(c.id)}>
                         <i className="arena-dot" style={{ background: VENDOR_COLOR[c.id] }} aria-hidden="true" />
-                        <span>{c.name} <small>{c.platform}</small></span>
+                         <span>{opticalName(c)} <small>{c.platform}</small></span>
                         <strong>{rateLabel(c.maxGbps)} listed</strong>
                       </button>
                     </li>
@@ -309,11 +360,11 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                     <tr key={row.label}>
                       <td className={row.winner === 'a' ? 'is-win' : undefined}>
                         {row.a}
-                        {row.winner === 'a' && <span className="arena-win" aria-label="(wins this row)"> ●</span>}
+                        {row.winner === 'a' && <span className="arena-win" aria-label={kind === 'optical' ? '(farther modeled reach)' : '(wins this row)'}> ●</span>}
                       </td>
                       <th scope="row">{row.label}</th>
                       <td className={row.winner === 'b' ? 'is-win' : undefined}>
-                        {row.winner === 'b' && <span className="arena-win" aria-label="(wins this row)">● </span>}
+                        {row.winner === 'b' && <span className="arena-win" aria-label={kind === 'optical' ? '(farther modeled reach)' : '(wins this row)'}>● </span>}
                         {row.b}
                       </td>
                     </tr>

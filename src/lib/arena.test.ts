@@ -5,6 +5,7 @@ import {
   compareOptical,
   latestCienaNews,
   opticalContenders,
+  opticalRateComparisons,
   opticalReach,
   verdict,
 } from './arena';
@@ -72,6 +73,31 @@ describe('opticalContenders and compareOptical', () => {
     const cmp = compareOptical(ciena!, cisco!, 'terrestrial');
     expect(cmp.find((r) => r.label === 'Reach at 800 Gb/s')).toMatchObject({ a: '2,104 km', b: '1,387 km', winner: null });
     expect(compareOptical(ciena!, nokia!, 'terrestrial').find((r) => r.label === 'Reach at 800 Gb/s')?.b).toBe('Not reported here');
+  });
+
+  it('reports a 19 km model advantage, an exact tie, and no winner for a self comparison', () => {
+    const rows = opticalContenders();
+    const ciena = rows.find((r) => r.id === 'ciena')!;
+    const nokia = rows.find((r) => r.id === 'nokia')!;
+    const byRate = opticalRateComparisons(ciena, nokia, 'model');
+    expect(byRate.find(({ rate }) => rate === 800)).toMatchObject({
+      av: [{ km: 2000 }], bv: [{ km: 2019 }], winner: 'b',
+    });
+    expect(byRate.find(({ rate }) => rate === 400)).toMatchObject({
+      av: [{ km: 4000 }], bv: [{ km: 4000 }], winner: 'tie',
+    });
+    expect(opticalRateComparisons(ciena, ciena, 'model').every(({ winner }) => winner === null)).toBe(true);
+  });
+
+  it('keeps both Nokia platform IDs and compares their separate modeled reach tables', () => {
+    const rows = opticalContenders();
+    const nokia = rows.find((r) => r.id === 'nokia')!;
+    const infinera = rows.find((r) => r.id === 'infinera')!;
+    expect(nokia.platform).toBe('PSE-6s · 1830 PSS');
+    expect(infinera.platform).toBe('ICE7 · GX G42');
+    expect(compareOptical(nokia, infinera, 'model').find((r) => r.label === 'Reach at 800 Gb/s')).toMatchObject({
+      a: '2,019 km', b: '3,000 km', winner: 'b',
+    });
   });
 });
 
