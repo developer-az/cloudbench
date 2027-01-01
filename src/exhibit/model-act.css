@@ -78,11 +78,8 @@
 
 .model-label {
   margin: 0;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -98,11 +95,9 @@
 
 .model-dial-value i {
   margin-left: 7px;
-  font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.1em;
   /* /km-mo is a unit; the dial label may be caps, the unit may not. */
   text-transform: none;
   color: var(--muted);
@@ -172,8 +167,7 @@
 .model-term {
   display: flex;
   align-items: center;
-  gap: 20px;
-  height: 22px;
+  gap: 4px;
   margin-top: 9px;
 }
 
@@ -191,12 +185,13 @@
 }
 
 .model-term-opt span {
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  border-bottom: 2px solid var(--hairline);
+  font-size: var(--text-small);
+  font-weight: 700;
   color: var(--muted);
   transition: color 0.18s ease, border-color 0.18s ease;
 }
@@ -207,7 +202,8 @@
 
 .model-term-opt input:checked + span {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  background: var(--signal-pale);
+  border-bottom-color: var(--signal-ink);
 }
 
 .model-term-opt input:focus-visible + span {
@@ -325,12 +321,14 @@
   fill: var(--model-amber);
 }
 
+.model-step-leader { stroke: var(--signal-ink); stroke-width: 1; }
+.model-step-plate { fill: var(--paper); }
+
 .model-step-text {
-  font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  fill: var(--model-amber);
+  fill: var(--signal-ink);
   paint-order: stroke;
   stroke: var(--room);
   stroke-width: 5px;
@@ -339,7 +337,6 @@
 }
 
 .model-step-unit {
-  font-size: 9px;
   font-weight: 400;
   letter-spacing: 0.06em;
   fill: #7a6b58;
@@ -362,8 +359,7 @@
 }
 
 .model-tick {
-  font-family: var(--model-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
   fill: #433d36;
@@ -372,18 +368,14 @@
 
 .model-axis-note {
   position: absolute;
-  font-family: var(--model-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--muted);
   pointer-events: none;
 }
 
 .model-axis-note--x {
-  text-transform: none;
-  letter-spacing: 0.1em;
+  text-align: center;
 }
 
 /* ── Distance scrubber ──────────────────────────────────────────────────── */
@@ -400,9 +392,7 @@
 }
 
 .model-scrub-meta > span {
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -488,21 +478,17 @@
 .model-km-figure i,
 .model-total-figure i {
   margin-left: 8px;
-  font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  letter-spacing: 0.14em;
   /* km and /mo are units; keep the case the figure was written in. */
   text-transform: none;
   color: var(--muted);
 }
 
 .model-preview {
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--model-amber);
+  font-size: var(--text-small);
+  color: var(--signal-ink);
 }
 
 .model-probe-meta {
@@ -515,18 +501,14 @@
 
 .model-probe-meta dt {
   margin: 0;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
 .model-probe-meta dd {
   margin: 3px 0 0;
-  font-family: var(--model-mono);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-small);
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -563,12 +545,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 20px;
+  gap: 8px 16px;
   margin-top: 6px;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -592,7 +571,8 @@
       'total'
       'meta'
       'balance';
-    gap: 14px;
+    gap: var(--space-3);
+    align-content: start;
     margin-top: 0;
     padding: clamp(12px, 1.2vw, 16px) 0 clamp(12px, 1.2vw, 16px) clamp(20px, 2.4vw, 32px);
     border: 0;
@@ -635,7 +615,7 @@
 .model-steps-note {
   margin: 0;
   font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   letter-spacing: 0.04em;
   color: var(--muted);
   text-align: right;
@@ -718,7 +698,7 @@
   max-width: 110ch;
   margin: 18px 0 0;
   font-family: var(--model-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   line-height: 1.6;
   color: var(--muted);
   text-wrap: pretty;
@@ -861,7 +841,7 @@
       'money money'
       'what what';
     gap: 6px 16px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .model-step-delta {

@@ -245,7 +245,7 @@ export function StoryAct({
               Work through the optical network one layer at a time, from the equipment shelf to the controller.
             </p>
           </div>
-          <p><ExhibitLink hash={OPTICAL_HASH}>Return to the Chesapeake restoration drill</ExhibitLink></p>
+          <ExhibitLink className="reference-story-link" hash={OPTICAL_HASH}>Return to the Chesapeake restoration drill <span aria-hidden="true">→</span></ExhibitLink>
         </header>
 
         <div className="story-layout">

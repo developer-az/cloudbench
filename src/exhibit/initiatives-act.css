@@ -102,8 +102,18 @@
 }
 
 .init-diagram-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 26px;
-  overflow-x: auto;
+}
+
+.init-diagram-wrap figure { margin: 0; min-width: 0; }
+.init-diagram-wrap h4 { margin: 0 0 8px; }
+.init-diagram-wrap figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--text-body);
 }
 
 .init-diagram {
@@ -176,7 +186,7 @@
 .init-loop-note {
   margin: 8px 0 0;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   line-height: 1.55;
   letter-spacing: 0.01em;
   color: #4a443a;
@@ -184,7 +194,6 @@
 
 .init-photos figcaption,
 .init-sources {
-  font-size: 10.5px;
   color: var(--muted);
 }
 
@@ -222,42 +231,11 @@
   margin-top: 18px;
 }
 
-.init-qam button,
-.init-modes button {
-  padding: 8px 16px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.16s, border-color 0.16s, color 0.16s;
-}
-
-.init-qam button:hover,
-.init-modes button:hover {
-  border-color: rgba(20, 17, 13, 0.45);
-  color: var(--ink);
-}
-
-.init-qam button[aria-pressed='true'],
-.init-modes button[aria-pressed='true'] {
-  background: #14110d;
-  border-color: #14110d;
-  color: #f3f0e9;
-}
-
-.init-qam button[aria-pressed='true'] small,
-.init-modes button[aria-pressed='true'] small {
-  color: #e8b877;
-}
-
 .init-qam button small,
 .init-modes button small {
   margin-left: 6px;
   font-family: var(--init-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -281,10 +259,8 @@
 }
 
 .init-spec dt {
-  font-family: var(--init-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
+  font-weight: 700;
   color: #4a443a;
 }
 
@@ -301,7 +277,7 @@
   margin-top: 6px;
   max-width: 58ch;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   font-weight: 450;
   font-style: normal;
   letter-spacing: 0.01em;
@@ -315,7 +291,7 @@
   text-align: left;
   max-width: 58ch;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: var(--text-small);
   font-weight: 450;
   letter-spacing: 0.01em;
   line-height: 1.5;
@@ -446,7 +422,7 @@
   border-radius: 50%;
   background: #fffdf9;
   font-family: var(--init-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #0b3558;
@@ -514,16 +490,12 @@
 }
 
 @media (max-width: 640px) {
+  .init-diagram-wrap,
   .init-stats,
   .init-stats--4,
   .init-density,
   .init-loop {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The schematic scrolls sideways instead of shrinking its labels unreadable. */
-  .init-diagram {
-    min-width: 620px;
   }
 
   .init-mast h2 {

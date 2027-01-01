@@ -63,8 +63,17 @@ export function ExhibitApp() {
         disclosure = disclosure.parentElement?.closest<HTMLDetailsElement>('details:not([open])') ?? null;
       }
       if (el?.getClientRects().length) {
-        el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
+        const land = () => el.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
+        land();
         focusInside(el);
+        // On a cold load, wrapping in earlier chapters can shift the anchor as the fonts arrive.
+        if (!smooth && document.fonts.status === 'loading') {
+          const heading = document.activeElement;
+          void document.fonts.ready.then(() => {
+            if (token === scrollToken.current && heading === document.activeElement &&
+                Math.abs(el.getBoundingClientRect().top) < window.innerHeight / 3) land();
+          });
+        }
         return;
       }
       if (attempt < 40) window.setTimeout(() => tick(attempt + 1), 25);

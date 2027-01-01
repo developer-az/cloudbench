@@ -173,7 +173,7 @@ export function ModelAct() {
     const w = Math.max(280, size.w);
     const h = Math.max(180, size.h);
     const compact = w < 560;
-    const pad = compact ? { l: 54, r: 14, t: 28, b: 34 } : { l: 80, r: 24, t: 38, b: 42 };
+    const pad = compact ? { l: 54, r: 14, t: 30, b: 52 } : { l: 80, r: 24, t: 38, b: 54 };
     const plotW = Math.max(40, w - pad.l - pad.r);
     const plotH = Math.max(40, h - pad.t - pad.b);
     const xAt = (value: number) => pad.l + (value / BENCH_MAX_KM) * plotW;
@@ -228,26 +228,28 @@ export function ModelAct() {
   const equipShare =
     probe && probe.monthlyCents > 0 ? probe.monthlyCapexCents / probe.monthlyCents : 0;
 
-  // The 101 and 1,001 annotations sit close together; nudging one up keeps both numerals readable.
+  // Each label sits to the right of its step, above the curve, and climbs until it clears its neighbours.
   const stepLabels = useMemo(() => {
-    const placed: { step: CurveStep; x: number; y: number; anchor: 'start' | 'middle' | 'end' }[] = [];
-    for (const step of steps) {
+    const right = layout.w - layout.pad.r;
+    const curveY = (x: number) => {
+      const km = ((x - layout.pad.l) / (right - layout.pad.l)) * BENCH_MAX_KM;
+      const index = Math.min(samples.length - 1, Math.max(0, Math.round(km) - BENCH_MIN_KM));
+      return layout.yAt(samples[index]?.cents ?? 0);
+    };
+    const placed: { step: CurveStep; x: number; dotY: number; left: number; y: number; width: number }[] = [];
+    for (const step of [...steps].sort((a, b) => b.km - a.km)) {
       const x = layout.xAt(step.km);
-      const anchor =
-        x < layout.pad.l + 46 ? 'start' : x > layout.w - layout.pad.r - 46 ? 'end' : 'middle';
-      const yAfter = layout.yAt(step.after);
-      let y = Math.max(layout.pad.t + 10, yAfter - 16);
-      for (const prev of placed) {
-        if (Math.abs(prev.x - x) < 64 && Math.abs(prev.y - y) < 24) y = prev.y - 22;
-      }
-      // A probe dot sitting on top of an annotation reads as one mark; tuck the label under its step.
-      const nearProbe =
-        step.km !== shownKm && Math.abs(shownX - x) < 36 && Math.abs(shownY - y) < 18;
-      if (nearProbe && yAfter + 14 < layout.baseline - 2) y = yAfter + 14;
-      placed.push({ step, x, y, anchor });
+      const width = `${step.km.toLocaleString('en-US')} km`.length * 7.6 + 8;
+      const left = Math.min(x, right - width);
+      let y = Math.min(curveY(left + width), layout.yAt(step.after)) - 12;
+      const blocked = () =>
+        placed.some((other) => left < other.left + other.width + 4 && left + width > other.left - 4 && Math.abs(other.y - y) < 21) ||
+        (Math.abs(shownY - (y - 5)) < 19 && shownX + 9 > left && shownX - 9 < left + width);
+      while (y > 18 && blocked()) y -= 3;
+      placed.push({ step, x, dotY: layout.yAt(step.after), left, y, width });
     }
     return placed;
-  }, [steps, layout, shownKm, shownX, shownY]);
+  }, [steps, samples, layout, shownX, shownY]);
 
   const kmFromClientX = (clientX: number) => {
     const rect = plotRef.current?.getBoundingClientRect();
@@ -468,26 +470,6 @@ export function ModelAct() {
 
               <path className="model-line" d={`M${path}`} />
 
-              {stepLabels.map(({ step, x, y, anchor }) => {
-                const textX = anchor === 'start' ? x + 5 : anchor === 'end' ? x - 5 : x;
-                return (
-                  <g key={`${step.km}-${step.after}`}>
-                    <line
-                      className="model-step-riser"
-                      x1={x}
-                      y1={layout.yAt(step.before)}
-                      x2={x}
-                      y2={layout.yAt(step.after)}
-                    />
-                    <circle className="model-step-dot" cx={x} cy={layout.yAt(step.after)} r={2.4} />
-                    <text className="model-step-text" x={textX} y={y} textAnchor={anchor}>
-                      {step.km.toLocaleString('en-US')}
-                      <tspan className="model-step-unit"> km</tspan>
-                    </text>
-                  </g>
-                );
-              })}
-
               <line
                 className="model-probe-line"
                 x1={shownX}
@@ -495,6 +477,18 @@ export function ModelAct() {
                 x2={shownX}
                 y2={layout.h - layout.pad.b}
               />
+              {stepLabels.map(({ step, x, dotY, left, y, width }) => (
+                <g key={`${step.km}-${step.after}`}>
+                  <line className="model-step-riser" x1={x} y1={layout.yAt(step.before)} x2={x} y2={dotY} />
+                  <line className="model-step-leader" x1={x} y1={dotY} x2={x} y2={y + 5} />
+                  <circle className="model-step-dot" cx={x} cy={dotY} r={2.4} />
+                  <rect className="model-step-plate" x={left} y={y - 13} width={width} height={18} />
+                  <text className="model-step-text" x={left + 4} y={y}>
+                    {step.km.toLocaleString('en-US')}
+                    <tspan className="model-step-unit"> km</tspan>
+                  </text>
+                </g>
+              ))}
               <circle className="model-probe-ring" cx={shownX} cy={shownY} r={6.5} />
               <circle className="model-probe-core" cx={shownX} cy={shownY} r={2.4} />
                 </g>
@@ -505,7 +499,7 @@ export function ModelAct() {
                   key={`tx-${value}`}
                   className="model-tick"
                   x={layout.xAt(value)}
-                  y={layout.h - 13}
+                  y={layout.baseline + 19}
                   textAnchor={value === 0 ? 'start' : value === BENCH_MAX_KM ? 'end' : 'middle'}
                 >
                   {value === BENCH_MAX_KM
@@ -536,10 +530,10 @@ export function ModelAct() {
             </span>
             <span
               className="model-axis-note model-axis-note--x"
-              style={{ right: layout.pad.r + 2, bottom: 30 }}
+              style={{ left: layout.pad.l, right: layout.pad.r, bottom: 4 }}
               aria-hidden="true"
             >
-              distance · km
+              Distance (km)
             </span>
           </div>
 
@@ -677,6 +671,7 @@ export function ModelAct() {
           2026, index and on-ramp 29 Nov 2026, optical vendor profiles 29 Nov 2026.{' '}
           <ExhibitLink hash="#method">Read the full method</ExhibitLink>
         </p>
+        <ExhibitLink className="reference-story-link" hash="#cost">Compare the cloud and fiber bills <span aria-hidden="true">→</span></ExhibitLink>
       </div>
     </section>
   );

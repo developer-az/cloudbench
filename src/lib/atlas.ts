@@ -310,6 +310,12 @@ export function splitAtlasConnector(
   }));
 }
 
+export function atlasEvidenceConnector(viewId: AtlasViewId, view: AtlasViewGeometry, from: LonLat, to: LonLat, kind: AtlasLink['kind']) {
+  // A TLS timing gives no cable path. On the world map, use a schematic seam-to-seam connector
+  // instead of an almost polar great circle that flattens against the top of Equal Earth.
+  return splitAtlasConnector(view, from, to, { greatCircle: viewId !== 'world' || kind !== 'measurement' });
+}
+
 export function graticuleLines(
   view: AtlasViewGeometry,
   stepDeg = 1,

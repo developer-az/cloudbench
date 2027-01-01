@@ -1,9 +1,9 @@
 .method-act {
-  --chapter-label: #ffc787;
+  --chapter-label: var(--signal-light);
   --chapter-copy: #d8d0c4;
   padding: clamp(56px, 4.6vw, 62px) 0 clamp(64px, 5vw, 80px);
   scroll-margin-top: 24px;
-  background: var(--theatre-1);
+  background: var(--instrument-bg);
   color: #e8e4dc;
 }
 
@@ -13,13 +13,17 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
+.method-act .reference-story-link {
+  color: var(--signal-light);
+}
+
+.exhibit .method-act :is(button, a, summary):focus-visible { outline-color: var(--signal-light); }
+
 .method-chapter {
   margin: 0;
-  font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #9a9488;
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--signal-light);
 }
 
 .method-mast {
@@ -119,7 +123,7 @@
 .method-block h3 {
   margin: 0 0 12px;
   font-size: 1.2rem;
-  color: var(--cyan);
+  color: var(--signal-light);
 }
 
 .method-lead {
@@ -131,9 +135,9 @@
 }
 
 .method-lead a {
-  color: var(--cyan);
+  color: var(--signal-light);
   text-decoration: underline;
-  text-decoration-color: rgba(56, 189, 248, 0.45);
+  text-decoration-color: var(--signal);
 }
 
 .method-subhead {
@@ -157,11 +161,8 @@
   display: grid;
   gap: 5px;
   align-content: start;
-  padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-top: 3px solid var(--cyan);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.055);
+  padding: 10px 0;
+  border-top: 1px solid #879a995c;
 }
 
 .method-excluded {
@@ -178,7 +179,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   color: #c5bdb0;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
@@ -191,7 +192,7 @@
 
 .method-list dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--text-body);
   color: #c5bdb0;
   line-height: 1.48;
 }
@@ -301,9 +302,7 @@
 .method-glossary-meta {
   display: block;
   margin-top: 6px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
   color: #c8c0b4;
 }
 
@@ -326,12 +325,12 @@
 }
 
 .method-sources a:hover {
-  border-color: var(--cyan);
+  border-color: var(--signal-light);
 }
 
 .method-sources span {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   color: #9a9488;
   margin-top: 4px;
 }

@@ -6,6 +6,7 @@ import computeRaw from '../data/compute.json';
 import indexRaw from '../data/index.json';
 import latencyRaw from '../data/latency.json';
 import {
+  atlasEvidenceConnector,
   buildAtlasModel,
   projectAtlasPoint,
   sitesInView,
@@ -318,6 +319,22 @@ describe('atlas seam', () => {
 
   it('keeps Singapore to California in one Pacific part', () => {
     expect(splitAtlasLonLat(pacific, site('trial-singapore'), site('us-california'))).toHaveLength(1);
+  });
+
+  it('draws the Singapore measurement below the pole with matched seam exits', () => {
+    const from = site('columbia');
+    const to = site('aws-ap-southeast-1');
+    const parts = atlasEvidenceConnector('world', world, from, to, 'measurement');
+    expect(parts).toHaveLength(2);
+    const [west, east] = parts;
+    const exit = west!.lonLat.at(-1)!;
+    const entry = east!.lonLat[0]!;
+    expect([exit.lon, entry.lon]).toEqual([-180, 180]);
+    expect(exit.lat).toBe(entry.lat);
+    expect(exit.lat).toBeGreaterThan(to.lat);
+    expect(exit.lat).toBeLessThan(from.lat);
+    expect(west!.points[0]).toEqual(projectAtlasPoint(world, from.lon, from.lat));
+    expect(east!.points.at(-1)).toEqual(projectAtlasPoint(world, to.lon, to.lat));
   });
 });
 
