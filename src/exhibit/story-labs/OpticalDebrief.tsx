@@ -2,6 +2,7 @@ import {
   OPTICAL_DEBRIEF_ID, OPTICAL_HASH, opticalOutcome, runOptical, type OpticalInputs,
 } from '../../lib/optical-restoration';
 import { ExhibitLink } from '../nav';
+import { SectionLabel } from '../SectionLabel';
 import { rateWords } from './shared';
 
 export function OpticalDebrief({
@@ -23,11 +24,11 @@ export function OpticalDebrief({
 
   return (
     <div className="optical-debrief" id={OPTICAL_DEBRIEF_ID} role="region" aria-labelledby="optical-debrief-title">
-      <p className="lab-kicker">Design debrief · {example ? 'Worked example' : 'Your run'}</p>
+      <SectionLabel id={OPTICAL_DEBRIEF_ID} className="lab-kicker" note={example ? 'Worked example' : 'Your run'} />
       <h3 id="optical-debrief-title">What would you hold in reserve?</h3>
       <p>
         {reservedCells > 0
-          ? `Holding ${reservedCells} extra slot-spans kept a full-rate path available when the working fiber failed. Waiting used less spectrum before the cut, but the controller had to find and allocate a detour afterward.`
+          ? `Holding ${reservedCells} extra slot-spans (one slot held on one span) kept a full-rate path available when the working fiber failed. Waiting used less spectrum before the cut, but the controller had to find and allocate a detour afterward.`
           : 'Neither design could set aside full-rate protection under this traffic load. The reserve attempt held nothing, so both designs had to search for capacity after the cut.'}
       </p>
       <figure className="optical-tradeoff signal-instrument">
@@ -69,11 +70,11 @@ export function OpticalDebrief({
           ))}
         </div>
       </figure>
-      <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate timing, packet loss, or hitless protection. Held slots cannot be allocated to another service in this model.</p>
+      <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate timing, packet loss, or hitless protection (switching with no lost data). Held slots cannot be allocated to another service in this model.</p>
       <ExhibitLink className="exhibit-beat-link" hash="#cost">
         Compare fiber and cloud costs <span aria-hidden="true">→</span>
       </ExhibitLink>
-      <p className="optical-note">The cost exhibit uses a separate single-link example; it does not price this backup.</p>
+      <p className="optical-note">The next section starts with <ExhibitLink hash="#link-price">the price of this link, with and without its backup</ExhibitLink>. Its cost calculator then uses a separate single-link example, which does not price this backup.</p>
       {example && <p><ExhibitLink hash={OPTICAL_HASH}>Run the drill with your own strategy</ExhibitLink></p>}
     </div>
   );

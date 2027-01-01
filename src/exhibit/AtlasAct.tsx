@@ -21,8 +21,10 @@ import type {
 } from '../lib/atlas';
 import { ATLAS_CLUSTER_GROUPS, AtlasMap } from './AtlasMap';
 import { ExhibitLink } from './nav';
+import { SectionLabel } from './SectionLabel';
 import { ATLAS_LINK_VIEWS } from './router';
 import type { AtlasLayerState, AtlasTarget } from './AtlasMap';
+import { SERVICE_KM } from '../lib/story-price';
 import './atlas-act.css';
 
 const model = buildAtlasModel(
@@ -264,10 +266,11 @@ function LinkDetail({ link }: { link: AtlasLink }) {
         )}
         <p className="atlas-detail-note">
           {trial ? 'Trial figures come from the named participants. The line connects endpoint proxies; it does not trace the installed fiber.'
-            : 'The source identifies the network or corridor. This schematic joins display points; it gives no span length or exact fiber alignment.'}
+            : 'The source identifies the network or corridor. This schematic joins display points; it gives no span length (a span is one stretch of fiber between two sites) or exact fiber alignment.'}
+          {link.kind === 'middle-mile' && ' MBC is the Maryland Broadband Cooperative. A middle-mile network is regional fiber that joins local internet providers to the wider internet.'}
         </p>
         <SourceLinks ids={link.sourceIds ?? []} />
-        {!trial && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut in Learn</ExhibitLink></p>}
+        {!trial && <p className="atlas-method"><ExhibitLink hash="#optical-restoration">Try a modeled fiber cut in the drill</ExhibitLink></p>}
       </>
     );
   }
@@ -507,13 +510,13 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
     <section id="exhibit-atlas" className="atlas-act" aria-labelledby="atlas-title">
       <div className="atlas-inner">
         <header className="atlas-head">
-          <p className="atlas-chapter">The route · Atlas</p>
+          <SectionLabel id="exhibit-atlas" className="atlas-chapter" />
           <div className="atlas-mast">
             <h2 id="atlas-title" tabIndex={-1}>
               Follow a route on the map.
             </h2>
             <p className="atlas-deck">
-              Pick a route to see what was reported or measured and where the map uses proxy locations.
+              Pick a route to see what was reported or measured and where the map uses proxy locations (stand-in points).
             </p>
           </div>
         </header>
@@ -526,6 +529,12 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
           ))}
         </nav>
 
+        <p className="atlas-story">
+          <strong>The story’s route is modeled, not real.</strong> Its {SERVICE_KM} km of fiber from Ashburn to Columbia is made up
+          for this page. <ExhibitLink hash="#atlas-midatlantic">See it on the Mid-Atlantic map</ExhibitLink> as an amber line
+          marked “modeled”. The featured routes above are real and reported by the sources named beside each one.
+        </p>
+
         <div className="atlas-stage">
           <figure className="atlas-figure signal-instrument">
             <div className="atlas-map">
@@ -536,7 +545,8 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
               <div className="atlas-keyset">
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--corridor" d="M1 5H25" /></svg> Reported corridor</span>
                 <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--trial" d="M1 5H25" /></svg> Reported trial</span>
-                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS</span>
+                <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-link atlas-link--measure" d="M1 5H25" /></svg> Measured TLS (connection time)</span>
+                {view === 'midatlantic' && <span className="atlas-key"><svg viewBox="0 0 26 10" aria-hidden="true"><path className="atlas-modeled" d="M1 5H25" /></svg> Story’s route (modeled, not real)</span>}
               </div>
               Every line is schematic. Base map:{' '}
               <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a>.

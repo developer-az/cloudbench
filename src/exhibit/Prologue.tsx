@@ -1,7 +1,7 @@
 import { OPTICAL_DEFAULT } from '../lib/optical-restoration';
 import { ExhibitLink } from './nav';
 
-export function Prologue() {
+export function Prologue({ resume }: { resume?: { label: string; hash: string; go: () => void } }) {
   return (
     <section id="exhibit-top" className="pro" aria-labelledby="pro-title">
       <div className="pro-grid signal-instrument">
@@ -17,6 +17,14 @@ export function Prologue() {
               Start with the signal <span aria-hidden="true">→</span>
             </ExhibitLink>
             <ExhibitLink className="pro-skip" hash="#optical-restoration">Go straight to the operator drill</ExhibitLink>
+            {resume && <ExhibitLink className="pro-skip pro-resume" hash={resume.hash}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                resume.go();
+              }}>
+              Continue where you left off: {resume.label}
+            </ExhibitLink>}
           </div>
         </div>
         <figure className="pro-mission">

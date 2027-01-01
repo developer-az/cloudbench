@@ -22,9 +22,9 @@ import {
 } from '../lib/field-act';
 import type { FieldPoint, FieldVendorId } from '../lib/field-act';
 import type { CienaShowcaseModule } from '../types';
-import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
 import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import './field-act.css';
 
 const showcase = showcaseRaw as CienaShowcaseModule;
@@ -96,8 +96,6 @@ export function FieldAct() {
   }, []);
 
   const pin = (id: FieldVendorId) => setPinned(id);
-  // Hover sticks: the last vendor pointed at stays in the spotlight.
-  const hoverVendor = (id: FieldVendorId) => hoverOpen(() => pin(id));
 
   const onWallKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const index = FIELD_ORDER.indexOf(pinned);
@@ -253,13 +251,13 @@ export function FieldAct() {
     <section id="exhibit-field" className="fa-act" aria-labelledby="field-title">
       <div className="fa-inner">
         <header className="fa-head">
-          <p className="fa-chapter">{actChapterLabel('exhibit-field')}</p>
+          <SectionLabel id="exhibit-field" className="fa-chapter" />
           <div className="fa-mast">
             <h2 id="field-title" tabIndex={-1}>
               Six vendors, one chart.
             </h2>
             <p className="fa-deck">
-              Ask every company the same questions: how fast is one wavelength, how far does it go,
+              Ask every company the same questions: how fast is one wavelength (one color of light), how far does it go,
               what box does it come in, and what software runs it?
             </p>
           </div>
@@ -295,7 +293,6 @@ export function FieldAct() {
                   if (pinned !== id) pin(id);
                 }}
                 onClick={() => pin(id)}
-                {...hoverVendor(id)}
               >
                 <span className="fa-tile-logo">
                   <img src={logoUrl(id)} alt={vendor.name} draggable={false} />
@@ -326,7 +323,6 @@ export function FieldAct() {
                       aria-pressed={id === pinned}
                       style={{ '--fa-vendor': style.color } as CSSProperties}
                       onClick={() => pin(id)}
-                      {...hoverVendor(id)}
                     >
                       <svg className="fa-key-swatch" width="20" height="10" aria-hidden="true" focusable="false">
                         {modeled ? (
@@ -404,7 +400,6 @@ export function FieldAct() {
                       className={`fa-trace${on ? ' is-on' : ' is-off'}`}
                       style={{ '--fa-vendor': style.color } as CSSProperties}
                       onClick={() => pin(trace.id)}
-                      {...hoverVendor(trace.id)}
                     >
                       <path className="fa-trace-hit" d={trace.d} />
                       <path className="fa-trace-line" d={trace.d} strokeDasharray={style.dash} />
@@ -434,7 +429,6 @@ export function FieldAct() {
                       className={`fa-mark fa-mark--${point.basis}${on ? ' is-on' : ' is-off'}`}
                       style={{ '--fa-vendor': VENDOR_STYLE[point.vendorId].color } as CSSProperties}
                       onClick={() => pin(point.vendorId)}
-                      {...hoverVendor(point.vendorId)}
                     >
                       <circle className="fa-mark-hit" cx={x} cy={y} r={11} />
                       <circle className="fa-mark-dot" cx={x} cy={y} r={4.4} />
@@ -464,7 +458,6 @@ export function FieldAct() {
                       className={`fa-listed${on ? ' is-on' : ' is-off'}`}
                       style={{ '--fa-vendor': VENDOR_STYLE[point.vendorId].color } as CSSProperties}
                       onClick={() => pin(point.vendorId)}
-                      {...hoverVendor(point.vendorId)}
                     >
                       <rect className="fa-mark-hit" x={x1} y={y - 9} width={colW} height={18} />
                       <line className="fa-listed-tick" x1={x1 + 1} x2={x1 + colW - 3} y1={y} y2={y} />
@@ -635,7 +628,7 @@ export function FieldAct() {
               {active === 'ciena' ? 'Ciena, the baseline' : `${profile.name} against Ciena`}
             </h3>
             {active === 'ciena' ? (
-              <p className="fa-h2h-hint">Hover, focus or pick another vendor to set it against Ciena.</p>
+              <p className="fa-h2h-hint">Click, tap or use the arrow keys to pick another vendor and set it against Ciena.</p>
             ) : null}
           </div>
 

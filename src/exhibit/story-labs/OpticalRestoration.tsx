@@ -4,11 +4,12 @@ import { Topology } from '../../charts/Topology';
 import lightData from '../../data/learn-light.json';
 import {
   OPTICAL_CUT, OPTICAL_DEBRIEF_HASH, OPTICAL_DEFAULT, OPTICAL_HASH, OPTICAL_ID, OPTICAL_LOADS, OPTICAL_RATES,
-  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, runOptical,
+  OPTICAL_SERVICE, OPTICAL_STAGES, opticalBackup, opticalReplayHash, parseOpticalReplay, runOptical, shorterRouteNote,
   type OpticalInputs, type OpticalStage,
 } from '../../lib/optical-restoration';
 import { assessRestoration, commonFree, longestRun, nodeName, pathKm, pathNodes, type Network } from '../../lib/rwa';
 import { ExhibitLink, useExhibitNav } from '../nav';
+import { SectionLabel } from '../SectionLabel';
 import { OpticalDebrief } from './OpticalDebrief';
 import { rateWords, SourceLine } from './shared';
 import './optical-restoration.css';
@@ -33,9 +34,9 @@ export function OpticalRestoration({ request, debriefRequested }: {
   return (
     <div className="optical-drill lab" id={OPTICAL_ID} role="region" aria-labelledby="optical-drill-title">
       <header className="optical-drill-head">
-        <p className="lab-kicker">Restoration drill · Modeled</p>
+        <SectionLabel id={OPTICAL_ID} className="lab-kicker" note="Modeled" />
         <h2 id="optical-drill-title">Keep Chesapeake Wave online.</h2>
-        <p>You’re on shift. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
+        <p>You’re on shift at Chesapeake Wave, a made-up operator. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
       </header>
       <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} debriefRequested={debriefRequested} />
     </div>
@@ -82,9 +83,10 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
   const blocked = view === 'cut' && !proposal && !switched;
   const terminal = view === 'restore' || blocked || switched;
   const readyToDebrief = !!frames.restore || (!!frames.cut && frames.cut.proposals.length === 0);
+  const whyNotShorter = view === 'cut' || view === 'restore' ? shorterRouteNote(frames) : null;
   const timeline = opticalBackup(frames.provision) ? OPTICAL_STAGES.slice(0, 3) : OPTICAL_STAGES;
   const action = historic ? 'Return to latest step'
-    : terminal ? 'Read the design debrief'
+    : terminal ? 'Next: compare with a backup'
       : view === 'start' ? `Light ${rateWords(inputs.rate)}`
       : view === 'provision' ? `Cut the working fiber (${OPTICAL_CUT})`
         : `Restore at ${rateWords(proposal!.chosen.fit.rate.gbps)}`;
@@ -94,7 +96,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
         : view === 'cut' ? 'The working fiber is cut.'
         : active?.gbps === inputs.rate ? 'Service restored at full rate.' : 'Service restored at a reduced rate.';
   const summary = view === 'start' ? `${rateWords(inputs.rate)} requested between Ashburn and Columbia.`
-    : view === 'provision' ? 'Traffic is flowing on the direct route. See what happens when that span fails.'
+    : view === 'provision' ? 'Traffic is flowing on the direct route. See what happens when that span (one stretch of fiber) fails.'
       : blocked ? 'No feasible restoration. Every surviving route is out of reach or lacks a wide enough shared spectrum block.'
         : switched ? 'The working fiber is cut. Its reserved detour survived, so no new slots had to be found.'
           : view === 'cut' && proposal
@@ -177,6 +179,8 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
               <p>{active.state === 'up' ? 'Allocated' : 'Previous allocation'}: slots {slotLabel(active.start, active.width)}</p>
             </div>}
           </div>
+          {whyNotShorter && <p className="optical-why">{whyNotShorter}</p>}
+          {view === 'provision' && <p className="optical-note">A slot is one narrow lane of color in the fiber. A signal needs the same free slots on every span it crosses.</p>}
           {view === 'provision' && inputs.strategy && (
             <p className="optical-note optical-reservation">
               <strong>{backup ? 'Backup held. ' : 'Backup unavailable. '}</strong>

@@ -1,4 +1,4 @@
-import { act, candidates, initialState, record, type Network, type RateOption, type SimState } from './rwa';
+import { act, assessRestoration, candidates, initialState, nodeName, pathKm, pathNodes, record, type Network, type RateOption, type SimState } from './rwa';
 
 export const OPTICAL_ID = 'optical-restoration';
 export const OPTICAL_HASH = `#${OPTICAL_ID}`;
@@ -123,6 +123,27 @@ export function opticalOutcome(frames: OpticalFrames) {
     after: switched?.gbps ?? restored?.gbps ?? 0,
     outcome: switched ? 'Switched to reserved path' : restored ? 'Restored on new allocation' : 'Service remained down',
   };
+}
+
+/** Why the shortest route left after the cut was not used, in one line, or null when it was. */
+export function shorterRouteNote(frames: OpticalFrames): string | null {
+  const { cut } = frames;
+  if (!cut) return null;
+  const { network, options } = assessRestoration(cut.network, cut.lightpaths[0]!, OPTICAL_RATES);
+  const standby = opticalBackup(cut);
+  const chosen = cut.proposals[0]?.chosen;
+  const used = standby?.state === 'up' ? { km: pathKm(network, standby.path), gbps: standby.gbps }
+    : chosen ? { km: chosen.km, gbps: chosen.fit.rate.gbps } : null;
+  const shortest = [...options].sort((a, b) => a.km - b.km)[0];
+  if (!shortest || (used && (shortest.km >= used.km || (shortest.fit?.rate.gbps ?? 0) >= used.gbps))) return null;
+
+  const via = pathNodes(network, OPTICAL_SERVICE.from, shortest.path).slice(1, -1).map((id) => nodeName(network, id)).join(' and ');
+  const least = Math.min(...OPTICAL_RATES.map((rate) => rate.slots));
+  const why = !shortest.reachRate ? 'it is too long for either speed'
+    : shortest.fit ? `it has room for only ${shortest.fit.rate.gbps} Gb/s`
+      : shortest.longestGap === 0 ? `no slot, or lane of color, is free on ${shortest.path.length === 2 ? 'both' : 'all'} of its fibers`
+        : `its widest shared gap is ${shortest.longestGap} of the ${least} slots a signal needs`;
+  return `Why not go through ${via}? That route is shorter, at ${shortest.km} km, but ${why}.`;
 }
 
 export function opticalReplayHash(inputs: OpticalInputs, stage: OpticalStage): string {

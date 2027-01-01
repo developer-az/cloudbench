@@ -114,6 +114,12 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   const markers = sites.filter((site) => !clusteredIds.has(site.id));
   const drawnLinks = links.filter((link) => inFrame.has(link.from) || inFrame.has(link.to));
 
+  // The story's made-up service bows away from the measured line that joins the same two cities.
+  const [ashburn, columbia] = ['ashburn', 'columbia'].map((id) => markers.find((site) => site.id === id)?.point);
+  const modeled = view === 'midatlantic' && ashburn && columbia
+    ? { from: ashburn, to: columbia, bend: { x: (ashburn.x + columbia.x) / 2 - (columbia.y - ashburn.y) * -.25, y: (ashburn.y + columbia.y) / 2 + (columbia.x - ashburn.x) * -.25 } }
+    : null;
+
   const occupied: Rect[] = [...markers.map(({ point }) => boxAt(point, 7)), ...clusters.map(({ point }) => boxAt(point, 14))];
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
@@ -190,6 +196,13 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
           })}
         </g>
       ))}
+
+      {modeled && (
+        <g className="atlas-story-route" role="img" aria-label="Modeled, not real: the story’s service from Ashburn to Columbia">
+          <path className="atlas-modeled" d={`M${modeled.from.x} ${modeled.from.y} Q${modeled.bend.x} ${modeled.bend.y} ${modeled.to.x} ${modeled.to.y}`} />
+          <text x={modeled.from.x - 12} y={modeled.from.y + 4} textAnchor="end">modeled</text>
+        </g>
+      )}
 
       {markers.map((site) => {
         const { x, y } = site.point;

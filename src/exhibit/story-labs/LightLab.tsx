@@ -14,7 +14,7 @@ import {
 import type { LearnLightModule } from '../../types';
 import { ExhibitLink } from '../nav';
 import { hoverOpen } from '../hoverIntent';
-import { LabHead, LabStatus, rateWords, Seg, SourceLine } from './shared';
+import { DrillDifference, LabHead, LabStatus, rateWords, Seg, SourceLine } from './shared';
 
 const data = lightRaw as unknown as LearnLightModule;
 const start = data.network;
@@ -72,6 +72,8 @@ export function LightLab() {
         madeUp="Chesapeake Wave, its four sites, spans and existing traffic are invented. The rate and reach steps are the modelled WaveLogic 6 table."
       />
 
+      <DrillDifference />
+
       <div className="lab-controls">
         {[
           { label: 'From', value: from, set: setFrom },
@@ -115,7 +117,7 @@ export function LightLab() {
         <div className="lab-copy-col">
           <table className="lab-table lab-table--routes">
             <caption>
-              Routes, shortest first. At {rateWords(gbps)} one beam reaches {rate.reachKm.toLocaleString('en-US')} km.
+              Routes, shortest first. At {rateWords(gbps)} one wavelength reaches {rate.reachKm.toLocaleString('en-US')} km.
             </caption>
             <thead>
               <tr>

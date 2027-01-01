@@ -823,7 +823,7 @@ function buildPlaceRecommendation(
 
     const winner = options[0];
     const summary = winner
-      ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is nearest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms from one vantage point` : ''}.`
+      ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is nearest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms from one vantage point (${data.live.vantage.label.split(' — ')[0]})` : ''}.`
       : `No region option returned for ${place.label}.`;
 
     return {
@@ -887,7 +887,7 @@ function buildPlaceRecommendation(
 
   const winner = drafts[0];
   const summary = winner
-    ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is closest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms / p95 ${winner.liveP95Ms} ms from one vantage point` : ''}.`
+    ? `${winner.provider} ${winner.region} (${winner.regionLabel}) is closest to ${place.label}: ${winner.score.toFixed(1)} km straight-line${winner.liveMedianMs !== undefined ? `; live TLS handshake median ${winner.liveMedianMs} ms / p95 ${winner.liveP95Ms} ms from one vantage point (${data.live.vantage.label.split(' — ')[0]})` : ''}.`
     : `No regions within limit returned for ${place.label}.`;
 
   return {

@@ -30,7 +30,7 @@ export function CienaLab({ titles }: { titles: Record<string, string> }) {
       <LabHead name="Layer explorer" />
       <div className="lab-ciena">
         <div>
-          <p className="lab-hint">Software decides; equipment carries the light. Point at a layer, or use the arrow keys.</p>
+          <p className="lab-hint">Software decides; equipment carries the light. Point at or tap a layer, or use the arrow keys.</p>
           <ol className="lab-layers" aria-label="Ciena's layers, software at the top and chips at the bottom">
             {order.map((index, row) => {
               const item = data.layers[index]!;

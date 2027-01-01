@@ -13,7 +13,7 @@ import {
 } from '../lib/qam';
 import { hoverOpen } from './hoverIntent';
 import { ExhibitLink } from './nav';
-import { actChapterLabel } from './router';
+import { SectionLabel } from './SectionLabel';
 import './initiatives-act.css';
 
 type Pillar = 'nubis' | 'qam' | 'hyper' | 'software';
@@ -384,7 +384,7 @@ export function InitiativesAct() {
     <section id="exhibit-initiatives" className="init-act" aria-labelledby="init-title">
       <div className="init-inner">
         <header className="init-head">
-          <p className="init-chapter">{actChapterLabel('exhibit-initiatives')}</p>
+          <SectionLabel id="exhibit-initiatives" className="init-chapter" />
           <div className="init-mast">
             <h2 id="init-title" tabIndex={-1}>
               Where Ciena is pushing next.
@@ -471,7 +471,7 @@ export function InitiativesAct() {
               <>
                 <h3>Same light, denser symbols, shorter practical reach.</h3>
                 <p className="init-lead">
-                  Hover a format. The plot is geometry. The SNR column is a textbook model. The kilometres are the
+                  Point at or tap a format. The plot is geometry. The SNR column is a textbook model. The kilometres are the
                   WaveLogic 6 planning table, and the highlight is a teaching placement — not a measured reach for
                   that constellation.
                 </p>
@@ -515,7 +515,7 @@ export function InitiativesAct() {
                     </dl>
                     <table className="init-reach">
                       <caption>
-                        Reach tradeoff. Planning model in optical.json
+                        Reach tradeoff. Planning model from the site’s optical data
                         {cienaModel ? ` — ${cienaModel.note}` : ''}. The marked row is where this format sits in the
                         lesson, not a trial result.
                       </caption>
@@ -616,7 +616,7 @@ export function InitiativesAct() {
               <>
                 <h3>From the shelf, around the loop, back only after a test.</h3>
                 <p className="init-lead">
-                  Hover switches the loop between steady telemetry and fault isolation — and it stays switched until
+                  Pointing or tapping switches the loop between steady telemetry and fault isolation — and it stays switched until
                   you point elsewhere. Nothing here is a live alarm count.
                 </p>
                 <div className="init-modes choice-strip" role="group" aria-label="Loop mode">

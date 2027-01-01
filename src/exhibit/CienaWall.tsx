@@ -6,6 +6,7 @@ import type { FieldNewsModule } from '../lib/field-news';
 import type { CienaShowcaseModule, ShowcaseSignalStage, ShowcaseSource } from '../types';
 import { CienaRecentNews } from './CienaRecentNews';
 import { ExhibitLink } from './nav';
+import { SectionLabel } from './SectionLabel';
 import './ciena-wall.css';
 
 const data = showcaseRaw as CienaShowcaseModule;
@@ -35,10 +36,10 @@ const pickSources = (ids: string[]) =>
     .filter((source): source is ShowcaseSource => Boolean(source));
 
 const SIGNAL_STAGES = [
-  { id: 'client', label: 'Client handoff', product: 'Waveserver', role: 'A compact transport platform for data center interconnect. Client signals enter at the edge; a Waveserver can also host the coherent line interface.', sources: ['waveserver'], hash: '#learn-trip' },
-  { id: 'coherent', label: 'Coherent optics', product: 'WaveLogic', role: 'At the line interface, coherent optics encode client bits on a wavelength. The receiving optics recover those bits at the far end.', sources: ['wavelogic6'], hash: '#learn-light' },
+  { id: 'client', label: 'Client handoff', product: 'Waveserver', role: 'A compact transport platform for data center interconnect (links between data centers). Client signals enter at the edge; a Waveserver can also host the coherent line interface.', sources: ['waveserver'], hash: '#learn-trip' },
+  { id: 'coherent', label: 'Coherent optics', product: 'WaveLogic', role: 'At the line interface, coherent optics encode client bits on a wavelength: one color of light carrying one stream of data. The receiving optics recover those bits at the far end.', sources: ['wavelogic6'], hash: '#learn-light' },
   { id: 'line', label: 'Photonic line', product: '6500 · Reconfigurable Line System', role: 'The photonic layer combines wavelengths on fiber, amplifies them and directs them at switching sites. The 6500 family also supports packet and coherent transport functions.', sources: ['6500', 'rls'], hash: '#optical-restoration' },
-  { id: 'control', label: 'Control software', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
+  { id: 'control', label: 'Control software', product: 'Navigator NCS · Liquid Spectrum · Blue Planet', role: 'Navigator plans and provisions optical paths. Liquid Spectrum uses telemetry (live readings) for optical capacity changes. Blue Planet manages service inventory and orchestration across vendors; the traffic stays on the line below.', sources: ['navigator', 'liquid-spectrum', 'blueplanet'], hash: '#learn-incident' },
 ] as const;
 
 function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
@@ -71,7 +72,7 @@ function SignalCutaway({ stage }: { stage: ShowcaseSignalStage | null }) {
             {pickSources([...selected.sources]).map((source) => (
               <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
             ))}
-            <ExhibitLink hash={selected.hash}>Try this in Learn</ExhibitLink>
+            <ExhibitLink hash={selected.hash}>Try this yourself</ExhibitLink>
           </p>
         </> : <p>No change to the signal path in this milestone. Choose a stage to inspect the schematic.</p>}
       </div>
@@ -160,11 +161,11 @@ export function CienaWall() {
       style={{ '--cw-accent': era.era.accent } as CSSProperties}
     >
       <header className="cw-head">
-        <p className="cw-kicker">The signal · Ciena</p>
+        <SectionLabel id="exhibit-company" className="cw-kicker" note="Ciena" />
         <div className="cw-mast">
           <h2 className="cw-heading" id="cw-title">Follow the signal into the fiber.</h2>
           <p className="cw-deck">
-            Pick a stage to see what the equipment does, or choose a year to see how it changed.
+            Ciena, based in Maryland, makes equipment that turns data into light. Pick a stage to see what the equipment does, or choose a year to see how it changed.
           </p>
         </div>
       </header>

@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExhibitLink } from './nav';
-import { EXHIBIT_ACTS } from './router';
+import { NEAREST_CLOUD_ID, REFERENCE_STOPS, STORY_STOPS } from './router';
 
-const story = [
-  { id: 'exhibit-company', hash: '#showcase', label: 'The signal' },
-  { id: 'exhibit-atlas', hash: '#atlas-mbc-chain-east', label: 'The route' },
-  { id: 'arena', hash: '#arena-optical', label: 'Rate & reach' },
-  { id: 'optical-restoration', hash: '#optical-restoration', label: 'Restoration drill' },
-  { id: 'optical-debrief', hash: '#optical-debrief', label: 'Design debrief' },
-  { id: 'exhibit-cost', hash: '#cost', label: 'The cost' },
-];
-const reference = EXHIBIT_ACTS.filter((act) => act.id !== 'exhibit-atlas' && act.id !== 'exhibit-cost');
-const stops = [{ id: 'exhibit-top', label: 'Opening' }, ...story, ...reference];
+const story = STORY_STOPS;
+const reference = REFERENCE_STOPS;
+const stops: { id: string; label: string }[] = [{ id: 'exhibit-top', label: 'Opening' }, ...story, ...reference];
+/** Long enough to be reading, so a scroll back to the opening does not replace the place. */
+const READING_MS = 1500;
 
-export function ChapterRail() {
+export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
   const [active, setActive] = useState(stops[0]!);
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -47,6 +42,11 @@ export function ChapterRail() {
       window.removeEventListener('resize', queue);
     };
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => onRead(active.id), READING_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, onRead]);
 
   const close = () => dialog.current?.close();
 
@@ -89,6 +89,7 @@ export function ChapterRail() {
                 {reference.map((stop) => <li key={stop.id}>
                   <ExhibitLink hash={stop.hash} aria-current={stop.id === active.id ? 'location' : undefined}
                     onClick={close}>{stop.label}<span aria-hidden="true">→</span></ExhibitLink>
+                  {stop.id === 'exhibit-bench' && <ExhibitLink className="chapter-sub" hash={`#${NEAREST_CLOUD_ID}`} onClick={close}>Nearest cloud to a city<span aria-hidden="true">→</span></ExhibitLink>}
                 </li>)}
               </ul>
             </div>

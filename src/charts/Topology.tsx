@@ -125,13 +125,16 @@ export function Topology({
         const t = LABEL_AT[index % LABEL_AT.length]!;
         const mx = a.x + (z.x - a.x) * t;
         const my = a.y + (z.y - a.y) * t;
-        // Labels step off the line at a perpendicular, alternating sides, and sit above the routes.
+        // Labels step off the line at a perpendicular, on whichever side is free, and sit above the routes.
         const gx = z.x - a.x;
         const gy = z.y - a.y;
         const len = Math.hypot(gx, gy) || 1;
-        const side = index % 2 === 0 ? 1 : -1;
-        const lx = mx + (-gy / len) * 14 * side;
-        const ly = my + (gx / len) * 14 * side;
+        const side = index % 2 === 0 && index > 0 ? 1 : -1;
+        // Far enough out that the whole label, not only its middle, clears the line.
+        const halfWidth = `${span.id} · ${span.km} km`.length * 4.4;
+        const off = (halfWidth * Math.abs(gy) + 9 * Math.abs(gx)) / len + 4;
+        const lx = mx + (-gy / len) * off * side;
+        const ly = my + (gx / len) * off * side;
         const labelPoint = signalLabels?.spans[span.id];
         return (
           <text

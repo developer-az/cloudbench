@@ -6,7 +6,7 @@ import { act, initialState, nodeName, type SimState } from '../../lib/rwa';
 import type { LearnIncidentModule, LearnLightModule } from '../../types';
 import { Topology } from '../../charts/Topology';
 import { hoverOpen } from '../hoverIntent';
-import { LabHead, LabStatus, SourceLine } from './shared';
+import { DrillDifference, LabHead, LabStatus, SourceLine } from './shared';
 
 const incident = incidentRaw as unknown as LearnIncidentModule;
 const light = lightRaw as unknown as LearnLightModule;
@@ -45,7 +45,8 @@ export function IncidentLab() {
         name="Fiber cut"
         madeUp="Chesapeake Wave, the two wavelengths, the cut and the alarms are invented. The suggestion is ordinary code, not a Ciena product."
       />
-      <p className="lab-hint">Cut one span. The alarms that share it are explained. The one that does not is left alone.</p>
+      <DrillDifference />
+      <p className="lab-hint">Cut one span, a stretch of fiber between two sites. The alarms that share it are explained. The one that does not is left alone.</p>
       <div className="lab-split">
         <div className="lab-art">
           <Topology

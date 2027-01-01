@@ -1393,3 +1393,18 @@
     border-color: var(--hairline);
   }
 }
+
+.lab-difference { max-width: 78ch; margin: var(--space-1) 0 var(--space-2); font-size: .9375rem; line-height: 1.55; }
+
+/* Drawings shrink to a phone's width, so their words are set larger inside them. */
+@media (max-width: 760px) {
+  .lab-scroll .chart-margin { min-width: 640px; }
+  .lab-scroll .chart-fanout { min-width: 580px; }
+  .lab-scroll .chart-bars { min-width: 660px; }
+  .lab-scroll .chart-spectrum { min-width: 625px; }
+  .chart-map text { font-size: 18px; }
+  .chart-map .chart-mono { font-size: 17px; }
+  .chart-map--signal text { font-size: 22px; }
+  .chart-map--signal .chart-mono { font-size: 20px; }
+  .chart-map g .chart-mono { font-size: 15px; }
+}
