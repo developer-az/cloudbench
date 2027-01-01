@@ -105,6 +105,7 @@ const act = (id: ExhibitActId, scrollId: string = id): ExhibitTarget => ({ act: 
 // Hashes from the retired reference views land on the act that now carries that content.
 const ALIASES: Record<string, ExhibitTarget> = {
   '#trace-inspector': act('exhibit-atlas', 'trace-inspector'),
+  '#trace-input': act('exhibit-atlas', 'trace-input'),
   '#exhibit': TOP,
   '#link-price': act('exhibit-cost', 'link-price'),
   '#nearest-cloud': act('exhibit-bench', NEAREST_CLOUD_ID),

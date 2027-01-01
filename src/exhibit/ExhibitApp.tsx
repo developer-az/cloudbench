@@ -93,7 +93,7 @@ export function ExhibitApp() {
     (target: ExhibitTarget, smooth: boolean) => {
       const { storySlug, atlasView, atlasLink, opticalHash, arenaMode } = target;
       if (storySlug) setStoryRequest((current) => ({ slug: storySlug, nonce: (current?.nonce ?? 0) + 1 }));
-      if (target.act === 'exhibit-atlas') {
+      if (target.act === 'exhibit-atlas' && target.scrollId === 'exhibit-atlas') {
         setAtlasRequest((current) => ({ target: atlasLink, view: atlasView ?? 'world', nonce: (current?.nonce ?? 0) + 1 }));
       }
       if (arenaMode) setArenaMode(arenaMode);

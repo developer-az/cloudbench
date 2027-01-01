@@ -72,11 +72,12 @@
   font-weight: 700;
 }
 .atlas-routes a { color: var(--ink); text-underline-offset: 5px; }
-.atlas-routes a[aria-current] { color: var(--signal-ink); text-decoration-thickness: 2px; }
+.atlas-routes a[aria-current] { color: var(--action); text-decoration-thickness: 2px; }
+.atlas-deck a { color: var(--action); font-weight: 700; }
 .atlas-views { gap: 0 12px; margin-top: var(--space-1); border-top: 1px solid var(--hairline); }
 .atlas-views span { width: 100%; margin-top: var(--space-1); }
 .atlas-views button { font-size: var(--text-small); }
-.atlas-views button[aria-pressed='true'] { color: var(--ink); text-decoration: underline 2px var(--signal-ink); text-underline-offset: 5px; }
+.atlas-views button[aria-pressed='true'] { color: var(--action); text-decoration: underline 2px; text-underline-offset: 5px; }
 
 .atlas-layers {
   display: flex;
@@ -115,9 +116,9 @@
 }
 
 .atlas-layer[aria-pressed='true'] {
-  color: var(--room);
-  border-color: var(--ink);
-  background: var(--ink);
+  color: var(--on-scope);
+  border-color: var(--action);
+  background: var(--action);
 }
 
 /* ── Stage: map, then the panel ────────────────────────────────────────── */

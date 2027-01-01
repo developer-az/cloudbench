@@ -49,8 +49,8 @@
 }
 
 .optical-timeline button[aria-current] {
-  border-color: var(--signal-ink);
-  background: var(--signal-pale);
+  border-color: var(--action);
+  background: var(--action-pale);
   color: var(--ink);
 }
 

@@ -518,7 +518,7 @@ export function AtlasAct({ request }: { request?: AtlasRequest | null }) {
             </h2>
             <p className="atlas-deck">
               Pick a route to see what was reported or measured and where the map uses proxy locations (stand-in points).{' '}
-              <ExhibitLink hash="#trace-inspector">Inspect your own traceroute</ExhibitLink>.
+              <ExhibitLink hash="#trace-inspector">Trace your connection</ExhibitLink>.
             </p>
           </div>
         </header>

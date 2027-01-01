@@ -181,8 +181,8 @@
 
 .lab-seg-btn[aria-pressed='true'],
 .lab-modes button[aria-pressed='true'] {
-  background: var(--signal-pale);
-  border-color: var(--signal-ink);
+  background: var(--action-pale);
+  border-color: var(--action);
   color: var(--ink);
 }
 
@@ -221,9 +221,9 @@
 }
 
 .lab-btn--primary:not(:disabled) {
-  background: #14110d;
-  color: #f3f0e9;
-  border-color: #14110d;
+  background: var(--action);
+  color: var(--on-scope);
+  border-color: var(--action);
 }
 
 .lab-check {
