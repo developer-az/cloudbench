@@ -187,7 +187,7 @@ export function MethodAct() {
                   >
                     <dt>{row.term}</dt>
                     <dd>{row.plain}</dd>
-                    <span className="method-glossary-meta">{row.group}</span>
+                    <dd className="method-glossary-meta">{row.group}</dd>
                   </div>
                 );
               })}

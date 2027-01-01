@@ -41,6 +41,7 @@ export function TraceInspector() {
 
   return (
     <section id="trace-inspector" className="atlas-trace" aria-labelledby="trace-title">
+      <div className="atlas-trace-intro">
       <p className="atlas-detail-kind">Your measurement · IP hops</p>
       <h3 id="trace-title" tabIndex={-1}>Inspect your traceroute</h3>
       <p>Follow the replies from your own connection in hop order. Start with a practice trace, then paste or import your own. This tool reads it in this tab only; it never runs probes, uploads the trace, looks up its addresses, or saves it.</p>
@@ -53,6 +54,7 @@ export function TraceInspector() {
       </div>
       <ExhibitLink className="trace-input-link trace-watch-link" hash="#trace-practice">Watch the Mac walkthrough <span aria-hidden="true">↓</span></ExhibitLink>{' '}
       <ExhibitLink className="trace-input-link" hash="#trace-input">Already have a trace? Paste or import it <span aria-hidden="true">↓</span></ExhibitLink>
+      </div>
       <TraceGuide onPracticePaste={(output) => {
         revision.current++;
         inspect(output, true);

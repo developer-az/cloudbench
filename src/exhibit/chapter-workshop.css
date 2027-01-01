@@ -1,9 +1,8 @@
 .workshop-flow {
   margin: var(--space-2) 0;
-  padding: 10px 12px;
-  border-block: 1px solid var(--control-line);
-  background: var(--paper);
-  color: var(--ink);
+  padding: 14px 0;
+  border-block: 1px solid var(--flow-line, var(--hairline));
+  color: var(--flow-ink, var(--ink));
   font-size: .9375rem;
 }
 .workshop-flow figcaption { font-weight: 620; }
@@ -11,17 +10,18 @@
 .workshop-flow li { position: relative; flex: 1 1 100px; padding-inline-start: 16px; overflow-wrap: anywhere; }
 .workshop-flow li::before {
   content: ''; position: absolute; inset: .55em auto auto 1px; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--action);
+  border-radius: 50%; background: var(--flow-ink, var(--ink));
 }
-.workshop-flow li::after { content: ''; position: absolute; top: .74em; inset-inline-start: 8px; width: 5px; border-top: 1px solid var(--action); }
+.workshop-flow li::after { content: ''; position: absolute; top: .74em; inset-inline-start: 8px; width: 5px; border-top: 1px solid var(--flow-ink, var(--ink)); }
 .workshop-flow li span, .workshop-flow li strong { display: block; }
-.workshop-flow li span { color: var(--muted); }
-.workshop-flow a { color: var(--action); }
+.workshop-flow li span { color: var(--flow-dim, var(--muted)); }
+.workshop-flow a { color: var(--flow-ink, var(--ink)); }
+.exhibit :is(.lx, .method-act) .workshop-flow { --flow-ink: var(--on-scope); --flow-dim: var(--instrument-dim); --flow-line: var(--instrument-line); }
 .lab-sequence { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; font-size: .9375rem; border-bottom: 1px solid var(--hairline); }
 .lab-sequence a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--action); }
 .equipment-workshop header h3 { margin: 0; font-size: 1.25rem; }
 .equipment-workshop header p { margin: 6px 0 12px; }
-.equipment-workshop .model3d { margin-block-start: 12px; border: 1px solid var(--hairline); background: var(--paper); }
+.equipment-workshop .model3d { margin-block-start: 28px; padding: 0; }
 .equipment-detail { margin-top: 10px; }
 .equipment-detail p { margin: 4px 0 8px; }
 .equipment-detail a { color: var(--action); }

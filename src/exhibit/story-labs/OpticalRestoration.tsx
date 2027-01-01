@@ -181,7 +181,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
       </ol>
 
       <div className="optical-workspace">
-        <div className="optical-controls">
+        <div className="optical-brief"><div className="optical-controls">
           <p className="lab-kicker">Service {OPTICAL_SERVICE.id}</p>
           <div className="optical-beat" role="status" aria-atomic="true">
             <h3>{title}</h3>
@@ -210,7 +210,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           <div className="lab-actions">
             <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
-        </div>
+        </div></div>
         <RouteBoard rows={rows} rate={inputs.rate} selected={boardKey}
           onSelect={(key) => setPicked(assessment ? (key === OPTICAL_CUT ? 'original' : key) : picked === key ? undefined : key)} />
         <div className="optical-lower">

@@ -44,13 +44,13 @@
   height: 142px; margin: 4px 0 9px; padding: 7px; overflow: hidden; border: 1px solid #748a94; border-radius: var(--radius); background: #fff;
   font: clamp(.66rem, 1.6vw, .8rem)/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.mac-page pre[data-focus] { border-color: #175966; box-shadow: 0 0 0 2px #17596655; }
-.mac-page b { display: inline-block; padding: 7px 12px; border-radius: 6px; background: #175966; color: #fff; }
+.mac-page pre[data-focus] { border-color: #10141d; box-shadow: 0 0 0 2px #10141d44; }
+.mac-page b { display: inline-block; padding: 7px 12px; border-radius: 6px; background: #10141d; color: #fff; }
 .mac-page b[data-down], .mac-hops span[data-down] { filter: brightness(.8); transform: scale(.97); }
 .mac-hops { display: grid; gap: 5px; margin-top: 7px; }
 .mac-hops span { padding: 5px 9px; border: 1px solid #748a94; border-radius: 6px; font-size: .8125rem; }
 .mac-hops span:nth-child(2) { border-style: dashed; }
-.mac-hops span[data-on] { border: 2px solid #175966; padding: 4px 8px; background: #dceef0; }
+.mac-hops span[data-on] { border: 2px solid #10141d; padding: 4px 8px; background: #e9ecf2; }
 .mac-hop-detail { margin: 7px 0 0 !important; padding: 7px 9px; border-radius: 6px; background: #eff4f6; line-height: 1.35; opacity: 0; transition: opacity 220ms; }
 .mac-hop-detail[data-on] { opacity: 1; }
 .mac-spotlight {
@@ -84,6 +84,10 @@
 .mac-keys kbd[data-down] { background: #ffc77d; box-shadow: 0 1px 0 #8b6a3a; transform: translateY(2px); }
 .mac-progress { height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--hairline); }
 .mac-progress i { display: block; height: 100%; background: var(--action); transform-origin: left; }
+@media (min-width: 621px) {
+  .mac-browser { max-width: 86%; }
+  .mac-terminal { max-width: 82%; }
+}
 @media (max-width: 620px) {
   .mac-browser { left: 5px; width: calc(100% - 16px); }
   .mac-terminal { left: 11px; width: calc(100% - 16px); }

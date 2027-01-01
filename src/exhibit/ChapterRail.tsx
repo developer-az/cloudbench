@@ -11,6 +11,8 @@ const READING_MS = 1500;
 export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
   const [active, setActive] = useState(stops[0]!);
   const [open, setOpen] = useState(false);
+  /** The bar is clear over the dark opening and solid once the page turns white. */
+  const [solid, setSolid] = useState(false);
   const header = useRef<HTMLElement>(null);
   const contentsButton = useRef<HTMLButtonElement>(null);
   const step = stops.findIndex((stop) => stop.id === active.id);
@@ -28,6 +30,7 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
         if (target && target.getBoundingClientRect().top <= line) current = stop;
       }
       setActive(current);
+      setSolid((document.getElementById(stops[0]!.id)?.getBoundingClientRect().bottom ?? 0) <= line - 32);
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(track); };
     const layout = new ResizeObserver(queue);
@@ -76,7 +79,7 @@ export function ChapterRail({ onRead }: { onRead: (id: string) => void }) {
   );
 
   return (
-    <header className="chapter-bar" ref={header} data-over-light={step > 0 || undefined} data-open={open || undefined}
+    <header className="chapter-bar" ref={header} data-over-light={solid || undefined} data-open={open || undefined}
       onKeyDown={(event) => { if (open && event.key === 'Escape') dismiss(); }}
       onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close(); }}>
       <ExhibitLink className="exhibit-brand" hash="#exhibit" aria-label="CloudBench home" onClick={close}>

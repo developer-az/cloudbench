@@ -1,5 +1,5 @@
 /* 01: the flat flow carries the story; the 3D repeats it. */
-.signal-story { margin-top: var(--space-2); padding: clamp(10px, 2vw, 22px); border: 1px solid var(--control-line); border-radius: var(--radius); background: var(--n-50); scroll-margin-top: var(--anchor-gap); }
+.signal-story { margin-top: var(--space-2); padding: clamp(14px, 2.4vw, 32px); border-radius: var(--radius); background: var(--n-50); scroll-margin-top: var(--anchor-gap); }
 .signal-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 22px; }
 .signal-flow button {
   position: relative; display: grid; grid-row: 2; align-content: start; gap: 4px; padding: 10px; text-align: left;
@@ -14,16 +14,16 @@
 .signal-flow [data-stage='client']::after, .signal-flow [data-stage='coherent']::after {
   content: '→'; position: absolute; top: 50%; right: -21px; width: 18px; color: var(--ink); font-weight: 620; text-align: center; transform: translateY(-50%);
 }
-.signal-flow button:not([data-stage='control'])::before { content: ''; position: absolute; top: -20px; left: 50%; height: 17px; border-left: 2px dashed var(--steer); }
+.signal-flow button:not([data-stage='control'])::before { content: ''; position: absolute; top: -20px; left: 50%; height: 17px; border-left: 2px dashed var(--n-400); }
 .signal-flow [data-stage='control'] .signal-art { visibility: hidden; }
 .signal-story .cw-signal-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 0; }
 .signal-art { display: block; width: 100%; max-height: 44px; }
 .signal-art path { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.signal-art .is-data { stroke: #217e68; stroke-linejoin: miter; }
+.signal-art .is-data { stroke: var(--steer); stroke-linejoin: miter; }
 .signal-art .is-light { stroke: var(--amber-600); stroke-width: 3; }
 .signal-art .is-fiber { stroke: var(--control-line); stroke-width: 1.5; }
 .signal-art .is-box { stroke: var(--ink); fill: var(--paper); stroke-width: 2; }
-.signal-art .is-control { stroke: var(--steer); stroke-width: 2; stroke-dasharray: 4 4; }
+.signal-art .is-control { stroke: var(--n-500); stroke-width: 2; stroke-dasharray: 4 4; }
 .signal-story-body { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin-top: 14px; }
 .signal-story-body .equipment-detail { flex: 1 1 320px; max-width: 74ch; margin: 0; }
 .signal-story-body h3 { margin: 0; font-size: 1.4rem; }
@@ -62,6 +62,11 @@
 .console-state [data-alarm] { background: var(--alarm-pale); box-shadow: inset 4px 0 var(--alarm); }
 .exhibit .optical-drill .optical-workspace { grid-template-columns: minmax(270px, .62fr) minmax(0, 1.38fr); gap: 16px; }
 .exhibit .optical-workspace .optical-map { grid-column: auto; }
+@media (min-width: 861px) {
+  /* The brief and its button stay in reach while the routes scroll past. */
+  .optical-brief { align-self: stretch; }
+  .optical-brief > .optical-controls { position: sticky; top: var(--anchor-gap); }
+}
 .optical-workspace > .optical-map, .optical-workspace > .drill-model-cell { align-self: stretch; }
 .optical-lower { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .optical-lower .optical-map { display: grid; align-content: center; }
@@ -138,3 +143,5 @@
 .atlas-symbols li { display: inline-flex; align-items: center; gap: 5px; }
 .atlas-symbols svg { width: 16px; height: 16px; }
 @media (max-width: 420px) { .atlas-row:has(.place-marks) { grid-template-columns: 82px minmax(0, 1fr); } }
+
+.drill-model-cell .model3d-hint { margin-block: 12px 8px; }

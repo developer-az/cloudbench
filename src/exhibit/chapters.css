@@ -63,8 +63,8 @@
   transition: background var(--dur-fast);
 }
 .notebook-run:is(:hover, [aria-pressed='true']) { background: var(--action-hover); }
-.exhibit main :is(select, textarea, input:not([type='range'], [type='checkbox'], [type='radio'], [type='file'])) { border-radius: var(--radius); font-family: var(--sans); }
-.exhibit main textarea { font-family: var(--mono); }
+.exhibit main :is(select, input:not([type='range'], [type='checkbox'], [type='radio'], [type='file'])) { border-radius: var(--radius); font-family: var(--sans); }
+.exhibit main :is(textarea, .trace-window-body input) { font-family: var(--mono); }
 :where(.exhibit) input { accent-color: var(--ink); }
 
 /* ── Panels ── */

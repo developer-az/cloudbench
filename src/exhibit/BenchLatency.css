@@ -1,4 +1,4 @@
-/* Live latency test — a warm paper instrument matching the exhibit's Light Room. */
+/* Live latency test — set like every other control panel. */
 
 .bench-latency {
   --bl-ink: var(--ink, var(--n-900));
@@ -26,13 +26,9 @@
 
 .bl-panel {
   width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
   padding: clamp(20px, 2.6vw, 30px) clamp(16px, 2.4vw, 28px) clamp(16px, 2.2vw, 22px);
-  background: linear-gradient(165deg, rgb(from var(--n-0) r g b / 0.52), rgb(from var(--n-0) r g b / 0.24));
-  border: 1px solid var(--bl-hairline);
+  background: var(--panel);
   border-radius: var(--radius);
-  box-shadow: 0 28px 54px -44px rgb(from var(--n-900) r g b / 0.5);
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -75,7 +71,7 @@
   min-height: 44px;
   padding: 0 20px 0 18px;
   border: 1px solid var(--bl-ink);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--bl-ink);
   color: var(--n-50);
   font-family: inherit;
@@ -265,7 +261,6 @@
   gap: 6px;
   flex: none;
   min-width: 52px;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--bl-muted);
@@ -307,7 +302,6 @@
   border-radius: 999px;
   background: rgb(from var(--amber-400) r g b / 0.22);
   color: var(--amber-700);
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   line-height: 1.25;
@@ -332,7 +326,6 @@
 
 .bl-jitter,
 .bl-p95 {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--bl-muted);
 }
@@ -346,7 +339,6 @@
 }
 
 .bl-fail {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: #96482a;
 }
@@ -414,7 +406,6 @@
 }
 
 .bl-tally dt {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--bl-muted);
@@ -422,7 +413,6 @@
 
 .bl-tally dd {
   margin: 0;
-  font-family: var(--mono);
   font-size: var(--text-mini);
   font-weight: 500;
   color: var(--bl-ink);
@@ -430,7 +420,6 @@
 }
 
 .bl-tally span {
-  font-family: var(--mono);
   font-size: var(--text-mini);
   color: var(--bl-muted);
 }
