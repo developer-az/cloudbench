@@ -1406,14 +1406,13 @@
   color: var(--lx-muted);
 }
 
-/* Full-bleed exhibit */
+/* Fills its section edge to edge. Not 100vw: the notebook outline takes part of the window. */
 
 .lx-plate {
   position: relative;
   z-index: 2;
-  width: 100vw;
   height: clamp(260px, 28vw, 320px);
-  margin: clamp(26px, 2.8vw, 38px) 0 0 calc(50% - 50vw);
+  margin: clamp(26px, 2.8vw, 38px) 0 0;
   overflow: hidden;
 }
 
