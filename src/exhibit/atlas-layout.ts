@@ -20,8 +20,32 @@ export function atlasPinGroups<T extends { point: Point }>(pins: readonly T[], g
   return groups;
 }
 
+export type Camera = { scale: number; x: number; y: number };
+/** A camera the reader moved by hand: a zoom relative to the whole view and the map point at its center. */
+export type ManualCamera = { zoom: number; cx: number; cy: number };
+export const MAX_ZOOM = 16;
+
+/** Zoom by a factor and shift by screen pixels, keeping the map point under the anchor in place. */
+export function moveCamera([x, y, w, h]: readonly [number, number, number, number], width: number, height: number, camera: Camera,
+  { factor = 1, anchor = { x: width / 2, y: height / 2 }, by = { x: 0, y: 0 } }: { factor?: number; anchor?: Point; by?: Point }): ManualCamera {
+  const base = Math.min(width / w, height / h);
+  const scale = base * Math.max(1, Math.min(MAX_ZOOM, camera.scale * factor / base));
+  const center = (size: number, at: number, offset: number, shift: number, start: number, length: number) => {
+    const point = (at - offset) / camera.scale;
+    const half = size / 2 / scale;
+    const wanted = point + (size / 2 - at - shift) / scale;
+    return length <= half * 2 ? start + length / 2 : Math.max(start + half, Math.min(start + length - half, wanted));
+  };
+  return { zoom: scale / base, cx: center(width, anchor.x, camera.x, by.x, x, w), cy: center(height, anchor.y, camera.y, by.y, y, h) };
+}
+
+export function manualCamera([, , w, h]: readonly [number, number, number, number], width: number, height: number, { zoom, cx, cy }: ManualCamera): Camera {
+  const scale = Math.min(width / w, height / h) * zoom;
+  return { scale, x: width / 2 - cx * scale, y: height / 2 - cy * scale };
+}
+
 /** Fit the route in screen space without changing the projection or stretching the map. */
-export function atlasCamera([x, y, w, h]: readonly [number, number, number, number], width: number, height: number, route: readonly Point[]) {
+export function atlasCamera([x, y, w, h]: readonly [number, number, number, number], width: number, height: number, route: readonly Point[], maxZoom = 4): Camera {
   const baseScale = Math.min(width / w, height / h);
   if (!route.length) {
     return { scale: baseScale, x: (width - w * baseScale) / 2 - x * baseScale, y: (height - h * baseScale) / 2 - y * baseScale };
@@ -32,14 +56,14 @@ export function atlasCamera([x, y, w, h]: readonly [number, number, number, numb
   const left = Math.min(...xs), right = Math.max(...xs);
   const top = Math.min(...ys), bottom = Math.max(...ys);
   const scale = Math.min(
-    baseScale * 4,
+    baseScale * maxZoom,
     width * .74 / Math.max(1, right - left),
     height * .62 / Math.max(1, bottom - top),
   );
   return { scale, x: width / 2 - (left + right) / 2 * scale, y: height / 2 - (top + bottom) / 2 * scale };
 }
 
-export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[], labels: readonly { box: Rect; leader: Rect }[] = []) {
+export function atlasLabel(point: Point, text: string, width: number, height: number, occupied: readonly Rect[], labels: readonly { box: Rect; leader: Rect }[] = [], maxGap = 164) {
   // IBM Plex Mono at 13px occupies 7.8px per character. Keep the route endpoints legible without squeezing the type.
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -51,6 +75,7 @@ export function atlasLabel(point: Point, text: string, width: number, height: nu
   const h = lines.length * 17 + 8;
   const offsets = [14, 34, 57, 86, 124, 164];
   for (const gap of offsets) {
+    if (gap > maxGap) break;
     const above = point.y - h - gap;
     const below = point.y + gap;
     for (const [x, y] of [

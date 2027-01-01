@@ -1,19 +1,16 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { atlasEvidenceConnector, graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasKind, AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
-import { atlasCamera, atlasLabel, atlasPinGroups, type Rect } from './atlas-layout';
+import { atlasCamera, atlasLabel, atlasPinGroups, manualCamera, MAX_ZOOM, moveCamera, type Camera, type ManualCamera, type Rect } from './atlas-layout';
 
-export const ATLAS_CLUSTER_GROUPS = [
-  {
-    id: 'mid-atlantic',
-    label: 'Virginia / Maryland',
-    ids: ['ciena-fulton', 'ciena-hanover', 'baltimore-metro', 'ashburn', 'columbia', 'aws-us-east-1', 'azure-eastus', 'virginia-beach-landing'],
-  },
-  { id: 'seattle-redmond', label: 'Seattle / Redmond', ids: ['aws-seattle', 'microsoft-redmond'] },
-];
+const KNOWN: AtlasKind[] = ['hq', 'office', 'cloud-region', 'measurement-vantage', 'model-origin', 'trial-proxy'];
+const shortName = (label: string) => label.replace(/\s*\(.*\)$/, '');
 
 export type AtlasTarget = { kind: 'site' | 'link'; id: string } |
   { kind: 'cluster'; id: string; ids: string[]; label: string };
+
+/** What the map is fitted to: a route, some places, or (empty) the whole region. A new object refits the map. */
+export type AtlasFrame = { link?: string; sites?: string[] };
 
 export type AtlasLayerState = {
   cloud: boolean;
@@ -52,18 +49,53 @@ type Point = { x: number; y: number };
 const pointList = (points: Point[]) => points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 const boxAt = ({ x, y }: Point, r: number): Rect => ({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
 
-export function AtlasMap({ view, model, layers, selection, frameSelection, hover, onSelect, onHover }: {
+/** Glide between two cameras on the same map, so a zoom shows where it went. */
+function useGlide(target: Camera, key: string, instant: { current: boolean }): Camera {
+  const shown = useRef({ key, camera: target });
+  const [, redraw] = useState(0);
+  useLayoutEffect(() => {
+    const show = (camera: Camera) => { shown.current = { key, camera }; redraw((n) => n + 1); };
+    const from = shown.current;
+    if (from.camera.scale === target.scale && from.camera.x === target.x && from.camera.y === target.y && from.key === key) return;
+    if (from.key !== key || instant.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show(target);
+    let frame = 0;
+    let start = 0;
+    const ratio = target.scale / from.camera.scale;
+    const step = (now: number) => {
+      start ||= now;
+      const t = Math.min(1, (now - start) / 420);
+      const eased = 1 - (1 - t) ** 3;
+      const scale = from.camera.scale * ratio ** eased;
+      // Tie the shift to the scale so the destination moves in a straight line on screen.
+      const p = Math.abs(ratio - 1) < .001 ? eased : (1 - from.camera.scale / scale) / (1 - 1 / ratio);
+      const at = (a: number, b: number) => (a / from.camera.scale * (1 - p) + b / target.scale * p) * scale;
+      show(t === 1 ? target : { scale, x: at(from.camera.x, target.x), y: at(from.camera.y, target.y) });
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [key, target.scale, target.x, target.y]);
+  return shown.current.key === key ? shown.current.camera : target;
+}
+
+export function AtlasMap({ view, model, layers, selection, frame, hover, onSelect, onHover, onWhole, onBroader, children }: {
   view: AtlasViewId;
   model: AtlasModel;
   layers: AtlasLayerState;
   selection: AtlasTarget | null;
-  frameSelection: boolean;
+  frame: AtlasFrame;
   hover: AtlasTarget | null;
   onSelect: (target: AtlasTarget, reveal?: boolean) => void;
   onHover: (target: AtlasTarget | null) => void;
+  /** Fit the whole region again. */
+  onWhole: () => void;
+  /** Step out to the next larger region, when there is one. */
+  onBroader?: () => void;
+  children?: ReactNode;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const worldOverview = view === 'world' && !frameSelection;
+  // A mouse can hit pins that a fingertip would need grouped.
+  const [fine] = useState(() => window.matchMedia('(pointer: fine)').matches);
   const [size, setSize] = useState({ width: 640, height: 340 });
   useLayoutEffect(() => {
     const element = svg.current!;
@@ -75,7 +107,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [worldOverview]);
+  }, []);
 
   const { width, height } = size;
   const geometry = model.geometry.views[view];
@@ -95,20 +127,106 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
 
   const route = links.find((link) => selection?.kind === 'link' && link.id === selection.id);
   const endpoints = new Set(route ? [route.from, route.to] : []);
-  const routePoints = frameSelection && route ? route.parts.flatMap((part) => part.points) : [];
-  const camera = atlasCamera(geometry.viewBox, width, height, routePoints);
+  const framePoints = frame.link ? links.find((link) => link.id === frame.link)?.parts.flatMap((part) => part.points) ?? []
+    : sitePoints.filter((site) => frame.sites?.includes(site.id)).map((site) => site.point);
+  const fitted = atlasCamera(geometry.viewBox, width, height, framePoints, (frame.sites?.length ?? 0) > 1 ? 12 : 4);
+  // A hand-moved camera lasts until the region or the fitted selection changes.
+  const [manual, setManual] = useState<(ManualCamera & { view: AtlasViewId; frame: AtlasFrame }) | null>(null);
+  const moved = manual?.view === view && manual.frame === frame ? manual : null;
+  const instant = useRef(false);
+  const target = moved ? manualCamera(geometry.viewBox, width, height, moved) : fitted;
+  const camera = useGlide(target, `${view}:${width}x${height}`, instant);
+  const base = Math.min(width / geometry.viewBox[2], height / geometry.viewBox[3]);
+  const zoom = target.scale / base;
+
+  // Several drag events can land before the next render, so each one builds on the last.
+  const live = useRef(camera);
+  live.current = camera;
+  const move = (change: Parameters<typeof moveCamera>[4], direct = false) => {
+    instant.current = direct;
+    const next = moveCamera(geometry.viewBox, width, height, direct ? live.current : target, change);
+    if (direct) live.current = manualCamera(geometry.viewBox, width, height, next);
+    setManual({ ...next, view, frame });
+  };
+  const zoomIn = () => {
+    const chosen = selection?.kind === 'site' ? sitePoints.find((site) => site.id === selection.id)?.point : undefined;
+    const anchor = chosen && { x: chosen.x * target.scale + target.x, y: chosen.y * target.scale + target.y };
+    const seen = anchor && anchor.x > 0 && anchor.y > 0 && anchor.x < width && anchor.y < height;
+    move({ factor: 2, anchor: seen ? anchor : undefined });
+  };
+  const zoomOut = () => {
+    if (zoom > 1.01) move({ factor: .5 });
+    else onBroader?.();
+  };
+  const whole = () => { instant.current = false; setManual(null); onWhole(); };
+
+  // One finger scrolls the page and a plain wheel does too. Two fingers, a trackpad pinch or ⌘/Ctrl + wheel move the map.
+  const gesture = useRef(move);
+  gesture.current = move;
+  useEffect(() => {
+    const element = svg.current!;
+    let last: { x: number; y: number; spread: number } | null = null;
+    const read = ({ touches }: TouchEvent) => {
+      const box = element.getBoundingClientRect();
+      const [a, b] = [touches[0]!, touches[1]!];
+      return { x: (a.clientX + b.clientX) / 2 - box.left, y: (a.clientY + b.clientY) / 2 - box.top,
+        spread: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) };
+    };
+    const onTouch = (event: TouchEvent) => {
+      if (event.touches.length !== 2) { last = null; return; }
+      event.preventDefault();
+      const now = read(event);
+      if (last && event.type === 'touchmove') {
+        gesture.current({ factor: now.spread / last.spread, anchor: last, by: { x: now.x - last.x, y: now.y - last.y } }, true);
+      }
+      last = now;
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const box = element.getBoundingClientRect();
+      gesture.current({ factor: Math.exp(-Math.max(-60, Math.min(60, event.deltaY)) * .01), anchor: { x: event.clientX - box.left, y: event.clientY - box.top } }, true);
+    };
+    const touches = ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const;
+    for (const type of touches) element.addEventListener(type, onTouch, { passive: false });
+    element.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      for (const type of touches) element.removeEventListener(type, onTouch);
+      element.removeEventListener('wheel', onWheel);
+    };
+  }, []);
+
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  const onPointerDown = (event: PointerEvent) => {
+    dragged.current = false;
+    if (event.pointerType !== 'touch' && event.button === 0) drag.current = { x: event.clientX, y: event.clientY, moved: false };
+  };
+  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    const from = drag.current;
+    if (!from) return;
+    const by = { x: event.clientX - from.x, y: event.clientY - from.y };
+    if (!from.moved && Math.hypot(by.x, by.y) < 5) return;
+    if (!from.moved) event.currentTarget.setPointerCapture(event.pointerId);
+    dragged.current = true;
+    drag.current = { x: event.clientX, y: event.clientY, moved: true };
+    move({ by }, true);
+  };
+  const endDrag = () => { drag.current = null; };
+
   const toScreen = ({ x, y }: Point) => ({ x: x * camera.scale + camera.x, y: y * camera.scale + camera.y });
   const sites = sitePoints.map((site) => ({ ...site, point: toScreen(site.point) })).filter(({ point }) =>
     point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height,
   );
   const inFrame = new Set(sites.map((site) => site.id));
   const clusters = atlasPinGroups(sites.filter((site) => !endpoints.has(site.id)
-    && !(selection?.kind === 'site' && selection.id === site.id))).filter((group) => group.length > 1).map((group) => {
+    && !(selection?.kind === 'site' && selection.id === site.id)), fine ? 28 : undefined).filter((group) => group.length > 1).map((group) => {
     const ids = group.map((site) => site.id).sort();
-    const name = ATLAS_CLUSTER_GROUPS.find((area) => ids.every((id) => area.ids.includes(id)))?.label;
+    // Name the group after its best-known place, so a reader can tell which number to open.
+    const names = [...group].sort((a, b) => KNOWN.indexOf(a.kind) - KNOWN.indexOf(b.kind)).map((site) => shortName(site.label));
     const points = group.map((site) => site.point);
     return {
-      kind: 'cluster' as const, id: ids.join(':'), ids, label: name ?? 'Nearby map locations',
+      kind: 'cluster' as const, id: ids.join(':'), ids, names, label: `${names[0]} +${ids.length - 1}`,
       point: {
         x: Math.max(23, Math.min(width - 23, points.reduce((sum, p) => sum + p.x, 0) / points.length)),
         y: Math.max(23, Math.min(height - 23, points.reduce((sum, p) => sum + p.y, 0) / points.length)),
@@ -129,6 +247,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
+  // Names appear on their own wherever there is room, so zooming in reads like a map and not a puzzle.
   const active = [...markers, ...clusters].filter((item) => item.id === selection?.id || item.id === hover?.id);
   const labeled = Array.from(new Set([...markers.filter((site) => endpoints.has(site.id)), ...active]));
   const labels: { item: (typeof labeled)[number]; box: NonNullable<ReturnType<typeof atlasLabel>>; leader: Rect }[] = [];
@@ -138,13 +257,26 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     occupied.push(box);
     labels.push({ item, box, leader: box.leader });
   }
+  for (const item of [...clusters, ...markers]) {
+    const group = 'ids' in item;
+    if (labeled.includes(item) || (group && item.ids.length > 6)) continue;
+    const box = atlasLabel(item.point, shortName(item.label), width, height, occupied, labels, group ? 34 : 14);
+    if (!box) continue;
+    occupied.push(box);
+    labels.push({ item, box, leader: box.leader });
+  }
 
   const focusOrder: AtlasTarget[] = [
     ...drawnLinks.map(({ id }) => ({ kind: 'link' as const, id })),
     ...markers.map(({ id }) => ({ kind: 'site' as const, id })),
-    ...clusters,
+    ...clusters.map(({ kind, id, ids, label }) => ({ kind, id, ids, label })),
   ];
   const moveFocus = (event: KeyboardEvent<SVGSVGElement>) => {
+    const zoomKey = { '+': zoomIn, '=': zoomIn, '-': zoomOut, '0': whole }[event.key];
+    if (zoomKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      return zoomKey();
+    }
     const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
       : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
     if (!delta || !focusOrder.length) return;
@@ -167,11 +299,20 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
     };
   };
 
-  return (
-    <svg ref={svg} className="atlas-svg" data-overview={worldOverview ? 'world' : undefined} data-inspecting={selection?.kind}
+  return (<>
+    <div className="atlas-zoom" role="group" aria-label="Move around the map">
+      {children}
+      <button type="button" aria-label="Zoom out" aria-disabled={zoom <= 1.01 && !onBroader} onClick={zoomOut}>−</button>
+      <output aria-label="Zoom level">{zoom < 9.95 ? zoom.toFixed(1) : Math.round(zoom)}×</output>
+      <button type="button" aria-label="Zoom in" aria-disabled={zoom >= MAX_ZOOM - .01} onClick={zoomIn}>+</button>
+      <button type="button" aria-disabled={zoom <= 1.01} onClick={whole}>Show all</button>
+    </div>
+    <svg ref={svg} className="atlas-svg" data-inspecting={selection?.kind}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
+      onClickCapture={(event) => { if (dragged.current) { event.stopPropagation(); dragged.current = false; } }}
       viewBox={`0 0 ${width} ${height}`} role="group"
       aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
-      <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, or open the location list.</desc>
+      <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, plus and minus to zoom, and zero to show the whole region.</desc>
       <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`} aria-hidden="true">
         <g className="atlas-land">{geometry.land.map((d, index) => <path key={index} d={d} />)}</g>
         {geometry.states && <g className="atlas-states">{geometry.states.map((d, index) => <path key={index} d={d} />)}</g>}
@@ -202,8 +343,11 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
         </g>
       )}
 
+      <g aria-hidden="true">
+        {labels.map(({ item, box }) => <line key={item.id} className="atlas-marker-leader" x1={item.point.x} y1={item.point.y} x2={box.end.x} y2={box.end.y} />)}
+      </g>
       {clusters.map((cluster) => (
-        <g key={cluster.id} className="atlas-marker atlas-cluster" {...interactive(cluster, `${cluster.label}: ${cluster.ids.length} places. Open list.`)}>
+        <g key={cluster.id} className="atlas-marker atlas-cluster" {...interactive(cluster, `${cluster.ids.length} places: ${cluster.names.join(', ')}. Zoom in and list them.`)}>
           <circle className="atlas-marker-hit" cx={cluster.point.x} cy={cluster.point.y} r="23" />
           <circle className="atlas-cluster-dot" cx={cluster.point.x} cy={cluster.point.y} r="17" />
           <text className="atlas-cluster-count" x={cluster.point.x} y={cluster.point.y + 4}>{cluster.ids.length}</text>
@@ -230,8 +374,7 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
 
       <g className="atlas-labels" aria-hidden="true">
         {labels.map(({ item, box }) => (
-          <g key={item.id} className={endpoints.has(item.id) ? 'atlas-endpoint-label' : undefined}>
-            <line className="atlas-marker-leader" x1={item.point.x} y1={item.point.y} x2={box.end.x} y2={box.end.y} />
+          <g key={item.id} className={endpoints.has(item.id) ? 'atlas-endpoint-label' : labeled.includes(item) ? 'atlas-active-label' : undefined}>
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="3" />
             <text className="atlas-marker-label" x={box.x + 7} y={box.y + 16}>
               {box.lines.map((line, index) => <tspan key={index} x={box.x + 7} dy={index ? 17 : 0}>{line}</tspan>)}
@@ -240,5 +383,5 @@ export function AtlasMap({ view, model, layers, selection, frameSelection, hover
         ))}
       </g>
     </svg>
-  );
+  </>);
 }

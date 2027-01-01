@@ -3,6 +3,9 @@
 .atlas-act {
   --atlas-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --atlas-amber: #b8782c;
+  --corridor: #77e1cd;
+  --trial: #ffc77d;
+  --measure: #b8d5ff;
 
   position: relative;
   padding: var(--chapter-gap) 0;
@@ -132,9 +135,6 @@
 }
 
 .atlas-figure {
-  --corridor: #77e1cd;
-  --trial: #ffc77d;
-  --measure: #b8d5ff;
   margin: 0;
   min-width: 0;
   border-radius: var(--radius);
@@ -151,6 +151,8 @@
   height: clamp(350px, 50vh, 485px);
   overflow: hidden;
 }
+.atlas-svg { cursor: grab; touch-action: pan-x pan-y; }
+.atlas-svg:active { cursor: grabbing; }
 .atlas-svg text { user-select: none; }
 .atlas-svg:focus-visible { outline: 2px solid var(--signal-light); outline-offset: -4px; }
 .atlas-graticule polyline { fill: none; stroke: #84998e42; stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -549,7 +551,6 @@
 
 @media (max-width: 760px) {
   .atlas-svg { height: 320px; }
-  .atlas-svg[data-overview='world'] { height: auto; aspect-ratio: 1.65; }
   .atlas-routes { gap: 0 12px; }
   .atlas-routes span { width: 100%; padding-top: 5px; }
   .atlas-routes a { font-size: var(--text-small); }
