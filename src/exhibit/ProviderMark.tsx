@@ -1,7 +1,8 @@
 const CLOUD_MARKS = {
   AWS: ['aws', 'https://commons.wikimedia.org/wiki/File:Amazon_Web_Services_Logo.svg'],
   Azure: ['azure', 'https://commons.wikimedia.org/wiki/File:Microsoft_Azure.svg'],
-  GCP: ['gcp', 'https://commons.wikimedia.org/wiki/File:Google_Cloud_logo.svg'],
+  // The full cloud wordmark is unreadable this small, so the G stands in.
+  GCP: ['google', 'https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg'],
 } as const;
 
 export function ProviderMark({ name, vendor }: { name: string; vendor?: boolean }) {

@@ -1,6 +1,12 @@
-.mac-film { margin-block: 16px 22px; padding-block: 12px; border-block: 1px solid var(--control-line); scroll-margin-top: var(--anchor-gap); }
+.mac-film { margin-block: var(--space-3) var(--space-4); scroll-margin-top: var(--anchor-gap); }
+@media (min-width: 1000px) {
+  .mac-film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; gap: 0 clamp(32px, 5vw, 96px); align-items: start; }
+  .mac-film > * { grid-column: 1; }
+  .mac-film > .mac-film-view { grid-column: 2; grid-row: 1 / span 4; }
+  .mac-film > .mac-film-controls { margin-top: var(--space-2); }
+}
 .trace-watch-link { margin-inline-end: 12px; }
-.mac-film h4 { margin: 0; }
+.mac-film > p { margin-block: 6px 10px; color: var(--muted); line-height: 1.55; }
 .mac-film p { margin-block: 6px 10px; }
 .mac-film-view { margin: 0; }
 .mac-desktop {
@@ -97,7 +103,8 @@
   .mac-page { padding-inline: 10px; }
 }
 .mac-film-view figcaption { margin-block: 8px; min-height: 4.5em; line-height: 1.45; }
-.mac-film-view figcaption strong { display: block; }
+.mac-film-view figcaption { color: var(--n-700); }
+.mac-film-view figcaption strong { display: block; color: var(--ink); font-size: 1.125rem; }
 .mac-film-controls [aria-disabled='true'] { opacity: .53; cursor: default; }
 
 .atlas-find { position: relative; margin-top: var(--space-2); }

@@ -160,195 +160,115 @@ function Constellation({ mode }: { mode: (typeof QAM_MODES)[number] }) {
   );
 }
 
+type Part = 'asic' | 'copper' | 'cage' | 'engine' | 'fiber';
+const PARTS: readonly { id: Part; name: string; text: string }[] = [
+  { id: 'asic', name: 'Switch ASIC', text: 'The brain of the switch. It decides where every packet goes, then hands the signal to the optics. It does the same job in both designs; the difference is what sits next to it.' },
+  { id: 'copper', name: 'Copper traces', text: 'Electricity carries the signal across the board. The longer the run, the weaker the signal arrives and the more power it takes to push it through.' },
+  { id: 'cage', name: 'Pluggable module', text: 'A module you can swap at the front panel. It turns electricity into light, but only after the signal has crossed the whole board.' },
+  { id: 'engine', name: 'Optical engines', text: 'They turn electricity into light. On this package they sit millimetres from the chip, so the copper hop is short.' },
+  { id: 'fiber', name: 'Fiber', text: 'Once the signal is light, it leaves over glass. With the engines on the package, glass takes over almost at once.' },
+];
+
+const CHIP_Y = [112, 140, 168];
+/** Chip on the left, front panel on the right in both, so the only thing that changes is where copper ends and glass begins. */
+const BOARD_RUNS = [
+  { y: 74, copper: 'M182 112H246L284 74H470', fiber: 'M640 74H736' },
+  { y: 140, copper: 'M182 140H470', fiber: 'M640 140H736' },
+  { y: 206, copper: 'M182 168H246L284 206H470', fiber: 'M640 206H736' },
+];
+const PACKAGE_RUNS = [
+  { y: 74, copper: 'M182 112L206 84', fiber: 'M250 74H736' },
+  { y: 140, copper: 'M182 140H206', fiber: 'M250 140H736' },
+  { y: 206, copper: 'M182 168L206 196', fiber: 'M250 206H736' },
+];
+
+function SwitchBoard({ design, part }: { design: 'pluggable' | 'package'; part: Part | null }) {
+  const pluggable = design === 'pluggable';
+  const runs = pluggable ? BOARD_RUNS : PACKAGE_RUNS;
+  const show = (id: Part) => ({ className: 'cpo-part', 'data-part': id, 'data-dim': part !== null && part !== id ? true : undefined });
+  return (
+    <svg className="cpo-board" viewBox="0 0 740 330" role="img" aria-label={pluggable
+      ? 'Switch chip, long copper traces, and three pluggable modules at the edge of the board.'
+      : 'Switch chip with optical engines beside it on one package, and fiber crossing the rest of the board.'}>
+      <rect className="cpo-pcb" x="8" y="20" width="640" height="240" rx="14" />
+      <g className="cpo-vias" aria-hidden="true">
+        {Array.from({ length: 19 }, (_, i) => Array.from({ length: 7 }, (_, j) => <circle key={`${i}-${j}`} cx={32 + i * 33} cy={38 + j * 34} r="1.6" />))}
+      </g>
+      {!pluggable && <><rect className="cpo-package" x="26" y="38" width="240" height="204" rx="12" />
+        <text className="cpo-note" x="40" y="231">One package</text></>}
+      <rect className="cpo-faceplate" x="632" y="20" width="18" height="240" rx="5" />
+
+      <g {...show('fiber')}>
+        {runs.map(({ y, fiber }) => <g key={y}>
+          <path className="cpo-fiber-glow" d={fiber} /><path className="cpo-fiber" d={fiber} />
+          <circle className="motion-dot cpo-photon" r="4"><animateMotion dur={pluggable ? '.5s' : '1.6s'} begin={`-${y / 90}s`} repeatCount="indefinite" path={fiber} /></circle>
+        </g>)}
+        {!pluggable && <text x="450" y="62" textAnchor="middle">Fiber</text>}
+      </g>
+      <g {...show('copper')}>
+        {runs.map(({ y, copper }) => <g key={y}>
+          {[-5, 0, 5].map((dy) => <path key={dy} className="cpo-copper" d={copper} transform={`translate(0 ${dy})`} />)}
+          {pluggable && [0, 1, 2].map((n) => <circle key={n} className="motion-dot cpo-electron" r="4.5"><animateMotion dur="2.4s" begin={`-${n * .8 + y / 200}s`} repeatCount="indefinite" path={copper} /></circle>)}
+        </g>)}
+        {pluggable && <text x="376" y="62" textAnchor="middle">Copper</text>}
+      </g>
+      <g {...show('asic')}>
+        <rect className="cpo-chip" x="44" y="82" width="138" height="116" rx="8" />
+        <rect className="cpo-die" x="62" y="98" width="102" height="84" rx="4" />
+        {CHIP_Y.map((y) => <rect key={y} className="cpo-pin" x="176" y={y - 8} width="8" height="16" rx="2" />)}
+        <text x="113" y="136" textAnchor="middle">Switch</text><text x="113" y="157" textAnchor="middle">ASIC</text>
+      </g>
+      {pluggable ? <g {...show('cage')}>
+        {runs.map(({ y }) => <g key={y}>
+          <rect className="cpo-cage" x="466" y={y - 25} width="172" height="50" rx="5" />
+          <rect className="cpo-module" x="478" y={y - 17} width="164" height="34" rx="4" />
+          <path className="cpo-fins" d={`M580 ${y - 10}V${y + 10}M590 ${y - 10}V${y + 10}M600 ${y - 10}V${y + 10}M610 ${y - 10}V${y + 10}M620 ${y - 10}V${y + 10}`} />
+          <text x="526" y={y + 5} textAnchor="middle">Module</text>
+        </g>)}
+      </g> : <g {...show('engine')}>
+        {runs.map(({ y }) => <g key={y}>
+          <rect className="cpo-module" x="206" y={y - 20} width="44" height="40" rx="5" />
+          <circle className="cpo-lens" cx="228" cy={y} r="8" />
+        </g>)}
+        <text className="cpo-engine-name" x="282" y="118">Optical engines</text>
+      </g>}
+
+      {/* The same crossing as a measure: amber is electrical, blue is light. Positions only, no lengths are claimed. */}
+      <g className="cpo-measure">
+        <path className="is-copper" d={pluggable ? 'M182 290H478' : 'M182 290H206'} />
+        <path className="is-fiber" d={pluggable ? 'M642 290H736' : 'M250 290H736'} />
+        <text x={pluggable ? 330 : 176} y="316" textAnchor={pluggable ? 'middle' : 'end'}>electrical</text>
+        <text x={pluggable ? 689 : 493} y="316" textAnchor="middle">light</text>
+      </g>
+    </svg>
+  );
+}
+
 /**
  * The power-per-bit argument as a picture: today the signal crosses the board electrically to reach a
  * pluggable caged at the faceplate; with co-packaged optics the light engines sit beside the switch
- * silicon and only fiber travels. No trace lengths are claimed — the geometry is the claim.
+ * silicon and only fiber travels. No trace lengths are claimed; the geometry is the claim.
  */
 function NubisDiagram() {
+  const [part, setPart] = useState<Part | null>(null);
   return (
-    <div className="init-diagram-wrap" role="group" aria-label="Two switch designs, schematic and not to scale">
-    <figure>
-    <h4>Front-panel pluggable</h4>
-    <svg
-      className="init-diagram"
-      viewBox="16 48 400 204"
-      role="img"
-      aria-label="Switch chip, long copper traces, and two pluggable modules at the edge of the board."
-    >
-      <defs>
-        {/* The long copper run fades left to right: signal weakens with distance, which is the power problem. */}
-        <linearGradient id="initatt" gradientUnits="userSpaceOnUse" x1="182" y1="0" x2="314" y2="0">
-          <stop offset="0" stopColor="#c87a10" />
-          <stop offset="0.55" stopColor="#ffad3d" />
-          <stop offset="1" stopColor="#ffe8c2" />
-        </linearGradient>
-      </defs>
-
-      {/* Left board: a circuit board, silicon to faceplate cages */}
-      <rect x="16" y="48" width="400" height="204" rx="14" fill="#f4f6f9" stroke="rgba(16,20,29,0.18)" strokeWidth="1.5" />
-      <path d="M40 222 H150 V198 H300" fill="none" stroke="rgba(74,99,201,0.28)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M60 78 H200 V98 H330" fill="none" stroke="rgba(74,99,201,0.28)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      {Array.from({ length: 13 }, (_, i) => 40 + i * 30).map((x) => (
-        <g key={x}>
-          {Array.from({ length: 7 }, (_, j) => 66 + j * 28).map((y) => (
-            <circle key={y} cx={x} cy={y} r="1.7" fill="rgba(31,58,104,0.13)" />
-          ))}
-        </g>
-      ))}
-      <rect x="48" y="96" width="136" height="100" fill="none" stroke="rgba(16,20,29,0.22)" strokeWidth="1" strokeDasharray="4 3" />
-      <rect x="306" y="88" width="86" height="150" fill="none" stroke="rgba(16,20,29,0.22)" strokeWidth="1" strokeDasharray="4 3" />
-      {[
-        [30, 62],
-        [368, 62],
-        [30, 238],
-        [368, 238],
-      ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="#ffffff" stroke="rgba(16,20,29,0.35)" strokeWidth="1.2" />
-      ))}
-
-      {/* Faceplate with cage slots */}
-      <rect x="380" y="48" width="36" height="204" rx="10" fill="#1f3a68" />
-      <rect x="389" y="101" width="18" height="20" rx="3" fill="#10141d" />
-      <rect x="389" y="175" width="18" height="20" rx="3" fill="#10141d" />
-
-      {/* Cages with modules plugged in, fibers leaving at the edge */}
-      <g className="part">
-        <title>Pluggable cage — a module you can swap at the front panel. It turns electricity into light, but only after the signal has crossed the whole board.</title>
-        <rect x="314" y="94" width="66" height="34" rx="5" fill="rgba(31,58,104,0.07)" stroke="#1f3a68" strokeWidth="1.5" />
-        <rect x="340" y="101" width="34" height="20" rx="3" fill="#c87a10" />
-        <rect x="340" y="109" width="34" height="3" fill="rgba(0,0,0,0.18)" />
-        <rect x="374" y="106" width="9" height="10" rx="2" fill="#33479c" />
-        <path d="M383 111 C396 104 406 108 416 105" fill="none" stroke="#4a63c9" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="314" y="168" width="66" height="34" rx="5" fill="rgba(31,58,104,0.07)" stroke="#1f3a68" strokeWidth="1.5" />
-        <rect x="340" y="175" width="34" height="20" rx="3" fill="#c87a10" />
-        <rect x="340" y="183" width="34" height="3" fill="rgba(0,0,0,0.18)" />
-        <rect x="374" y="180" width="9" height="10" rx="2" fill="#33479c" />
-        <path d="M383 185 C396 178 406 182 416 179" fill="none" stroke="#4a63c9" strokeWidth="2.5" strokeLinecap="round" />
-        <circle className="motion-dot" r="2.4" fill="#4a63c9">
-          <animateMotion dur="1.1s" repeatCount="indefinite" path="M383 111 C396 104 406 108 416 105" />
-        </circle>
-        <circle className="motion-dot" r="2.4" fill="#4a63c9">
-          <animateMotion dur="1.1s" begin="-0.55s" repeatCount="indefinite" path="M383 185 C396 178 406 182 416 179" />
-        </circle>
-      </g>
-
-      {/* The long electrical crossing: a bundle of copper traces */}
-      <g className="part">
-        <title>Copper traces — electricity carries the signal across the board. The longer the run, the weaker the signal arrives and the more power it takes to shout it.</title>
-        <path d="M182 132 H238 V105 H314" fill="none" stroke="url(#initatt)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
-        <path d="M182 140 H246 V111 H314" fill="none" stroke="url(#initatt)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M182 148 H254 V117 H314" fill="none" stroke="url(#initatt)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
-        <path d="M182 176 H230 V185 H314" fill="none" stroke="url(#initatt)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.45" />
-        <circle cx="214" cy="140" r="3" fill="#c87a10" />
-        <circle cx="246" cy="126" r="3" fill="#c87a10" />
-        <circle cx="280" cy="111" r="3" fill="#c87a10" />
-        <circle cx="262" cy="185" r="2.5" fill="#c87a10" opacity="0.6" />
-        <circle className="motion-dot" r="3" fill="#c87a10">
-          <animateMotion dur="2.2s" repeatCount="indefinite" path="M182 140 H246 V111 H314" />
-        </circle>
-        <circle className="motion-dot" r="3" fill="#c87a10">
-          <animateMotion dur="2.2s" begin="-0.73s" repeatCount="indefinite" path="M182 140 H246 V111 H314" />
-        </circle>
-        <circle className="motion-dot" r="3" fill="#c87a10">
-          <animateMotion dur="2.2s" begin="-1.47s" repeatCount="indefinite" path="M182 140 H246 V111 H314" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#c87a10" opacity="0.6">
-          <animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite" path="M182 132 H238 V105 H314" />
-        </circle>
-      </g>
-      <path d="M182 232 H314" stroke="#535d70" strokeWidth="1.5" />
-      <path d="M182 228 V236 M314 228 V236" stroke="#535d70" strokeWidth="1.5" />
-
-      {/* The chip itself */}
-      <g className="part">
-        <title>Switch ASIC — the brain of the switch. It decides where every packet goes, then hands the signal to the optics.</title>
-        <rect x="56" y="104" width="118" height="84" rx="6" fill="#1f3a68" stroke="#10141d" strokeWidth="1.5" />
-        <rect x="68" y="116" width="94" height="60" rx="4" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
-        {Array.from({ length: 4 }, (_, i) => 118 + i * 16).map((y) => (
-          <rect key={y} x="174" y={y} width="8" height="5" fill="rgba(188,211,232,0.6)" />
-        ))}
-        <text textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
-          <tspan x="115" y="143">Switch</tspan>
-          <tspan x="115" y="162">ASIC</tspan>
-        </text>
-      </g>
-    </svg>
-    <figcaption>Electricity crosses most of the board on copper traces. The pluggable module turns it into light at the edge.</figcaption>
-    </figure>
-
-    <figure>
-    <h4>Nubis CPO · on the package</h4>
-    <svg className="init-diagram" viewBox="524 48 400 204" role="img"
-      aria-label="Switch chip with optical engines beside it and fiber leaving the package.">
-      {/* Right board: engines on the package beside the die */}
-      <rect x="524" y="48" width="400" height="204" rx="14" fill="#ffffff" stroke="rgba(16,20,29,0.18)" strokeWidth="1.5" />
-      <rect x="596" y="70" width="240" height="158" rx="12" fill="#fff6e6" stroke="rgba(200,122,16,0.5)" strokeWidth="1.5" />
-      <rect x="618" y="88" width="196" height="122" rx="8" fill="#ffffff" stroke="rgba(31,58,104,0.18)" strokeWidth="1" />
-      <path d="M630 100 H656 V118" fill="none" stroke="rgba(200,122,16,0.45)" strokeWidth="1.5" />
-      <path d="M802 100 H776 V114" fill="none" stroke="rgba(200,122,16,0.45)" strokeWidth="1.5" />
-      <path d="M630 204 H664 V184" fill="none" stroke="rgba(200,122,16,0.45)" strokeWidth="1.5" />
-      <path d="M802 204 H782 V168" fill="none" stroke="rgba(200,122,16,0.45)" strokeWidth="1.5" />
-      {Array.from({ length: 9 }, (_, i) => 632 + i * 22).map((x) => (
-        <circle key={x} cx={x} cy="219" r="3" fill="rgba(200,122,16,0.55)" />
-      ))}
-
-      {/* Die and the short hops to its engines */}
-      <g className="part">
-        <title>Switch ASIC — the same brain, the same job. The difference is what sits next to it.</title>
-        <rect x="666" y="126" width="108" height="56" rx="7" fill="#1f3a68" />
-        <text textAnchor="middle" fontSize="16" fontWeight="700" fill="#ffffff">
-          <tspan x="720" y="150">Switch</tspan>
-          <tspan x="720" y="169">ASIC</tspan>
-        </text>
-      </g>
-      <g className="part">
-        <title>Optical engines — tiny lasers and detectors that turn electricity into light. On this package they sit millimetres from the chip, so the copper hop is short and cheap.</title>
-        <line x1="720" y1="116" x2="720" y2="126" stroke="#c87a10" strokeWidth="4" strokeLinecap="round" />
-        <line x1="774" y1="154" x2="782" y2="154" stroke="#c87a10" strokeWidth="4" strokeLinecap="round" />
-        <line x1="720" y1="182" x2="720" y2="188" stroke="#c87a10" strokeWidth="4" strokeLinecap="round" />
-        <rect x="709" y="94" width="22" height="22" rx="5" fill="#c87a10" stroke="#8a4f00" strokeWidth="1" />
-        <rect x="713" y="98" width="14" height="14" rx="3" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1" />
-        <circle cx="720" cy="105" r="2" fill="#4d2c00" />
-        <rect x="782" y="143" width="22" height="22" rx="5" fill="#c87a10" stroke="#8a4f00" strokeWidth="1" />
-        <rect x="786" y="147" width="14" height="14" rx="3" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1" />
-        <circle cx="793" cy="154" r="2" fill="#4d2c00" />
-        <rect x="709" y="188" width="22" height="22" rx="5" fill="#c87a10" stroke="#8a4f00" strokeWidth="1" />
-        <rect x="713" y="192" width="14" height="14" rx="3" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1" />
-        <circle cx="720" cy="199" r="2" fill="#4d2c00" />
-
-        {/* Fiber ports on the engines, light away */}
-        <rect x="729" y="99" width="11" height="10" rx="2" fill="#33479c" />
-        <rect x="729" y="99" width="11" height="3" rx="1.5" fill="rgba(0,0,0,0.25)" />
-        <path d="M738 104 C800 88 860 96 918 86" fill="none" stroke="#4a63c9" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="802" y="149" width="11" height="10" rx="2" fill="#33479c" />
-        <rect x="802" y="149" width="11" height="3" rx="1.5" fill="rgba(0,0,0,0.25)" />
-        <path d="M811 154 C850 149 885 157 918 151" fill="none" stroke="#4a63c9" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="729" y="194" width="11" height="10" rx="2" fill="#33479c" />
-        <rect x="729" y="194" width="11" height="3" rx="1.5" fill="rgba(0,0,0,0.25)" />
-        <path d="M738 199 C800 213 860 203 918 211" fill="none" stroke="#4a63c9" strokeWidth="2.5" strokeLinecap="round" />
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.6s" repeatCount="indefinite" path="M738 104 C800 88 860 96 918 86" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M738 104 C800 88 860 96 918 86" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.2s" begin="-0.6s" repeatCount="indefinite" path="M811 154 C850 149 885 157 918 151" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.2s" begin="-1.7s" repeatCount="indefinite" path="M811 154 C850 149 885 157 918 151" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.6s" begin="-0.9s" repeatCount="indefinite" path="M738 199 C800 213 860 203 918 211" />
-        </circle>
-        <circle className="motion-dot" r="2.6" fill="#4a63c9">
-          <animateMotion dur="2.6s" begin="-2.2s" repeatCount="indefinite" path="M738 199 C800 213 860 203 918 211" />
-        </circle>
-      </g>
-    </svg>
-    <figcaption>Optical engines sit millimetres from the switch chip on the same package. Only fiber carries the signal onward.</figcaption>
-    </figure>
+    <div className="cpo night" role="group" aria-label="Two switch designs, schematic and not to scale">
+      <div className="cpo-pair">
+        <figure>
+          <h4>Front-panel pluggable</h4>
+          <SwitchBoard design="pluggable" part={part} />
+          <figcaption>Electricity crosses most of the board on copper traces. The pluggable module turns it into light at the edge.</figcaption>
+        </figure>
+        <figure>
+          <h4>Nubis CPO · on the package</h4>
+          <SwitchBoard design="package" part={part} />
+          <figcaption>Optical engines sit millimetres from the switch chip on the same package. Only fiber carries the signal onward.</figcaption>
+        </figure>
+      </div>
+      <div className="cpo-parts" role="group" aria-label="Pick out one part">
+        {PARTS.map(({ id, name }) => <button key={id} type="button" data-part={id} aria-pressed={part === id} onClick={() => setPart(part === id ? null : id)}>{name}</button>)}
+      </div>
+      <p className="cpo-text" role="status">{PARTS.find(({ id }) => id === part)?.text ?? 'Choose a part to pick it out in both designs. Schematic, not to scale.'}</p>
     </div>
   );
 }
@@ -401,7 +321,7 @@ export function InitiativesAct() {
           <div
             className="init-rail quiet-tabs choice-strip"
             role="tablist"
-            aria-orientation="vertical"
+            aria-orientation="horizontal"
             aria-label="Initiative pillars"
             onKeyDown={onPillarKey}
           >
@@ -426,9 +346,6 @@ export function InitiativesAct() {
           </div>
 
           <div key={pillar} className="init-stage" role="tabpanel">
-            {pillar === 'nubis' && <WorkshopFlow label="Follow the board-level signal" steps={[
-              ['Electrical', 'Switch silicon'], ['Conversion', 'Optics beside the switch'], ['Optical', 'Fiber leaves the package'],
-            ]} />}
             {pillar === 'qam' && <WorkshopFlow label="Selected constellation" steps={[
               ['Format', qam], ['Symbol locations', points.length], ['Input to optics', 'One selected symbol'],
             ]} />}
@@ -443,13 +360,16 @@ export function InitiativesAct() {
                 <h3>Inside the rack, the optics move next to the silicon.</h3>
                 <p className="init-lead">
                   A faceplate pluggable spends electrical power crossing the board. Co-packaged optics put the
-                  light engine on the package — the power-per-bit argument for rack-scale AI interconnects.
+                  light engine on the package. That is the power-per-bit argument for rack-scale AI interconnects.
                 </p>
                 <NubisDiagram />
+                <WorkshopFlow label="Follow the board-level signal" steps={[
+                  ['Electrical', 'Switch silicon'], ['Conversion', 'Optics beside the switch'], ['Optical', 'Fiber leaves the package'],
+                ]} />
                 <div className="init-stats">
                   <div>
                     <p className="init-stat-figure">$270M</p>
-                    <p className="init-stat-label">All-cash for Nubis Communications — closed 7 Oct 2025</p>
+                    <p className="init-stat-label">All-cash for Nubis Communications, closed 7 Oct 2025</p>
                   </div>
                   <div>
                     <p className="init-stat-figure">6.4 Tb/s</p>

@@ -1064,6 +1064,7 @@
   max-width: var(--measure);
   margin-inline: auto;
   padding-inline: var(--gutter);
+  padding-bottom: var(--space-4);
 }
 
 .exhibit :is(.atlas-inner, .arena-inner, .cost-inner, .bench-inner, .model-inner, .fa-inner, .init-inner, .story-inner, .method-inner) {

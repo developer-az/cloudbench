@@ -784,3 +784,10 @@
   }
   .fa-profile { animation: none; }
 }
+
+.fa-key-logo { flex: none; object-fit: contain; }
+.fa-logo { cursor: pointer; transition: opacity .2s; }
+.fa-logo rect { fill: #fff; stroke: var(--hairline); }
+.fa-logo.is-off { opacity: .62; }
+.fa-logo.is-on rect { stroke: var(--ink); stroke-width: 1.5; }
+.fa-logo:hover { opacity: 1; }

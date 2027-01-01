@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { equipmentGeometry, fiberFaces, networkGeometry, project } from './optical-scene';
+import { equipmentGeometry, FIBER_LAYERS, fiberScene, networkGeometry, project } from './optical-scene';
 import { OPTICAL_DEFAULT, opticalBackup, runOptical } from './optical-restoration';
 
 describe('optical models', () => {
@@ -19,10 +19,18 @@ describe('optical models', () => {
     const camera = { yaw: 0, pitch: 0, zoom: 1 };
     expect(project([90, 20, 150], camera)[0]).toBeGreaterThan(project([90, 20, -150], camera)[0]);
     expect(project([90, 20, 0], { ...camera, yaw: Math.PI / 2 })[0]).toBeCloseTo(320);
-    const fiber = fiberFaces(false).flatMap(({ points }) => points);
-    expect(new Set(fiber.map(([x]) => x)).size).toBe(4);
-    expect(new Set(fiber.map(([, y, z]) => Math.round(Math.hypot(y, z))))).toEqual(new Set([23, 46, 65]));
-    expect(fiberFaces(true).length).toBeGreaterThan(fiberFaces(false).length);
+  });
+  it('steps three coaxial fiber layers back and draws them from far to near on either side', () => {
+    const { coating, cladding, core } = FIBER_LAYERS;
+    expect([coating.r > cladding.r, cladding.r > core.r]).toEqual([true, true]);
+    expect([cladding.from === coating.to, core.to > cladding.to]).toEqual([true, true]);
+    const order = (yaw: number) => [...new Set(fiberScene({ yaw, pitch: .2, zoom: 1 }).map(({ layer }) => layer))];
+    expect(order(-.5)).toEqual(['coating', 'cladding', 'core']);
+    expect(order(.5)).toEqual(['core', 'cladding', 'coating']);
+    // The coating is opaque and the glass is not, so the core stays visible inside it.
+    const faces = fiberScene({ yaw: -.5, pitch: .2, zoom: 1 });
+    expect(faces.filter(({ layer }) => layer === 'coating').every(({ opacity }) => opacity === 1)).toBe(true);
+    expect(faces.filter(({ layer }) => layer === 'cladding').every(({ opacity }) => opacity < 1)).toBe(true);
   });
 
   it('takes working, failed and restored spans from the drill frames', () => {

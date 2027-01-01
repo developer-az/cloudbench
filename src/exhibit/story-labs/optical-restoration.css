@@ -376,3 +376,4 @@
 .optical-debrief { display: grid; grid-template-columns: minmax(0, 1fr); }
 .optical-debrief > .guide-chapter { display: contents; }
 .optical-debrief > h3 { order: -1; max-width: 15ch; margin: 14px 0 24px; font-stretch: 122%; }
+.optical-debrief > .exhibit-beat-link { justify-self: start; }

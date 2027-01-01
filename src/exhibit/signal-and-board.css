@@ -150,6 +150,29 @@
 .place-marks svg, .atlas-symbols svg { flex: none; width: 20px; height: 20px; }
 .place-symbol { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .place-logo { object-fit: contain; }
+/* Marks are drawn for a white ground, so in the dark half each one brings its own. */
+.night .place-logo { box-sizing: content-box; padding: 3px 5px; border-radius: 5px; background: #fff; }
+.night .atlas-orgs .place-logo { padding: 0; }
+.place-letters { padding: 2px 5px; border: 1.5px solid currentColor; border-radius: 5px; font: 700 12px/1.1 var(--mono); }
+.atlas-pin[data-letters] { fill: #14532d; stroke: #fff; }
+.atlas-pin-letters { fill: #fff; font: 700 12px/1 var(--mono); pointer-events: none; }
+.atlas-routes a { gap: 8px; }
+.atlas-orgs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: var(--space-2); }
+.atlas-orgs button {
+  display: inline-grid; place-items: center; min-width: 52px; min-height: 44px; padding: 8px 12px;
+  border: 1px solid transparent; border-radius: 10px; background: #fff; color: #10141d; font-weight: 620;
+  transition: opacity .2s, box-shadow .2s;
+}
+.atlas-orgs button .place-letters { color: #14532d; }
+.atlas-orgs:has([aria-label][aria-pressed='true']) button[aria-pressed='false'][aria-label] { opacity: .5; }
+.atlas-orgs button:is(:hover, :focus-visible) { opacity: 1 !important; }
+.atlas-orgs button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--n-50), 0 0 0 5px var(--amber-300); }
+.atlas-detail { position: relative; }
+.atlas-detail-close {
+  float: right; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 4px 8px;
+  border: 1px solid var(--hairline); border-radius: 50%; background: none; color: var(--ink); font-size: 22px; line-height: 1;
+}
+.atlas-detail-close:hover { border-color: currentColor; }
 .place-flag { border: 1px solid var(--hairline); }
 .atlas-status .place-logo { margin-inline-end: 2px; }
 .atlas-pin { fill: var(--n-50); stroke: var(--n-900); stroke-width: 1.5; }

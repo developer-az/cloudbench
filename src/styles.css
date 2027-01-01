@@ -54,10 +54,11 @@
   --steer: #4a63c9;
 
   /* Reading surfaces */
-  --room: var(--n-0);
+  --room: #f7f6f3;
+  --day: #f7f6f3;
   --room-deep: var(--n-100);
   --paper: var(--n-0);
-  --panel: var(--n-50);
+  --panel: #ffffff;
   --ink: var(--n-900);
   --muted: var(--n-600);
   --hairline: var(--n-200);

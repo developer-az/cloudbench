@@ -555,3 +555,7 @@
     font-size: var(--text-mini);
   }
 }
+
+.exhibit .arena-plot svg .arena-logo { fill: #fff; stroke: none; }
+.arena-reach-verdict small .comparison-mark { width: 46px; height: 20px; margin-inline-end: 8px; vertical-align: middle; }
+.arena-reach-verdict small + small { margin-top: 5px; }

@@ -246,6 +246,32 @@ export function FieldAct() {
   const orderedMarks = onTop(MARKS, (point) => point.vendorId);
   const orderedListed = onTop(LISTED, (point) => point.vendorId);
 
+  const logoSpots = (() => {
+    const namesShown = [
+      ...[...activeMarkLabels.values()].flatMap((label) => label ? [faLabelRect(label.text, label.x, label.y, label.anchor)] : []),
+      ...(traces.find((trace) => trace.id === active)?.corners ?? []).map((corner) => faLabelRect(kmLabel(corner.km), corner.x + 5, corner.y - 7, 'start')),
+    ];
+    const placed: { id: FieldVendorId; x: number; y: number; w: number }[] = [];
+    for (const id of FIELD_ORDER) {
+      const w = Math.min(layout.compact ? 30 : 44, 12 * VENDOR_STYLE[id].logoRatio);
+      const trace = traces.find((item) => item.id === id);
+      const marks = MARKS.filter((point) => point.vendorId === id);
+      const listed = LISTED.filter((point) => point.vendorId === id);
+      const homes = [
+        ...(trace ? [...trace.corners].reverse().flatMap(({ x, y }) => [[x + 8, y + 12], [x + 8, y - 14], [x + 8, y + 34], [x - w - 10, y + 14]]) : []),
+        ...marks.flatMap((point) => [[14, 0], [-w - 14, 0], [-w / 2, 22], [-w / 2, -22]].map(([dx, dy]) => [layout.xAt(point.km ?? X_MIN) + dx!, layout.yAt(point.gbps) + dy!])),
+        ...listed.map((point) => [layout.w - w - 8, layout.yAt(point.gbps) + 16]),
+      ];
+      // Keep clear of other logos, of every mark and of the names drawn on the chosen maker's marks.
+      const free = homes.find(([x, y]) => x! > layout.pad.l && x! + w < layout.w - 2 && y! > layout.pad.t && y! < layout.baseline - 10
+        && placed.every((other) => x! + w + 10 < other.x || other.x + other.w + 10 < x! || Math.abs(other.y - y!) > 20)
+        && MARKS.every((point) => { const [mx, my] = [layout.xAt(point.km ?? X_MIN), layout.yAt(point.gbps)]; return mx < x! - 8 || mx > x! + w + 8 || Math.abs(my - y!) > 14; })
+        && namesShown.every((box) => x! + w + 6 < box.left || x! - 6 > box.right || y! - 10 > box.bottom || y! + 10 < box.top));
+      if (free) placed.push({ id, x: free[0]!, y: free[1]!, w });
+    }
+    return placed;
+  })();
+
   const gutterRuleX = layout.gutterX - (layout.compact ? 5 : 8);
 
   return (
@@ -337,6 +363,7 @@ export function FieldAct() {
                           <circle cx="10" cy="5" r="3.4" />
                         )}
                       </svg>
+                      <img className="fa-key-logo" src={logoUrl(id)} alt="" width={Math.round(Math.min(56, 15 * style.logoRatio))} height={15} />
                       {profileFor(id).name}
                     </button>
                   );
@@ -475,6 +502,14 @@ export function FieldAct() {
                     </g>
                   );
                 })}
+
+                {/* Each maker's logo sits beside one of its own marks, so the chart reads without the legend. */}
+                {logoSpots.map(({ id, x, y, w }) => (
+                  <g key={id} className={`fa-logo${id === active ? ' is-on' : ' is-off'}`} onClick={() => pin(id)}>
+                    <rect x={x - 4} y={y - 9} width={w + 8} height={18} rx={4} />
+                    <image href={logoUrl(id)} x={x} y={y - 6} width={w} height={12} />
+                  </g>
+                ))}
 
                 {X_MAJOR.map((km) => (
                   <text

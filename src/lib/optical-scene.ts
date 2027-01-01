@@ -58,19 +58,64 @@ export function project(point: Point3, camera: Camera): Point3 {
   return [320 + ax * scale, 164 - ay * scale, depth];
 }
 
-const COATING = ['#4d448c', '#6a60b4', '#8a7fd0'];
-const CLADDING = ['#2c5273', '#47779f', '#8ab6d9'];
 const CORE = ['#c76a12', '#ff9d33', '#ffd08a'];
 const LIGHT = ['#fff8c8', '#fff3a5'];
 
-export function fiberFaces(lit: boolean): Face[] {
-  // Step back the outer layers in the teaching cutaway; the three cylinders share the same axis.
-  return [
-    ...cylinder([-175, 0, 0], [-40, 0, 0], 65, COATING, 28),
-    ...cylinder([-40, 0, 0], [70, 0, 0], 46, CLADDING, 28),
-    ...cylinder([70, 0, 0], [170, 0, 0], 23, CORE, 28),
-    ...(lit ? cylinder([170, 0, 0], [222, 0, 0], 4, LIGHT, 10) : []),
+export type FiberLayer = 'coating' | 'cladding' | 'core';
+/** The layers step back along one axis. Radii are drawn for teaching; the end-on view beside the model is the one to scale. */
+export const FIBER_LAYERS: Record<FiberLayer, { from: number; to: number; r: number; rgb: Point3 }> = {
+  coating: { from: -205, to: -62, r: 68, rgb: [118, 104, 204] },
+  cladding: { from: -62, to: 82, r: 45, rgb: [122, 186, 232] },
+  core: { from: -62, to: 186, r: 13, rgb: [255, 157, 51] },
+};
+export type FiberFace = { layer: FiberLayer; points: Point3[]; color: string; opacity: number };
+
+const SUN = unit([-.4, .78, .5]);
+const GLINT = unit([SUN[0], SUN[1], SUN[2] + 1]);
+/** Shade a face as round glass: soft falloff away from the light, and one bright line along the top. */
+function shade(rgb: Point3, normal: Point3): string {
+  const dot = (a: Point3) => Math.max(0, a[0] * normal[0] + a[1] * normal[1] + a[2] * normal[2]);
+  const diffuse = .24 + .8 * dot(SUN);
+  const shine = dot(GLINT) ** 26 * 190;
+  return `rgb(${rgb.map((c) => Math.round(Math.min(255, c * diffuse + shine))).join(' ')})`;
+}
+
+/** The fiber as seen from one camera, in screen coordinates and back to front. Glass is see-through, so the core shows inside it. */
+export function fiberScene(camera: Camera, sides = 88): FiberFace[] {
+  const middle = project([0, 0, 0], { ...camera, zoom: 1 });
+  const turn = (v: Point3): Point3 => {
+    const at = project(v, { ...camera, zoom: 1 });
+    const scale = 650 / (650 - at[2]);
+    return [(at[0] - middle[0]) / scale, (middle[1] - at[1]) / scale, at[2]];
+  };
+  const nearRight = turn([1, 0, 0])[2] > 0;
+  const part = (layer: FiberLayer, side: 'back' | 'front' | 'cap', from: number, to: number, opacity: number): FiberFace[] => {
+    const { r, rgb } = FIBER_LAYERS[layer];
+    const rim = (x: number, i: number): Point3 => {
+      const angle = 2 * Math.PI * i / sides;
+      return project([x, r * Math.cos(angle), r * Math.sin(angle)], camera);
+    };
+    if (side === 'cap') {
+      return [{ layer, points: Array.from({ length: sides }, (_, i) => rim(nearRight ? to : from, i)), color: shade(rgb, turn([nearRight ? 1 : -1, 0, 0])), opacity }];
+    }
+    return Array.from({ length: sides }, (_, i) => {
+      const angle = 2 * Math.PI * (i + .5) / sides;
+      const normal = turn([0, Math.cos(angle), Math.sin(angle)]);
+      const points = [rim(from, i), rim(from, i + 1), rim(to, i + 1), rim(to, i)];
+      const area = points.reduce((sum, [x, y], n) => { const q = points[(n + 1) % 4]!; return sum + x * q[1] - q[0] * y; }, 0);
+      return { layer, points, color: shade(rgb, side === 'back' ? [-normal[0], -normal[1], -normal[2]] : normal), opacity, front: area < 0 };
+    }).filter((face) => face.front === (side === 'front')).map(({ front: _, ...face }) => face);
+  };
+  const { coating, cladding, core } = FIBER_LAYERS;
+  const sleeve = [...part('coating', 'front', coating.from, coating.to, 1), ...part('coating', 'cap', coating.from, coating.to, 1)];
+  const glass = [
+    ...part('cladding', 'back', cladding.from, cladding.to, .45),
+    ...part('core', 'front', core.from, cladding.to, .95),
+    ...part('cladding', 'front', cladding.from, cladding.to, .5),
+    ...part('cladding', 'cap', cladding.from, cladding.to, .5),
   ];
+  const tip = [...part('core', 'front', cladding.to, core.to, 1), ...part('core', 'cap', cladding.to, core.to, 1)];
+  return nearRight ? [...sleeve, ...glass, ...tip] : [...tip, ...glass, ...sleeve];
 }
 
 const IDLE = ['#2d3544', '#4a556a', '#76829a'];
