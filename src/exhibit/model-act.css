@@ -831,3 +831,9 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* In the one-row layout the two big figures share the width with five facts, so they give way first. */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .model-probe { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .model-probe :is(.model-probe-km, .model-probe-total) > p:not(.model-label) { font-size: clamp(2rem, 4vw, 3rem); white-space: nowrap; }
+}

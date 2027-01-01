@@ -302,9 +302,10 @@ export function ArenaAct({ kind }: { kind: ArenaMode }) {
                 All six platforms have sourced profiles in <ExhibitLink hash="#field">Equipment makers</ExhibitLink>.
               </p>
               <OpticalChart a={aOpt} b={bOpt} basis={basis} />
-               <ExhibitLink className="exhibit-beat-link" hash="#optical-restoration">
-                 Take the operator seat <span aria-hidden="true">→</span>
-               </ExhibitLink>
+               <ExhibitLink className="exhibit-beat-link" hash="#cost">
+                 Next: what the link costs <span aria-hidden="true">→</span>
+               </ExhibitLink>{' '}
+               <ExhibitLink className="arena-drill-link" hash="#optical-restoration">Run the drill again <span aria-hidden="true">↑</span></ExhibitLink>
                <p className="arena-note">
                  {basis === 'model'
                   ? 'Modeled reach uses CloudBench’s pricing inputs, not field measurements. Only this lens marks a farther reach at a matching rate.'
