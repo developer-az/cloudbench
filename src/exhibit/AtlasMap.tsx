@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { atlasEvidenceConnector, graticuleLines, projectAtlasPoint, sitesInView, splitAtlasConnector } from '../lib/atlas';
 import type { AtlasKind, AtlasModel, AtlasSite, AtlasViewId } from '../lib/atlas';
 import { flagFile, logoFile, SymbolPath } from './AtlasMark';
-import { LOGO_SHAPE, placeMark } from './atlas-marks';
+import { LOGO_SHAPE, orgOf, pinLogo, placeMark, type OrgId } from './atlas-marks';
 import { atlasCamera, atlasLabel, atlasPinGroups, manualCamera, MAX_ZOOM, moveCamera, type Camera, type ManualCamera, type Rect } from './atlas-layout';
 
 const KNOWN: AtlasKind[] = ['hq', 'office', 'cloud-region', 'measurement-vantage', 'model-origin', 'trial-proxy'];
@@ -28,7 +28,8 @@ const MARYLAND_FIBER_IDS = new Set([
 ]);
 const VIEW_TITLE = { world: 'World', us: 'United States', midatlantic: 'Mid-Atlantic', pacific: 'Pacific' };
 
-export function siteVisible(site: AtlasSite, layers: AtlasLayerState): boolean {
+export function siteVisible(site: AtlasSite, layers: AtlasLayerState, org?: OrgId): boolean {
+  if (org) return orgOf(site) === org;
   const flags = [];
   if (site.kind === 'hq' || site.kind === 'office') flags.push(layers.vendorOffices);
   if (site.kind === 'cloud-region') flags.push(layers.cloud);
@@ -77,7 +78,7 @@ function useGlide(target: Camera, key: string, instant: { current: boolean }): C
   return shown.current.key === key ? shown.current.camera : target;
 }
 
-export function AtlasMap({ view, model, layers, selection, frame, hover, onSelect, onHover, onWhole, onBroader, children }: {
+export function AtlasMap({ view, model, layers, selection, frame, hover, onSelect, onHover, onWhole, onBroader, onClear, org, children }: {
   view: AtlasViewId;
   model: AtlasModel;
   layers: AtlasLayerState;
@@ -90,6 +91,10 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
   onWhole: () => void;
   /** Step out to the next larger region, when there is one. */
   onBroader?: () => void;
+  /** Let go of whatever is selected. */
+  onClear: () => void;
+  /** Show one organization only. */
+  org?: OrgId;
   children?: ReactNode;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -110,13 +115,13 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
 
   const { width, height } = size;
   const geometry = model.geometry.views[view];
-  const sitePoints = sitesInView(view, geometry, model.data.sites).filter((site) => siteVisible(site, layers))
+  const sitePoints = sitesInView(view, geometry, model.data.sites).filter((site) => siteVisible(site, layers, org))
     .map((site) => ({ ...site, point: projectAtlasPoint(geometry, site.lon, site.lat) }));
   const visible = new Set(sitePoints.map((site) => site.id));
   const links = model.data.links.flatMap((link) => {
     if (!visible.has(link.from) || !visible.has(link.to)) return [];
     const kind = link.kind === 'measurement' ? 'measure' : link.kind === 'reported-trial' ? 'trial' : 'corridor';
-    const shown = kind === 'measure' ? layers.measurements : link.kind === 'middle-mile' ? layers.marylandFiber : layers.subseaTrials;
+    const shown = org ? true : kind === 'measure' ? layers.measurements : link.kind === 'middle-mile' ? layers.marylandFiber : layers.subseaTrials;
     if (!shown) return [];
     const from = model.siteById.get(link.from)!;
     const to = model.siteById.get(link.to)!;
@@ -238,12 +243,16 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
   const markers = pins.map((site) => {
     const mark = placeMark(site);
     // A logo needs elbow room to stay readable; in a tight spot the plain symbol stands in and the lists keep the logo.
-    const logoWidth = mark.logo ? Math.min(44, 14 * LOGO_SHAPE[mark.logo]) : 0;
+    const wanted = pinLogo(mark.logo);
+    // Square marks fill the pin; wide wordmarks sit on one line inside it.
+    const logoHeight = wanted && LOGO_SHAPE[wanted] < 1.6 ? 18 : 14;
+    const logoWidth = wanted ? Math.min(44, logoHeight * LOGO_SHAPE[wanted]) : mark.letters ? 28 : 0;
     const chosen = selection?.kind === 'site' && selection.id === site.id;
     const room = chosen || taken.every((other) => other.id === site.id
-      || Math.abs(other.point.x - site.point.x) > logoWidth / 2 + 24 || Math.abs(other.point.y - site.point.y) > 24);
-    const logo = mark.logo && mark.logo !== 'gcp' && room ? mark.logo : undefined;
-    return { ...site, mark, logo, half: logo ? logoWidth / 2 + 5 : 10 };
+      || Math.abs(other.point.x - site.point.x) > logoWidth / 2 + 16 || Math.abs(other.point.y - site.point.y) > 24);
+    const logo = room ? wanted : undefined;
+    const letters = room ? mark.letters : undefined;
+    return { ...site, mark, logo, letters, logoHeight, half: logo || letters ? Math.max(12, logoWidth / 2 + 5) : 11 };
   }).sort((a, b) => Number(a.id === selection?.id) - Number(b.id === selection?.id));
   const drawnLinks = links.filter((link) => inFrame.has(link.from) || inFrame.has(link.to));
 
@@ -253,7 +262,17 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
     ? { from: ashburn, to: columbia, bend: { x: (ashburn.x + columbia.x) / 2 - (columbia.y - ashburn.y) * -.25, y: (ashburn.y + columbia.y) / 2 + (columbia.x - ashburn.x) * -.25 } }
     : null;
 
-  const occupied: Rect[] = [...markers.map(({ point, half }) => ({ x: point.x - half, y: point.y - 10, w: half * 2, h: 20 })), ...clusters.map(({ point }) => boxAt(point, 14))];
+  // A group shows whose places it holds, as far as there is open map to its right.
+  const badges = new Map(clusters.map((cluster) => {
+    const { x, y } = cluster.point;
+    const logos = [...new Set(cluster.ids.map((id) => pinLogo(placeMark(model.siteById.get(id)!).logo)))]
+      .filter((logo) => logo !== undefined).sort((a, b) => Number(b === 'noaa') - Number(a === 'noaa') || LOGO_SHAPE[a] - LOGO_SHAPE[b]);
+    const open = Math.min(width - 8, ...taken.filter((other) => other.id !== cluster.id && other.point.x > x && Math.abs(other.point.y - y) < 34)
+      .map((other) => other.point.x - 26)) - x - 20;
+    return [cluster.id, logos.slice(0, Math.max(0, Math.min(3, Math.floor(open / 26))))] as const;
+  }));
+
+  const occupied: Rect[] = [...markers.map(({ point, half }) => ({ x: point.x - half, y: point.y - 12, w: half * 2, h: 24 })), ...clusters.map(({ id, point }) => ({ ...boxAt(point, 14), w: 28 + badges.get(id)!.length * 26 }))];
   for (const part of route?.parts ?? []) {
     for (const point of part.points) occupied.push(boxAt(toScreen(point), 5));
   }
@@ -271,7 +290,7 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
   for (const item of [...clusters, ...markers]) {
     const group = 'ids' in item;
     if (labeled.includes(item) || (group && item.ids.length > 6)) continue;
-    const box = atlasLabel(item.point, shortName(item.label), width, height, occupied, labels, group ? 34 : 14, flagOf(item) && 24);
+    const box = atlasLabel(item.point, shortName(item.label), width, height, occupied, labels, group || item.logo || item.letters ? 34 : 14, flagOf(item) && 24);
     if (!box) continue;
     occupied.push(box);
     labels.push({ item, box, leader: box.leader });
@@ -283,6 +302,11 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
     ...clusters.map(({ kind, id, ids, label }) => ({ kind, id, ids, label })),
   ];
   const moveFocus = (event: KeyboardEvent<SVGSVGElement>) => {
+    if (event.key === 'Escape' && selection) {
+      event.preventDefault();
+      event.currentTarget.focus({ preventScroll: true });
+      return onClear();
+    }
     const zoomKey = { '+': zoomIn, '=': zoomIn, '-': zoomOut, '0': whole }[event.key];
     if (zoomKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
@@ -321,9 +345,10 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
     <svg ref={svg} className="atlas-svg" data-inspecting={selection?.kind}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
       onClickCapture={(event) => { if (dragged.current) { event.stopPropagation(); dragged.current = false; } }}
+      onClick={(event) => { if (selection && !(event.target as Element).closest('[role="button"]')) onClear(); }}
       viewBox={`0 0 ${width} ${height}`} role="group"
       aria-label={`${VIEW_TITLE[view]} map of the Atlas`} tabIndex={0} onKeyDown={moveFocus}>
-      <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, plus and minus to zoom, and zero to show the whole region.</desc>
+      <desc>Natural Earth base map. All connectors are schematic. Use the arrow keys to browse routes and locations, plus and minus to zoom, zero to show the whole region, and Escape to clear the selection.</desc>
       <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`} aria-hidden="true">
         <g className="atlas-land">{geometry.land.map((d, index) => <path key={index} d={d} />)}</g>
         {geometry.states && <g className="atlas-states">{geometry.states.map((d, index) => <path key={index} d={d} />)}</g>}
@@ -360,6 +385,8 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
       {clusters.map((cluster) => (
         <g key={cluster.id} className="atlas-marker atlas-cluster" {...interactive(cluster, `${cluster.ids.length} places: ${cluster.names.join(', ')}. Zoom in and list them.`)}>
           <circle className="atlas-marker-hit" cx={cluster.point.x} cy={cluster.point.y} r="23" />
+          {badges.get(cluster.id)!.length > 0 && <rect className="atlas-pin" x={cluster.point.x - 17} y={cluster.point.y - 14} width={38 + badges.get(cluster.id)!.length * 26} height="28" rx="14" />}
+          {badges.get(cluster.id)!.map((logo, index) => <image key={logo} href={logoFile(logo)} x={cluster.point.x + 21 + index * 26} y={cluster.point.y - 9} width="22" height="18" />)}
           <circle className="atlas-cluster-dot" cx={cluster.point.x} cy={cluster.point.y} r="17" />
           <text className="atlas-cluster-count" x={cluster.point.x} y={cluster.point.y + 4}>{cluster.ids.length}</text>
         </g>
@@ -370,17 +397,18 @@ export function AtlasMap({ view, model, layers, selection, frame, hover, onSelec
           <g key={site.id} className="atlas-marker" data-endpoint={endpoints.has(site.id)}
             {...interactive({ kind: 'site', id: site.id }, site.label)}>
             <circle className="atlas-marker-hit" cx={x} cy={y} r="22" />
-            <rect className="atlas-marker-ring" x={x - site.half - 4} y={y - 14} width={site.half * 2 + 8} height="28" rx="14" />
-            {site.logo ? <>
-              <rect className="atlas-pin" x={x - site.half} y={y - 10} width={site.half * 2} height="20" rx="5" />
-              <image href={logoFile(site.logo)} x={x - site.half + 5} y={y - 7} width={site.half * 2 - 10} height="14" />
+            <rect className="atlas-marker-ring" x={x - site.half - 4} y={y - 16} width={site.half * 2 + 8} height="32" rx="16" />
+            {site.logo || site.letters ? <>
+              <rect className="atlas-pin" data-letters={site.letters ? true : undefined} x={x - site.half} y={y - 12} width={site.half * 2} height="24" rx={site.logo === 'noaa' ? 12 : 6} />
+              {site.logo ? <image href={logoFile(site.logo)} x={x - site.half + 3} y={y - site.logoHeight / 2} width={site.half * 2 - 6} height={site.logoHeight} />
+                : <text className="atlas-pin-letters" x={x} y={y + 4} textAnchor="middle">{site.letters}</text>}
             </> : <>
-              <circle className="atlas-pin" cx={x} cy={y} r="10" />
+              <circle className="atlas-pin" cx={x} cy={y} r="11" />
               <svg x={x - 7} y={y - 7} width="14" height="14" viewBox="0 0 16 16"><SymbolPath symbol={site.mark.symbol} /></svg>
             </>}
             {endpoints.has(site.id) && <g className="atlas-endpoint-tag" aria-hidden="true">
-              <circle cx={x} cy={y} r="10" />
-              <text x={x} y={y + 4} textAnchor="middle">{site.id === route?.from ? 'A' : 'B'}</text>
+              <circle cx={x + site.half} cy={y - 12} r="8" />
+              <text x={x + site.half} y={y - 8} textAnchor="middle">{site.id === route?.from ? 'A' : 'B'}</text>
             </g>}
           </g>
         );

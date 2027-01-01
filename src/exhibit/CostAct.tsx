@@ -904,7 +904,7 @@ export function CostAct() {
                 {PROVIDERS.map((provider) => (
                   <span key={provider} className={`cost-legend-item cost-legend--${provider.toLowerCase()}`}>
                     <i aria-hidden="true" />
-                    {provider} {counts[provider].toLocaleString('en-US')}
+                    <ProviderMark name={provider} /> {provider} {counts[provider].toLocaleString('en-US')}
                   </span>
                 ))}
               </p>

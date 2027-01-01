@@ -1,8 +1,7 @@
 /* 03 / Model — the drafting table. One curve, three dials, real steps. */
 
 .model-act {
-  --model-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --model-amber: #b8782c;
+  --model-amber: var(--amber-600);
 
   position: relative;
   padding: clamp(56px, 4.6vw, 62px) 0 clamp(50px, 4.4vw, 60px);
@@ -13,41 +12,6 @@
   max-width: 1276px;
   margin: 0 auto;
   padding: 0 clamp(20px, 3.4vw, 48px);
-}
-
-.model-chapter {
-  margin: 0;
-  font-family: var(--model-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.model-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.model-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.model-deck {
-  max-width: 44ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
 }
 
 /* ── Dial row ───────────────────────────────────────────────────────────── */
@@ -79,7 +43,7 @@
 .model-label {
   margin: 0;
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
 }
 
@@ -95,7 +59,7 @@
 
 .model-dial-value i {
   margin-left: 7px;
-  font-size: 12px;
+  font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
   /* /km-mo is a unit; the dial label may be caps, the unit may not. */
@@ -120,7 +84,7 @@
   background: linear-gradient(
     to right,
     var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.4) var(--fill, 0%) 100%
+    rgb(from var(--n-900) r g b / 0.4) var(--fill, 0%) 100%
   );
 }
 
@@ -140,7 +104,7 @@
   background: linear-gradient(
     to right,
     var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.4) var(--fill, 0%) 100%
+    rgb(from var(--n-900) r g b / 0.4) var(--fill, 0%) 100%
   );
 }
 
@@ -191,7 +155,7 @@
   min-height: var(--target);
   border-bottom: 2px solid var(--hairline);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
   transition: color 0.18s ease, border-color 0.18s ease;
 }
@@ -201,9 +165,9 @@
 }
 
 .model-term-opt input:checked + span {
-  color: var(--ink);
-  background: var(--signal-pale);
-  border-bottom-color: var(--signal-ink);
+  background: var(--ink);
+  color: var(--n-0);
+  border-bottom-color: var(--ink);
 }
 
 .model-term-opt input:focus-visible + span {
@@ -246,13 +210,13 @@
   height: clamp(420px, 33vw, 500px);
   cursor: crosshair;
   touch-action: pan-y;
-  border: 1px solid rgba(20, 17, 13, 0.08);
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(255, 252, 244, 0.5) 0%, transparent 30%);
+  border: 1px solid rgb(from var(--n-900) r g b / 0.08);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgb(from var(--n-0) r g b / 0.5) 0%, transparent 30%);
 }
 
 .model-plot:focus-visible {
-  outline: 1px solid rgba(20, 17, 13, 0.5);
+  outline: 1px solid rgb(from var(--n-900) r g b / 0.5);
   outline-offset: 6px;
 }
 
@@ -266,19 +230,19 @@
 }
 
 .model-grid {
-  stroke: rgba(20, 17, 13, 0.055);
+  stroke: rgb(from var(--n-900) r g b / 0.055);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .model-grid-major {
-  stroke: rgba(20, 17, 13, 0.12);
+  stroke: rgb(from var(--n-900) r g b / 0.12);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .model-baseline {
-  stroke: rgba(20, 17, 13, 0.28);
+  stroke: rgb(from var(--n-900) r g b / 0.28);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
@@ -293,7 +257,7 @@
 
 /* The wash under the line turns "distance costs money" into a shape, not a sentence. */
 .model-area {
-  fill: rgba(184, 120, 44, 0.08);
+  fill: rgb(from var(--amber-400) r g b / 0.08);
   stroke: none;
 }
 
@@ -339,11 +303,11 @@
 .model-step-unit {
   font-weight: 400;
   letter-spacing: 0.06em;
-  fill: #7a6b58;
+  fill: var(--amber-600);
 }
 
 .model-probe-line {
-  stroke: rgba(20, 17, 13, 0.4);
+  stroke: rgb(from var(--n-900) r g b / 0.4);
   stroke-width: 1;
   stroke-dasharray: 2 5;
 }
@@ -362,14 +326,14 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  fill: #433d36;
+  fill: var(--n-700);
   font-variant-numeric: tabular-nums;
 }
 
 .model-axis-note {
   position: absolute;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
   pointer-events: none;
 }
@@ -406,7 +370,7 @@
   background: linear-gradient(
     to right,
     var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.34) var(--fill, 0%) 100%
+    rgb(from var(--n-900) r g b / 0.34) var(--fill, 0%) 100%
   );
 }
 
@@ -423,7 +387,7 @@
   background: linear-gradient(
     to right,
     var(--ink) 0 var(--fill, 0%),
-    rgba(20, 17, 13, 0.34) var(--fill, 0%) 100%
+    rgb(from var(--n-900) r g b / 0.34) var(--fill, 0%) 100%
   );
 }
 
@@ -448,8 +412,8 @@
   margin-top: clamp(14px, 1.4vw, 20px);
   padding: clamp(16px, 1.6vw, 20px) clamp(16px, 2vw, 24px) clamp(16px, 1.6vw, 20px);
   border: 1px solid var(--hairline);
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(184, 120, 44, 0.06) 0%, transparent 62%);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgb(from var(--amber-400) r g b / 0.06) 0%, transparent 62%);
 }
 
 .model-probe-km {
@@ -478,7 +442,7 @@
 .model-km-figure i,
 .model-total-figure i {
   margin-left: 8px;
-  font-size: 12px;
+  font-size: var(--text-mini);
   font-style: normal;
   font-weight: 400;
   /* km and /mo are units; keep the case the figure was written in. */
@@ -508,7 +472,7 @@
 .model-probe-meta dd {
   margin: 3px 0 0;
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.01em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -523,8 +487,8 @@
   display: flex;
   height: 8px;
   overflow: hidden;
-  border-radius: 2px;
-  background: rgba(20, 17, 13, 0.06);
+  border-radius: var(--radius);
+  background: rgb(from var(--n-900) r g b / 0.06);
 }
 
 .model-balance-equip {
@@ -537,7 +501,7 @@
 .model-balance-fibre {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #c98a3f 0%, var(--amber) 58%, #ffcd97 100%);
+  background: linear-gradient(90deg, var(--amber-400) 0%, var(--amber) 58%, var(--amber-200) 100%);
   transition: width var(--dur-med, 280ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
@@ -552,7 +516,7 @@
 }
 
 .model-balance-legend b {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -614,9 +578,7 @@
 
 .model-steps-note {
   margin: 0;
-  font-family: var(--model-mono);
   font-size: var(--text-small);
-  letter-spacing: 0.04em;
   color: var(--muted);
   text-align: right;
 }
@@ -635,11 +597,11 @@
   width: 100%;
   padding: 10px 0 9px;
   border-top: 1px solid var(--hairline);
-  font-family: var(--model-mono);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--text-mini);
   line-height: 1.45;
   text-align: left;
-  color: #4a443a;
+  color: var(--n-700);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
@@ -649,7 +611,7 @@
 
 .model-step:hover,
 .model-step:focus-visible {
-  background: rgba(255, 178, 100, 0.12);
+  background: rgb(from var(--amber-400) r g b / 0.12);
 }
 
 .model-step-km {
@@ -689,15 +651,13 @@
 
 .model-steps-empty {
   margin: 12px 0 0;
-  font-family: var(--model-mono);
-  font-size: 12px;
+  font-size: var(--text-mini);
   color: var(--muted);
 }
 
 .model-caveat {
   max-width: 110ch;
   margin: 18px 0 0;
-  font-family: var(--model-mono);
   font-size: var(--text-small);
   line-height: 1.6;
   color: var(--muted);
@@ -707,7 +667,7 @@
 .model-caveat a {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid rgba(20, 17, 13, 0.32);
+  border-bottom: 1px solid rgb(from var(--n-900) r g b / 0.32);
 }
 
 /* ── Wide rooms ─────────────────────────────────────────────────────────── */
@@ -742,14 +702,6 @@
 }
 
 @media (max-width: 960px) {
-  .model-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .model-deck {
-    max-width: 52ch;
-  }
 
   .model-step {
     grid-template-columns: 96px minmax(0, 1fr) 104px;
@@ -777,14 +729,6 @@
 @media (max-width: 760px) {
   .model-act {
     padding-top: 64px;
-  }
-
-  .model-mast h2 {
-    font-size: clamp(2.3rem, 8.4vw, 3rem);
-  }
-
-  .model-deck {
-    font-size: 16px;
   }
 
   .model-plot {
@@ -841,7 +785,7 @@
       'money money'
       'what what';
     gap: 6px 16px;
-    font-size: 12px;
+    font-size: var(--text-mini);
   }
 
   .model-step-delta {
@@ -883,7 +827,13 @@
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
-  font: 700 1.25rem/1.2 Manrope, sans-serif;
+  font: 620 1.25rem/1.2 var(--sans);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* In the one-row layout the two big figures share the width with five facts, so they give way first. */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .model-probe { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .model-probe :is(.model-probe-km, .model-probe-total) > p:not(.model-label) { font-size: clamp(2rem, 4vw, 3rem); white-space: nowrap; }
 }

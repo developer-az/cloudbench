@@ -4,9 +4,10 @@
 
 Cloudbench explains how data crosses a fiber network, then helps you estimate what that network and
 the cloud on either end of it cost. It starts with a photo moving between two phones, and goes as
-deep as transponders, modulation and network software for readers who want that. A Ciena showcase page tells the company's story on one page, and it is the view the site opens on.
+deep as transponders, modulation and network software for readers who want that. The site opens on one lit fiber between
+Virginia and Maryland that you can cut and restore, hands you the full drill, then follows the signal through thirteen chapters.
 
-![The opening page: How a photo becomes light](docs/cloudbench.png)
+![The opening page: light crossing a bundle of fibers from Ashburn to Columbia](docs/cloudbench.png)
 
 Contents: [Why](#why) · [What it does](#what-it-does) · [How to use it](#how-to-use-it) ·
 [How the model works](#how-the-model-works) · [Data and sources](#data-and-sources) ·
@@ -301,6 +302,25 @@ method pages load only when opened.
 
 Pushing to `main` runs the tests, builds and deploys to GitHub Pages through
 `.github/workflows/pages.yml`.
+
+## Design
+
+- **Dark is where light is shown, white is where you read.** Amber always means the signal and red means a break.
+  Every color, type size and space is a token in `src/styles.css`; chapters do not define their own.
+- **The story runs in the dark.** Everything from the opening through the reach comparison sits in `.night`, which
+  turns the same tokens over. The page fades to a soft white where the cost chapter starts.
+- **Look before you jump.** The cards after the drill and the Chapters menu play a short recording of the place they
+  open (`src/exhibit/Preview.tsx`, files in `public/previews`). A recording downloads only when someone points at it,
+  and stays a still picture with reduced motion or data saving on. They are captures of this page, so record them
+  again when a chapter's look changes.
+- **One fiber ties the chapters together.** `SectionLabel` draws it above every headline, and it lights as you scroll.
+- **One typeface.** Headlines use the wide end of the same variable font (Archivo, in `src/fonts`) that sets the
+  text. IBM Plex Mono is for data and terminal output.
+- **The loading line is real.** `index.html` draws an unlit fiber before any script runs. It lights as the code, the
+  page and the type arrive, then opens into the scene, which uses the same curve (`src/lib/light-route.ts`).
+  It never waits longer than loading does, and the entrance plays once per tab.
+- **The opening loads first.** `src/exhibit/Sections.tsx` holds every other chapter and arrives as one piece, so a
+  deep link never lands on a page that is still growing above it.
 
 ## Roadmap
 

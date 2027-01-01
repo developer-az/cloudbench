@@ -1,27 +1,19 @@
 .optical-drill {
   margin-block: var(--chapter-gap);
-  padding-block: var(--space-3);
-  border-top: 2px solid var(--signal);
   color: var(--ink);
 }
 
 .optical-drill .lab-kicker {
   margin: 0;
-  font: 700 var(--text-small)/1.4 Manrope, sans-serif;
+  font: 620 var(--text-small)/1.4 var(--sans);
   color: var(--signal-ink);
 }
 
-.optical-drill-head h2,
 .optical-debrief h3 {
   margin: var(--space-1) 0 0;
   font-size: var(--text-title);
   line-height: 1.03;
   letter-spacing: -.04em;
-}
-
-.optical-drill-head > p:last-child {
-  max-width: 57ch;
-  margin: 12px 0 0;
 }
 
 .optical-drill h4 {
@@ -41,16 +33,16 @@
 .optical-timeline button {
   width: 100%;
   min-height: var(--target);
-  padding: 3px;
+  padding: 14px 12px 14px 0;
   border-top: 3px solid var(--control-line);
-  font-size: var(--text-small);
-  font-weight: 700;
-  text-align: center;
+  font-size: var(--text-deck);
+  font-weight: 620;
+  font-stretch: 108%;
+  text-align: left;
 }
 
 .optical-timeline button[aria-current] {
-  border-color: var(--action);
-  background: var(--action-pale);
+  border-color: var(--amber-300);
   color: var(--ink);
 }
 
@@ -80,7 +72,7 @@
 .optical-spectrum {
   min-width: 0;
   padding: clamp(12px, 2vw, 18px);
-  border: 1px solid #dbd0bd;
+  border: 1px solid var(--n-200);
   border-radius: var(--radius);
   background: var(--paper);
 }
@@ -92,7 +84,7 @@
 }
 
 .optical-map .chart-map {
-  max-width: 780px;
+  max-width: 860px;
   margin-inline: auto;
 }
 
@@ -100,12 +92,12 @@
 .optical-map .lab-kicker span, .optical-map .optical-note { color: var(--instrument-dim); }
 
 .optical-note {
-  color: #5d5547;
+  color: var(--n-600);
 }
 
 .optical-note {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.45;
 }
 
@@ -119,7 +111,7 @@
 .optical-beat > p {
   margin: 0;
   max-width: 44ch;
-  font-size: 15px;
+  font-size: var(--text-note);
 }
 
 .optical-drill .optical-workspace {
@@ -138,7 +130,7 @@
 
 .optical-setup,
 .optical-disclosure {
-  border-top: 1px solid #dbd0bd;
+  border-top: 1px solid var(--n-200);
   margin-top: 10px;
 }
 
@@ -146,8 +138,8 @@
 .optical-disclosure summary {
   padding-block: 12px;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-note);
+  font-weight: 620;
   cursor: pointer;
 }
 
@@ -157,16 +149,16 @@
   align-items: flex-start;
   min-height: 44px;
   padding: 8px;
-  border: 1px solid #c9bea9;
-  border-radius: 6px;
+  border: 1px solid var(--amber-300);
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
-.optical-strategy input { margin: 4px 0 0; accent-color: #182d33; }
+.optical-strategy input { margin: 4px 0 0; accent-color: var(--n-800); }
 .optical-strategy strong,
 .optical-strategy small { display: block; }
-.optical-strategy small { margin-top: 4px; color: #5d5547; }
-.optical-reservation { padding: 8px 10px; border-left: 3px solid #98601e; background: #f8edda; }
+.optical-strategy small { margin-top: 4px; color: var(--n-600); }
+.optical-reservation { padding: 8px 10px; border-left: 3px solid var(--amber-600); background: var(--n-100); }
 
 .optical-inputs {
   display: grid;
@@ -180,30 +172,30 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  border: 1px solid #b8ab95;
-  border-radius: 6px;
-  background-color: #fffdfa;
-  color: #242019;
+  border: 1px solid var(--amber-400);
+  border-radius: var(--radius);
+  background-color: var(--n-0);
+  color: var(--n-800);
   font: inherit;
 }
 
 .optical-inputs select:disabled {
   opacity: 1;
-  background-color: #f3eee2;
-  color: #554b3b;
+  background-color: var(--n-100);
+  color: var(--n-700);
 }
 
 .optical-readout {
   margin-top: 14px;
   padding: 10px 12px;
-  border-left: 3px solid #637960;
-  background: #eef0e6;
+  border-left: 3px solid var(--n-500);
+  background: var(--n-100);
 }
 
 .optical-readout.is-down,
 .optical-notice[role='alert'] {
   border-color: #99442d;
-  background: #f7e6dc;
+  background: var(--n-100);
 }
 
 .optical-readout strong {
@@ -214,7 +206,7 @@
 
 .optical-readout p:not(.lab-kicker) {
   margin: 2px 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.45;
 }
 
@@ -223,9 +215,9 @@
 }
 
 .optical-drill .lab-btn[aria-disabled='true'] {
-  border-color: #baae99;
-  background: #eae3d6;
-  color: #554b3b;
+  border-color: var(--amber-400);
+  background: var(--n-200);
+  color: var(--n-700);
   cursor: default;
 }
 
@@ -242,22 +234,22 @@
   gap: 4px;
   width: 100%;
   padding: 9px 11px;
-  border: 1px solid #dbd0bd;
-  border-radius: 6px;
-  background: #fffaf0;
-  font-size: 13px;
+  border: 1px solid var(--n-200);
+  border-radius: var(--radius);
+  background: var(--n-50);
+  font-size: var(--text-small);
   line-height: 1.4;
   text-align: left;
 }
 
 .optical-options button[aria-pressed='true'] {
-  border-color: #98601e;
-  box-shadow: inset 3px 0 #98601e;
-  background: #f8edda;
+  border-color: var(--amber-600);
+  box-shadow: inset 3px 0 var(--amber-600);
+  background: var(--n-100);
 }
 
 .optical-options button span:first-of-type {
-  font: 11px var(--story-mono);
+  font: 11px var(--mono);
 }
 
 .optical-spectrum .chart-spectrum {
@@ -272,9 +264,9 @@
 }
 
 .optical-evidence details {
-  border-top: 1px solid #dbd0bd;
+  border-top: 1px solid var(--n-200);
   padding-top: 8px;
-  font-size: 14px;
+  font-size: var(--text-note);
   line-height: 1.5;
 }
 
@@ -286,7 +278,7 @@
 .optical-evidence summary {
   min-height: 44px;
   padding-block: 10px;
-  font-weight: 700;
+  font-weight: 620;
   cursor: pointer;
 }
 
@@ -298,20 +290,20 @@
 
 .optical-share input {
   padding: 5px 9px;
-  font: 12px var(--story-mono);
+  font: 12px var(--mono);
 }
 
 .optical-notice {
-  border-left: 3px solid #98601e;
+  border-left: 3px solid var(--amber-600);
   padding: 8px 12px;
-  background: #f8edda;
-  font-size: 14px;
+  background: var(--n-100);
+  font-size: var(--text-note);
 }
 
 .optical-debrief {
   margin-top: 26px;
   padding-top: 20px;
-  border-top: 1px solid #c9bea9;
+  border-top: 1px solid var(--amber-300);
   scroll-margin-top: 24px;
 }
 
@@ -324,7 +316,7 @@
   color: var(--on-scope);
 }
 
-.optical-tradeoff figcaption { margin-bottom: 12px; font-size: 14px; }
+.optical-tradeoff figcaption { margin-bottom: 12px; font-size: var(--text-note); }
 
 .optical-tradeoff-rows {
   display: grid;
@@ -335,16 +327,16 @@
 .optical-tradeoff-row {
   min-width: 0;
   padding: 12px;
-  border-top: 2px solid #8d9c95;
+  border-top: 2px solid var(--n-400);
 }
 
-.optical-tradeoff-row[data-chosen] { border-color: #ffc787; }
-.optical-tradeoff-row .lab-kicker { margin-top: 4px; color: #f1c58b; }
+.optical-tradeoff-row[data-chosen] { border-color: var(--amber-200); }
+.optical-tradeoff-row .lab-kicker { margin-top: 4px; color: var(--amber-200); }
 .optical-tradeoff-row dl { display: grid; gap: 12px; margin: 12px 0 0; }
-.optical-tradeoff-row dt { color: #e2dccd; font-size: 13px; }
+.optical-tradeoff-row dt { color: var(--n-200); font-size: var(--text-small); }
 .optical-tradeoff-row dd { margin: 2px 0 0; }
 .optical-tradeoff-row dd strong { font-size: 1.125rem; }
-.optical-tradeoff-row small { display: block; color: #e2dccd; }
+.optical-tradeoff-row small { display: block; color: var(--n-200); }
 .optical-tradeoff-signal { display: block; width: min(100%, 220px); height: 14px; margin: 4px 0; }
 
 .optical-slot-cells {
@@ -354,11 +346,11 @@
   margin: 8px 0;
 }
 
-.optical-slot-cells span { aspect-ratio: 1; border: 1px solid #698184; border-radius: 2px; }
+.optical-slot-cells span { aspect-ratio: 1; border: 1px solid var(--n-500); border-radius: var(--radius); }
 .optical-slot-cells [data-slot='working'] { background: var(--signal-light); border-color: var(--signal-light); }
 .optical-slot-cells [data-slot='reserved'] {
-  border-color: #ffc787;
-  background: repeating-linear-gradient(135deg, #ffc787 0 3px, #70491f 3px 5px);
+  border-color: var(--amber-200);
+  background: repeating-linear-gradient(135deg, var(--amber-200) 0 3px, var(--amber-700) 3px 5px);
 }
 
 @media (max-width: 740px) {
@@ -375,3 +367,13 @@
 }
 
 .optical-why { margin: var(--space-2) 0 0; font-weight: 600; line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .optical-timeline button { padding-right: 4px; font-size: var(--text-note); }
+}
+
+/* The comparison opens like any other chapter. */
+.optical-debrief { display: grid; grid-template-columns: minmax(0, 1fr); }
+.optical-debrief > .guide-chapter { display: contents; }
+.optical-debrief > h3 { order: -1; max-width: 15ch; margin: 14px 0 24px; font-stretch: 122%; }
+.optical-debrief > .exhibit-beat-link { justify-self: start; }

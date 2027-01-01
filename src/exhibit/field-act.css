@@ -1,8 +1,7 @@
 /* 04 / Field — six makers on one wall, one chart, one comparison against Ciena. */
 
 .fa-act {
-  --fa-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --fa-amber: #a8692a;
+  --fa-amber: var(--amber-600);
   --fa-logo-k: 46px;
 
   position: relative;
@@ -14,39 +13,6 @@
   max-width: 1276px;
   margin: 0 auto;
   padding: 0 clamp(20px, 3.4vw, 48px);
-}
-
-.fa-chapter,
-.fa-kicker {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.fa-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.fa-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.fa-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #4a443a;
-  text-wrap: pretty;
 }
 
 /* ── The wall ───────────────────────────────────────────────────────────── */
@@ -90,7 +56,7 @@
 }
 
 .fa-tile.is-active {
-  background: #f8f5ef;
+  background: var(--n-50);
 }
 
 .fa-tile:focus-visible {
@@ -123,7 +89,7 @@
 }
 
 .fa-tile-meta {
-  font-size: 12px;
+  font-size: var(--text-mini);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -149,7 +115,7 @@
 .fa-caption a {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid rgba(20, 17, 13, 0.28);
+  border-bottom: 1px solid rgb(from var(--n-900) r g b / 0.28);
 }
 
 .fa-marks a:hover,
@@ -195,7 +161,7 @@
 .fa-profile-name {
   margin: 12px 0 0;
   font-size: clamp(1.85rem, 2.6vw, 2.35rem);
-  font-weight: 700;
+  font-weight: 620;
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
@@ -214,7 +180,7 @@
   line-height: 0.9;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  color: var(--fa-vendor, #0b3558);
+  color: var(--fa-vendor, var(--ink));
 }
 
 .fa-profile-hero-cap {
@@ -224,9 +190,9 @@
 
 .fa-profile-platform {
   margin: 10px 0 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   font-weight: 600;
-  color: #4a443a;
+  color: var(--n-700);
 }
 
 .fa-facts {
@@ -249,13 +215,13 @@
 .fa-facts dt,
 .fa-h2h-cell dt {
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
 }
 
 .fa-facts dd {
   margin: 4px 0 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -282,14 +248,14 @@
 }
 
 .fa-source-label {
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.35;
   color: var(--ink);
 }
 
 .fa-sources a:hover .fa-source-label {
   text-decoration: underline;
-  text-decoration-color: rgba(20, 17, 13, 0.4);
+  text-decoration-color: rgb(from var(--n-900) r g b / 0.4);
 }
 
 .fa-source-meta {
@@ -311,7 +277,7 @@
 
 .fa-chart--lead .fa-chart-head {
   border-top-width: 2px;
-  border-top-color: rgba(20, 17, 13, 0.22);
+  border-top-color: rgb(from var(--n-900) r g b / 0.22);
 }
 
 .fa-chart-head {
@@ -379,25 +345,25 @@
 }
 
 .fa-grid {
-  stroke: rgba(20, 17, 13, 0.055);
+  stroke: rgb(from var(--n-900) r g b / 0.055);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .fa-grid-major {
-  stroke: rgba(20, 17, 13, 0.12);
+  stroke: rgb(from var(--n-900) r g b / 0.12);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .fa-baseline {
-  stroke: rgba(20, 17, 13, 0.3);
+  stroke: rgb(from var(--n-900) r g b / 0.3);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .fa-gutter-rule {
-  stroke: rgba(20, 17, 13, 0.28);
+  stroke: rgb(from var(--n-900) r g b / 0.28);
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }
@@ -418,7 +384,7 @@
   position: absolute;
   left: 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
   pointer-events: none;
 }
@@ -564,7 +530,7 @@
 
 .fa-data summary {
   padding: 10px 0;
-  font-weight: 700;
+  font-weight: 620;
   color: var(--ink);
   cursor: pointer;
 }
@@ -591,7 +557,7 @@
 
 .fa-data thead th {
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 620;
   color: var(--muted);
 }
 
@@ -625,7 +591,7 @@
   .fa-data tbody tr > * { border: 0; padding: 0; min-width: 0; }
   .fa-data tbody :is(th, td:nth-child(n + 4)) { grid-column: 1 / -1; }
   .fa-data tbody th { font-size: var(--text-deck); }
-  .fa-cell-label { display: block; color: var(--muted); font-size: var(--text-small); font-weight: 700; }
+  .fa-cell-label { display: block; color: var(--muted); font-size: var(--text-small); font-weight: 620; }
   .fa-data td:nth-child(5) a { display: inline-flex; min-height: var(--target); align-items: center; }
 }
 
@@ -661,13 +627,13 @@
 .fa-h2h-title {
   margin: 6px 0 0;
   font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-weight: 700;
+  font-weight: 620;
   letter-spacing: -0.035em;
 }
 
 .fa-h2h-hint {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-note);
   color: var(--muted);
 }
 
@@ -700,7 +666,7 @@
   line-height: 0.92;
   letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
-  color: #0b3558;
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -723,18 +689,17 @@
 
 .fa-h2h-vs {
   margin-top: 8px !important;
-  font-family: var(--fa-mono);
-  font-size: 12px;
+  font-size: var(--text-mini);
   letter-spacing: 0.02em;
-  color: #0b3558;
+  color: var(--ink);
 }
 
 .fa-h2h-note {
   max-width: 44ch;
   margin-top: 10px !important;
-  font-size: 13.5px;
+  font-size: var(--text-small);
   line-height: 1.5;
-  color: #4a443a;
+  color: var(--n-700);
   text-wrap: pretty;
 }
 
@@ -754,10 +719,6 @@
 }
 
 @media (max-width: 960px) {
-  .fa-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .fa-wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -768,14 +729,6 @@
   .fa-act {
     --fa-logo-k: 36px;
     padding-top: 64px;
-  }
-
-  .fa-mast h2 {
-    font-size: clamp(2.3rem, 8.4vw, 3rem);
-  }
-
-  .fa-deck {
-    font-size: 16px;
   }
 
   .fa-tile {
@@ -831,3 +784,10 @@
   }
   .fa-profile { animation: none; }
 }
+
+.fa-key-logo { flex: none; object-fit: contain; }
+.fa-logo { cursor: pointer; transition: opacity .2s; }
+.fa-logo rect { fill: #fff; stroke: var(--hairline); }
+.fa-logo.is-off { opacity: .62; }
+.fa-logo.is-on rect { stroke: var(--ink); stroke-width: 1.5; }
+.fa-logo:hover { opacity: 1; }

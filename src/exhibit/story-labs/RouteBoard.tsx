@@ -18,7 +18,7 @@ export function RouteBoard({ rows, rate, selected, onSelect }: {
     <section className="route-board" aria-labelledby="route-board-title">
       <header>
         <h3 id="route-board-title">Which route can carry it?</h3>
-        <p>A route works when it is uncut, within {reachKm} km, and has {slots} free slots side by side on every span. Select one to find it on the drawings below.</p>
+        <p>A route works when it is uncut, within {reachKm} km, and has {slots} free slots side by side on every span. Select one to find it on the drawings.</p>
       </header>
       <ul>
         {rows.map((row) => {

@@ -1,32 +1,189 @@
-/* Cloudbench base: tokens the shared chart modules read, plus a small reset. Each act styles itself. */
+/* CloudBench base. One set of tokens for every chapter.
+   Dark is where light is shown; white is where you read. Amber always means the signal, red means a break. */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo-symbols.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  unicode-range: U+2190, U+2192, U+2194, U+2248, U+2260, U+2264, U+2265, U+3BC;
+}
+
+/* The neutral scale. Instruments that were always dark keep it inside the night half. */
+:root,
+.night :is(.signal-instrument, .atlas-svg, .model3d-viewport, .mac-desktop, .comparison-mark) {
+  --n-0: #ffffff;
+  --n-50: #f4f6f9;
+  --n-100: #e9ecf2;
+  --n-200: #d8dde6;
+  --n-300: #bcc4d1;
+  --n-400: #98a2b4;
+  --n-500: #727d91;
+  --n-600: #535d70;
+  --n-700: #3b4454;
+  --n-800: #212734;
+  --n-900: #10141d;
+  --n-950: #07090e;
+}
 
 :root {
   color-scheme: light;
 
-  --canvas: #f3f0e9;
-  --surface: #fbfaf6;
-  --raised: #ece8df;
-  --border: #d8d1c3;
-  --rule: #e3ddd1;
-  --room-line: #d8d1c3;
-  --text: #14110d;
-  --muted: #6e675c;
-  --disabled: #8a8478;
-  --link: #0b3558;
-  --signal: #0b3558;
-  --signal-bg: #e3ebf2;
-  --warning: #92400e;
-  --accent: #b8782c;
-  --radius: 8px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --amber-50: #fff6e6;
+  --amber-100: #ffe8c2;
+  --amber-200: #ffd591;
+  --amber-300: #ffc46b;
+  --amber-400: #ffad3d;
+  --amber-600: #b56a00;
+  --amber-700: #8a4f00;
+  --amber-900: #4d2c00;
+
+  --alarm: #c2261b;
+  --alarm-ink: #8f170e;
+  --alarm-pale: #ffe9e6;
+  --alarm-soft: #f09a91;
+  --steer: #4a63c9;
+
+  /* Reading surfaces */
+  --room: #f7f6f3;
+  --day: #f7f6f3;
+  --room-deep: var(--n-100);
+  --paper: var(--n-0);
+  --panel: #ffffff;
+  --ink: var(--n-900);
+  --muted: var(--n-600);
+  --hairline: var(--n-200);
+  --control-line: var(--n-500);
+  --action: var(--n-900);
+  --action-hover: var(--n-700);
+  --action-pale: var(--n-100);
+  --on-action: var(--n-0);
+
+  /* Light surfaces */
+  --instrument-bg: var(--n-950);
+  --instrument-dim: #a7b0c2;
+  --instrument-line: #2a3140;
+  --scope: var(--n-950);
+  --on-scope: #f5f7fb;
+  --action-light: var(--amber-300);
+  --signal: var(--amber-400);
+  --signal-ink: var(--amber-700);
+  --signal-pale: var(--amber-100);
+  --signal-core: var(--amber-600);
+  --signal-light: var(--amber-300);
+  --signal-glow: rgb(255 154 60 / .4);
+  --signal-break: #ff8a7d;
+  --theatre-0: var(--n-950);
+  --theatre-1: var(--n-900);
+  --amber: var(--amber-300);
+  --warm-light: var(--amber-400);
+
+  /* Type. Headlines use the wide end of the same variable face the text uses. */
+  --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-mini: .875rem;
+  --text-small: .9375rem;
+  --text-note: 1rem;
+  --text-body: 1.0625rem;
+  --text-deck: clamp(1.125rem, 1.5vw, 1.3125rem);
+  --text-title: clamp(2.5rem, 6.6vw, 6.25rem);
+  --text-section: clamp(1.625rem, 2.7vw, 2.5rem);
+  --text-hero: clamp(2.7rem, min(7.6vw, 13.4svh), 8.5rem);
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+  --chapter-gap: clamp(64px, 8vw, 120px);
+  --gutter: clamp(20px, 4vw, 64px);
+  --measure: 1360px;
+  /* Where text starts inside something that runs the full width of the window. */
+  --edge: max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter)));
+  --radius: 4px;
+  --line-weight: 1px;
+  --target: 44px;
+  --bar: 64px;
+  --anchor-gap: calc(var(--bar) + 16px);
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
   --dur-fast: 140ms;
   --dur-med: 280ms;
-  --dur-slow: 450ms;
+  --dur-slow: 700ms;
+}
 
-  font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+/* The night half: from the opening through the reach comparison, where the page is about light.
+   The same names turn over, so every control and panel follows without rules of its own. */
+.night {
+  /* Keeps the first section's margin inside, so no daylight shows between it and the opening. */
+  display: flow-root;
+  color-scheme: dark;
+
+  --n-0: #07090e;
+  --n-50: #10141d;
+  --n-100: #1b212d;
+  --n-200: #2a3140;
+  --n-300: #3b4454;
+  --n-400: #727d91;
+  --n-500: #8490a5;
+  --n-600: #a7b0c2;
+  --n-700: #c9d0dc;
+  --n-800: #e3e7ee;
+  --n-900: #f5f7fb;
+  --n-950: #ffffff;
+
+  --room: var(--n-0);
+  --room-deep: var(--n-100);
+  --paper: var(--n-0);
+  --panel: var(--n-50);
+  --ink: var(--n-900);
+  --muted: var(--n-600);
+  --hairline: var(--n-200);
+  --control-line: #69748a;
+  --action: var(--n-900);
+  --action-hover: #ffffff;
+  --action-pale: #1f2634;
+  --on-action: #07090e;
+
+  --amber-600: var(--amber-400);
+  --amber-700: var(--amber-300);
+  --signal: var(--amber-300);
+  --signal-ink: var(--amber-300);
+  --signal-pale: #3a2608;
+  --signal-core: var(--amber-400);
+  --alarm: #ff6f60;
+  --alarm-ink: #ffb0a7;
+  --alarm-pale: #34110d;
+  --steer: #93a6ff;
+
+  background: var(--room);
+  color: var(--ink);
+}
+
+/* The recreated Mac screen stays a light screen. */
+.night .mac-desktop {
+  color-scheme: light;
+  --room: var(--n-0);
+  --paper: var(--n-0);
+  --panel: var(--n-50);
+  --ink: var(--n-900);
+  --muted: var(--n-600);
+  --hairline: var(--n-200);
+  --control-line: var(--n-500);
+  --action: var(--n-900);
+  --on-action: var(--n-0);
+}
+
+@media (max-width: 760px) {
+  :root { --bar: 56px; }
 }
 
 *,
@@ -41,19 +198,48 @@ html {
 
 body {
   margin: 0;
-  background: var(--canvas);
-  color: var(--text);
+  background: var(--room);
+  color: var(--ink);
+  font: 400 var(--text-body)/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: var(--link);
-  text-underline-offset: 2px;
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+h1, h2 {
+  font-family: var(--sans);
+  font-stretch: 118%;
+  font-weight: 620;
+  text-wrap: balance;
+}
+
+h3, h4, h5 { text-wrap: balance; }
+p, dd { text-wrap: pretty; }
 
 img,
 svg {
   max-width: 100%;
 }
+
+::selection {
+  background: var(--amber-300);
+  color: var(--n-950);
+}
+
+[hidden] { display: none !important; }
 
 .visually-hidden {
   position: absolute;
@@ -62,7 +248,7 @@ svg {
   margin: -1px;
   padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }

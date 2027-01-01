@@ -1,58 +1,68 @@
-import { useState } from 'react';
-import { OPTICAL_DEFAULT, OPTICAL_STAGES, runOptical } from '../lib/optical-restoration';
+import { useCallback, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { TALL, WIDE } from '../lib/light-route';
+import { OPTICAL_DEFAULT } from '../lib/optical-restoration';
 import { BACKUP_KM, SERVICE_KM } from '../lib/story-price';
-import { ModelCell } from './ModelCell';
+import { LightScene, type Beat } from './LightScene';
 import { ExhibitLink } from './nav';
 
-const frames = runOptical(OPTICAL_DEFAULT, 'restore');
 const BEATS = [
   ['Ready', 'Send the signal', 'Two cities need a working connection. Send the signal to see what the fiber does.'],
-  ['On air', 'Cut the fiber', `The signal crosses ${SERVICE_KM} km of working fiber to Columbia.`],
+  ['On air', 'Cut the fiber', `The signal crosses ${SERVICE_KM} km of working fiber to Columbia. Cut it and see what happens.`],
   ['Fiber cut', 'Take the detour', 'The working fiber is cut. No signal gets through. The model has another route via Richmond.'],
   ['Back online', 'Play again', `Back on the air. The signal now takes the ${BACKUP_KM} km detour via Richmond.`],
 ] as const;
 
-export function Prologue({ resume }: { resume?: { label: string; hash: string; go: () => void } }) {
-  const [beat, setBeat] = useState(0);
-  const [, action, description] = BEATS[beat]!;
-  const frame = frames[OPTICAL_STAGES[beat]!]!;
+const CITIES = [
+  ['ashburn', 'Ashburn', 'Virginia'],
+  ['columbia', 'Columbia', 'Maryland'],
+  ['baltimore', 'Baltimore', ''],
+  ['richmond', 'Richmond', ''],
+] as const;
+
+const at = (id: (typeof CITIES)[number][0]) => ({
+  '--x': `${WIDE.cities[id][0] * 100}%`, '--y': `${WIDE.cities[id][1] * 100}%`,
+  '--tx': `${TALL.cities[id][0] * 100}%`, '--ty': `${TALL.cities[id][1] * 100}%`,
+}) as CSSProperties;
+
+export function Prologue({ intro, elsewhere, resume }: { intro: boolean; elsewhere: boolean; resume?: { label: string; hash: string; go: () => void } }) {
+  // The light is already on when the page opens: the loading line becomes the signal.
+  const [beat, setBeat] = useState<Beat>(1);
+  const [, action, description] = BEATS[beat];
+  const cut = useCallback(() => setBeat(2), []);
+  const lit = beat === 1 || beat === 3;
   return (
-    <section id="exhibit-top" className="opening notebook-opening" aria-labelledby="pro-title">
-      <div className="opening-inner">
-        <header className="opening-intro">
-          <p className="opening-eyebrow">An exhibit about the networks behind the cloud</p>
-          <h1 id="pro-title">Can you keep the <em>light on?</em></h1>
-          <p className="opening-lede">A service needs {OPTICAL_DEFAULT.rate} Gb/s between Virginia and Maryland.
-            Follow the signal through the network, then take over when the fiber breaks.</p>
-          <ExhibitLink className="opening-trace" hash="#trace-inspector">Trace your connection <span aria-hidden="true">↗</span></ExhibitLink>
-        </header>
-        <div className="notebook-cell">
-          <div className="notebook-input opening-console">
-            <p className="notebook-prompt">In [1]</p>
-            <h2>Follow the fiber. Fix the break.</h2>
-            <p className="notebook-service">Ashburn, Virginia → Columbia, Maryland · Modeled service, {OPTICAL_DEFAULT.rate} Gb/s</p>
+    <section id="exhibit-top" className="opening" aria-labelledby="pro-title" data-intro={intro || undefined} data-lit={lit || undefined}>
+      <div className="opening-scene">
+        <LightScene beat={beat} intro={intro} elsewhere={elsewhere} onCut={cut} />
+        <ul className="opening-cities" aria-hidden="true">
+          {CITIES.map(([id, name, state]) => (
+            <li key={id} data-city={id} style={at(id)}>{name}{state && <span>{state}</span>}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="opening-copy">
+        <h1 id="pro-title"><span>Can you keep</span> <span>the <em>light on?</em></span></h1>
+        <div className="opening-foot">
+          <p className="opening-lede">CloudBench is an interactive guide to the fiber networks behind the cloud. This
+            one carries a modeled {OPTICAL_DEFAULT.rate} Gb/s from Virginia to Maryland. Break it, then bring it back.</p>
+          <div className="opening-console">
             <ol aria-label="Signal preview steps">
               {BEATS.map(([label], index) => <li key={label} aria-current={index === beat ? 'step' : undefined}>{label}</li>)}
             </ol>
+            <p role="status">{description}</p>
             <div className="opening-play">
-              <button type="button" className="notebook-run" onClick={() => setBeat((beat + 1) % BEATS.length)}>{action} <span aria-hidden="true">→</span></button>
-              <p role="status">{description}</p>
+              {beat === 3 && <ExhibitLink className="button-light" hash="#optical-restoration">Run the full drill</ExhibitLink>}
+              <button type="button" className={beat === 3 ? 'button-quiet' : 'button-light'}
+                onClick={() => setBeat(((beat + 1) % BEATS.length) as Beat)}>{action}</button>
+              {resume && <ExhibitLink className="opening-resume" hash={resume.hash} onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                resume.go();
+              }}>Continue where you left off<span>{resume.label}</span></ExhibitLink>}
             </div>
           </div>
-          <ModelCell eager model={{ kind: 'network', network: frame.network, active: frame.lightpaths[0] }} notes={
-            <><strong>Out [1] · 3D route model</strong> <span>Working fiber: {SERVICE_KM} km. Possible detour: {BACKUP_KM} km via Richmond. Schematic, not to scale.</span></>
-          } />
         </div>
-        <nav className="opening-links" aria-label="Start exploring">
-          <ExhibitLink className="exhibit-beat-link" hash="#showcase">Start with the signal <span aria-hidden="true">↓</span></ExhibitLink>
-          <ExhibitLink hash="#optical-restoration">Go straight to the operator drill <span aria-hidden="true">↗</span></ExhibitLink>
-          <ExhibitLink hash="#fiber-3d">Look inside the fiber <span aria-hidden="true">↗</span></ExhibitLink>
-          {resume && <ExhibitLink hash={resume.hash} onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            resume.go();
-          }}>Continue where you left off: {resume.label}</ExhibitLink>}
-        </nav>
       </div>
     </section>
   );

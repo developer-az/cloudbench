@@ -38,7 +38,7 @@ export function OpticalRestoration({ request, debriefRequested }: {
       <header className="optical-drill-head">
         <SectionLabel id={OPTICAL_ID} className="lab-kicker" note="Modeled" />
         <h2 id="optical-drill-title">Keep Chesapeake Wave online.</h2>
-        <p>You’re on shift at Chesapeake Wave, a made-up operator. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
+        <p className="drill-deck">You’re on shift at Chesapeake Wave, a made-up operator. Light the Ashburn–Columbia service, then bring it back when the working fiber is cut.</p>
       </header>
       <OpticalConsole key={request?.nonce ?? 0} hash={request?.hash ?? OPTICAL_HASH} debriefRequested={debriefRequested} />
     </div>
@@ -181,7 +181,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
       </ol>
 
       <div className="optical-workspace">
-        <div className="optical-controls">
+        <div className="optical-brief"><div className="optical-controls">
           <p className="lab-kicker">Service {OPTICAL_SERVICE.id}</p>
           <div className="optical-beat" role="status" aria-atomic="true">
             <h3>{title}</h3>
@@ -210,7 +210,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           <div className="lab-actions">
             <button type="button" className="exhibit-beat-link" ref={mainAction} onClick={advance}>{action} <span aria-hidden="true">→</span></button>
           </div>
-        </div>
+        </div></div>
         <RouteBoard rows={rows} rate={inputs.rate} selected={boardKey}
           onSelect={(key) => setPicked(assessment ? (key === OPTICAL_CUT ? 'original' : key) : picked === key ? undefined : key)} />
         <div className="optical-lower">
@@ -232,7 +232,7 @@ function OpticalConsole({ hash, debriefRequested }: { hash: string; debriefReque
           </div>
           <ModelCell model={{ kind: 'network', network, active, focus: boardPath ?? inspected?.path ?? backup?.path, operator: true }} notes={<>
             <strong>Output · 3D model, not a map</strong>
-            <span>Amber carries traffic, mint is the route under review, and a gap with × is the cut. Schematic positions.</span>
+            <span>Amber carries traffic, blue is the route under review, and a gap with × is the cut. Schematic positions.</span>
           </>} />
         </section>
         </div>

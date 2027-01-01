@@ -15,6 +15,7 @@ import { useAnimatedNumber } from './useAnimatedNumber';
 // The current Optical view prices the route at 3.2 Tb/s; reusing it keeps every exhibit figure identical.
 const CAPACITY_GBPS = 3200;
 const FIBER = `${import.meta.env.BASE_URL}story/fiber.jpg`;
+const FIBER_WEBP = `${import.meta.env.BASE_URL}story/fiber.webp`;
 const stationPhoto = (name: string) =>
   `${import.meta.env.BASE_URL}${name.replace(/\.jpg$/, '.webp')}`;
 
@@ -181,7 +182,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
             ))}
           </div>
 
-          <WorkshopFlow label={`Photo path · stop ${activeIndex + 1} of ${stations.length}`} steps={[
+          <WorkshopFlow lit={1} label={`Photo path · stop ${activeIndex + 1} of ${stations.length}`} steps={[
             ['Previous', stations[activeIndex - 1]?.name ?? 'Photo starts here'],
             ['Selected stop', activeStation.name],
             ['Next', stations[activeIndex + 1]?.name ?? 'Photo arrives here'],
@@ -220,19 +221,38 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
                 <figcaption>{activeStation.name}</figcaption>
               </figure>
               <p className="lx-detail">{activeStation.detail}</p>
+              {activeStation.id === 'long-haul' && <p className="lx-detail">The photo shows a whole cable. <ExhibitLink hash="#fiber-3d">See one of its fibers in 3D <span aria-hidden="true">↓</span></ExhibitLink></p>}
             </div>
           </div>
         </div>
 
-        <section id="fiber-3d" className="notebook-cell fiber-cell" aria-labelledby="fiber-3d-title">
+        <section id="fiber-3d" className="notebook-cell fiber-cell night" aria-labelledby="fiber-3d-title">
           <div className="notebook-input">
             <p className="notebook-prompt">Try it</p>
-            <h3 id="fiber-3d-title" tabIndex={-1}>Look inside an optical fiber</h3>
-            <p>Turn the fiber to see the three layers, or choose Cross-section to look down its center. Show the light to see where the signal comes out.</p>
+            <h3 id="fiber-3d-title" tabIndex={-1}>Look inside one optical fiber</h3>
+            <p>A cable holds many of these. Turn the fiber to see the three layers, or choose Cross-section to look down its center. Show the light to see where the signal comes out.</p>
           </div>
+          <figure className="cable">
+            <div className="cable-photo">
+              <img src={FIBER_WEBP} alt="A cut cable. Colored sleeves come out of a black jacket, and the green one is peeled back to show the thin glass fibers packed inside it." width={960} height={248} loading="lazy" decoding="async" />
+              <svg viewBox="0 0 960 248" aria-hidden="true">
+                <path d="M62 214V196M560 20V54M784 20V52M921 20V34" />
+                <ellipse className="is-one" cx="921" cy="62" rx="24" ry="28" />
+              </svg>
+              {[['1', 'Cable', 6.5, 90], ['2', 'One sleeve', 58.3, 9], ['3', 'Its fibers', 81.7, 9], ['4', 'One fiber', 94, 9]].map(([n, name, x, y]) =>
+                <b key={n} data-n={n} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true"><i>{n}</i> {name}</b>)}
+            </div>
+            <ol>
+              <li><strong>The cable</strong><span>Everything inside the black jacket.</span></li>
+              <li><strong>One sleeve</strong><span>A single colored tube. The green one is peeled back here.</span></li>
+              <li><strong>Its fibers</strong><span>Each sleeve is packed with hair-thin glass fibers.</span></li>
+              <li data-model><strong>One fiber</strong><span>Just one of those. This is the 3D model below.</span></li>
+            </ol>
+            <figcaption>Photo by <a href="https://commons.wikimedia.org/wiki/File:RibbonCutout1.jpg" target="_blank" rel="noreferrer">Infestor</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></figcaption>
+          </figure>
           <ModelCell model={{ kind: 'fiber' }} notes={<>
-            <strong>Output · 3D fiber cutaway</strong>
-            <span>The outer coating protects the glass. The cladding surrounds the core that guides light. Layer sizes are exaggerated for teaching.</span>
+            <strong>One fiber, cut away in 3D</strong>
+            <span>This is a single strand, not the cable or a sleeve. The outer coating protects the glass. The cladding surrounds the core that guides light. Layer sizes are exaggerated for teaching.</span>
           </>} />
         </section>
         <div className="lx-distance">

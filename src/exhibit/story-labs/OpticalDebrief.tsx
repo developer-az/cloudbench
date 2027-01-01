@@ -77,10 +77,10 @@ export function OpticalDebrief({
         </div>
       </figure>
       <p className="optical-note">The model switches to a surviving reservation in the cut step. It does not simulate timing, packet loss, or hitless protection (switching with no lost data). Held slots cannot be allocated to another service in this model.</p>
-      <ExhibitLink className="exhibit-beat-link" hash="#cost">
-        Compare fiber and cloud costs <span aria-hidden="true">→</span>
+      <ExhibitLink className="exhibit-beat-link" hash="#showcase">
+        Next: how data becomes light <span aria-hidden="true">→</span>
       </ExhibitLink>
-      <p className="optical-note">The next section starts with <ExhibitLink hash="#link-price">the price of this link, with and without its backup</ExhibitLink>. Its cost calculator then uses a separate single-link example, which does not price this backup.</p>
+      <p className="optical-note">Want the price of this first? <ExhibitLink hash="#cost">Compare fiber and cloud costs</ExhibitLink> starts with <ExhibitLink hash="#link-price">this link, with and without its backup</ExhibitLink>. Its cost calculator then uses a separate single-link example, which does not price this backup.</p>
       {example && <p><ExhibitLink hash={OPTICAL_HASH}>Run the drill with your own strategy</ExhibitLink></p>}
     </div>
   );

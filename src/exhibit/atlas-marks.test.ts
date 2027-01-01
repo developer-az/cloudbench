@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import readme from '../../public/logos/README.md?raw';
 import data from '../data/atlas-sites.json';
 import type { AtlasSite } from '../lib/atlas';
-import { COUNTRY_NAMES, LOGO_SHAPE, placeMark, type Country } from './atlas-marks';
+import { COUNTRY_NAMES, LOGO_SHAPE, LINK_MARKS, orgOf, ORGS, pinLogo, placeMark, type Country } from './atlas-marks';
 
 const files = Object.keys(import.meta.glob('../../public/{logos,flags}/*.svg', { query: '?url' }));
 const sites = data.sites as unknown as AtlasSite[];
@@ -13,18 +13,28 @@ const BOXES: Record<Country, [south: number, north: number, west: number, east: 
 };
 
 describe('Atlas marks', () => {
-  it('puts a logo only on the operator’s own offices and cloud regions, from a listed local file', () => {
+  it('puts a logo only on places listed under that organization, from a listed local file', () => {
     for (const site of sites) {
       const { logo } = placeMark(site);
       if (!logo) continue;
-      expect(['hq', 'office', 'cloud-region']).toContain(site.kind);
+      // Anything that is not the company's own office or region must be a NOAA node or a named trial partner.
+      if (!['hq', 'office', 'cloud-region'].includes(site.kind)) expect(['noaa', 'internet2', 'meta'], site.id).toContain(logo);
       expect(files).toContain(`../../public/logos/${logo}.svg`);
       expect(readme).toContain(`\`${logo}.svg\``);
       expect(LOGO_SHAPE[logo]).toBeGreaterThan(0);
     }
     const logoOf = (id: string) => placeMark(sites.find((site) => site.id === id)!).logo;
     expect([logoOf('ciena-fulton'), logoOf('azure-eastus'), logoOf('microsoft-redmond'), logoOf('infinera-sanjose')]).toEqual(['ciena', 'azure', 'microsoft', 'nokia']);
-    expect([logoOf('noaa-suitland'), logoOf('mbc-annapolis'), logoOf('trial-singapore')]).toEqual([undefined, undefined, undefined]);
+    expect([logoOf('noaa-suitland'), logoOf('trial-chicago'), logoOf('trial-singapore')]).toEqual(['noaa', 'internet2', 'meta']);
+    // No single organization runs these, so they keep a plain symbol.
+    expect(['ashburn', 'columbia', 'dallas-hub', 'virginia-beach-landing'].map(logoOf)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+  it('gives the Maryland cooperative initials, not a made-up logo, and every organization at least one place', () => {
+    const mbc = placeMark(sites.find((site) => site.id === 'mbc-annapolis')!);
+    expect([mbc.logo, mbc.letters]).toEqual([undefined, 'MBC']);
+    expect(pinLogo('gcp')).toBe('google');
+    for (const org of ORGS) expect(sites.some((site) => orgOf(site) === org.id), org.id).toBe(true);
+    for (const id of Object.keys(LINK_MARKS)) expect(data.links.some((link) => link.id === id), id).toBe(true);
   });
   it('shows a flag only where the pin sits in that country, never on a proxy endpoint', () => {
     for (const site of sites) {

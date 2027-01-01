@@ -69,9 +69,9 @@ export function ExhibitReachChart({
   if (compact) {
     return (
       <svg className="nv-thumb-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
-        <line x1={left} y1={H - bottom} x2={W - 4} y2={H - bottom} stroke="#d4c9b4" strokeWidth="1" />
-        <polyline points={pts.join(' ')} fill="none" stroke="#0b3558" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx={trialX} cy={trialY} r="4" fill="#b8782c" stroke="#14110d" strokeWidth="1" />
+        <line x1={left} y1={H - bottom} x2={W - 4} y2={H - bottom} stroke="#d8dde6" strokeWidth="1" />
+        <polyline points={pts.join(' ')} fill="none" stroke="#1f3a68" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx={trialX} cy={trialY} r="4" fill="#c87a10" stroke="#10141d" strokeWidth="1" />
       </svg>
     );
   }
@@ -86,8 +86,8 @@ export function ExhibitReachChart({
       >
         {[400, 800, 1200, 1600].map((g) => (
           <g key={g}>
-            <line x1={left} y1={yScale(g)} x2={W - 4} y2={yScale(g)} stroke="#d4c9b4" strokeWidth="1" />
-            <text x={left - 6} y={yScale(g) + 4} textAnchor="end" fontSize="10" fill="#6a6256">
+            <line x1={left} y1={yScale(g)} x2={W - 4} y2={yScale(g)} stroke="#d8dde6" strokeWidth="1" />
+            <text x={left - 6} y={yScale(g) + 4} textAnchor="end" fontSize="10" fill="#535d70">
               {formatRate(g)}
             </text>
           </g>
@@ -99,7 +99,7 @@ export function ExhibitReachChart({
             y={H - bottom + 16}
             textAnchor="middle"
             fontSize="10"
-            fill="#6a6256"
+            fill="#535d70"
           >
             {km(tick)}
           </text>
@@ -107,22 +107,22 @@ export function ExhibitReachChart({
         <polyline
           points={pts.join(' ')}
           fill="none"
-          stroke="#0b3558"
+          stroke="#1f3a68"
           strokeWidth="3"
           strokeLinejoin="round"
         />
-        <text x={left + 4} y={yScale(fastest.gbps) - 5} fontSize="10" fill="#0b3558">
+        <text x={left + 4} y={yScale(fastest.gbps) - 5} fontSize="10" fill="#1f3a68">
           Ciena model
         </text>
-        <circle cx={xScale(modelKm)} cy={trialY} r="4" fill="none" stroke="#0b3558" strokeWidth="1.5" strokeDasharray="3 2" />
-        <circle cx={trialX} cy={trialY} r="5" fill="#b8782c" stroke="#14110d" strokeWidth="1.5" />
+        <circle cx={xScale(modelKm)} cy={trialY} r="4" fill="none" stroke="#1f3a68" strokeWidth="1.5" strokeDasharray="3 2" />
+        <circle cx={trialX} cy={trialY} r="5" fill="#c87a10" stroke="#10141d" strokeWidth="1.5" />
         <text
           x={labelAnchor === 'end' ? trialX - 8 : trialX + 8}
           y={trialY - 9}
           textAnchor={labelAnchor}
           fontSize="10"
           fontWeight="600"
-          fill="#14110d"
+          fill="#10141d"
         >
           {pointName}
         </text>

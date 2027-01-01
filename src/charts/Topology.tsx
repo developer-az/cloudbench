@@ -61,8 +61,8 @@ export function Topology({
         const mx = a.x + (z.x - a.x) * t;
         const my = a.y + (z.y - a.y) * t;
         const focused = focus.includes(span.id);
-        const spanColor = signalLabels ? '#758b81' : '#b3aa9a';
-        const focusColor = signalLabels ? '#c5b794' : CHART.ink;
+        const spanColor = signalLabels ? '#727d91' : '#98a2b4';
+        const focusColor = signalLabels ? '#bcc4d1' : CHART.ink;
         return (
           <g key={span.id}>
             {signalLabels && !span.up ? (

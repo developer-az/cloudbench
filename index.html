@@ -2,17 +2,57 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f4f1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07090e" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta
       name="description"
       content="Follow an optical signal, explore reported routes, compare rate and reach, and restore a modeled Chesapeake link after a fiber cut."
     />
-    <title>CloudBench — Keep the light on</title>
+    <title>CloudBench: Keep the light on</title>
+    <style>
+      /* The loading line. It is the same curve the opening draws, so the page opens out of it. */
+      html { background: #07090e; }
+      body { margin: 0; }
+      #boot { position: fixed; inset: 0 0 auto; height: 100svh; z-index: 100; background: #07090e; color: #a7b0c2; font: 500 14px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; transition: opacity .4s ease-out; }
+      #boot[data-done] { opacity: 0; pointer-events: none; }
+      #boot svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+      #boot path { vector-effect: non-scaling-stroke; }
+      #boot .glass { stroke: #2a3140; stroke-width: 1.5; }
+      #boot .light { stroke: #ffc46b; stroke-width: 2.5; clip-path: inset(-20% calc(100% - var(--lit, 9%)) -20% 0); transition: clip-path .32s cubic-bezier(.3, .7, .3, 1); }
+      #boot .glow { filter: drop-shadow(0 0 6px #ff9a3c) drop-shadow(0 0 18px #ff7a33); }
+      #boot .tall { display: none; }
+      #boot p { position: absolute; left: clamp(20px, 4vw, 64px); bottom: clamp(28px, 6vh, 64px); margin: 0; }
+      #boot a { color: #fff; }
+      #boot .slow { visibility: hidden; animation: boot-slow 0s 9s forwards; }
+      @keyframes boot-slow { to { visibility: visible; } }
+      @media (max-width: 760px) { #boot .wide { display: none; } #boot .tall { display: inline; } }
+      @media (prefers-reduced-motion: reduce) { #boot, #boot .light { transition: none; } }
+    </style>
   </head>
   <body>
+    <div id="boot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g class="wide"><path class="glass" d="M9 40C30 50 52 8 80 20" /><g class="glow"><path class="light" d="M9 40C30 50 52 8 80 20" /></g></g>
+        <g class="tall"><path class="glass" d="M13 30C34 40 50 8 76 15" /><g class="glow"><path class="light" d="M13 30C34 40 50 8 76 15" /></g></g>
+      </svg>
+      <p><span role="status">Lighting the fiber</span> <span class="slow">· taking longer than usual. <a href="">Reload</a></span></p>
+      <noscript><p>CloudBench needs JavaScript to run its models.</p></noscript>
+    </div>
     <div id="root"></div>
+    <script>
+      // Each step is a real one: the app's code arrived, it rendered, its type is ready, the page you asked for is in place.
+      window.cloudbenchBoot = {
+        lit: function (share) { var boot = document.getElementById('boot'); if (boot) boot.style.setProperty('--lit', share + '%'); },
+        done: function () {
+          var boot = document.getElementById('boot');
+          if (!boot || boot.hasAttribute('data-done')) return;
+          this.lit(100);
+          boot.setAttribute('data-done', '');
+          setTimeout(function () { boot.remove(); }, 450);
+        }
+      };
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
