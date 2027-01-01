@@ -31,7 +31,8 @@
   color: var(--on-scope);
   transition: background var(--dur-med), color var(--dur-med);
 }
-.chapter-bar[data-over-light] { background: var(--n-0); color: var(--ink); box-shadow: 0 1px var(--hairline); }
+.chapter-bar[data-over='dark'] { background: #07090e; box-shadow: 0 1px var(--instrument-line); }
+.chapter-bar[data-over='light'] { background: var(--n-0); color: var(--ink); box-shadow: 0 1px var(--hairline); }
 .chapter-bar[data-open] { background: var(--n-950); color: var(--on-scope); box-shadow: 0 1px var(--instrument-line); }
 .exhibit .chapter-bar :is(a, button):focus-visible { outline-color: currentColor; box-shadow: none; }
 
@@ -266,8 +267,8 @@
   align-items: stretch;
   border-bottom: 1px solid var(--hairline);
 }
-.starts-list { padding: clamp(56px, 8vw, 120px) clamp(24px, 5vw, 88px) clamp(48px, 7vw, 104px) max(var(--gutter), calc((100vw - var(--measure)) / 2)); }
-.starts h2 { max-width: 12ch; margin: 0 0 clamp(24px, 4vw, 52px); font-size: var(--text-title); line-height: 1; letter-spacing: -.035em; }
+.starts-list { padding: clamp(56px, 8vw, 120px) clamp(24px, 5vw, 88px) clamp(48px, 7vw, 104px) var(--edge); }
+.starts h2 { max-width: 14ch; margin: 0 0 clamp(24px, 4vw, 52px); font-size: clamp(2.125rem, 4.4vw, 4rem); line-height: 1; letter-spacing: -.035em; }
 .start {
   position: relative;
   display: block;
@@ -302,9 +303,7 @@
   display: grid;
   align-content: center;
   min-width: 0;
-  padding: clamp(40px, 5vw, 80px) var(--gutter);
-  background: var(--n-950);
-  color: var(--on-scope);
+  padding: clamp(40px, 5vw, 80px) var(--edge) clamp(40px, 5vw, 80px) 0;
 }
 @media (max-width: 960px) {
   .starts { grid-template-columns: minmax(0, 1fr); }

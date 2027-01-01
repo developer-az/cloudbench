@@ -4,7 +4,7 @@
   --atlas-amber: var(--amber-600);
   --corridor: #77e1cd;
   --trial: var(--amber-200);
-  --measure: #b8d5ff;
+  --tls: #b8d5ff;
 
   position: relative;
   padding: var(--chapter-gap) 0;
@@ -15,38 +15,6 @@
   max-width: 1276px;
   margin: 0 auto;
   padding: 0 clamp(20px, 3.4vw, 48px);
-}
-
-.atlas-chapter {
-  margin: 0;
-  font-size: var(--text-mini);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.atlas-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.atlas-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 620;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.atlas-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--n-700);
-  text-wrap: pretty;
 }
 
 /* ── View switch ───────────────────────────────────────────────────────── */
@@ -115,7 +83,7 @@
 }
 
 .atlas-layer[aria-pressed='true'] {
-  color: var(--on-scope);
+  color: var(--on-action);
   border-color: var(--action);
   background: var(--action);
 }
@@ -124,10 +92,13 @@
 
 .atlas-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(285px, 320px);
+  /* The map takes the whole window; the words beside it keep the page's right edge. */
+  grid-template-columns: minmax(0, 1fr) minmax(285px, 340px);
   gap: var(--space-2) clamp(20px, 2.7vw, 40px);
   align-items: start;
-  margin-top: var(--space-2);
+  width: 100vw;
+  margin: var(--space-2) calc(50% - 50vw) 0;
+  padding-inline-end: var(--edge);
 }
 
 .atlas-figure {
@@ -137,14 +108,15 @@
 }
 
 .atlas-map {
+  position: relative;
   min-width: 0;
-  background: var(--n-900);
+  background: radial-gradient(90% 80% at 40% 40%, #121927, #0a0d15 75%);
 }
 
 .atlas-svg {
   display: block;
   width: 100%;
-  height: clamp(350px, 50vh, 485px);
+  height: clamp(420px, 74vh, 780px);
   overflow: hidden;
 }
 .atlas-svg { cursor: grab; touch-action: pan-x pan-y; }
@@ -154,8 +126,8 @@
 .atlas-graticule polyline { fill: none; stroke: rgb(from var(--n-400) r g b / 0.26); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .atlas-land path {
-  fill: var(--n-700);
-  stroke: var(--n-400);
+  fill: #1f2838;
+  stroke: #465268;
   stroke-width: 1;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -180,11 +152,11 @@
   pointer-events: none;
 }
 
-.atlas-link--measure { stroke: var(--measure); stroke-dasharray: 1 7; }
+.atlas-link--measure { stroke: var(--tls); stroke-dasharray: 1 7; }
 .atlas-link--corridor { stroke: var(--corridor); }
 .atlas-link--trial { stroke: var(--trial); stroke-dasharray: 10 8; }
 .atlas-link.is-selected { stroke-width: 4; filter: drop-shadow(0 0 4px currentColor); }
-.atlas-link--measure.is-selected { color: var(--measure); }
+.atlas-link--measure.is-selected { color: var(--tls); }
 .atlas-link--corridor.is-selected { color: var(--corridor); }
 .atlas-link--trial.is-selected { color: var(--trial); }
 .atlas-svg [role='button']:is(:hover, :focus-visible) .atlas-link { stroke-width: 4; }
@@ -217,8 +189,9 @@
 /* ── Credit and panel ──────────────────────────────────────────────────── */
 
 .atlas-credit {
-  padding: 10px 14px;
-  border-top: 1px solid rgb(from var(--n-400) r g b / 0.44);
+  padding: 12px var(--edge);
+  padding-inline-end: var(--space-2);
+  border: 0;
   font-size: var(--text-small);
   color: var(--instrument-dim);
 }
@@ -537,32 +510,21 @@
 @media (max-width: 960px) {
   .atlas-stage {
     grid-template-columns: minmax(0, 1fr);
+    padding-inline-end: 0;
   }
 
   .atlas-panel {
     gap: var(--space-1);
+    padding-inline: var(--gutter);
     max-width: 44rem;
   }
 }
 
 @media (max-width: 760px) {
-  .atlas-svg { height: 320px; }
+  .atlas-svg { height: 400px; }
   .atlas-routes { gap: 0 12px; }
   .atlas-routes span { width: 100%; padding-top: 5px; }
   .atlas-routes a { font-size: var(--text-small); }
-  .atlas-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .atlas-deck {
-    margin-bottom: 0;
-    font-size: 16px;
-  }
-
-  .atlas-mast h2 {
-    font-size: clamp(2.5rem, 12vw, 3.4rem);
-  }
 
 }
 

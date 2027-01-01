@@ -40,11 +40,13 @@ export default function Sections(props: SectionsProps) {
   useEffect(onReady, [onReady]);
   return (
     <>
-      <CienaWall />
-      <AtlasAct request={props.atlasRequest} />
-      <ArenaAct kind={props.arenaMode} />
-      <div className="drill-chapter">
-        <OpticalRestoration request={props.opticalRequest} debriefRequested={props.debriefRequested} />
+      <div className="night">
+        <CienaWall />
+        <AtlasAct request={props.atlasRequest} />
+        <ArenaAct kind={props.arenaMode} />
+        <div className="drill-chapter">
+          <OpticalRestoration request={props.opticalRequest} debriefRequested={props.debriefRequested} />
+        </div>
       </div>
       <CostAct />
       <LightAct vendors={vendors} />

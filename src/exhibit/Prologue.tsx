@@ -35,7 +35,7 @@ const STARTS = [
   ['#fiber-3d', 'Look inside the fiber', 'Turn a strand of glass around and see where the light travels.'],
 ] as const;
 
-export function Prologue({ intro, resume }: { intro: boolean; resume?: { label: string; hash: string; go: () => void } }) {
+export function Prologue({ intro, elsewhere, resume }: { intro: boolean; elsewhere: boolean; resume?: { label: string; hash: string; go: () => void } }) {
   // The light is already on when the page opens: the loading line becomes the signal.
   const [beat, setBeat] = useState<Beat>(1);
   const [, action, description] = BEATS[beat];
@@ -46,7 +46,7 @@ export function Prologue({ intro, resume }: { intro: boolean; resume?: { label: 
     <>
       <section id="exhibit-top" className="opening" aria-labelledby="pro-title" data-intro={intro || undefined} data-lit={lit || undefined}>
         <div className="opening-scene">
-          <LightScene beat={beat} intro={intro} onCut={cut} />
+          <LightScene beat={beat} intro={intro} elsewhere={elsewhere} onCut={cut} />
           <ul className="opening-cities" aria-hidden="true">
             {CITIES.map(([id, name, state]) => (
               <li key={id} data-city={id} style={at(id)}>{name}{state && <span>{state}</span>}</li>
@@ -73,7 +73,7 @@ export function Prologue({ intro, resume }: { intro: boolean; resume?: { label: 
         </div>
       </section>
 
-      <section className="starts" aria-labelledby="starts-title">
+      <section className="starts night" aria-labelledby="starts-title">
         <div className="starts-list">
           <h2 id="starts-title">Where do you want to start?</h2>
           <nav aria-label="Start exploring">

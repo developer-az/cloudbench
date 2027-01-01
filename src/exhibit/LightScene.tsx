@@ -33,7 +33,8 @@ const strands = (count: number): Strand[] => Array.from({ length: count }, (_, i
  * The opening's light: a bundle of glass that carries the signal, breaks, and hands over to the detour.
  * Decorative for assistive tech; the button and status text beside it say and do the same things.
  */
-export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean; onCut: () => void }) {
+/** `elsewhere`: the visit begins at a chapter further down. */
+export function LightScene({ beat, intro, elsewhere, onCut }: { beat: Beat; intro: boolean; elsewhere: boolean; onCut: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hint = useRef<HTMLSpanElement>(null);
   const live = useRef({ beat, onCut, since: 0, cutAt: .52, redraw: () => {} });
@@ -59,7 +60,7 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
     const bloomCtx = bloom.getContext('2d')!;
     const pointer = { x: -999, y: -999, pull: 0, over: false };
     const opened = performance.now();
-    let width = 0, height = 0, frame = 0, visible = true, last = 0, burst = 0;
+    let width = 0, height = 0, frame = 0, visible = !elsewhere, last = 0, burst = 0;
     // A slow machine gets fewer strands rather than a slow page.
     let lite = false, slow = 0;
     let bundle: Strand[] = [], lean: Strand[] = [], sparks: Spark[] = [];
@@ -237,14 +238,22 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
       }
     };
 
-    const loop = (now: number) => { frame = 0; draw(now); if (visible && !still.matches && !document.hidden) frame = requestAnimationFrame(loop); };
+    const loop = (now: number) => { frame = 0; if (!visible) return; draw(now); if ( !still.matches && !document.hidden) frame = requestAnimationFrame(loop); };
     const wake = () => { if (!frame) frame = requestAnimationFrame(loop); };
     state.redraw = wake;
 
-    const resize = new ResizeObserver(() => { size(); draw(performance.now()); });
+    const resize = new ResizeObserver(() => { size(); if (visible) draw(performance.now()); });
     resize.observe(node);
     const seen = new IntersectionObserver(([entry]) => { visible = !!entry?.isIntersecting; if (visible) wake(); });
-    seen.observe(node);
+    // A link into a chapter starts at the top for a moment behind the loading line. Nothing is drawn for that.
+    let waiting = 0;
+    const watch = () => {
+      window.clearTimeout(waiting);
+      window.removeEventListener('scroll', watch);
+      seen.observe(node);
+    };
+    if (elsewhere) { window.addEventListener('scroll', watch, { once: true, passive: true }); waiting = window.setTimeout(watch, 1500); }
+    else watch();
 
     const locate = (event: PointerEvent) => {
       const box = node.getBoundingClientRect();
@@ -278,6 +287,8 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
     wake();
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(waiting);
+      window.removeEventListener('scroll', watch);
       resize.disconnect(); seen.disconnect();
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerleave', leave);
@@ -286,7 +297,7 @@ export function LightScene({ beat, intro, onCut }: { beat: Beat; intro: boolean;
       still.removeEventListener('change', wake);
       state.redraw = () => {};
     };
-  }, [intro]);
+  }, [intro, elsewhere]);
 
   return (
     <>

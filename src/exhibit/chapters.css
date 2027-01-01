@@ -1,39 +1,75 @@
 /* Chapter furniture: how every section opens, its controls, and the panels inside it. */
 
-/* ── Chapter heads ── */
+/* ── Chapter heads ──
+   The fiber crosses, the chapter says its name, the headline takes the width, then two columns say why and what. */
 
-.exhibit .guide-chapter { margin-bottom: clamp(28px, 4vw, 56px); }
-.guide-chapter-mark { display: flex; align-items: baseline; gap: 12px; padding-top: 14px; border-top: 2px solid var(--chapter-label, var(--ink)); }
-.guide-chapter-mark > span { color: var(--chapter-label, var(--ink)); font: 500 var(--text-note) var(--mono); }
-.exhibit .guide-chapter-mark p { margin: 0; color: var(--chapter-label, var(--ink)); font: 620 var(--text-note)/1.35 var(--sans); }
-.exhibit .guide-chapter .section-why { max-width: 60ch; margin: 8px 0 0; font: 400 var(--text-deck)/1.45 var(--sans); }
-.exhibit :is(.lx, .method-act) .guide-chapter { --chapter-label: var(--signal-light); }
-.exhibit :is(.cw-mast, .atlas-mast, .arena-mast, .cost-mast, .bench-mast, .model-mast, .fa-mast, .init-mast, .story-mast, .method-mast) {
+.exhibit :is(.cw-head, .atlas-head, .arena-head, .optical-drill-head, .cost-head, .lx-head, .bench-head, .model-head, .fa-head, .init-head, .story-head, .method-head) {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--space-2) clamp(24px, 5vw, 88px);
-  margin-bottom: clamp(28px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 clamp(24px, 5vw, 88px);
+  max-width: none;
+  margin: 0 0 clamp(36px, 5vw, 72px);
+  padding: 0;
+  border: 0;
 }
-.exhibit :is(.cw-deck, .atlas-deck, .arena-deck, .cost-deck, .bench-deck, .model-deck, .fa-deck, .init-deck, .story-deck, .method-deck) {
-  max-width: 62ch;
-  margin: 0 0 .3em;
-  line-height: 1.5;
+.exhibit header :is(.guide-chapter, [class$='-mast']) { display: contents; }
+.strand, .guide-chapter-mark { grid-column: 1 / -1; order: -2; }
+.strand {
+  position: relative;
+  width: 100vw;
+  height: clamp(72px, 9vw, 132px);
+  margin: 0 calc(50% - 50vw) clamp(20px, 3vw, 44px);
+  pointer-events: none;
 }
-.exhibit main :is(.cw-heading, .lx-head h2, [class$='-mast'] h2, .optical-drill h2) {
-  max-width: 16ch;
-  margin: 0;
+.strand svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+.strand path { fill: none; stroke: var(--strand, var(--n-300)); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.strand [data-state='lit'] path { stroke: var(--strand-lit, var(--amber-600)); opacity: .55; }
+.strand [data-state='lit'] path:last-child { stroke-width: 2.5; opacity: 1; }
+:is(.night, .lx, .method-act) .strand { --strand: #333c4d; --strand-lit: var(--amber-300); }
+.exhibit .strand .strand-halo { stroke-width: 22; opacity: .06; }
+.exhibit .strand .strand-halo.is-near { stroke-width: 9; opacity: .14; }
+.guide-chapter-mark { display: flex; align-items: baseline; gap: 14px; }
+.guide-chapter-mark > span { color: var(--chapter-label, var(--ink)); font: 500 var(--text-body) var(--mono); }
+.exhibit .guide-chapter-mark p { margin: 0; color: var(--chapter-label, var(--ink)); font: 620 var(--text-body)/1.35 var(--sans); font-stretch: 108%; }
+.exhibit main header :is(.cw-heading, [class$='-mast'] h2, h2#optical-drill-title) {
+  grid-column: 1 / -1;
+  order: -1;
+  max-width: 15ch;
+  margin: 14px 0 clamp(24px, 3.4vw, 52px);
   font-family: var(--sans);
   font-size: var(--text-title);
   font-weight: 620;
-  font-stretch: 120%;
-  line-height: .98;
-  letter-spacing: -.04em;
+  font-stretch: 122%;
+  line-height: .96;
+  letter-spacing: -.045em;
 }
-.exhibit main h3 { font-weight: 620; font-stretch: 108%; letter-spacing: -.02em; }
+.exhibit .section-why { max-width: 30ch; margin: 0; color: var(--ink); font: 560 clamp(1.25rem, 1.9vw, 1.75rem)/1.28 var(--sans); font-stretch: 106%; letter-spacing: -.015em; text-wrap: balance; }
+.exhibit header :is(.cw-deck, .atlas-deck, .arena-deck, .cost-deck, .lx-deck, .bench-deck, .model-deck, .fa-deck, .init-deck, .story-deck, .method-deck, .drill-deck) {
+  max-width: 54ch;
+  margin: .2em 0 0;
+  padding: 0;
+  color: var(--chapter-deck, var(--muted));
+  font: 400 var(--text-deck)/1.5 var(--sans);
+}
+.exhibit :is(.lx, .method-act) { --chapter-deck: var(--instrument-dim); }
+.exhibit :is(.lx, .method-act) .section-why { color: var(--on-scope); }
+.exhibit :is(.night, .lx, .method-act) .guide-chapter-mark { --chapter-label: var(--signal-light); }
+.exhibit main h3 { font-weight: 620; font-stretch: 112%; letter-spacing: -.025em; }
 @media (max-width: 860px) {
-  .exhibit :is(.cw-mast, .atlas-mast, .arena-mast, .cost-mast, .bench-mast, .model-mast, .fa-mast, .init-mast, .story-mast, .method-mast) { grid-template-columns: minmax(0, 1fr); }
+  .exhibit :is(.cw-head, .atlas-head, .arena-head, .optical-drill-head, .cost-head, .lx-head, .bench-head, .model-head, .fa-head, .init-head, .story-head, .method-head) { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
 }
+
+/* Light follows the scroll, and each headline rises into place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .strand { view-timeline: --strand block; }
+    .strand [data-state='lit'] { animation: strand-light linear both; animation-timeline: --strand; animation-range: entry 20% cover 62%; }
+    .strand[data-from='right'] [data-state='lit'] { --strand-start: inset(-60px 0 -60px 100%); }
+    .exhibit main header h2 { animation: chapter-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
+  }
+}
+@keyframes strand-light { from { clip-path: var(--strand-start, inset(-60px 100% -60px 0)); } to { clip-path: inset(-60px 0 -60px 0); } }
+@keyframes chapter-rise { from { opacity: .15; transform: translateY(48px); } }
 
 /* ── Controls ── */
 
@@ -58,7 +94,7 @@
   padding: 8px 20px;
   border-radius: var(--radius);
   background: var(--action);
-  color: var(--on-scope);
+  color: var(--on-action);
   font-weight: 620;
   transition: background var(--dur-fast);
 }

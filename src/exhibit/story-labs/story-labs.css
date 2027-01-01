@@ -222,7 +222,7 @@
 
 .lab-btn--primary:not(:disabled) {
   background: var(--action);
-  color: var(--on-scope);
+  color: var(--on-action);
   border-color: var(--action);
 }
 

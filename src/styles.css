@@ -18,9 +18,9 @@
   unicode-range: U+2190, U+2192, U+2194, U+2248, U+2260, U+2264, U+2265, U+3BC;
 }
 
-:root {
-  color-scheme: light;
-
+/* The neutral scale. Instruments that were always dark keep it inside the night half. */
+:root,
+.night :is(.signal-instrument, .atlas-svg, .model3d-viewport, .mac-desktop, .comparison-mark) {
   --n-0: #ffffff;
   --n-50: #f4f6f9;
   --n-100: #e9ecf2;
@@ -33,6 +33,10 @@
   --n-800: #212734;
   --n-900: #10141d;
   --n-950: #07090e;
+}
+
+:root {
+  color-scheme: light;
 
   --amber-50: #fff6e6;
   --amber-100: #ffe8c2;
@@ -61,6 +65,7 @@
   --action: var(--n-900);
   --action-hover: var(--n-700);
   --action-pale: var(--n-100);
+  --on-action: var(--n-0);
 
   /* Light surfaces */
   --instrument-bg: var(--n-950);
@@ -84,12 +89,13 @@
   /* Type. Headlines use the wide end of the same variable face the text uses. */
   --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --text-mini: .8125rem;
-  --text-small: .875rem;
-  --text-note: .9375rem;
+  --text-mini: .875rem;
+  --text-small: .9375rem;
+  --text-note: 1rem;
   --text-body: 1.0625rem;
   --text-deck: clamp(1.125rem, 1.5vw, 1.3125rem);
-  --text-title: clamp(2.125rem, 4.9vw, 4.5rem);
+  --text-title: clamp(2.5rem, 6.6vw, 6.25rem);
+  --text-section: clamp(1.625rem, 2.7vw, 2.5rem);
   --text-hero: clamp(2.7rem, min(7.6vw, 13.4svh), 8.5rem);
 
   --space-1: 8px;
@@ -99,6 +105,8 @@
   --chapter-gap: clamp(64px, 8vw, 120px);
   --gutter: clamp(20px, 4vw, 64px);
   --measure: 1360px;
+  /* Where text starts inside something that runs the full width of the window. */
+  --edge: max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter)));
   --radius: 4px;
   --line-weight: 1px;
   --target: 44px;
@@ -109,6 +117,66 @@
   --dur-fast: 140ms;
   --dur-med: 280ms;
   --dur-slow: 700ms;
+}
+
+/* The night half: from the opening through the drill, where the page is about light.
+   The same names turn over, so every control and panel follows without rules of its own. */
+.night {
+  color-scheme: dark;
+
+  --n-0: #07090e;
+  --n-50: #10141d;
+  --n-100: #1b212d;
+  --n-200: #2a3140;
+  --n-300: #3b4454;
+  --n-400: #727d91;
+  --n-500: #8490a5;
+  --n-600: #a7b0c2;
+  --n-700: #c9d0dc;
+  --n-800: #e3e7ee;
+  --n-900: #f5f7fb;
+  --n-950: #ffffff;
+
+  --room: var(--n-0);
+  --room-deep: var(--n-100);
+  --paper: var(--n-0);
+  --panel: var(--n-50);
+  --ink: var(--n-900);
+  --muted: var(--n-600);
+  --hairline: var(--n-200);
+  --control-line: #69748a;
+  --action: var(--n-900);
+  --action-hover: #ffffff;
+  --action-pale: #1f2634;
+  --on-action: #07090e;
+
+  --amber-600: var(--amber-400);
+  --amber-700: var(--amber-300);
+  --signal: var(--amber-300);
+  --signal-ink: var(--amber-300);
+  --signal-pale: #3a2608;
+  --signal-core: var(--amber-400);
+  --alarm: #ff6f60;
+  --alarm-ink: #ffb0a7;
+  --alarm-pale: #34110d;
+  --steer: #93a6ff;
+
+  background: var(--room);
+  color: var(--ink);
+}
+
+/* The recreated Mac screen stays a light screen. */
+.night .mac-desktop {
+  color-scheme: light;
+  --room: var(--n-0);
+  --paper: var(--n-0);
+  --panel: var(--n-50);
+  --ink: var(--n-900);
+  --muted: var(--n-600);
+  --hairline: var(--n-200);
+  --control-line: var(--n-500);
+  --action: var(--n-900);
+  --on-action: var(--n-0);
 }
 
 @media (max-width: 760px) {
@@ -156,6 +224,7 @@ h1, h2 {
 }
 
 h3, h4, h5 { text-wrap: balance; }
+p, dd { text-wrap: pretty; }
 
 img,
 svg {

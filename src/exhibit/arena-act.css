@@ -12,37 +12,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.arena-kicker {
-  margin: 0 0 10px;
-  font-size: var(--text-mini);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.arena-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-}
-
-.arena-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 620;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.arena-deck {
-  max-width: 46ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--n-700);
-  text-wrap: pretty;
-}
-
 .arena-toggle {
   margin-top: var(--space-2);
 }
@@ -84,6 +53,8 @@
 
 .arena-plot svg :is(line, path) { stroke: rgb(from var(--n-400) r g b / 0.51); fill: none; }
 .arena-plot svg text { font: 11px var(--mono); fill: var(--instrument-dim); }
+.exhibit .arena-plot svg .arena-beam-a { stroke: var(--on-scope); stroke-width: 2.5; opacity: .8; }
+.exhibit .arena-plot svg .arena-beam-b { stroke: var(--signal-light); stroke-width: 2.5; filter: drop-shadow(0 0 3px rgb(255 154 60 / .8)); }
 .arena-mark-a { fill: var(--n-200); stroke: var(--instrument-bg); stroke-width: 1.4; }
 .arena-mark-b { fill: var(--signal-light); stroke: var(--instrument-bg); stroke-width: 1.4; }
 .arena-reach-verdict h4 { margin: 0; padding: 0 0 var(--space-1); font-size: var(--text-deck); }
@@ -519,10 +490,6 @@
 }
 
 @media (max-width: 860px) {
-  .arena-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .arena-watch-list {
     grid-template-columns: minmax(0, 1fr);

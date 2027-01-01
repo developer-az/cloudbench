@@ -34,7 +34,7 @@
   border-radius: var(--radius);
   cursor: pointer;
 }
-.atlas-trace-actions .trace-primary { border-color: var(--action); background: var(--action); color: var(--on-scope); }
+.atlas-trace-actions .trace-primary { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .atlas-trace-actions .trace-primary:hover { background: var(--action-hover); }
 .atlas-trace-file input { display: block; max-width: 100%; }
 .trace-guide { max-width: 84ch; margin-block: var(--space-3); padding-block: var(--space-2); border-block: 1px solid var(--control-line); }

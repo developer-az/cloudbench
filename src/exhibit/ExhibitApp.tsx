@@ -72,6 +72,8 @@ export function ExhibitApp() {
   // A link into a chapter, or a return to one, skips the opening's entrance.
   const [intro] = useState(() => !back && resolveExhibitTarget(window.location.hash).act === 'exhibit-top' && firstOpening());
 
+  const [elsewhere] = useState(() => Boolean(back) || resolveExhibitTarget(window.location.hash).act !== 'exhibit-top');
+
   const onRead = useCallback((id: string) => setPlace((saved) => nextPlace(saved, id, 'exhibit-top')), []);
   useEffect(() => { if (place) savePlace(place); }, [place]);
 
@@ -206,7 +208,7 @@ export function ExhibitApp() {
       <div className="exhibit">
         <ChapterRail onRead={onRead} />
         <main>
-          <Prologue intro={intro} resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />
+          <Prologue intro={intro} elsewhere={elsewhere} resume={resumeStop && { ...resumeStop, go: () => resume(resumeStop.id, resumeStop.hash) }} />
           <ChaptersFallback>
             <Suspense fallback={<div className="chapters-pending"><p role="status">Loading the chapters</p></div>}>
               <Sections atlasRequest={atlasRequest} arenaMode={arenaMode} storyRequest={storyRequest}

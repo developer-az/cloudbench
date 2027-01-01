@@ -181,7 +181,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
             ))}
           </div>
 
-          <WorkshopFlow label={`Photo path · stop ${activeIndex + 1} of ${stations.length}`} steps={[
+          <WorkshopFlow lit={1} label={`Photo path · stop ${activeIndex + 1} of ${stations.length}`} steps={[
             ['Previous', stations[activeIndex - 1]?.name ?? 'Photo starts here'],
             ['Selected stop', activeStation.name],
             ['Next', stations[activeIndex + 1]?.name ?? 'Photo arrives here'],
@@ -224,7 +224,7 @@ export function LightAct({ vendors }: { vendors: OpticalVendor[] }) {
           </div>
         </div>
 
-        <section id="fiber-3d" className="notebook-cell fiber-cell" aria-labelledby="fiber-3d-title">
+        <section id="fiber-3d" className="notebook-cell fiber-cell night" aria-labelledby="fiber-3d-title">
           <div className="notebook-input">
             <p className="notebook-prompt">Try it</p>
             <h3 id="fiber-3d-title" tabIndex={-1}>Look inside an optical fiber</h3>

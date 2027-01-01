@@ -14,38 +14,6 @@
   padding: 0 clamp(20px, 3.4vw, 48px);
 }
 
-.model-chapter {
-  margin: 0;
-  font-size: var(--text-mini);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.model-mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-top: 12px;
-}
-
-.model-mast h2 {
-  margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
-  font-weight: 620;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.model-deck {
-  max-width: 44ch;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--n-700);
-  text-wrap: pretty;
-}
-
 /* ── Dial row ───────────────────────────────────────────────────────────── */
 
 .model-dials {
@@ -734,14 +702,6 @@
 }
 
 @media (max-width: 960px) {
-  .model-mast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .model-deck {
-    max-width: 52ch;
-  }
 
   .model-step {
     grid-template-columns: 96px minmax(0, 1fr) 104px;
@@ -769,14 +729,6 @@
 @media (max-width: 760px) {
   .model-act {
     padding-top: 64px;
-  }
-
-  .model-mast h2 {
-    font-size: clamp(2.3rem, 8.4vw, 3rem);
-  }
-
-  .model-deck {
-    font-size: 16px;
   }
 
   .model-plot {
